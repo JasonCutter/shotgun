@@ -1,3 +1,4 @@
+import { requireTestDatabaseTarget } from '../../scripts/database-target-guard.js';
 import { ShotgunSurferMemoryRefreshWork } from '../../adapters/surfer-shotgun-bridge/src/memory-refresh-work.js';
 import { SurferMemoryRefreshWorker } from '../../adapters/surfer-document-memory/src/refresh-work.js';
 import { providerFixture } from '../helpers/surfer-provider-contracts.js';
@@ -50,9 +51,10 @@ describe.skipIf(!target)(
       if (
         u.hostname !== '127.0.0.1' ||
         u.username !== 'surfer_test' ||
-        u.pathname !== '/surfer_test'
+        u.pathname !== '/shotgun_test_surfer'
       )
         throw new Error('Disposable Source DB only.');
+      await requireTestDatabaseTarget({ environment: { ...process.env, TEST_DATABASE_URL: target } });
       pool = new Pool({ connectionString: target, max: 4, statement_timeout: 10000 });
       await migrateSurferSourceDatabase(pool);
       principalId = (

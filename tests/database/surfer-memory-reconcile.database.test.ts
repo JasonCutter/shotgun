@@ -1,3 +1,4 @@
+import { requireTestDatabaseTarget } from '../../scripts/database-target-guard.js';
 import { createSurferMemoryReconciler } from '../../adapters/surfer-document-memory/src/reconcile.js';
 import { ShotgunSurferMemoryRefreshWork } from '../../adapters/surfer-shotgun-bridge/src/memory-refresh-work.js';
 import { SurferMemoryRefreshWorker } from '../../adapters/surfer-document-memory/src/refresh-work.js';
@@ -46,8 +47,9 @@ describe.skipIf(!target)('Bounded reconciliation orchestration on actual Postgre
     );
   beforeAll(async () => {
     const u = new URL(target!);
-    if (u.hostname !== '127.0.0.1' || u.username !== 'surfer_test' || u.pathname !== '/surfer_test')
+    if (u.hostname !== '127.0.0.1' || u.username !== 'surfer_test' || u.pathname !== '/shotgun_test_surfer')
       throw new Error('Disposable Source DB only.');
+    await requireTestDatabaseTarget({ environment: { ...process.env, TEST_DATABASE_URL: target } });
     pool = new Pool({ connectionString: target, max: 4, statement_timeout: 10000 });
     await migrateSurferSourceDatabase(pool);
     principalId = (

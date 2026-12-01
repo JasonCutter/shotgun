@@ -1,3 +1,4 @@
+import { requireTestDatabaseTarget } from '../../scripts/database-target-guard.js';
 import { createHash } from 'node:crypto';
 import { readFile, writeFile } from 'node:fs/promises';
 import { expect, it } from 'vitest';
@@ -22,6 +23,7 @@ type Inspection = {
 it.skipIf(process.env.SHOTGUN_TURN_01_VP_BASELINE !== '1')(
   'measures legacy VP retrieval and citations on the frozen inspections in the isolated product',
   async () => {
+    await requireTestDatabaseTarget();
     const manifestBytes = await readFile(root + '/freeze-manifest.json');
     expect(hash(manifestBytes)).toBe(manifestSha256);
     const manifest = JSON.parse(manifestBytes.toString('utf8')) as {

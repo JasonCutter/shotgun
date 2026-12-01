@@ -1,3 +1,4 @@
+import { requireTestDatabaseTarget } from '../../scripts/database-target-guard.js';
 import { beforeAll, afterAll, describe, it, expect, vi } from 'vitest';
 import { Pool } from 'pg';
 import { randomUUID } from 'node:crypto';
@@ -30,8 +31,9 @@ describe.skipIf(!target)('Single-proposal induction with actual Source/Evidence 
   let pool: Pool, principalId: string, root: string;
   beforeAll(async () => {
     const u = new URL(target!);
-    if (u.hostname !== '127.0.0.1' || u.username !== 'surfer_test' || u.pathname !== '/surfer_test')
+    if (u.hostname !== '127.0.0.1' || u.username !== 'surfer_test' || u.pathname !== '/shotgun_test_surfer')
       throw Error('Disposable DB only.');
+    await requireTestDatabaseTarget({ environment: { ...process.env, TEST_DATABASE_URL: target } });
     pool = new Pool({ connectionString: target, max: 4, statement_timeout: 10000 });
     await migrateSurferSourceDatabase(pool);
     principalId = (

@@ -66,7 +66,10 @@ export async function runSurferNotebookSoak(input: {
   ask: (score: number) => Promise<unknown>;
   intake: (sequence: number) => Promise<unknown>;
 }) {
-  if (process.platform !== 'win32' || !/^shotgun-surfer-next-five-soak$/u.test(input.container))
+  if (
+    process.platform !== 'win32' ||
+    !['shotgun-surfer-next-five-soak', 'shotgun-surfer-u3-energy-notebook-20261201'].includes(input.container)
+  )
     throw Error('The Windows notebook soak requires its disposable PostgreSQL container.');
   if (
     !Number.isSafeInteger(input.seconds) ||

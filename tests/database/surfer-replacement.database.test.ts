@@ -1,3 +1,4 @@
+import { requireTestDatabaseTarget } from '../../scripts/database-target-guard.js';
 import type { SurferSourceSessionPortV2 } from '../../packages/contracts/src/surfer-source-binding-v2.js';
 import { ShotgunSurferSourceBridgeV2 } from '../../adapters/surfer-shotgun-bridge/src/v2.js';
 import { beforeAll, afterAll, afterEach, describe, it, expect, vi } from 'vitest';
@@ -50,9 +51,10 @@ describe.skipIf(!target)(
       if (
         u.hostname !== '127.0.0.1' ||
         u.username !== 'surfer_test' ||
-        u.pathname !== '/surfer_test'
+        u.pathname !== '/shotgun_test_surfer'
       )
         throw Error('Disposable DB only.');
+      await requireTestDatabaseTarget({ environment: { ...process.env, TEST_DATABASE_URL: target } });
       buildBoundedWorker();
       pool = new Pool({ connectionString: target, max: 4, statement_timeout: 10000 });
       await migrateSurferSourceDatabase(pool);

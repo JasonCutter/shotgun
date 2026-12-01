@@ -1,3 +1,4 @@
+import { requireTestDatabaseTarget } from '../../scripts/database-target-guard.js';
 import { randomUUID } from 'node:crypto';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { Pool } from 'pg';
@@ -29,9 +30,10 @@ describe.skipIf(!target)('Surfer provider isolated PostgreSQL and real Source', 
     if (
       url.hostname !== '127.0.0.1' ||
       url.username !== 'surfer_test' ||
-      url.pathname !== '/surfer_test'
+      url.pathname !== '/shotgun_test_surfer'
     )
       throw new Error('Disposable Surfer DB only.');
+    await requireTestDatabaseTarget({ environment: { ...process.env, TEST_DATABASE_URL: target } });
     pool = new Pool({
       connectionString: target,
       max: 5,

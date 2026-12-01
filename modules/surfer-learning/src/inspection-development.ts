@@ -13,6 +13,7 @@ import {
 } from '../../../packages/contracts/src/surfer-learning.js';
 import { sha256Text } from '../../../packages/contracts/src/document-evidence.js';
 import { isSurferSteelFaultSource, readSurferSteelFaultRows } from './steel-fault-records.js';
+import { isSurferBuildingEnergySource, readSurferBuildingEnergyCases } from './building-energy-records.js';
 
 // The profile recognizes complete inspection records and individual measured roles.
 // Unsupported conditions fail before rows reach the proposer.
@@ -40,6 +41,7 @@ export const isSurferInspectionDevelopment = (quote: string | undefined) =>
   quote !== undefined &&
   (quote.trimStart().startsWith('검사 ') ||
     isSurferRecordedInspectionSource(quote) ||
+    isSurferBuildingEnergySource(quote) ||
     isSurferSteelFaultSource(quote));
 
 type Readings = { temperature: number; humidity: number };
@@ -180,6 +182,10 @@ export function readSurferInspectionLocked(datasetId: string, view: SurferCognit
   const first = view.anchors[0]?.rawLiteral;
   if (first && isSurferRecordedInspectionSource(first))
     return readRecordedInspectionCases(datasetId, view, 'locked');
+  if (isSurferBuildingEnergySource(first)) {
+    assertCompleteInspectionSource(view, '\n\n');
+    return readSurferBuildingEnergyCases(datasetId, view, 'locked');
+  }
   assertCompleteInspectionSource(view, '\n');
   const rows = isSurferSteelFaultSource(first)
     ? readSurferSteelFaultRows(datasetId, view, 'locked')
@@ -261,6 +267,14 @@ export function readSurferInspectionDevelopment(
       contract: 'surfer.induction-development.v1',
       datasetId,
       cases: readRecordedInspectionCases(datasetId, view, 'development'),
+    });
+  }
+  if (isSurferBuildingEnergySource(view.anchors[0]?.rawLiteral)) {
+    assertCompleteInspectionSource(view, '\n\n');
+    return decodeSurferInductionDevelopment({
+      contract: 'surfer.induction-development.v1',
+      datasetId,
+      cases: readSurferBuildingEnergyCases(datasetId, view, 'development'),
     });
   }
   assertCompleteInspectionSource(view, '\n');

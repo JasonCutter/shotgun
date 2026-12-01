@@ -1,3 +1,4 @@
+import { requireTestDatabaseTarget } from '../../scripts/database-target-guard.js';
 import { randomUUID } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
@@ -37,8 +38,9 @@ describe.skipIf(!target)('Persisted natural question inquiry on real Source Post
     new SurferMemoryLanguageService(sessions(p), new SurferDirectiveScenarioEvaluatorV2());
   beforeAll(async () => {
     const u = new URL(target!);
-    if (u.hostname !== '127.0.0.1' || u.username !== 'surfer_test' || u.pathname !== '/surfer_test')
+    if (u.hostname !== '127.0.0.1' || u.username !== 'surfer_test' || u.pathname !== '/shotgun_test_surfer')
       throw Error('Disposable Source DB only.');
+    await requireTestDatabaseTarget({ environment: { ...process.env, TEST_DATABASE_URL: target } });
     pool = new Pool({ connectionString: target, max: 4, statement_timeout: 10000 });
     await migrateSurferSourceDatabase(pool);
     principalId = (

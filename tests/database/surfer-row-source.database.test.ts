@@ -1,3 +1,4 @@
+import { requireTestDatabaseTarget } from '../../scripts/database-target-guard.js';
 import { randomUUID } from 'node:crypto';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { Pool } from 'pg';
@@ -27,8 +28,9 @@ let pool: Pool,
 describe.skipIf(!target)('Surfer same-transaction Source row bridge', () => {
   beforeAll(async () => {
     const u = new URL(target!);
-    if (u.hostname !== '127.0.0.1' || u.username !== 'surfer_test' || u.pathname !== '/surfer_test')
+    if (u.hostname !== '127.0.0.1' || u.username !== 'surfer_test' || u.pathname !== '/shotgun_test_surfer')
       throw new Error('Disposable database only');
+    await requireTestDatabaseTarget({ environment: { ...process.env, TEST_DATABASE_URL: target } });
     pool = new Pool({ connectionString: target, max: 5, statement_timeout: 10000 });
     await migrateSurferSourceDatabase(pool);
     principalId = (

@@ -1,3 +1,4 @@
+import { requireTestDatabaseTarget } from '../../scripts/database-target-guard.js';
 import { randomUUID } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { mkdir, writeFile } from 'node:fs/promises';
@@ -24,9 +25,10 @@ describe.skipIf(!target)('Operator subprocess with real disposable account Postg
     if (
       url.hostname !== '127.0.0.1' ||
       url.username !== 'surfer_test' ||
-      url.pathname !== '/surfer_test'
+      url.pathname !== '/shotgun_test_surfer'
     )
       throw Error('Disposable database only');
+    await requireTestDatabaseTarget({ environment: { ...process.env, TEST_DATABASE_URL: target } });
     const workload = new URL(url);
     workload.pathname = '/unused_workload';
     environment = {

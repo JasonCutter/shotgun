@@ -1,3 +1,4 @@
+import { requireTestDatabaseTarget } from '../../scripts/database-target-guard.js';
 import { randomUUID } from 'node:crypto';
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import { Pool, type PoolClient } from 'pg';
@@ -18,8 +19,9 @@ describe.skipIf(!target)('First account store/root bootstrap in disposable Postg
   let upgrade = false;
   beforeAll(async () => {
     const u = new URL(target!);
-    if (u.hostname !== '127.0.0.1' || u.username !== 'surfer_test' || u.pathname !== '/surfer_test')
+    if (u.hostname !== '127.0.0.1' || u.username !== 'surfer_test' || u.pathname !== '/shotgun_test_surfer')
       throw Error('Disposable authority only');
+    await requireTestDatabaseTarget({ environment: { ...process.env, TEST_DATABASE_URL: target } });
     pool = new Pool({ connectionString: target, max: 1, statement_timeout: 15000 });
     const w = new URL(target!);
     w.pathname = '/unused_workload';

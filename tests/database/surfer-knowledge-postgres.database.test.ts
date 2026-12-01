@@ -1,3 +1,4 @@
+import { requireTestDatabaseTarget } from '../../scripts/database-target-guard.js';
 import { readFile } from 'node:fs/promises';
 import { Pool } from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -16,10 +17,11 @@ describe.skipIf(!target)('Surfer isolated PostgreSQL owner', () => {
     const url = new URL(target!);
     if (
       url.hostname !== '127.0.0.1' ||
-      url.pathname !== '/surfer_test' ||
+      url.pathname !== '/shotgun_test_surfer' ||
       url.username !== 'surfer_test'
     )
       throw new Error('Only the disposable Surfer database target is accepted.');
+    await requireTestDatabaseTarget({ environment: { ...process.env, TEST_DATABASE_URL: target } });
     pool = new Pool({
       connectionString: target,
       max: 4,

@@ -1,3 +1,4 @@
+import { requireTestDatabaseTarget } from '../../scripts/database-target-guard.js';
 import { beforeAll, afterAll, it, expect, vi } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -18,8 +19,9 @@ let pool: Pool, principalId: string, root: string;
 beforeAll(async () => {
   if (!target) throw Error('Explicit disposable diagnostic runner required.');
   const u = new URL(target);
-  if (u.hostname !== '127.0.0.1' || u.username !== 'surfer_test' || u.pathname !== '/surfer_test')
+  if (u.hostname !== '127.0.0.1' || u.username !== 'surfer_test' || u.pathname !== '/shotgun_test_surfer')
     throw Error('Disposable DB only.');
+  await requireTestDatabaseTarget({ environment: { ...process.env, TEST_DATABASE_URL: target } });
   const seal = JSON.parse(fs.readFileSync(path.resolve(out, '../diagnostic-seal.json'), 'utf8'));
   for (const [file, pin] of Object.entries(seal.sourcePins))
     expect('sha256:' + hash(file)).toBe(pin);

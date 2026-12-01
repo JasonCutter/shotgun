@@ -1,3 +1,4 @@
+import { requireTestDatabaseTarget } from '../../scripts/database-target-guard.js';
 import { readFile } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import { Pool, type PoolClient } from 'pg';
@@ -20,8 +21,9 @@ describe.skipIf(!target)('Row-locked Source aggregate sessions on actual Postgre
   let pool: Pool;
   beforeAll(async () => {
     const u = new URL(target!);
-    if (u.hostname !== '127.0.0.1' || u.pathname !== '/surfer_test' || u.username !== 'surfer_test')
+    if (u.hostname !== '127.0.0.1' || u.pathname !== '/shotgun_test_surfer' || u.username !== 'surfer_test')
       throw Error('Disposable DB only');
+    await requireTestDatabaseTarget({ environment: { ...process.env, TEST_DATABASE_URL: target } });
     pool = new Pool({ connectionString: target, max: 4, statement_timeout: 10000 });
     for (const name of ['141_surfer_knowledge_owner.sql', '143_surfer_source_binding_v2.sql'])
       await pool.query(await readFile('db/migrations/' + name, 'utf8'));

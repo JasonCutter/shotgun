@@ -1,3 +1,4 @@
+import { requireTestDatabaseTarget } from '../../scripts/database-target-guard.js';
 import { randomUUID, createHash } from 'node:crypto';
 import { mkdir, writeFile, readFile } from 'node:fs/promises';
 import { Pool } from 'pg';
@@ -48,9 +49,10 @@ describe.skipIf(!target)('Native server account binding in disposable databases'
     if (
       url.hostname !== '127.0.0.1' ||
       url.username !== 'surfer_test' ||
-      url.pathname !== '/surfer_test'
+      url.pathname !== '/shotgun_test_surfer'
     )
       throw Error('Disposable databases only');
+    await requireTestDatabaseTarget({ environment: { ...process.env, TEST_DATABASE_URL: target } });
     pool = new Pool({ connectionString: target, max: 6, statement_timeout: 15000 });
     await pool.query('CREATE DATABASE surfer_native_authority_test');
     url.pathname = '/surfer_native_authority_test';

@@ -2,6 +2,7 @@ import type { SurferGuidedRuleCatalog } from '../../../packages/contracts/src/su
 import type { SurferObservation } from '../../../packages/contracts/src/surfer-learning.js';
 import { surferDigest, surferFailure } from '../../../packages/contracts/src/surfer-learning.js';
 import { unicodeLength } from '../../../packages/contracts/src/document-evidence.js';
+import { SURFER_BUILDING_ENERGY_SCORE } from '../../../packages/contracts/src/surfer-building-energy.js';
 import {
   assertSurferAskPremiseQuestion,
   type SurferAskPremiseGrounding,
@@ -58,9 +59,12 @@ export function groundSurferAskRulePremises(
       reasons.push('UNSUPPORTED_QUESTION_SCOPE:' + field.name);
       continue;
     }
+    const label = field.name === SURFER_BUILDING_ENERGY_SCORE && field.unit === 'points'
+      ? '(?:energyStarScore|ENERGY STAR score|에너지스타 점수)'
+      : escape(field.name);
     const mentions = [
       ...visible.matchAll(
-        new RegExp(`(?<![\\p{L}\\p{N}_])${escape(field.name)}(?=\\s|=|은|는|이|가|$)`, 'gu'),
+        new RegExp(`(?<![\\p{L}\\p{N}_])${label}(?=\\s|=|은|는|이|가|$)`, 'gu'),
       ),
     ];
     if (!mentions.length) {
@@ -77,7 +81,7 @@ export function groundSurferAskRulePremises(
       leading = raw.length - raw.trimStart().length,
       clause = raw.trim();
     const match = new RegExp(
-      `^(?:현재\\s+)?${escape(field.name)}\\s*(=\\s*|(?:is|are)\\s+|[은는이가]\\s*)(.+)$`,
+      `^(?:현재\\s+)?${label}\\s*(=\\s*|(?:is|are)\\s+|[은는이가]\\s*)(.+)$`,
       'u',
     ).exec(clause);
     if (

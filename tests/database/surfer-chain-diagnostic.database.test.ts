@@ -1,3 +1,4 @@
+import { requireTestDatabaseTarget } from '../../scripts/database-target-guard.js';
 import { beforeAll, afterAll, describe, it, expect, vi } from 'vitest';
 import { Pool } from 'pg';
 import { readFile, writeFile, mkdir, mkdtemp, rm } from 'node:fs/promises';
@@ -26,8 +27,9 @@ describe.skipIf(!target)('Sealed authored bounded three-generation diagnostic', 
     writeFile(path.join(out, n), JSON.stringify(v, null, 2) + '\n', 'utf8');
   beforeAll(async () => {
     const u = new URL(target!);
-    if (u.hostname !== '127.0.0.1' || u.username !== 'surfer_test' || u.pathname !== '/surfer_test')
+    if (u.hostname !== '127.0.0.1' || u.username !== 'surfer_test' || u.pathname !== '/shotgun_test_surfer')
       throw Error('Disposable DB only');
+    await requireTestDatabaseTarget({ environment: { ...process.env, TEST_DATABASE_URL: target } });
     buildBoundedWorker();
     pool = new Pool({ connectionString: target, max: 4, statement_timeout: 10000 });
     await migrateSurferSourceDatabase(pool);

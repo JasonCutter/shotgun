@@ -1,3 +1,4 @@
+import { requireTestDatabaseTarget } from '../../scripts/database-target-guard.js';
 import { randomUUID } from 'node:crypto';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { Pool } from 'pg';
@@ -22,8 +23,9 @@ describe.skipIf(!target)('Surfer administrative closeout in disposable PostgreSQ
   const store = randomUUID();
   beforeAll(async () => {
     const u = new URL(target!);
-    if (u.hostname !== '127.0.0.1' || u.username !== 'surfer_test' || u.pathname !== '/surfer_test')
+    if (u.hostname !== '127.0.0.1' || u.username !== 'surfer_test' || u.pathname !== '/shotgun_test_surfer')
       throw new Error('Disposable Surfer DB only.');
+    await requireTestDatabaseTarget({ environment: { ...process.env, TEST_DATABASE_URL: target } });
     admin = new Pool({ connectionString: target, max: 1, statement_timeout: 10000 });
     const migrations = await migrateSurferSourceDatabase(admin);
     await admin.query('INSERT INTO vp_global_budget.authority_store(store_id) VALUES($1)', [store]);

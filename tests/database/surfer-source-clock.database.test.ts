@@ -1,3 +1,4 @@
+import { requireTestDatabaseTarget } from '../../scripts/database-target-guard.js';
 import { randomUUID } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { Pool } from 'pg';
@@ -80,8 +81,9 @@ const unexpired = async (s: Awaited<ReturnType<typeof source>>) =>
 describe.skipIf(!target)('Source execution clock and history preservation', () => {
   beforeAll(async () => {
     const u = new URL(target!);
-    if (u.hostname !== '127.0.0.1' || u.username !== 'surfer_test' || u.pathname !== '/surfer_test')
+    if (u.hostname !== '127.0.0.1' || u.username !== 'surfer_test' || u.pathname !== '/shotgun_test_surfer')
       throw Error('Disposable DB only');
+    await requireTestDatabaseTarget({ environment: { ...process.env, TEST_DATABASE_URL: target } });
     pool = new Pool({ connectionString: target, max: 8, statement_timeout: 15000 });
     await migrateSurferSourceDatabase(pool, '153_surfer_intake_inbox.sql');
     principalId = (

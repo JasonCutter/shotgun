@@ -1,3 +1,4 @@
+import { requireTestDatabaseTarget } from '../../scripts/database-target-guard.js';
 import { randomUUID, createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { Pool } from 'pg';
@@ -53,9 +54,10 @@ describe.skipIf(!target)('Surfer shared account authority in disposable PostgreS
     if (
       url.hostname !== '127.0.0.1' ||
       url.username !== 'surfer_test' ||
-      url.pathname !== '/surfer_test'
+      url.pathname !== '/shotgun_test_surfer'
     )
       throw new Error('Disposable Surfer target only.');
+    await requireTestDatabaseTarget({ environment: { ...process.env, TEST_DATABASE_URL: target } });
     workload = new Pool({ connectionString: target, max: 4, statement_timeout: 10000 });
     await workload.query('CREATE DATABASE surfer_authority_test');
     await workload.query('CREATE DATABASE surfer_workload_b');
@@ -86,7 +88,7 @@ describe.skipIf(!target)('Surfer shared account authority in disposable PostgreS
       JSON.stringify({
         migrations,
         version: (await authorityAdmin.query('SELECT version() AS version')).rows[0].version,
-        workloadDatabase: 'surfer_test',
+        workloadDatabase: 'shotgun_test_surfer',
         secondWorkloadDatabase: 'surfer_workload_b',
         authorityDatabase: 'surfer_authority_test',
         actualProviderCalls: 0,

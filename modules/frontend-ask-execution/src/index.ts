@@ -1,6 +1,7 @@
 import type { SurferAskMeaningProposalReceipt } from '../../../packages/contracts/src/surfer-ask-discovery.js';
 import { randomUUID } from 'node:crypto';
 import { readSurferAttachedPolicyEvidence, type SurferAskMemoryContext } from '../../../packages/contracts/src/surfer-ask-memory.js';
+import { SURFER_BUILDING_ENERGY_DOMAIN, SURFER_BUILDING_ENERGY_SCORE } from '../../../packages/contracts/src/surfer-building-energy.js';
 import {
   SURFER_PUMP_REVIEW_PROVIDER,
   readSurferPumpReviewQuestion,
@@ -1144,7 +1145,7 @@ export class AskAnswerExecutionService {
         ? answerReviewedPdfComparison(context.snapshot.question, comparison)
         : review
           ? answerPumpReview(review)
-          : undefined;
+          : answerBuildingEnergyGrade(context.snapshot.question, memory);
       const result: AskAnswerProviderResult =
         localResult ??
         (await provider.execute({
@@ -1623,6 +1624,31 @@ function answerPumpReview(review: SurferAskPumpReview): AskAnswerProviderResult 
     answer: `검토용 판정 — 누설 신호 ${signal}. ZeMA ${review.cycle}번 주기(안정 상태, 냉각기 20%)의 FS1 유량 P90−P10은 ${review.flowSpread.toFixed(2)} L/min입니다. 가설은 ${review.limit.toFixed(2)} L/min 이하를 누설 신호로 판정합니다. ${pending}`,
     citations,
     provider: SURFER_PUMP_REVIEW_PROVIDER,
+  };
+}
+
+function answerBuildingEnergyGrade(
+  question: string,
+  memory: SurferAskMemoryContext | undefined,
+): AskAnswerProviderResult | undefined {
+  if (!/(?:^|\n)(?:Does this NYC building qualify for Grade A\?|이 뉴욕시 건물은 에너지 A 등급에 해당하나요\?)\s*$/iu.test(question))
+    return;
+  const rules = memory?.packet?.rules?.filter((rule) => rule.domain === SURFER_BUILDING_ENERGY_DOMAIN);
+  if (rules?.length !== 1) return;
+  const rule = rules[0]!;
+  const score = rule.premises.find(({ name }) => name === SURFER_BUILDING_ENERGY_SCORE);
+  if (
+    rule.state !== 'ACTIVE' || typeof score?.value !== 'number' || score.unit !== 'points' ||
+    rule.outcome === 'UNKNOWN' || !rule.citations.length ||
+    !rule.grounding?.bindings.some(({ name }) => name === SURFER_BUILDING_ENERGY_SCORE)
+  ) return;
+  const qualifies = rule.outcome === 'TRUE';
+  return {
+    answer: /[가-힣]/u.test(question)
+      ? `에너지스타 점수 ${score.value}점은 뉴욕시 건물 에너지 평가에서 학습한 규칙상 A 등급 ${qualifies ? '범위에 해당합니다' : '범위 밖입니다'}.`
+      : `The learned NYC building energy rule puts ${score.value} points ${qualifies ? 'in' : 'outside'} the Grade A range.`,
+    citations: rule.citations.map(({ evidenceId }) => ({ evidenceId })),
+    provider: { provider: 'shotgun-context-resolver', model: 'surfer-building-energy', adapterVersion: '1.0.0' },
   };
 }
 

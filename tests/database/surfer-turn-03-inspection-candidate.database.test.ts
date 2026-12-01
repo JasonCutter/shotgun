@@ -1,3 +1,4 @@
+import { requireTestDatabaseTarget } from '../../scripts/database-target-guard.js';
 import { randomUUID, createHash } from 'node:crypto';
 import { readFile, writeFile } from 'node:fs/promises';
 import { Pool } from 'pg';
@@ -42,14 +43,15 @@ const enabled = process.env.SHOTGUN_SURFER_TURN_03 === '1';
 const restoring = process.env.SHOTGUN_SURFER_TURN_03_RESTORE === '1';
 const sum = (value: Buffer) => createHash('sha256').update(value).digest('hex');
 
-function openDatabase() {
+async function openDatabase() {
   const identified = new URL(target!);
   if (
     identified.hostname !== '127.0.0.1' ||
     identified.username !== 'surfer_test' ||
-    identified.pathname !== '/surfer_test'
+    identified.pathname !== '/shotgun_test_surfer'
   )
     throw new Error('Disposable inspection database only.');
+  await requireTestDatabaseTarget({ environment: { ...process.env, TEST_DATABASE_URL: target } });
   return new Pool({ connectionString: target, max: 4, statement_timeout: 15000 });
 }
 
@@ -76,7 +78,7 @@ it.skipIf(!target || !enabled || restoring)(
     }[];
 
     buildBoundedWorker();
-    const pool = openDatabase();
+    const pool = await openDatabase();
     try {
       await migrateSurferSourceDatabase(pool);
       const auth = new PostgresAuthRepository(pool);
@@ -244,7 +246,7 @@ it.skipIf(!target || !enabled || !restoring)(
       proposalCheckpointDigest: string;
     };
     expect(work.manifestSha256).toBe(manifestSha256);
-    const pool = openDatabase();
+    const pool = await openDatabase();
     try {
       const auth = new PostgresAuthRepository(pool);
       const restoredSession = await auth.createSession(

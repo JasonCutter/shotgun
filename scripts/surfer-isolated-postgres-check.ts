@@ -3,6 +3,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
+const database = 'shotgun_test_surfer';
 const rootRenewal = process.argv[2] === '--root-renewal';
 const operator = process.argv[2] === '--operator';
 const bootstrap = process.argv[2] === '--bootstrap';
@@ -264,7 +265,7 @@ try {
       '--env',
       'POSTGRES_USER=surfer_test',
       '--env',
-      'POSTGRES_DB=surfer_test',
+      `POSTGRES_DB=${database}`,
       '--env',
       'POSTGRES_PASSWORD=surfer_ephemeral_test_only',
       image,
@@ -292,7 +293,7 @@ try {
           '-U',
           'surfer_test',
           '-d',
-          'surfer_test',
+          database,
         ],
         { stdio: 'ignore', timeout: 5000, windowsHide: true },
       ).status === 0
@@ -309,7 +310,7 @@ try {
   }).trim();
   const match = /^127\.0\.0\.1:(\d+)$/.exec(mapping);
   if (!match) throw new Error('Unexpected isolated PostgreSQL binding.');
-  const isolatedUrl = `postgresql://surfer_test:surfer_ephemeral_test_only@127.0.0.1:${match[1]}/surfer_test`;
+  const isolatedUrl = `postgresql://surfer_test:surfer_ephemeral_test_only@127.0.0.1:${match[1]}/${database}`;
   if (authorityLegacy) {
     execFileSync(
       'docker',
@@ -322,7 +323,7 @@ try {
         '-U',
         'surfer_test',
         '-d',
-        'surfer_test',
+        database,
         '-v',
         'ON_ERROR_STOP=1',
         '-c',
@@ -517,7 +518,7 @@ try {
           ? {
               DATABASE_URL: isolatedUrl,
               TEST_DATABASE_URL: isolatedUrl.replace(
-                /\/surfer_test$/,
+                /\/shotgun_test_surfer$/,
                 '/shotgun_test_surfer_parent',
               ),
               DOTENV_CONFIG_PATH: path.join(output, `disabled-${containerId}.env`),

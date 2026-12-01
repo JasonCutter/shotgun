@@ -16,7 +16,9 @@ try {
     throw new Error('Explicit isolated database and current Source actor are required.');
   const u = new URL(target),
     disposable =
-      u.hostname === '127.0.0.1' && u.username === 'surfer_test' && u.pathname === '/surfer_test';
+      u.hostname === '127.0.0.1' &&
+      u.username === 'surfer_test' &&
+      ['/surfer_test', '/shotgun_test_surfer'].includes(u.pathname);
   if (
     !['postgres:', 'postgresql:'].includes(u.protocol) ||
     !['localhost', '127.0.0.1'].includes(u.hostname) ||

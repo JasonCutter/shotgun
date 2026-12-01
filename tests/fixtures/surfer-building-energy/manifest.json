@@ -1,0 +1,60 @@
+{
+  "publisher": "https://data.cityofnewyork.us/Business/DOB-Sustainability-Compliance-Map-Local-Law-33/355w-xvp2/data",
+  "dataset": "NYC DOB Sustainability Compliance Map Local Law 33",
+  "snapshotSize": 1000,
+  "snapshotSha256": "0338faabaf77afcbc753e76fc187537984e367444453cb52590286bbed90e701",
+  "task": "Ground a binary Grade A candidate from publisher-recorded ENERGY STAR scores and actual Grade A/B outcomes.",
+  "trainingStrata": {
+    "A": [
+      86,
+      87,
+      88,
+      89,
+      90,
+      91,
+      93,
+      94
+    ],
+    "B": [
+      83,
+      82,
+      81,
+      80,
+      79,
+      78,
+      77,
+      76
+    ]
+  },
+  "unobservedBoundaryValues": [
+    84,
+    85
+  ],
+  "partitions": {
+    "development": 32,
+    "locked": 16,
+    "challenge": 16,
+    "future": 16,
+    "correction-development": 32
+  },
+  "distinctBuildings": 80,
+  "qualification": {
+    "minimumCorrect": 16,
+    "maximumUnknown": 0
+  },
+  "selection": "Fixed boundary stress test. Each building is held in one initial partition. Correction uses two independently published boundary records from the challenge partition and never reads locked or future records for learning.",
+  "scope": "One snapshot without collection timestamps. Teaches a restricted grade A/B model. English paragraphs are lossless for BBL, property class, numeric score and recorded grade; source data omit unrelated fields in the conversion.",
+  "predictionsAtSeal": 0,
+  "hashes": {
+    "development.txt": "17d3bdce9c2fae507dde0385ec161d0d705bcf5b4d866f940aa8e6d52318c194",
+    "development-rows.json": "b96319cfb60e81bc8685077590ce572bee7323bf47a4ba9e5172f6d8fcbca577",
+    "locked.txt": "3043e691cf3520a30cde3dfb20f2166fe6dcfe61df187cf5327fa6aea9e3df29",
+    "locked-rows.json": "70f75ebd292fb5a9181d248e7fd19f6fc25864e59e61c6a176d9df0a17c8482f",
+    "challenge.txt": "7bcfe4a5d5ff2953997eeaea87ce736776cde7909ad6430bf5a42a34b2b70852",
+    "challenge-rows.json": "8ca1f37c871d88af254879ca84fa304210838e676d8862aaaa74826bd9ce3a80",
+    "future.txt": "5cf06048f7a45b4471a831acdb34d53fac65d8f633874984f2b5adbb3e56cd4c",
+    "future-rows.json": "218187655397393f9ef662e4899dae8836d6bfe361e3a3b138d3c0f7368ba47c",
+    "correction-development.txt": "4ff9da93538572711be33dce0a016a22364c2fc2338910b21e299793f2a5693b",
+    "correction-development-rows.json": "3dda807ecffa472b3803d3b8866e52342f1f65855aea7f4e64baec6f7aee25aa"
+  }
+}

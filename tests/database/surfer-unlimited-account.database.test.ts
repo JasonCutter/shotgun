@@ -1,3 +1,4 @@
+import { requireTestDatabaseTarget } from '../../scripts/database-target-guard.js';
 import { readFile } from 'node:fs/promises';
 import { randomUUID } from 'node:crypto';
 import { Pool } from 'pg';
@@ -32,9 +33,10 @@ describe.skipIf(!target)(
       if (
         u.hostname !== '127.0.0.1' ||
         u.username !== 'surfer_test' ||
-        u.pathname !== '/surfer_test'
+        u.pathname !== '/shotgun_test_surfer'
       )
         throw new Error('Disposable database required.');
+      await requireTestDatabaseTarget({ environment: { ...process.env, TEST_DATABASE_URL: target } });
       admin = new Pool({ connectionString: target, max: 1, statement_timeout: 10000 });
       await migrateSurferSourceDatabase(admin);
       await admin.query('INSERT INTO vp_global_budget.authority_store(store_id) VALUES($1)', [

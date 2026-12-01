@@ -5583,6 +5583,167 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
     notebookSoakOutput ? 8_400_000 : 130_000,
   );
 
+  it.skipIf(!process.env.SHOTGUN_SURFER_BUILDING_ENERGY_EVIDENCE)(
+    'learns a building energy rule from approved uploads and requalifies it after independent boundary evidence',
+    async () => {
+      const app = await setup();
+      const dir = 'tests/fixtures/surfer-building-energy';
+      const hash = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
+      const manifest = await readFile(dir + '/manifest.json');
+      expect(hash(manifest)).toBe('f279374ef19368c5c6149f44bd5bbe9f51d62b168e483ac3f494b1aaff324e86');
+      const { hashes } = JSON.parse(manifest.toString('utf8')) as { hashes: Record<string, string> };
+      const upload = async (name: string, revisionOf?: string) => {
+        const bytes = await readFile(`${dir}/${name}.txt`);
+        expect(hash(bytes)).toBe(hashes[name + '.txt']);
+        const submitted = await app.submit({
+          fileName: name + '.txt', mediaType: 'text/plain', bytes: new Uint8Array(bytes),
+          requestedClassification: 'public',
+          ...(revisionOf ? { requestedSourceId: revisionOf } : {}),
+        });
+        const id = submitted.submission.submissionId;
+        const load = async () => (await pool.query<{
+          sourceId: string; sourceVersionId: string; state: string;
+        }>(
+          `SELECT i.produced_source_id AS "sourceId", p.source_version_id AS "sourceVersionId", p.state
+           FROM source_product.intake_submission_items i JOIN source_product.source_stage3_progress p
+           ON p.source_version_id=i.produced_source_version_id WHERE i.submission_id=$1`, [id],
+        )).rows[0];
+        await expect.poll(async () => (await load())?.state, { timeout: 40_000 }).toBe('STAGE3_COMPLETED');
+        return { id, ...(await load())! };
+      };
+      const sessions = new PostgresSurferSourceSession(pool);
+      const runtime = createSurferApplicationRuntime(pool);
+      const answers: {
+        score: number; ruleOutcome: string | null; provider: string | undefined; modelStubInvocations: number;
+      }[] = [];
+      const trials: {
+        phase: string; experimentId: string; correct: number; unknown: number; published: boolean;
+      }[] = [];
+      const ask = async (score: number, training: Awaited<ReturnType<typeof upload>>, expected: 'TRUE' | 'FALSE' | null) => {
+        const { rootEvidenceId } = await sessions.withSnapshotV2(
+          app.actual.request, async (session) => (await session.readMaterialV2(training.sourceId)).material,
+        );
+        const providerCalls = app.control.ask;
+        const submission = await app.post('/product-api/frontend/ask/questions', {
+          schemaVersion: '1.0.0', clientRequestId: randomUUID(), idempotencyKey: randomUUID(),
+          mode: 'SOURCE_EXPLORATION',
+          question: `ENERGY STAR score is ${score} points.\nDoes this NYC building qualify for Grade A?`,
+          sourceSelections: [{ sourceId: training.sourceId, sourceVersionId: training.sourceVersionId,
+            evidenceIds: [rootEvidenceId] }],
+        });
+        expect(submission.code, JSON.stringify(submission.body)).toBe(200);
+        const id = submission.body.submission.answerRun.answerRunId;
+        const read = async () => await network(app.httpBase() + '/product-api/frontend/ask/answer-runs/' + id, {
+          headers: { cookie: 'shotgun_session=' + app.actual.session.sessionToken },
+        }).then(async (res) => (await res.json()).answerRun as AskAnswerRunSnapshot);
+        await expect.poll(async () => ['SUCCEEDED', 'FAILED'].includes((await read()).state), { timeout: 40_000 }).toBe(true);
+        const answer = await read();
+        expect(answer.state, JSON.stringify(answer.failure)).toBe('SUCCEEDED');
+        const context = (await pool.query(
+          'SELECT context FROM frontend_ask.surfer_memory_context WHERE answer_run_id=$1', [id],
+        )).rows[0]?.context;
+        const rules = context?.packet?.rules ?? [];
+        if (expected === null) {
+          expect(rules).toEqual([]);
+          expect(answer.provider?.model).not.toBe('surfer-building-energy');
+        } else {
+          expect(rules).toEqual([expect.objectContaining({ outcome: expected })]);
+          expect(answer.provider?.model).toBe('surfer-building-energy');
+          expect(app.control.ask).toBe(providerCalls);
+          expect(answer.statements[0]?.text).toContain(
+            expected === 'TRUE' ? 'in the Grade A range' : 'outside the Grade A range',
+          );
+          expect(answer.statements.flatMap((s) => s.citations)).toContainEqual(
+            expect.objectContaining({ sourceId: training.sourceId, sourceVersionId: training.sourceVersionId,
+              evidenceId: rootEvidenceId }),
+          );
+        }
+        answers.push({ score, ruleOutcome: rules[0]?.outcome ?? null, provider: answer.provider?.model,
+          modelStubInvocations: app.control.ask - providerCalls });
+      };
+      await app.start('default', true);
+      for (const phase of ['initial', 'correction'] as const) {
+        const corrected = phase === 'correction';
+        const training = await upload(corrected ? 'correction-development' : 'development');
+        const evaluation = await upload(corrected ? 'future' : 'locked');
+        await app.stop();
+        const runId = randomUUID();
+        const file = path.resolve(root, `building-energy-${runId}.json`);
+        await writeFile(file, JSON.stringify({
+          schemaVersion: '1.0.0', principalId, projectId: app.actual.projectId, runId, expiresAtMs: Date.now() + 220_000,
+          expectedActiveSnapshotId: null, developmentSourceIds: [training.sourceId], evaluationSourceIds: [evaluation.sourceId],
+        }), { flag: 'wx' });
+        const trigger = async () => await network(app.httpBase() + '/product-api/frontend/sources/submissions/' + evaluation.id, {
+          headers: { cookie: 'shotgun_session=' + app.actual.session.sessionToken },
+        });
+        await app.start('default', true, undefined, undefined, undefined, undefined, file);
+        expect((await trigger()).status).toBe(200);
+        const allReceipts = async () => (await pool.query<{ receipt: SurferExperimentReceipt }>(
+          'SELECT receipt FROM frontend_ask.surfer_inspection_experiments WHERE project_id=$1 AND state=$2',
+          [app.actual.projectId, 'SUCCEEDED'],
+        )).rows.map((row) => row.receipt);
+        await expect.poll(async () => (await allReceipts()).length, { timeout: 35_000 }).toBe(corrected ? 2 : 1);
+        const newlyEvaluated = (await allReceipts()).filter(
+          ({ experimentId }) => !trials.some((trial) => trial.experimentId === experimentId),
+        );
+        expect(newlyEvaluated).toHaveLength(1);
+        const evaluated = newlyEvaluated[0]!;
+        expect(evaluated).toMatchObject({ total: 16, correct: corrected ? 16 : 14,
+          unknown: corrected ? 0 : 2, validatorRevision: 'surfer-guarded-rule-validator-v1' });
+        const commit = () => runtime.sessions.withReadSession(
+          app.actual.request, (s) => s.findCommit(`bounded-activation:${runId}:publish`),
+        );
+        if (corrected) await expect.poll(commit).not.toBeNull();
+        else expect(await commit()).toBeNull();
+        trials.push({ phase, experimentId: evaluated.experimentId, correct: evaluated.correct,
+          unknown: evaluated.unknown, published: Boolean(await commit()) });
+        if (!corrected) {
+          await ask(84, training, null);
+          continue;
+        }
+        await app.stop();
+        await app.start('default', true, undefined, undefined, undefined, undefined, file);
+        expect((await trigger()).status).toBe(200);
+        expect(await commit()).not.toBeNull();
+        await ask(84, training, 'FALSE');
+        await ask(85, training, 'TRUE');
+        if (notebookSoakOutput) {
+          const { runSurferNotebookSoak } = await import('../helpers/surfer-notebook-soak.js');
+          const browserSession = await new PostgresAuthRepository(pool).createSession(
+            principalId, app.actual.projectId, new Date(Date.now() + 3 * 3600_000).toISOString(),
+          );
+          await runSurferNotebookSoak({
+            base: app.httpBase(), sessionToken: browserSession.sessionToken,
+            container: 'shotgun-surfer-u3-energy-notebook-20261201', output: notebookSoakOutput,
+            seconds: Number(process.env.SHOTGUN_SURFER_NOTEBOOK_SECONDS ?? 120),
+            idleSeconds: Number(process.env.SHOTGUN_SURFER_NOTEBOOK_IDLE_SECONDS ?? 60),
+            ask: (score) => score === 11 ? ask(85, training, 'TRUE') : ask(84, training, 'FALSE'),
+            intake: async (sequence) => {
+              const submitted = await app.submit({
+                fileName: `energy-notebook-note-${sequence}.txt`, mediaType: 'text/plain',
+                bytes: new TextEncoder().encode(`Isolated notebook source ${sequence}.`),
+                requestedClassification: 'public',
+              });
+              await expect.poll(async () => (await pool.query(
+                'SELECT state FROM source_product.intake_submissions WHERE submission_id=$1',
+                [submitted.submission.submissionId],
+              )).rows[0]?.state, { timeout: 30_000 }).toBe('SUCCEEDED');
+            },
+          });
+        }
+        const revised = await upload('development', training.sourceId);
+        expect(revised.sourceId).toBe(training.sourceId);
+        expect(revised.sourceVersionId).not.toBe(training.sourceVersionId);
+        await ask(85, revised, null);
+      }
+      await writeFile(process.env.SHOTGUN_SURFER_BUILDING_ENERGY_EVIDENCE!, JSON.stringify({
+        manifestSha256: hash(manifest), trials, answers, actualModelCalls: 0,
+      }, null, 2) + '\n', { flag: 'wx' });
+      await app.stop();
+    },
+    notebookSoakOutput ? 8_400_000 : 210_000,
+  );
+
   it.skipIf(process.env.SHOTGUN_SURFER_STEEL_FAULTS !== '1')(
     'qualifies and applies a steel defect rule from disjoint public observations',
     async () => {

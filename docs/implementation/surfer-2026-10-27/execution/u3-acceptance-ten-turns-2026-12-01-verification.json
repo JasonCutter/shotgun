@@ -1,0 +1,202 @@
+{
+  "verificationDateLocal": "2026-12-01",
+  "status": "U3_ACCEPTANCE_HELD",
+  "report": "execution/u3-acceptance-ten-turns-2026-12-01.md",
+  "candidate": {
+    "branch": "codex/surfer-u3-acceptance-20261201",
+    "implementationCommit": "1f30b850a3e879dbf585ed8bd8329bd07a527c0d",
+    "checkpointCommit": "4a59d55ac94a673ee3fa847630e07f8b5dfbb4ec",
+    "mainCommit": "a4599baa4d0c63e88a49e30ceff86f58bf449d15"
+  },
+  "ts6": {
+    "before": {
+      "passed": 57,
+      "failed": 9,
+      "failedFiles": [
+        "c2r15-authority-correction.test.ts",
+        "current-authority-v8.test.ts",
+        "regression-evidence-authority.test.ts"
+      ]
+    },
+    "strictFailuresBefore": 5,
+    "mainInventory": 174,
+    "candidateInventory": 175,
+    "movedCoordinates": [
+      [
+        "safe:adapters/frontend-ask-execution-postgres/src/index.ts:2406",
+        "safe:adapters/frontend-ask-execution-postgres/src/index.ts:2547"
+      ],
+      [
+        "safe:adapters/frontend-ask-execution-postgres/src/index.ts:3152",
+        "safe:adapters/frontend-ask-execution-postgres/src/index.ts:3296"
+      ],
+      [
+        "safe:adapters/surfer-ask-memory-postgres/src/index.ts:568",
+        "safe:adapters/surfer-ask-memory-postgres/src/index.ts:831"
+      ],
+      [
+        "safe:adapters/surfer-shotgun-source-postgres/src/index.ts:254",
+        "safe:adapters/surfer-shotgun-source-postgres/src/index.ts:257"
+      ]
+    ],
+    "existingRegressionRecords": 114,
+    "newBoundary": {
+      "candidateId": "safe:adapters/surfer-ask-memory-postgres/src/section-policy.ts:34",
+      "classification": "TX_BOUNDARY",
+      "reachabilityStatus": "PROVEN"
+    },
+    "regressionPassed": 66,
+    "regressionTotal": 66,
+    "strictFailures": 0,
+    "lineageReplayIdentical": true,
+    "existingBoundaryPostgresProofsPassed": 9,
+    "newFarPostgresProofsPassed": 1,
+    "freshCheckoutStrictAuditPassed": true
+  },
+  "learningTrial": {
+    "source": "https://doi.org/10.24432/C5MW4Z",
+    "mode": "TYPED_FEATURE_DIAGNOSTIC",
+    "datasetSeal": "286aadcf89a597515aaa147869b21c9ef51a9d79ce753b559353b5e0f10eb9ca",
+    "firstDevelopmentCorrect": 29,
+    "initialLockedCorrect": 12,
+    "challengeCorrect": 13,
+    "revisedHoldoutCorrect": 14,
+    "typedOnlyHoldoutQualified": true,
+    "rankedCandidateFreshCorrect": 13,
+    "baselineSeparatePanelCorrect": 15,
+    "rankedCandidateFreshQualified": false,
+    "holdoutReuseBlocked": true,
+    "standardApplicationActivation": false,
+    "standardApplicationGeneralAsk": false,
+    "partitionCounts": [
+      32,
+      16,
+      16,
+      16,
+      16,
+      16
+    ],
+    "collectionTimeAvailable": false
+  },
+  "notebook": {
+    "baselineP95Ms": 1350.7799000000014,
+    "candidateP95Ms": 1131.9756999999954,
+    "warmSamplesEach": 24,
+    "concurrency": 4,
+    "relativeP95ChangePct": -16.19836066556851,
+    "candidateIdleNodeAndPostgresMiB": 319.13359375,
+    "candidateIdleNodeWithSharedWslMiB": 2740.66015625,
+    "sharedWslIdleTargetMet": false,
+    "browserIncluded": false,
+    "providerTransport": "STUB",
+    "contendedRecoveryRunP95Ms": 5422.053400000004,
+    "physicalSuspend": "NOT_RUN"
+  },
+  "recovery": {
+    "forcedDatabaseRestart": "APPLICATION_FAIL_STOP",
+    "explicitRelaunch": {
+      "health": 200,
+      "home": 200,
+      "retainedCompleted": 25,
+      "currentMigration": "176_surfer_inspection_experiments.sql"
+    },
+    "upgradeAndRestore": {
+      "restoredMatches": true,
+      "rollbackClean": true,
+      "upgradedMatches": true,
+      "after": [
+        "174_surfer_t3_reset_preflight.sql",
+        "175_surfer_section_policy_candidates.sql",
+        "176_surfer_inspection_experiments.sql"
+      ],
+      "sourceEvidenceDigest": "sha256:35b4ef3c2686e62cc8a9060a561cf243b6f1adb655891fee9f15842e3f406518",
+      "operationDbWrites": 0
+    },
+    "runtimeCancellationAndAckReplaysPassed": 3,
+    "physicalSuspendNetworkAndLearningInFlight": "NOT_ACCEPTED"
+  },
+  "regression": {
+    "archiveContract": {
+      "passed": 221,
+      "failed": 0,
+      "failedFiles": []
+    },
+    "initialUnit": {
+      "passed": 1866,
+      "failed": 2,
+      "failedFiles": [
+        "database-target-guard.test.ts",
+        "stage-8-format-expansion.test.ts"
+      ]
+    },
+    "initialContract": {
+      "passed": 1875,
+      "failed": 2,
+      "failedFiles": [
+        "issue-237-markdown-evidence-segmentation.contract.test.ts",
+        "surfer-directive-role-catalog.contract.test.ts",
+        "surfer-directive-v2-evaluation.contract.test.ts",
+        "surfer-document-memory-comparison.contract.test.ts",
+        "surfer-operator.contract.test.ts",
+        "surfer-structure-extraction.contract.test.ts"
+      ]
+    },
+    "fixedFailureRerun": {
+      "passed": 83,
+      "failed": 0,
+      "failedFiles": []
+    },
+    "additionalDatabaseEntrypointsOutsideGuard": 50,
+    "officialFarAndZemaAndUnrelatedFarFocusedPassed": 3,
+    "contractAfterFixtureFixes": {
+      "passed": 1922,
+      "failed": 0,
+      "failedFiles": []
+    },
+    "freshCheckoutArchiveContractPassed": 221
+  },
+  "actualModelCalls": 0,
+  "operatingDatabaseWrites": 0,
+  "githubPublication": 0,
+  "deployments": 0,
+  "fullU3Acceptance": false,
+  "U4Started": false,
+  "staticChecks": {
+    "architecture": "PASS",
+    "typeCheck": "PASS",
+    "webBuild": "PASS",
+    "secretScan": "PASS"
+  },
+  "sha256": {
+    ".data/u3-acceptance/ts6-before.json": "014b7d16b7c98eeb6b1606d8b8a79de05cb84d05a30417335631ab60b2a3b5c8",
+    ".data/u3-acceptance/ts6-before.log": "26886f621f84e68ff8b37361c3e0575df074a77b4a4975132decc22322b9e1dc",
+    ".data/u3-acceptance/ts6-final.json": "931a8b723aeb8e78085bc8d9dfab475637deb1ccc540005ea1363e34cedefc66",
+    ".data/u3-acceptance/ts6-reconciliation.json": "b154efcf72a8e4e82c9efdbaeffe5359fd83aa062ba4222ebf46dc9666b15997",
+    ".data/u3-acceptance/archive-contract.json": "aee4bf124c2505e5eef65cb6212771a3e925242d7647cdb0063c2075c1ddfc11",
+    ".data/u3-acceptance/unit-final.json": "7e214d80f8f5bc39d53fdfb2146d4720e347f374ed8b8d2a946611ae56ef00de",
+    ".data/u3-acceptance/final-regressions-retry.json": "57b12ebcb860649ab696ecc1387ffc8f52905ca9a0521cc8530b27dca8ff288c",
+    ".data/u3-acceptance/contracts-final.json": "d2823de3b85ee43c0222191f40fc3c6cfff1c13128ab5726eed4622d2fe29454",
+    ".data/u3-acceptance/far-indexed-final.json": "2860ba11541c7badff8da65581550436eaeed4934db65e7725d3684a79e6630c",
+    ".data/u3-acceptance/product-far-recovery.json": "39f9d4c74487b49f5337ff9aa10bb3ff538bdb68d9e81586ca813f675544af0b",
+    ".data/u3-acceptance/notebook-baseline.json": "013fdc7e2da45ad983f1e3da7645c6d4cc57db6a8ac71de692991af376a7a9e4",
+    ".data/u3-acceptance/notebook-candidate.json": "399a7df3ef05752198a1dbfff8ebbd770d0cfe7b246954a5c90b51233cad9c1a",
+    ".data/u3-acceptance/notebook-recovery-run.json": "fb19c19a518fc3a8ccdffadcb661e5c4debddb136cd29f0b24e6e6d36316fbb3",
+    ".data/u3-acceptance/restart-launch-result.json": "9388e4e362a326da27a1610a7cc9ae0ea14e2b81e55cb9f5e8da4c7f1a76ddc7",
+    ".data/u3-acceptance/upgrade-restore.json": "a89c3c2cc73027fd3ba75b04b5cd7a982617490fa8f5d6945ac1d3a6ca88501e",
+    ".data/u3-acceptance/rice/manifest.json": "286aadcf89a597515aaa147869b21c9ef51a9d79ce753b559353b5e0f10eb9ca",
+    ".data/u3-acceptance/rice/evaluation.json": "2eec9ff63732743214c9643dd476691fea30dc6b908653d03fb8341faae0c78c",
+    ".data/u3-acceptance/rice-ranked/manifest.json": "f4a1edd6e6c239abc0cf6d15f8e4dc500c11128144f5a37283199b8d35b0ed89",
+    ".data/u3-acceptance/rice-ranked-unseen/manifest.json": "75db8dc7422a7eb0fc0a46c4b4a528da752f1765bcd7f6c53a21558fa08467b7",
+    ".data/u3-acceptance/rice-ranked-unseen/result.json": "1814f065bcab20fbfd1cc5d03e73a85fbdbc6598c22007a5e23b68b5e1c7559d",
+    ".data/u3-acceptance/contracts-after-fixtures.json": "775c964a7b61a16437d6cb6312998217ac9db1d32396c0a037d3b2a42d5ab8be",
+    ".data/u3-acceptance/ts6-proof-app-runtime.json": "0824506aedec938e68e10835caa69da6a3de4de5802fe0fb7460f1989e443442",
+    ".data/u3-acceptance/ts6-proof-cutover.json": "bef3867353780ec325694ab1d41c28c395b208771102e21c5f2498b30c78cd3a",
+    ".data/u3-acceptance/ts6-proof-history.json": "ed2674379c269b819763d224d20c5e29cc6b89df48d02332a1dde7cf95ba7ddc",
+    ".data/u3-acceptance/ts6-proof-intake-retry.json": "489c8cc16b7c54aee2a6d44eb932a7f3e6ad95ba0c6d6510e19132998474cbec",
+    ".data/u3-acceptance/ts6-proof-knowledge-rows.json": "7e4c81e6cc8277c91f6821f1ec21199732101642f841b092b816a18c32423371",
+    ".data/u3-acceptance/ts6-proof-routing.json": "36b6ebbf779eef09618e1222abb2c64933225e414abc17957711c57086ceb83a",
+    ".data/u3-acceptance/ts6-proof-source-v2.json": "642d834f59e582454d5cba3e20498f93063e1139da6c9634285df8addafd0d30",
+    ".data/u3-acceptance/ts6-proof-intake.json": "c740f85db9dc55372df619e9d6719548f8204d53aff83d3a17189c34cfa10ebf",
+    "docs/implementation/surfer-2026-10-27/execution/u3-acceptance-ten-turns-2026-12-01.md": "83ed982746f4187570467bbd6e081afb5f7d5ac8be5ff8efe792d9ff132e7e58"
+  }
+}

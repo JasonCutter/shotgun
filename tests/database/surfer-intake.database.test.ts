@@ -476,7 +476,10 @@ describe.skipIf(!target)('Stage3 outbox to Surfer intake handoff', () => {
                       sql,
                       ...args,
                     );
-                    if (sql === 'SET TRANSACTION READ ONLY') {
+                    if (
+                      typeof sql === 'string' &&
+                      (sql === 'SET TRANSACTION READ ONLY' || /^BEGIN\b.*\bREAD ONLY$/u.test(sql))
+                    ) {
                       readOnly++;
                       expect(
                         (await x.query('SHOW transaction_read_only')).rows[0].transaction_read_only,

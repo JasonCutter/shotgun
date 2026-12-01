@@ -1,0 +1,291 @@
+{
+  "verificationDateLocal": "2026-12-01",
+  "status": "U3_ACCEPTANCE_HELD",
+  "report": "execution/u3-windows-recovery-noaa-2026-12-01.md",
+  "priorReport": "execution/u3-building-energy-product-acceptance-2026-12-01.md",
+  "candidate": {
+    "branch": "codex/surfer-u3-resilience-acceptance",
+    "implementationCommit": "67f620c70382af6898f95cf5492dd6643c20a68b",
+    "baselineMainCommit": "a4599baa4d0c63e88a49e30ceff86f58bf449d15"
+  },
+  "ts6": {
+    "strictFailures": 0,
+    "callerCoordinatesRefreshed": 8,
+    "fullRegressionOnPreviousCandidate": 66
+  },
+  "regression": {
+    "runtimeUnitPassed": 11,
+    "typecheck": "PASSED",
+    "architecture": "PASSED",
+    "secretScan": "PASSED"
+  },
+  "windowsLaunchRecovery": {
+    "before": {
+      "tag": "baseline-standard",
+      "ipc": false,
+      "pre": [
+        200,
+        200
+      ],
+      "post": [
+        200,
+        200
+      ],
+      "sockets": 6,
+      "exitCode": 3221226505,
+      "signal": null,
+      "libuvAssertion": true,
+      "fingerprintsEqual": true,
+      "counts": {
+        "experiments": 2,
+        "answers": 4,
+        "citations": 34
+      }
+    },
+    "controlledExitNonIpc": {
+      "tag": "hard-standard",
+      "ipc": false,
+      "pre": [
+        200,
+        200
+      ],
+      "post": [
+        200,
+        200
+      ],
+      "sockets": 6,
+      "exitCode": 1,
+      "signal": null,
+      "libuvAssertion": false,
+      "fingerprintsEqual": true,
+      "counts": {
+        "experiments": 2,
+        "answers": 4,
+        "citations": 34
+      }
+    },
+    "controlledExitIpc": {
+      "tag": "hard-ipc",
+      "ipc": true,
+      "pre": [
+        200,
+        200
+      ],
+      "post": [
+        200,
+        200
+      ],
+      "sockets": 6,
+      "exitCode": 1,
+      "signal": null,
+      "libuvAssertion": false,
+      "fingerprintsEqual": true,
+      "counts": {
+        "experiments": 2,
+        "answers": 4,
+        "citations": 34
+      }
+    },
+    "canonicalSupervision": {
+      "cutSockets": 6,
+      "statuses": [
+        200,
+        200
+      ],
+      "exit": {
+        "code": 1,
+        "signal": null
+      },
+      "transitions": [
+        "starting",
+        "ready",
+        "browser",
+        "starting",
+        "starting",
+        "ready"
+      ],
+      "spawns": 2,
+      "sameState": true,
+      "libuvAssertion": false,
+      "counts": {
+        "experiments": 2,
+        "answers": 4,
+        "citations": 34
+      }
+    },
+    "shutdown": {
+      "final": {
+        "code": 0,
+        "signal": null
+      },
+      "libuvAssertionDuringEntireRun": false
+    },
+    "interruptedLearningBeforePublish": {
+      "cutSockets": 6,
+      "exit": {
+        "code": 1,
+        "signal": null
+      },
+      "transitions": [
+        "starting",
+        "ready",
+        "browser",
+        "starting",
+        "starting",
+        "ready"
+      ],
+      "sameEvaluationReceipt": true,
+      "sameEvaluationRowVersion": true,
+      "evaluationCorrect": 16,
+      "blockedBeforeMemoryPublish": true,
+      "publishFoundAfterRestart": true,
+      "releaseIntent": "AUTHORIZED_ISOLATED_ONLY",
+      "externalCalls": 0
+    },
+    "interruptedLearningShutdown": {
+      "final": {
+        "code": 0,
+        "signal": null
+      },
+      "libuvAssertionDuringEntireRun": false
+    },
+    "longOutageRetry": {
+      "cutSockets": 6,
+      "statuses": [
+        200,
+        200
+      ],
+      "exit": {
+        "code": 1,
+        "signal": null
+      },
+      "transitions": [
+        "starting",
+        "ready",
+        "browser",
+        "starting",
+        "starting",
+        "starting",
+        "ready"
+      ],
+      "spawns": 3,
+      "sameState": true,
+      "retryExit": {
+        "code": 1,
+        "signal": null
+      },
+      "libuvAssertion": false,
+      "counts": {
+        "experiments": 0,
+        "answers": 0,
+        "citations": 0
+      }
+    },
+    "longOutageShutdown": {
+      "final": {
+        "code": 0,
+        "signal": null
+      },
+      "libuvAssertionDuringEntireRun": false
+    }
+  },
+  "learningTrial": {
+    "source": "https://www.cpc.ncep.noaa.gov/products/expert_assessment/ENSO_DD_archive.php",
+    "mode": "STAGED_PUBLIC_ASK_DIAGNOSTIC",
+    "downloadedReports": 135,
+    "manifestDigest": "6fdf7101496c235881450f14836632c986f83909ab662573509349b5966480c1",
+    "counts": {
+      "development": 20,
+      "locked": 16,
+      "challenge": 16,
+      "fresh": 16
+    },
+    "initialLockedCorrect": 7,
+    "initialUnknown": 8,
+    "revisedHoldoutCorrect": 12,
+    "revisedUnknown": 4,
+    "initialCitations": 4,
+    "initialModelCalls": 4,
+    "actualModelCalls": 5,
+    "standardApplicationActivation": false,
+    "standardApplicationGeneralAsk": false,
+    "weeklySource": "https://www.cpc.ncep.noaa.gov/data/indices/wksst9120.for",
+    "weeklySourceRows": 2361,
+    "noaaRevisedUnknownWithAbsentNumericEvidence": 3,
+    "supplementalReportCount": 10,
+    "supplementalCorrect": 9,
+    "supplementalUnknown": 0,
+    "supplementalCitationsVerified": true,
+    "supplementalActiveRegistered": false,
+    "supplementalInputSha256": "c21882e7bcfa860abdd9d0498f0a2f7d31381e35430abb1c401e22e8fc783fda",
+    "fullLearningProductFlowAccepted": false
+  },
+  "notebook": {
+    "standaloneIdle": {
+      "secondsObserved": 30,
+      "sampleCount": 3,
+      "samples": [
+        {
+          "nodeMiB": 132.5078125,
+          "sharedWslMiB": 1957.421875,
+          "chromiumMiB": 245.25390625,
+          "totalIncludingSharedWslMiB": 2335.18359375
+        },
+        {
+          "nodeMiB": 132.953125,
+          "sharedWslMiB": 1967.484375,
+          "chromiumMiB": 245.26171875,
+          "totalIncludingSharedWslMiB": 2345.69921875
+        },
+        {
+          "nodeMiB": 133.1328125,
+          "sharedWslMiB": 1965.421875,
+          "chromiumMiB": 225.57421875,
+          "totalIncludingSharedWslMiB": 2324.12890625
+        }
+      ],
+      "maximumIncludingSharedWslMiB": 2345.69921875
+    },
+    "sharedWslIdleTargetMet": true,
+    "idleTargetMiB": 2560,
+    "activeTargetMiB": 4096,
+    "activeTargetMet": true,
+    "notebookWorkloadWithTestRunner": {
+      "type": "complete",
+      "seconds": 127.991,
+      "cycles": 3,
+      "asks": 12,
+      "intakeCount": 1,
+      "browserErrors": 0,
+      "askP95Ms": 8760.754,
+      "uiP95Ms": 1,
+      "idlePeakMiB": 808.45859375,
+      "activePeakMiB": 882.28515625,
+      "idleIncludingWslMiB": 2772.61328125,
+      "activeIncludingWslMiB": 2776.15625
+    },
+    "baselineP95Ms": 1101.6987999999983,
+    "candidateP95Ms": 1326.0627999999997,
+    "p95ChangePct": 20.365275881211975,
+    "p95TargetPct": 10,
+    "p95TargetMet": false,
+    "samplesPerVersion": 24,
+    "concurrency": 4,
+    "matchedTransport": "STUB",
+    "cleanTiming": {
+      "baselineP95Ms": 1064.8943999999974,
+      "candidateP95Ms": 1185.9331999999995,
+      "changePct": 11.366272561861756,
+      "samplesPerVersion": 48,
+      "p95TargetMet": false,
+      "reversedOrder": true,
+      "concurrentResourceSampler": false
+    },
+    "physicalSuspend": "NOT_RUN",
+    "hostWideMemoryConfigurationChanged": false
+  },
+  "fullU3Acceptance": false,
+  "U4Started": false,
+  "operationsDatabaseWrites": 0,
+  "operationsDeployments": 0
+}

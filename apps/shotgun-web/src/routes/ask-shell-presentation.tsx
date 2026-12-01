@@ -1,6 +1,7 @@
 import type { ChangeEvent, FormEvent, KeyboardEvent } from 'react';
 import { Link } from 'react-router';
 
+import { ASK_REVIEWED_PDF_COMPARISON_MODEL } from '@shotgun/api-client';
 import type {
   AskAnswerRunEventsView,
   AskAnswerRunSnapshot,
@@ -400,7 +401,7 @@ export const ConversationPane = ({
                           <article key={statement.statementId}>
                             <p>{statement.text}</p>
                             <ul className="ask-citation-list">
-                              {(statement.citations ?? []).map((citation) => (
+                              {(statement.citations ?? []).map((citation, index) => (
                                 <li
                                   key={citation.citationId}
                                   id={`citation-${citation.citationId}`}
@@ -430,6 +431,10 @@ export const ConversationPane = ({
                                       },
                                     }}
                                   >
+                                    {answerRun.provider?.provider === 'shotgun-context-resolver' &&
+                                    answerRun.provider.model === ASK_REVIEWED_PDF_COMPARISON_MODEL
+                                      ? `[${index + 1}] `
+                                      : null}
                                     {t('ask.open_evidence')}
                                     {citation.pageNumbers
                                       ? ` · ${t('ask.page')} ${citation.pageNumbers.join(', ')}`

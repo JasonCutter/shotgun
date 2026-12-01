@@ -1,6 +1,6 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { createMemoryRouter, Outlet, RouterProvider } from 'react-router';
+import { createMemoryRouter, MemoryRouter, Outlet, RouterProvider } from 'react-router';
 import { describe, expect, it, vi } from 'vitest';
 
 import type {
@@ -10,6 +10,7 @@ import type {
   ShotgunApiClient,
   SourceLibraryPageView,
 } from '@shotgun/api-client';
+import { ASK_REVIEWED_PDF_COMPARISON_MODEL } from '@shotgun/api-client';
 
 import { createFrontendQueryClient } from '../app/query-client.js';
 import { convergeOwnerState } from '../app/query-keys.js';
@@ -28,6 +29,7 @@ import {
   AskShellGlobalComposer,
   AskShellProvider,
 } from './ask-workspace.js';
+import { ConversationPane } from './ask-shell-presentation.js';
 
 const ShellWithAskOutlet = ({
   shell = mockShell,
@@ -861,6 +863,50 @@ describe('AskWorkspace', () => {
     );
   });
 
+  it('distinguishes comparison citations that land on the same scanned page', () => {
+    const original = mockWorkspace.selectedConversation!.branches[0]!.turns[0]!.answerRun;
+    render(
+      <MemoryRouter>
+        <ConversationPane
+          workspace={mockWorkspace}
+          runOverrides={{
+            [original.answerRunId]: {
+              ...original,
+              provider: {
+                provider: 'shotgun-context-resolver',
+                model: ASK_REVIEWED_PDF_COMPARISON_MODEL,
+              },
+              statements: [
+                {
+                  statementId: 'comparison',
+                  text: 'High: 140°F [1]\nLow: -4°F [2]',
+                  citations: ['high', 'low'].map((finding) => ({
+                    citationId: finding,
+                    sourceId: 'src-1',
+                    sourceVersionId: 'ver-1',
+                    evidenceId: finding,
+                    pageNumbers: [3],
+                  })),
+                },
+              ],
+            },
+          }}
+          runEvents={{}}
+          pending={false}
+          outcomeUnknown={false}
+          onAnswerActions={vi.fn()}
+          onCancel={vi.fn()}
+          onRetry={vi.fn()}
+          onResolveOutcome={vi.fn()}
+          t={(key) => key}
+        />
+      </MemoryRouter>,
+    );
+    const high = screen.getByRole('link', { name: '[1] ask.open_evidence · ask.page 3' });
+    const low = screen.getByRole('link', { name: '[2] ask.open_evidence · ask.page 3' });
+    expect(high.closest('li')?.id).toBe('citation-high');
+    expect(low.closest('li')?.id).toBe('citation-low');
+  });
   it('keeps conversation titles and current indication without routine run metadata', async () => {
     const runtime = createRuntime();
     const workspace: AskWorkspaceView = {

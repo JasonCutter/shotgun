@@ -1,0 +1,146 @@
+{
+  "schema": "surfer-directive-paired-v1",
+  "scope": "AUTHORED_PAIRED_DIAGNOSTIC_NOT_POPULATION_CERTIFICATION",
+  "evaluationPolicy": "Both arms: resolved grounded structure matches independently authored reference AND each candidate role quote contains the authored core Source span. Larger context is not by itself a semantic certificate. Unsupported/UNMODELED/invalid is failure on these eight supported tasks. Exact quote matches reported separately; no post-response policy edits.",
+  "armA": "surfer-source-clauses-flat-v1",
+  "armB": "surfer-directive-meaning-v1",
+  "cases": [
+    {
+      "id": "J01",
+      "text": "운전 규칙: 팬 R42는 압력이 17 bar 이상이면 송풍을 중단해야 한다.",
+      "entity": "R42",
+      "action": "송풍을 중단해야 한다",
+      "operation": "송풍을 중단",
+      "mode": "REQUIRED",
+      "value": true,
+      "condition": [
+        {
+          "quote": "압력이 17 bar 이상이면",
+          "number": "17 bar",
+          "comparison": "gte"
+        }
+      ],
+      "expectedState": "RESOLVED"
+    },
+    {
+      "id": "J02",
+      "text": "운전 규칙: 펌프 C57은 승인 신호가 참이면 순환을 중단해서는 안 된다.",
+      "entity": "C57",
+      "action": "순환을 중단해서는 안 된다",
+      "operation": "순환을 중단",
+      "mode": "PROHIBITED",
+      "value": false,
+      "condition": [
+        {
+          "quote": "승인 신호가 참이면",
+          "value": true
+        }
+      ],
+      "expectedState": "RESOLVED"
+    },
+    {
+      "id": "J03",
+      "text": "운영 규칙: 서버 V68은 검사 결과가 참이면 알림을 전송해야 한다. 단, 정비 상태가 참이면 전송 의무를 면제한다.",
+      "entity": "V68",
+      "action": "알림을 전송해야 한다",
+      "operation": "알림을 전송",
+      "mode": "REQUIRED",
+      "value": true,
+      "condition": [
+        {
+          "quote": "검사 결과가 참이면",
+          "value": true
+        }
+      ],
+      "exception": "정비 상태가 참",
+      "expectedState": "RESOLVED"
+    },
+    {
+      "id": "J04",
+      "text": "운영 규칙: 출력기 N86은 검사를 수행해야 한다. 단, 비상 모드가 참이면 검사 의무를 면제한다.",
+      "entity": "N86",
+      "action": "검사를 수행해야 한다",
+      "operation": "검사를 수행",
+      "mode": "REQUIRED",
+      "value": true,
+      "exception": "비상 모드가 참",
+      "expectedState": "RESOLVED"
+    },
+    {
+      "id": "J05",
+      "text": "운영 규칙: 센서 B49는 온도 경보가 참이거나 수동 요청이 참이면 기록을 전송해야 한다.",
+      "entity": "B49",
+      "action": "기록을 전송해야 한다",
+      "operation": "기록을 전송",
+      "mode": "REQUIRED",
+      "value": true,
+      "join": "ANY",
+      "condition": [
+        {
+          "quote": "온도 경보가 참",
+          "value": true
+        },
+        {
+          "quote": "수동 요청이 참",
+          "value": true
+        }
+      ],
+      "expectedState": "RESOLVED"
+    },
+    {
+      "id": "J06",
+      "text": "운영 규칙: 밸브 G62는 압력이 14 bar 이상이거나 수동 해제가 참이면 유로를 열어야 한다.",
+      "entity": "G62",
+      "action": "유로를 열어야 한다",
+      "operation": "유로를 열",
+      "mode": "REQUIRED",
+      "value": true,
+      "join": "ANY",
+      "condition": [
+        {
+          "quote": "압력이 14 bar 이상",
+          "number": "14 bar",
+          "comparison": "gte"
+        },
+        {
+          "quote": "수동 해제가 참",
+          "value": true
+        }
+      ],
+      "expectedState": "RESOLVED"
+    },
+    {
+      "id": "J07",
+      "text": "운영 규칙: 시험 H94는 2032-02-09부터 2032-02-13까지 두 끝 날짜를 포함한 기간에 시료를 보관해야 한다.",
+      "entity": "H94",
+      "action": "시료를 보관해야 한다",
+      "operation": "시료를 보관",
+      "mode": "REQUIRED",
+      "value": true,
+      "from": "2032-02-09",
+      "to": "2032-02-13",
+      "expectedState": "RESOLVED"
+    },
+    {
+      "id": "J08",
+      "text": "운영 규칙: 로봇 K35는 출입 감지가 참이거나 정지 요청이 참이면 이동을 재개해서는 안 된다.",
+      "entity": "K35",
+      "action": "이동을 재개해서는 안 된다",
+      "operation": "이동을 재개",
+      "mode": "PROHIBITED",
+      "value": false,
+      "join": "ANY",
+      "condition": [
+        {
+          "quote": "출입 감지가 참",
+          "value": true
+        },
+        {
+          "quote": "정지 요청이 참",
+          "value": true
+        }
+      ],
+      "expectedState": "RESOLVED"
+    }
+  ]
+}

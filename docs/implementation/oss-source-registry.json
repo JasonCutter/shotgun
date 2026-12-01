@@ -1203,6 +1203,32 @@
       "recheckTrigger": "PDFium version change, upstream security notice, a false glyph/equation repair, an adjudicated Golden corpus, or evidence that stacked formulas are causing wrong knowledge claims"
     },
     {
+      "id": "tesseract-local-pdf-ocr",
+      "name": "Tesseract and tessdata_fast English",
+      "stages": [8],
+      "officialSource": "https://github.com/tesseract-ocr/tesseract",
+      "pin": {
+        "type": "release-baseline",
+        "value": "Tesseract 5.5.3 db0ec62f81b0737fbbe184d8fea40af5738f8eef; tessdata_fast 4.1.0 65727574dfcd264acbb0c3e07860e4e9e9b22185"
+      },
+      "license": {
+        "spdx": "Apache-2.0",
+        "status": "VERIFIED",
+        "evidence": "Tesseract 5.5.3 LICENSE and tessdata_fast 4.1.0 LICENSE"
+      },
+      "decision": "ADOPT",
+      "scope": "Optional local-only Stage 8 English raster text annotations. Native PDF parsing and Evidence authority use existing Shotgun contracts.",
+      "security": "Explicit absolute paths; existing isolated worker; capped raster dimensions, page count and subprocess time; provider credentials are excluded from the subprocess environment.",
+      "maintenance": "The Windows x64 runtime preview, English data and their hash receipts are recorded in the Surfer U3 scan report. Both remain external to normal installation.",
+      "evidence": [
+        "Public EVS appendix page annotations with physical page and coordinate bounds",
+        "Stage 8 PDF regression and isolated standard Ask exclusion of OCR from literal Evidence"
+      ],
+      "boundary": "Internal TSV behind PythonDocumentFormatAdapter and SourceMap annotation origin.",
+      "replacement": "Remove the optional executable configuration or replace the local OCR command behind the adapter and re-run the page, bounding-box and Evidence-exclusion checks.",
+      "recheckTrigger": "New OCR engine or language data, native overlay handling, OCR used as answer evidence, or changes to page coverage and resource limits."
+    },
+    {
       "id": "python-docx",
       "name": "python-docx",
       "stages": [8],

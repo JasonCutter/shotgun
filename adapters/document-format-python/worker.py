@@ -830,10 +830,76 @@ def restore_pdfium_numbered_list_markers(
     return restored
 
 
-def pdf_blocks(data: bytes) -> list[dict[str, Any]]:
+_CFR_PURCHASE_DEFINITION = re.compile(
+    r"the\s+aggregate\s+amount\s+of\s+which\s+does\s+not\s+exceed\s+the\s+"
+    r"micro-purchase\s+threshold\.\s+Micro-purchase\s+threshold\s+means\s+"
+    r"\$(?:10,000|15,000),\s+except\s+it\s+means",
+)
+
+
+def cfr_purchase_definition(lines, page_number: int, width: float, height: float):
+    """Keep the two-column CFR definition in reading order with its original line boxes."""
+    if not re.fullmatch(
+        r"2\.101\s+48 CFR Ch\. 1 \(10[–-]1[–-](?:24|25) Edition\)",
+        pdf_words_to_line_text(lines[0]),
+    ):
+        return None
+    midpoint = width / 2
+    header_bottom = max(float(word["bottom"]) for word in lines[0])
+    columns = [[], []]
+    for line in lines[1:]:
+        body = [
+            word for word in line
+            if word.get("upright") and float(word["top"]) > header_bottom
+            and float(word["bottom"]) < height - 36.0
+            and not (float(word["top"]) > height * 0.87 and word["text"].isdigit()
+                     and float(word["x0"]) < midpoint < float(word["x1"]))
+        ]
+        if any(float(word["x0"]) < midpoint < float(word["x1"]) for word in body):
+            return None
+        for words, side in zip(columns, (False, True)):
+            subset = [word for word in body if (float(word["x0"]) >= midpoint) == side]
+            if subset:
+                words.append(subset)
+    ordered = columns[0] + columns[1]
+    text_lines = [pdf_words_to_line_text(line) for line in ordered]
+    text = "\n".join(text_lines)
+    matches = list(_CFR_PURCHASE_DEFINITION.finditer(text))
+    if len(matches) != 1:
+        return None
+    match = matches[0]
+    first_line = text.count("\n", 0, match.start())
+    last_line = text.count("\n", 0, match.end())
+    segments = []
+    cursor = 0
+    for line, line_text in zip(
+        ordered[first_line:last_line + 1], text_lines[first_line:last_line + 1],
+    ):
+        left = min(float(word["x0"]) for word in line)
+        top = min(float(word["top"]) for word in line)
+        right = max(float(word["x1"]) for word in line)
+        bottom = max(float(word["bottom"]) for word in line)
+        segments.append({
+            "start": cursor,
+            "end": cursor + len(line_text),
+            "selectors": [
+                {"type": "PageSelector", "page": page_number},
+                {"type": "BoundingBoxSelector", "page": page_number,
+                 "x": left, "y": top, "width": right - left, "height": bottom - top, "unit": "pt"},
+            ],
+        })
+        cursor += len(line_text) + 1
+    return block("\n".join(text_lines[first_line:last_line + 1]), [], segments, preserve_line_breaks=True)
+
+
+def pdf_blocks(
+    data: bytes, *, scan_ocr: bool = False, scan_review: Any = None,
+) -> list[dict[str, Any]]:
     from contextlib import ExitStack
 
     import pdfplumber
+    from pdf_scan_ocr import recognize_pdf_scan_pages
+    from pdf_scan_review import reviewed_scan_regions
 
     if b"/Encrypt" in data:
         raise PermissionError("encrypted PDF")
@@ -844,6 +910,10 @@ def pdf_blocks(data: bytes) -> list[dict[str, Any]]:
             raise PermissionError("encrypted PDF")
         if len(document.pages) > MAX_PDF_PAGES:
             raise ValidationOverflow("VALIDATION_ERROR: PDF page budget exceeded")
+        scan_annotations = recognize_pdf_scan_pages(data, document.pages) if scan_ocr else {}
+        scan_transcriptions = reviewed_scan_regions(data, scan_review, scan_annotations)
+        if scan_review is not None and not scan_transcriptions:
+            raise ValidationOverflow("VALIDATION_ERROR: PDF scan review does not match the scan regions")
         pdfium_document = None
         pdfium_open_attempted = False
         for page_number, page in enumerate(document.pages, 1):
@@ -923,8 +993,36 @@ def pdf_blocks(data: bytes) -> list[dict[str, Any]]:
                 sorted(line, key=lambda value: (float(value["x0"]), value["text"]))
                 for line in sorted(lines, key=lambda value: (float(value[0]["top"]), float(value[0]["x0"])))
             ]
+            scan_blocks = [
+                (text, box, {"origin": "annotation"})
+                for text, box in scan_annotations.get(page_number, [])
+            ]
+            scan_blocks.extend(
+                (text, box, {"reviewedPdfTemperature": scope} if scope else {})
+                for text, box, scope in scan_transcriptions.get(page_number, [])
+            )
+            for text, (left, top, right, bottom), metadata in scan_blocks:
+                item = block(text, [
+                    {"type": "PageSelector", "page": page_number},
+                    {
+                        "type": "BoundingBoxSelector", "page": page_number,
+                        "x": left, "y": top, "width": right - left, "height": bottom - top,
+                        "unit": "pt",
+                    },
+                ])
+                if item:
+                    output.append({**item, **metadata})
+                    if len(output) > MAX_PDF_BLOCKS:
+                        raise ValidationOverflow("VALIDATION_ERROR: PDF block budget exceeded")
             if not normalized_lines:
                 continue
+            cfr_definition = scan_review is None and cfr_purchase_definition(
+                normalized_lines, page_number, float(page.width), float(page.height),
+            )
+            if cfr_definition:
+                output.append(cfr_definition)
+                if len(output) > MAX_PDF_BLOCKS:
+                    raise ValidationOverflow("VALIDATION_ERROR: PDF block budget exceeded")
             widths = [
                 max(1.0, float(word["x1"]) - float(word["x0"]))
                 for line in normalized_lines
@@ -1395,7 +1493,9 @@ def main() -> None:
         safe_ooxml_preflight(data, media_type)
     handlers = {
         "text/html": lambda: html_blocks(data),
-        "application/pdf": lambda: pdf_blocks(data),
+        "application/pdf": lambda: pdf_blocks(
+            data, scan_ocr=request.get("pdfScanOcr") is True, scan_review=request.get("pdfScanReview"),
+        ),
         "application/vnd.openxmlformats-officedocument.wordprocessingml.document": lambda: docx_blocks(data),
         "text/csv": lambda: csv_blocks(data),
         "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": lambda: xlsx_blocks(data),

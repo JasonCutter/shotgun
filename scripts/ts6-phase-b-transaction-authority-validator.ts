@@ -583,7 +583,9 @@ const qualifiedResolve = (
     ({ caller, kind, port }) => {
       // `receiver` is the receiver EXPRESSION as written at the call site, so the
       // needle is `<receiver>.<method>(` — checked against the caller's file text.
-      const callNeedle = `${caller.receiver}.${boundary.method}(`;
+      const callNeedle = caller.directFunction
+        ? `${caller.receiver}(`
+        : `${caller.receiver}.${boundary.method}(`;
       return {
         file: caller.file,
         symbol: callNeedle.slice(0, -1),

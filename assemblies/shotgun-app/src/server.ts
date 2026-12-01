@@ -1,9 +1,13 @@
+import { registerSurferRoutes } from './product-api/surfer-routes.js';
+import type { SurferMeaningAskSession } from './surfer-meaning-launch.js';
+import type { SurferInspectionBrowserSession } from './surfer-inspection-launch.js';
+import type { SurferApplicationReadPort } from '../../../packages/contracts/src/surfer-application.js';
 import { randomUUID } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 
 import Fastify from 'fastify';
-import type { FastifyInstance } from 'fastify';
+import type { FastifyInstance, FastifyReply } from 'fastify';
 import staticPlugin from '@fastify/static';
 
 import {
@@ -780,6 +784,7 @@ export type SecurityHeaders = {
 };
 
 export type ApplicationOptions = {
+  readonly surferRuntime?: SurferApplicationReadPort;
   /** Shared application-owned cleanup authority supplied by the composition. */
   readonly cleanupStack?: AsyncCleanupStack;
   readonly transport?: MessageTransport;
@@ -890,6 +895,8 @@ export type ApplicationOptions = {
     sources: FrontendSourcesReadCoordinator,
   ) => FrontendProductReadCoordinator;
   readonly askCommandCoordinator?: AskCommandCoordinator;
+  readonly onSurferMeaningAsk?: (session: SurferMeaningAskSession) => void;
+  readonly onSurferInspectionSource?: (session: SurferInspectionBrowserSession) => void;
   readonly askAnswerExecution?: AskAnswerExecutionService;
   readonly sourcesProjectionRepository?: SourcesProjectionRepositoryPort;
   readonly sourcesImageRead?: SourcesImageReadOptions;
@@ -3163,6 +3170,8 @@ const createApplicationCore = async (
   setServerForStartupCleanup(server);
 
   const httpSchemaValidationRoutes = new Set([
+    '/api/v1/surfer/intake/status',
+    '/api/v1/surfer/intake/resume',
     '/auth/login',
     '/intake',
     '/search',
@@ -3184,7 +3193,7 @@ const createApplicationCore = async (
     );
   };
 
-  server.setErrorHandler(async (error, request, reply) => {
+  server.setErrorHandler(async (error, request, reply: FastifyReply) => {
     const normalized =
       error instanceof ShotgunError
         ? error
@@ -3657,6 +3666,8 @@ const createApplicationCore = async (
     return { message: 'Logged out' };
   });
 
+  if (options.surferRuntime)
+    registerSurferRoutes(server, options.surferRuntime, requireBrowserSession);
   registerProjectRoutes(
     server,
     projectAdminRepository,
@@ -3676,6 +3687,7 @@ const createApplicationCore = async (
     {
       askCommandCoordinator: options.askCommandCoordinator,
       askAnswerExecution: options.askAnswerExecution,
+      onSurferMeaningAsk: options.onSurferMeaningAsk,
       frontendCommandGateway,
       discoveryFeedbackProductCoordinator,
       frontendSourcesReadCoordinator,
@@ -3689,7 +3701,7 @@ const createApplicationCore = async (
     authRepository,
     settingsRepository,
     requirePrincipalBrowserSession,
-    { connector: kernel.connector },
+    { connector: kernel.connector, onSurferInspectionSource: options.onSurferInspectionSource },
   );
   registerSourceKnowledgeResetRoutes(
     server,
@@ -3884,7 +3896,7 @@ const createApplicationCore = async (
     };
   });
 
-  server.get('/auth/csrf', async (request, reply) => {
+  server.get('/auth/csrf', async (request, reply: FastifyReply) => {
     const sessionToken = parseCookie(request.headers.cookie, sessionCookieName);
     if (!sessionToken) return reply.status(401).send({ message: 'Authentication required' });
     const session = await authRepository.findSession(sessionToken);

@@ -95,13 +95,17 @@ const derivedManifestEntries = audit.reconciliation.map((row) => ({
     ? { reachabilityStatus: boundaryById.get(row.candidateId)!.productionReachability.status }
     : {}),
 }));
+const expectedIds = new Set(currentManifest.entries.map((entry) => entry.candidateId));
+const discoveredIds = new Set(derivedManifestEntries.map((entry) => entry.candidateId));
 check(
   'live AST authority matches the frozen T3 baseline manifest',
   currentManifest.schemaVersion === 'ts6.phase-b.current-authority-manifest.v8' &&
     currentManifest.status === 'FROZEN_BASELINE_EXPECTATIONS' &&
     currentManifest.baseCommit === T3_BASELINE_SHA &&
     JSON.stringify(currentManifest.entries) === JSON.stringify(derivedManifestEntries),
-  'candidate identities, classifications, or evidence grades drifted',
+  `expected ${expectedIds.size}, found ${discoveredIds.size}; ` +
+    `${[...expectedIds].filter((id) => !discoveredIds.has(id)).length} missing IDs and ` +
+    `${[...discoveredIds].filter((id) => !expectedIds.has(id)).length} unregistered IDs`,
 );
 check(
   'classification totals reconcile with candidate inventory',
@@ -144,12 +148,20 @@ check(
     .map((issue) => `${issue.code}:${issue.boundaryId ?? issue.message}`)
     .join(', '),
 );
-check(
-  'v8 derived lineage reproduces byte-for-byte',
-  fs.readFileSync(path.join(ROOT, v8Path), 'utf8').replace(/\r\n/g, '\n') ===
-    `${JSON.stringify(buildV8Lineage(ROOT), null, 2)}\n`,
-  'committed v8 does not match deterministic regeneration',
-);
+try {
+  check(
+    'v8 derived lineage reproduces byte-for-byte',
+    fs.readFileSync(path.join(ROOT, v8Path), 'utf8').replace(/\r\n/g, '\n') ===
+      `${JSON.stringify(buildV8Lineage(ROOT), null, 2)}\n`,
+    'committed v8 does not match deterministic regeneration',
+  );
+} catch (error) {
+  check(
+    'v8 derived lineage reproduces byte-for-byte',
+    false,
+    error instanceof Error ? error.message : String(error),
+  );
+}
 check(
   'v8 summary follows the same classification authority',
   Object.entries(audit.counts).every(([key, count]) => v8.summary[key] === count),

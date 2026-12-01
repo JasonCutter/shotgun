@@ -1,0 +1,53 @@
+{
+  "schema": "surfer-paired-source-core-policy-v1",
+  "rule": "Successful supported-task extraction requires RESOLVED + graph match + exact Source coverage of each independently authored core span. No score for abstention/rejection. Context expansion alone is not equivalence; no string rewriting or model judge.",
+  "cases": {
+    "J01": {
+      "action": "송풍을 중단",
+      "conditions": [
+        "17 bar 이상"
+      ]
+    },
+    "J02": {
+      "action": "순환을 중단",
+      "conditions": [
+        "승인 신호"
+      ]
+    },
+    "J03": {
+      "action": "알림을 전송",
+      "conditions": [
+        "검사 결과"
+      ],
+      "exception": "정비 상태"
+    },
+    "J04": {
+      "action": "검사를 수행",
+      "exception": "비상 모드"
+    },
+    "J05": {
+      "action": "기록을 전송",
+      "conditions": [
+        "온도 경보",
+        "수동 요청"
+      ]
+    },
+    "J06": {
+      "action": "유로를 열",
+      "conditions": [
+        "14 bar 이상",
+        "수동 해제"
+      ]
+    },
+    "J07": {
+      "action": "시료를 보관"
+    },
+    "J08": {
+      "action": "이동을 재개",
+      "conditions": [
+        "출입 감지",
+        "정지 요청"
+      ]
+    }
+  }
+}

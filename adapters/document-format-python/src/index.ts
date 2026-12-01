@@ -1,9 +1,13 @@
 import { execFile, spawn, type ChildProcessWithoutNullStreams } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { promisify } from 'node:util';
 
 import {
+  type ReviewedPdfTemperatureScope,
   type SourceSelector,
+  isReviewedPdfTemperatureScope,
   sha256Text,
   stableJson,
   ShotgunError,
@@ -19,6 +23,8 @@ type WorkerBlock = {
   readonly text: string;
   readonly selectors: readonly SourceSelector[];
   readonly segments?: readonly WorkerSegment[];
+  readonly origin?: 'annotation';
+  readonly reviewedPdfTemperature?: ReviewedPdfTemperatureScope;
 };
 
 type WorkerSegment = {
@@ -160,9 +166,19 @@ const validateWorkerResult = (value: unknown): WorkerResult => {
   if (value.status === 'OK') {
     if (!Array.isArray(value.blocks)) throw new Error('worker blocks are not an array');
     let totalSelectorCount = 0;
-    const blocks = value.blocks.map((candidate) => {
+    const blocks = value.blocks.map((candidate): WorkerBlock => {
       if (!isRecord(candidate) || typeof candidate.text !== 'string' || !candidate.text) {
         throw new Error('worker block has an invalid text');
+      }
+      if (candidate.origin !== undefined && candidate.origin !== 'annotation') {
+        throw new Error('worker block has an invalid origin');
+      }
+      const reviewed = candidate.reviewedPdfTemperature;
+      if (
+        reviewed !== undefined &&
+        (candidate.origin || !isReviewedPdfTemperatureScope(reviewed))
+      ) {
+        throw new Error('worker block has invalid reviewed PDF scope');
       }
       const selectors = candidate.selectors;
       if (!Array.isArray(selectors)) throw new Error('worker selectors are not an array');
@@ -199,7 +215,13 @@ const validateWorkerResult = (value: unknown): WorkerResult => {
           return segment as unknown as WorkerSegment;
         });
       }
-      return { text: candidate.text, selectors, ...(segments ? { segments } : {}) };
+      return {
+        text: candidate.text,
+        selectors,
+        ...(segments ? { segments } : {}),
+        ...(candidate.origin === 'annotation' ? { origin: candidate.origin } : {}),
+        ...(isReviewedPdfTemperatureScope(reviewed) ? { reviewedPdfTemperature: reviewed } : {}),
+      };
     });
     if (totalSelectorCount > 16_384) throw new Error('worker selector budget exceeded');
     return { status: 'OK', blocks };
@@ -460,8 +482,44 @@ const errorFor = (
     operation: 'extract-document',
   });
 
+function readPdfScanReview(file: string) {
+  const maximumBytes = 32 * 1024;
+  try {
+    if (!path.isAbsolute(file)) throw new Error('path is not absolute');
+    const stat = statSync(file);
+    if (!stat.isFile() || stat.size > maximumBytes) throw new Error('invalid review file size');
+    const bytes = readFileSync(file);
+    if (bytes.length > maximumBytes) throw new Error('invalid review file size');
+    const payload: unknown = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes));
+    if (
+      !isRecord(payload) ||
+      (payload.schemaVersion !== '1.0.0' && payload.schemaVersion !== '1.1.0') ||
+      typeof payload.pdfSha256 !== 'string' ||
+      !/^[a-f0-9]{64}$/u.test(payload.pdfSha256)
+    ) {
+      throw new Error('invalid review profile');
+    }
+    return {
+      payload,
+      pdfHash: payload.pdfSha256,
+      digest: createHash('sha256').update(bytes).digest('hex'),
+      transformerVersion: payload.schemaVersion === '1.1.0' ? '1.18.0' : '1.17.0',
+    };
+  } catch {
+    throw new ShotgunError({
+      code: 'CONFIGURATION_REQUIRED',
+      safeMessage: 'PDF scan review requires a valid local review profile.',
+      module: 'stage8.document-format-python',
+      operation: 'read-pdf-scan-review',
+      retryable: false,
+    });
+  }
+}
+
 export class PythonDocumentFormatAdapter implements PlainTextTransformerPort {
-  readonly identity = { id: 'shotgun.document-formats', version: '1.15.0' } as const;
+  readonly identity: { readonly id: string; readonly version: string };
+  readonly #pdfScanOcr: boolean;
+  readonly #pdfScanReview?: ReturnType<typeof readPdfScanReview>;
   readonly #plainText = new LucasAugmentedPlainTextAdapter();
   readonly #pythonExecutable: string;
   readonly #workerPath: string;
@@ -476,6 +534,19 @@ export class PythonDocumentFormatAdapter implements PlainTextTransformerPort {
       readonly workerOptions?: WorkerRunnerOptions;
     } = {},
   ) {
+    this.#pdfScanOcr =
+      path.isAbsolute(process.env.SHOTGUN_PDF_OCR_EXECUTABLE ?? '') &&
+      path.isAbsolute(process.env.SHOTGUN_PDF_OCR_DATA_DIR ?? '');
+    const reviewFile = process.env.SHOTGUN_PDF_SCAN_REVIEW_FILE;
+    if (this.#pdfScanOcr && reviewFile) this.#pdfScanReview = readPdfScanReview(reviewFile);
+    this.identity = {
+      id: 'shotgun.document-formats',
+      version: this.#pdfScanReview
+        ? this.#pdfScanReview.transformerVersion + '-review.' + this.#pdfScanReview.digest
+        : this.#pdfScanOcr
+          ? '1.20.0'
+          : '1.19.0',
+    };
     this.#pythonExecutable = options.pythonExecutable ?? process.env.PYTHON ?? 'python';
     this.#workerPath =
       options.workerPath ?? path.resolve('adapters/document-format-python/worker.py');
@@ -656,6 +727,12 @@ export class PythonDocumentFormatAdapter implements PlainTextTransformerPort {
         mediaType: input.mediaType,
         contentBase64: input.contentBase64,
         expectedContentHash: input.sourceContentHash,
+        ...(input.mediaType === 'application/pdf' && this.#pdfScanOcr ? { pdfScanOcr: true } : {}),
+        ...(input.mediaType === 'application/pdf' &&
+        this.#pdfScanReview &&
+        input.sourceContentHash === 'sha256:' + this.#pdfScanReview.pdfHash
+          ? { pdfScanReview: this.#pdfScanReview.payload }
+          : {}),
         ...(imageDescription ? { imageDescription } : {}),
       },
       this.#workerOptions,
@@ -755,16 +832,43 @@ export class PythonDocumentFormatAdapter implements PlainTextTransformerPort {
           .flatMap((segment) => segment.selectors),
       );
     };
+    const includesAnnotations = result.blocks.some((block) => block.origin === 'annotation');
     const sourceMap = {
       ...output.sourceMap,
-      entries: output.sourceMap.entries.map((entry) => ({
-        ...entry,
-        // A model description is a derived annotation of the image, including
-        // the document root. It cannot become literal source Evidence merely
-        // because the generated text round-trips through DocumentIR.
-        ...(isImage ? { origin: 'annotation' as const } : {}),
-        selectors: selectorsFor(entry),
-      })),
+      entries: output.sourceMap.entries.map((entry) => {
+        const mapped = { ...entry, selectors: selectorsFor(entry) };
+        if (isImage || (includesAnnotations && entry.nodeKind === 'document')) {
+          return { ...mapped, origin: 'annotation' as const };
+        }
+        if (!includesAnnotations) return mapped;
+        const paragraph = paragraphFor(entry.pointer);
+        if (!paragraph || result.blocks[paragraph.index]?.origin === 'annotation') {
+          return { ...mapped, origin: 'annotation' as const };
+        }
+        // Context used to disambiguate native text must also stay in the native block.
+        const { prefix, suffix, ...exact } = entry.quote;
+        const reviewed = result.blocks[paragraph.index]?.reviewedPdfTemperature;
+        return {
+          ...mapped,
+          ...(entry.nodeKind === 'paragraph' &&
+          input.mediaType === 'application/pdf' &&
+          this.#pdfScanReview?.transformerVersion === '1.18.0' &&
+          input.sourceContentHash === 'sha256:' + this.#pdfScanReview.pdfHash &&
+          reviewed
+            ? { reviewedPdfTemperature: reviewed }
+            : {}),
+          quote: {
+            ...exact,
+            ...(prefix &&
+            [...prefix].length <= entry.position.start - paragraph.entry.position.start
+              ? { prefix }
+              : {}),
+            ...(suffix && [...suffix].length <= paragraph.entry.position.end - entry.position.end
+              ? { suffix }
+              : {}),
+          },
+        };
+      }),
     };
     return {
       ...output,

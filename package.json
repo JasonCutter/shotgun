@@ -20,6 +20,8 @@
     "bootstrap:quick": "npm run bootstrap -- --skip-db",
     "dev": "tsx watch assemblies/shotgun-app/src/main.ts",
     "dev:web": "npm --workspace @shotgun/web run dev",
+    "build:surfer-worker": "tsx scripts/surfer-induction-worker-build.ts",
+    "prestart": "npm run build:surfer-worker -- --if-inspection-configured",
     "start": "tsx assemblies/shotgun-app/src/main.ts",
     "launch": "tsx scripts/launch-local.ts",
     "lint": "eslint packages modules adapters assemblies apps tests scripts",

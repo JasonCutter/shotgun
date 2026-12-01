@@ -1,0 +1,54 @@
+import {
+  decodeSurferObservationSelections,
+  type SurferCognitiveSourcePort,
+} from '../../../packages/contracts/src/surfer-cognition.js';
+import type {
+  SurferRuleEvaluationSource,
+  SurferScopedRuleProof,
+} from '../../../packages/contracts/src/surfer-rule-memory.js';
+import { assertSurferSourceBasisV2 } from '../../../packages/contracts/src/surfer-source-binding-v2.js';
+import { surferDigest, surferFailure } from '../../../packages/contracts/src/surfer-learning.js';
+import { readSurferInspectionLocked } from './inspection-development.js';
+
+export function assertSurferInspectionEvaluationSource(pin: SurferRuleEvaluationSource) {
+  if (
+    !pin ||
+    Object.keys(pin).sort().join(',') !== 'basis,selections,viewDigest' ||
+    typeof pin.viewDigest !== 'string' ||
+    !/^sha256:[a-f0-9]{64}$/u.test(pin.viewDigest)
+  )
+    throw surferFailure('Invalid inspection evaluation Source pin.');
+  assertSurferSourceBasisV2(pin.basis);
+  const { selections } = decodeSurferObservationSelections({
+    schemaVersion: '1.0.0',
+    selections: pin.selections,
+  });
+  if (
+    pin.basis.sources.length !== 1 ||
+    pin.basis.queries.length ||
+    pin.basis.dependencies.length ||
+    selections.length !== 16 ||
+    selections.some(
+      (selection) =>
+        selection.targetUnit !== null ||
+        selection.sourceId !== pin.basis.sources[0]!.sourceId ||
+        selection.evidenceId !== selections[0]!.evidenceId,
+    )
+  )
+    throw surferFailure('The inspection evaluation must bind the complete held-out Source.');
+}
+
+export async function verifySurferInspectionEvaluationSource(
+  source: SurferCognitiveSourcePort,
+  actor: unknown,
+  proof: SurferScopedRuleProof,
+) {
+  const pin = proof.evaluationSource;
+  if (!pin) return;
+  assertSurferInspectionEvaluationSource(pin);
+  await source.withCurrent(actor, pin.basis, pin.selections, (view) => {
+    const cases = readSurferInspectionLocked(proof.development.datasetId, view);
+    if (view.viewDigest !== pin.viewDigest || surferDigest(cases) !== proof.receipt.datasetDigest)
+      throw surferFailure('Inspection evaluation evidence differs from the completed experiment.');
+  });
+}

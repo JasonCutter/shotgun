@@ -1,0 +1,112 @@
+import type { SurferCognitiveView } from '../../../packages/contracts/src/surfer-cognition.js';
+import {
+  assertSurferJson,
+  decodeSurferLearningCase,
+  surferDigest,
+  surferFailure,
+  type SurferLearningCase,
+  type SurferObservation,
+  type SurferScope,
+} from '../../../packages/contracts/src/surfer-learning.js';
+import { SURFER_BOUNDED_LIMITS } from '../../../packages/contracts/src/surfer-bounded-induction.js';
+import {
+  decodeSurferRepairDevelopment,
+  type SurferRepairDevelopment,
+} from '../../../packages/contracts/src/surfer-rule-replacement.js';
+
+type MeasurementPage = {
+  contract: 'surfer.rule-measurement-page.v1';
+  datasetId: string;
+  domain: string;
+  featureVersion: string;
+  measurements: { eventGroup: string; features: Record<string, SurferObservation> }[];
+};
+
+const hasKeys = (value: unknown, keys: string): boolean =>
+  !!value &&
+  typeof value === 'object' &&
+  !Array.isArray(value) &&
+  Object.keys(value).sort().join(',') === keys;
+
+export function enrichSurferRuleDevelopment(
+  original: SurferRepairDevelopment,
+  additional: SurferCognitiveView,
+  profile: { datasetId: string; domain: string; featureVersion: string; scope: SurferScope },
+) {
+  const originals = new Map(original.cases.map((row) => [row.eventGroup, row]));
+  const enriched = new Map<string, SurferLearningCase>();
+  let featureSchema: string | undefined;
+  for (const anchor of additional.anchors) {
+    let page: MeasurementPage;
+    try {
+      page = JSON.parse(anchor.rawLiteral) as MeasurementPage;
+    } catch {
+      throw surferFailure('Additional measurements must be a structured Source page.');
+    }
+    assertSurferJson(page);
+    if (
+      !hasKeys(page, 'contract,datasetId,domain,featureVersion,measurements') ||
+      page.contract !== 'surfer.rule-measurement-page.v1' ||
+      page.datasetId !== profile.datasetId ||
+      page.domain !== profile.domain ||
+      page.featureVersion !== profile.featureVersion ||
+      !Array.isArray(page.measurements) ||
+      !page.measurements.length ||
+      surferDigest(anchor.scope) !== surferDigest(profile.scope)
+    )
+      throw surferFailure(
+        'Additional measurement Source differs from the parent scope or feature version.',
+      );
+    for (const measurement of page.measurements) {
+      if (!hasKeys(measurement, 'eventGroup,features'))
+        throw surferFailure('Invalid additional measurement.');
+      const base = originals.get(measurement.eventGroup);
+      if (!base || enriched.has(base.eventGroup))
+        throw surferFailure('An additional measurement has an unknown or duplicate event.');
+      const features = measurement.features;
+      if (!features || typeof features !== 'object' || Array.isArray(features))
+        throw surferFailure('Additional features must be measured numeric values.');
+      const entries = Object.entries(features);
+      if (
+        !entries.length ||
+        entries.length + Object.keys(base.features).length > SURFER_BOUNDED_LIMITS.maxFeatures ||
+        entries.some(
+          ([name, observation]) =>
+            Object.hasOwn(base.features, name) ||
+            !observation ||
+            !Number.isFinite(observation.value),
+        )
+      )
+        throw surferFailure('Additional features must be numeric and preserve all prior values.');
+      const schema = surferDigest(
+        Object.fromEntries(entries.map(([name, value]) => [name, value.unit ?? null])),
+      );
+      if (featureSchema && schema !== featureSchema)
+        throw surferFailure('Additional feature names and units must match across cases.');
+      featureSchema = schema;
+      const { sourceId, sourceVersionId, evidenceId, sourceContentHash } = anchor.source;
+      enriched.set(
+        base.eventGroup,
+        decodeSurferLearningCase({
+          ...base,
+          features: { ...base.features, ...features },
+          witnesses: [
+            ...base.witnesses,
+            {
+              sourceId,
+              sourceVersionId,
+              evidenceId,
+              materialDigest: sourceContentHash,
+            },
+          ],
+        }),
+      );
+    }
+  }
+  if (enriched.size !== originals.size)
+    throw surferFailure('Additional measurements must cover every original and reviewed event.');
+  return decodeSurferRepairDevelopment({
+    ...original,
+    cases: original.cases.map(({ eventGroup }) => enriched.get(eventGroup)!),
+  });
+}

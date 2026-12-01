@@ -220,6 +220,7 @@ const SOURCE_DERIVED_TABLE_OVERRIDES = new Set([
   'asset.sources',
   'asset.storage_receipts',
   'asset.staging_asset_leases',
+  'frontend_ask.surfer_inspection_experiments',
   'frontend_knowledge_draft.drafts',
   'frontend_knowledge_draft.revisions',
   'frontend_knowledge_draft.operations',

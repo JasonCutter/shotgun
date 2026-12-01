@@ -1,0 +1,108 @@
+{
+  "schemaVersion": "1.0.0",
+  "datasetId": "surfer-authored-structure-contrast-v1",
+  "scope": "INDEPENDENT_AUTHORED_CODEC_COMPARISON_CONTRACT_NOT_MODEL_QUALITY_OR_HELDOUT",
+  "cases": [
+    {
+      "id": "C01",
+      "kind": "threshold",
+      "text": "장비 Q83은 진동값이 14 mm 이상일 때 점검한다.",
+      "entity": "Q83",
+      "number": "14 mm",
+      "mutation": "STRICT_BOUNDARY",
+      "expected": "CONTRADICTED"
+    },
+    {
+      "id": "C02",
+      "kind": "direction",
+      "text": "작업 T62의 완료는 검증 완료인 경우에만 기록한다.",
+      "entity": "T62",
+      "mutation": "ONLY_IF_TO_IF",
+      "expected": "CONTRADICTED"
+    },
+    {
+      "id": "C03",
+      "kind": "conjunction",
+      "text": "문 R31은 카드 승인과 열쇠 확인이 모두 참이면 개방한다.",
+      "entity": "R31",
+      "mutation": "AND_TO_OR",
+      "expected": "CONTRADICTED"
+    },
+    {
+      "id": "C04",
+      "kind": "polarity",
+      "text": "P74 경고를 활성화하지 않는다.",
+      "entity": "P74",
+      "mutation": "FALSE_TO_TRUE",
+      "expected": "CONTRADICTED"
+    },
+    {
+      "id": "C05",
+      "kind": "quantifier",
+      "text": "모든 로봇 M68은 충전 검사를 통과해야 한다.",
+      "entity": "M68",
+      "mutation": "ALL_TO_SOME",
+      "expected": "NOT_COMPARABLE"
+    },
+    {
+      "id": "C06",
+      "kind": "quantifier-domain",
+      "text": "운송차 U52가 상자 C16 전부를 운반한다.",
+      "entity": "U52",
+      "otherEntity": "C16",
+      "mutation": "QUANTIFIER_TARGET",
+      "expected": "NOT_COMPARABLE"
+    },
+    {
+      "id": "C07",
+      "kind": "exception",
+      "text": "컨베이어 L44는 연결 검사 후 시작한다. 정비 모드는 시작 의무에서 제외된다.",
+      "entity": "L44",
+      "mutation": "EXCEPTION_TARGET",
+      "expected": "CONTRADICTED"
+    },
+    {
+      "id": "C08",
+      "kind": "scope",
+      "text": "펌프 N73과 펌프 K26을 구분한다. N73만 정기 검사를 적용한다.",
+      "entity": "N73",
+      "otherEntity": "K26",
+      "mutation": "SCOPE_EXPANSION",
+      "expected": "NOT_COMPARABLE"
+    },
+    {
+      "id": "C09",
+      "kind": "time",
+      "text": "실험 X46의 기록 확인은 2029-04-12부터 2029-04-15까지 양 끝 날짜를 포함한다.",
+      "entity": "X46",
+      "mutation": "TIME_BOUNDARY",
+      "expected": "CONTRADICTED"
+    },
+    {
+      "id": "C10",
+      "kind": "renaming",
+      "text": "로거 D28은 전원과 링크가 모두 켜졌을 때 기록한다.",
+      "entity": "D28",
+      "mutation": "RENAME_AND_REORDER",
+      "expected": "STRUCTURE_MATCHED"
+    },
+    {
+      "id": "C11",
+      "kind": "unit",
+      "text": "질량계 F92의 문턱은 4000 g, 같은 값을 kg로 쓰면 4 kg이다.",
+      "entity": "F92",
+      "number": "4000 g",
+      "equivalentNumber": "4 kg",
+      "mutation": "EXACT_UNIT_CONVERSION",
+      "expected": "STRUCTURE_MATCHED"
+    },
+    {
+      "id": "C12",
+      "kind": "form",
+      "text": "분석기 H57의 신호가 켜지면 저장한다.",
+      "entity": "H57",
+      "mutation": "DISPLAY_WHITESPACE_ONLY",
+      "expected": "FORM_ONLY"
+    }
+  ]
+}

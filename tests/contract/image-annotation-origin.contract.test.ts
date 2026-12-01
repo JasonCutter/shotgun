@@ -74,7 +74,7 @@ describe('generated image annotations do not become original quotation authority
           documentRevisionQuery(command, result.sourceVersionId),
         )
       ).result.payload;
-      expect(revision.transformer.version).toBe('1.15.0');
+      expect(revision.transformer.version).toBe('1.19.0');
       expect(revision.documentIR.mediaType).toBe('image/png');
       expect(revision.documentIR.blocks[0]?.text).toBe('모델이 파란 영역이라고 설명합니다. 😀');
       expect(revision.sourceMap.entries.map((entry) => entry.nodeKind)).toEqual(

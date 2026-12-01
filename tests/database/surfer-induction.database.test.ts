@@ -1,0 +1,239 @@
+import { beforeAll, afterAll, describe, it, expect, vi } from 'vitest';
+import { Pool } from 'pg';
+import { randomUUID } from 'node:crypto';
+import { mkdtemp, rm } from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import { PostgresAuthRepository } from '../../adapters/postgres-auth/src/index.js';
+import { PostgresSurferSourceSession } from '../../adapters/surfer-shotgun-source-postgres/src/index.js';
+import {
+  ShotgunSurferCognitiveSource,
+  ShotgunSurferSourceBridgeV2,
+} from '../../adapters/surfer-shotgun-bridge/src/index.js';
+import {
+  createSurferSourceFixture,
+  migrateSurferSourceDatabase,
+} from '../helpers/surfer-source-database.js';
+import { createSurferInductionF1 } from '../../adapters/surfer-reference-corpus/src/induction-f1-v2.js';
+import { surferInductionPages } from '../../packages/contracts/src/surfer-induction.js';
+import { SurferInductionTrial } from '../../adapters/surfer-document-memory/src/induction-trial.js';
+import { LocalSurferExperimentStore } from '../../adapters/surfer-experiment-local/src/index.js';
+import { InMemorySurferExecutionStore } from '../../adapters/surfer-execution-in-memory/src/index.js';
+import { SurferExecutionLedger } from '../../modules/surfer-execution/src/index.js';
+import { providerFixture } from '../helpers/surfer-provider-contracts.js';
+import { inductionWire } from '../helpers/surfer-induction-fixture.js';
+import { unicodeLength } from '../../packages/contracts/src/document-evidence.js';
+import type { SurferSourceSessionPortV2 } from '../../packages/contracts/src/surfer-source-binding-v2.js';
+
+const target = process.env.SURFER_ISOLATED_DATABASE_URL;
+describe.skipIf(!target)('Single-proposal induction with actual Source/Evidence PostgreSQL', () => {
+  let pool: Pool, principalId: string, root: string;
+  beforeAll(async () => {
+    const u = new URL(target!);
+    if (u.hostname !== '127.0.0.1' || u.username !== 'surfer_test' || u.pathname !== '/surfer_test')
+      throw Error('Disposable DB only.');
+    pool = new Pool({ connectionString: target, max: 4, statement_timeout: 10000 });
+    await migrateSurferSourceDatabase(pool);
+    principalId = (
+      await new PostgresAuthRepository(pool).bootstrapLocalOwnerPrincipal({
+        accountId: 'induction-contract',
+      })
+    ).principalId;
+    root = await mkdtemp(path.join(os.tmpdir(), 'surfer-induction-'));
+  }, 60000);
+  afterAll(async () => {
+    await pool?.end();
+    if (root) {
+      if (
+        path.dirname(path.resolve(root)) !== path.resolve(os.tmpdir()) ||
+        !path.basename(root).startsWith('surfer-induction-')
+      )
+        throw Error('Unexpected test cleanup path.');
+      await rm(root, { recursive: true, force: true });
+    }
+  });
+  async function setup() {
+    const actual = await createSurferSourceFixture(pool, principalId),
+      context = {
+        spaceId: actual.projectId,
+        accessScope: ['owner'],
+        clearance: 'private' as const,
+      },
+      corpus = createSurferInductionF1(randomUUID(), {
+        spaceId: context.spaceId,
+        accessScope: context.accessScope,
+        sensitivity: 'private',
+      }),
+      development = corpus.development.read(context),
+      pages = surferInductionPages(development),
+      text = pages.join('\n'),
+      stored = await actual.source(text),
+      sessions = new PostgresSurferSourceSession(pool),
+      source = new ShotgunSurferCognitiveSource(new ShotgunSurferSourceBridgeV2(sessions));
+    const material = await sessions.withSnapshotV2(
+        actual.request,
+        async (s) => (await s.readMaterialV2(stored.sourceId)).material,
+      ),
+      evidence = material.evidence.find((e) => e.pointer === '')!;
+    expect(evidence.quote.exact).toBe(text);
+    let cursor = 0;
+    const selections = pages.map((page) => {
+        const s = {
+          sourceId: stored.sourceId,
+          evidenceId: evidence.evidenceId,
+          start: cursor,
+          end: cursor + unicodeLength(page),
+          targetUnit: null,
+        };
+        cursor = s.end + 1;
+        return s;
+      }),
+      view = await source.observe(actual.request, { schemaVersion: '1.0.0', selections }),
+      store = new InMemorySurferExecutionStore(),
+      p = providerFixture(store);
+    p.profile.promptRevision = 'surfer-induction-f1-v1';
+    p.response.rawText = JSON.stringify(inductionWire(development.cases));
+    const runId = randomUUID(),
+      task = {
+        ...p.task,
+        runId,
+        operationId: 'semantic:' + runId + ':induction',
+        basis: view.basis,
+        selections,
+      },
+      ledger = new SurferExecutionLedger(store, {
+        ...p.policy,
+        allowedSpaceIds: [actual.projectId],
+        maxConcurrent: 1,
+        limits: { ...p.policy.limits, calls: 1 },
+        backgroundLimits: { ...p.policy.backgroundLimits, calls: 1 },
+      }),
+      journal = path.join(root, randomUUID()),
+      options = {
+        runId,
+        development,
+        context,
+        dataset: corpus.evaluation,
+        experiments: new LocalSurferExperimentStore(journal),
+        source,
+        ledger,
+        gateway: p.gateway,
+        profile: p.profile,
+      };
+    return {
+      actual,
+      corpus,
+      development,
+      pages,
+      text,
+      stored,
+      sessions,
+      source,
+      view,
+      store,
+      p,
+      task,
+      journal,
+      options,
+      trial: () => new SurferInductionTrial(options),
+    };
+  }
+  it('runs32 Source-bound development cases to one proposed candidate and a locked16 receipt', async () => {
+    const f = await setup(),
+      read = vi.spyOn(f.corpus.evaluation, 'read'),
+      r = await f.trial().run(f.actual.request, f.task);
+    expect(r.status).toBe('LOCKED_EVALUATED');
+    expect(r.evaluation?.receipt.correct).toBe(16);
+    expect(r.execution.frame?.origin).toBe('INDUCTION');
+    expect(r.execution.frame?.developmentCaseIds).toHaveLength(32);
+    expect(read).toHaveBeenCalledExactlyOnceWith(f.options.context, 'locked');
+    expect(f.p.control.sends).toBe(1);
+    expect(r.evaluation?.receipt.semanticAssessment).toBe('NOT_EVALUATED');
+  });
+  it('reopens the durable experiment journal and replays both checkpoints without a new send', async () => {
+    const f = await setup(),
+      first = await f.trial().run(f.actual.request, f.task),
+      read = vi.spyOn(f.corpus.evaluation, 'read');
+    const restarted = new SurferInductionTrial({
+        ...f.options,
+        experiments: new LocalSurferExperimentStore(f.journal),
+      }),
+      r = await restarted.run(f.actual.request, f.task);
+    expect(r.evaluation?.receipt).toEqual(first.evaluation?.receipt);
+    expect(r.execution.replayed).toBe(true);
+    expect(r.evaluation?.replayed).toBe(true);
+    expect(read).not.toHaveBeenCalled();
+    expect(f.p.control.sends).toBe(1);
+  });
+  it('keeps a refuted candidate score rather than retrying the model', async () => {
+    const f = await setup();
+    f.p.response.rawText = JSON.stringify({
+      description: 'bad control',
+      assumptions: [],
+      expression: { op: 'literal', value: true },
+    });
+    const r = await f.trial().run(f.actual.request, f.task);
+    expect(r.evaluation?.receipt.correct).toBe(8);
+    expect(r.evaluation?.receipt.status).toBe('REFUTED');
+    await f.trial().run(f.actual.request, f.task);
+    expect(f.p.control.sends).toBe(1);
+  });
+  it('does not expose or evaluate holdout after an invalid model response', async () => {
+    const f = await setup(),
+      read = vi.spyOn(f.corpus.evaluation, 'read');
+    f.p.response.rawText = 'bad JSON';
+    expect((await f.trial().run(f.actual.request, f.task)).status).toBe('PROPOSAL_INCOMPLETE');
+    expect(read).not.toHaveBeenCalled();
+    expect(f.p.control.sends).toBe(1);
+  });
+  it('preserves UNKNOWN and does not resend or consume locked data', async () => {
+    const f = await setup(),
+      read = vi.spyOn(f.corpus.evaluation, 'read');
+    f.p.control.generateError = true;
+    expect((await f.trial().run(f.actual.request, f.task)).execution.status).toBe(
+      'OUTCOME_UNKNOWN',
+    );
+    await f.trial().run(f.actual.request, f.task);
+    expect(read).not.toHaveBeenCalled();
+    expect(f.p.control.sends).toBe(1);
+  });
+  it('refuses a changed Source before a proposal even with the original development packet', async () => {
+    const f = await setup(),
+      read = vi.spyOn(f.corpus.evaluation, 'read');
+    await f.actual.source('replacement', { sourceId: f.stored.sourceId });
+    const r = await f.trial().run(f.actual.request, f.task);
+    expect(r.execution.frame).toBeNull();
+    expect(read).not.toHaveBeenCalled();
+    expect(f.p.control.sends).toBe(0);
+  });
+  it('rejects another project and revoked membership without sending', async () => {
+    const f = await setup(),
+      other = await createSurferSourceFixture(pool, principalId);
+    await expect(f.trial().run(other.request, f.task)).rejects.toThrow('fixed single-proposal');
+    await pool.query(
+      'DELETE FROM auth.project_memberships WHERE project_id=$1 AND principal_id=$2',
+      [f.actual.projectId, principalId],
+    );
+    expect((await f.trial().run(f.actual.request, f.task)).execution.frame).toBeNull();
+    expect(f.p.control.sends).toBe(0);
+  });
+  it('never holds a Source transaction during the provider proposal', async () => {
+    const f = await setup(),
+      base = f.sessions;
+    let active = 0;
+    const tracking: SurferSourceSessionPortV2 = {
+      withSnapshotV2: async (r, apply) => {
+        active++;
+        try {
+          return await base.withSnapshotV2(r, apply);
+        } finally {
+          active--;
+        }
+      },
+    };
+    f.p.control.onGenerate = () => expect(active).toBe(0);
+    const source = new ShotgunSurferCognitiveSource(new ShotgunSurferSourceBridgeV2(tracking)),
+      r = await new SurferInductionTrial({ ...f.options, source }).run(f.actual.request, f.task);
+    expect(r.status).toBe('LOCKED_EVALUATED');
+  });
+});

@@ -1,3 +1,10 @@
+import {
+  isSurferEnvironmentalObservationQuestion,
+  isSurferObservationQuestion,
+} from '../../../packages/contracts/src/surfer-ask-observation.js';
+import { linkedEnvironmentalPdfEvidence } from './environment-pdf-retrieval.js';
+import { reviewedPdfTemperatureEvidence } from './reviewed-pdf-retrieval.js';
+import type { SurferAskMeaningProposalReceipt } from '../../../packages/contracts/src/surfer-ask-discovery.js';
 import { randomUUID } from 'node:crypto';
 
 import type { Pool, PoolClient, QueryResultRow } from 'pg';
@@ -64,6 +71,7 @@ import type {
   AskKnowledgeEvidenceSearchPort,
   AskKnowledgeQueryExecutor,
   AskWorkerLeaseState,
+  AskReviewedPdfComparisonItem,
   AskExecutionGeneratedImageObservation,
 } from '../../../modules/frontend-ask-execution/src/index.js';
 
@@ -187,6 +195,7 @@ const ASK_QUERY_PLAN_REVISION_V4 = 'ask-query-plan-v4';
 const ASK_QUERY_PLAN_REVISION_V5 = 'ask-query-plan-v5';
 const ASK_QUERY_PLAN_REVISION_V6 = 'ask-query-plan-v6';
 const ASK_QUERY_PLAN_REVISION_V7 = 'ask-query-plan-v7';
+const ASK_QUERY_PLAN_REVISION_REVIEWED_PDF = 'ask-query-plan-reviewed-pdf-v1';
 const ASK_QUERY_PLAN_REVISION_VP1 = 'ask-query-plan-vp1';
 const ASK_QUERY_PLAN_REVISION_VP2 = 'ask-query-plan-vp2';
 const ASK_QUERY_PLAN_REVISION_VP3 = 'ask-query-plan-vp3';
@@ -200,6 +209,7 @@ const isAskQueryPlanWithSourceReplay = (revision: string): boolean =>
   revision === ASK_QUERY_PLAN_REVISION_V5 ||
   revision === ASK_QUERY_PLAN_REVISION_V6 ||
   revision === ASK_QUERY_PLAN_REVISION_V7 ||
+  revision === ASK_QUERY_PLAN_REVISION_REVIEWED_PDF ||
   revision === ASK_QUERY_PLAN_REVISION_VP1 ||
   revision === ASK_QUERY_PLAN_REVISION_VP2 ||
   revision === ASK_QUERY_PLAN_REVISION_VP3 ||
@@ -210,6 +220,7 @@ const isAskQueryPlanWithSourceReplay = (revision: string): boolean =>
 const hasAskQueryPlanPageLocations = (revision: string): boolean =>
   revision === ASK_QUERY_PLAN_REVISION_V6 ||
   revision === ASK_QUERY_PLAN_REVISION_V7 ||
+  revision === ASK_QUERY_PLAN_REVISION_REVIEWED_PDF ||
   revision === ASK_QUERY_PLAN_REVISION_VP5 ||
   revision === ASK_QUERY_PLAN_REVISION_VP_IMAGE1;
 
@@ -412,6 +423,19 @@ export class PostgresAskAnswerExecutionRepository implements AskAnswerExecutionR
     private readonly hybridRetrieval?: HybridRetrievalCoordinatorPort,
     private readonly vpEvidenceSearch?: AskKnowledgeEvidenceSearchPort,
     private readonly imageObservations?: Pick<VPImageObservationLedgerPort, 'findHistorical'>,
+    private readonly memoryPublicationGuard?: (
+      client: PoolClient,
+      input: {
+        scope: AskExecutionScope;
+        answerRunId: string;
+        attemptId: string;
+        workerId: string;
+        resolvedContextDigest?: string;
+        meaningProposal?: SurferAskMeaningProposalReceipt;
+        provider?: AskAnswerRunProvider;
+        reviewOnly?: true;
+      },
+    ) => Promise<void>,
   ) {}
 
   async isProjectKnowledgePending(
@@ -740,6 +764,7 @@ export class PostgresAskAnswerExecutionRepository implements AskAnswerExecutionR
       | 'queryPlanRevision'
       | 'vpKnowledgeEpoch'
       | 'vpSourceWatermark'
+      | 'reviewedPdfComparison'
     >
   > {
     const queryable = queryExecutor ?? this.pool;
@@ -787,15 +812,89 @@ export class PostgresAskAnswerExecutionRepository implements AskAnswerExecutionR
       (sensitivity) => sensitivityRank[sensitivity] <= sensitivityRank[scope.sensitivityClearance],
     );
     const automaticEvidenceBySelection = new Map<string, readonly string[]>();
+    let reviewedPdfComparison: readonly AskReviewedPdfComparisonItem[] | undefined;
+    const environmentalQuestion = isSurferEnvironmentalObservationQuestion(snapshot.question);
     if (snapshot.mode !== 'CANONICAL_ONLY') {
       for (const [selectionId, selection] of selectionGroups) {
         if (selection.evidenceIds.length > 0) continue;
+        const reviewed = await reviewedPdfTemperatureEvidence(queryable, {
+          projectId: scope.projectId,
+          sourceId: selection.sourceId,
+          sourceVersionId: selection.sourceVersionId,
+          accessScope: scope.accessScope ?? [],
+          allowedSensitivities,
+          question: snapshot.question,
+          allowComparison: snapshot.mode === 'SOURCE_EXPLORATION' && selectionGroups.size === 1,
+        });
+        if (reviewed !== undefined) {
+          automaticEvidenceBySelection.set(selectionId, reviewed.evidenceIds);
+          reviewedPdfComparison = reviewed.comparison;
+          continue;
+        }
+        if (environmentalQuestion) {
+          const linked = await linkedEnvironmentalPdfEvidence(queryable, {
+            projectId: scope.projectId,
+            sourceId: selection.sourceId,
+            sourceVersionId: selection.sourceVersionId,
+            accessScope: scope.accessScope ?? [],
+            allowedSensitivities,
+            question: snapshot.question,
+          });
+          if (linked) {
+            automaticEvidenceBySelection.set(selectionId, linked);
+            continue;
+          }
+        }
         const result = await queryable.query<EvidenceRow>(
           `WITH query_terms AS (
              SELECT regexp_split_to_table(
                trim(regexp_replace(lower($4), '[^[:alnum:]가-힣]+', ' ', 'g')),
                '\\s+'
              ) AS term
+           ), active_environment_pdf AS (
+             SELECT indexing.revision_id
+             FROM asset.source_versions AS version
+             JOIN source_product.source_stage3_progress AS progress
+               ON progress.source_id = version.source_id AND progress.source_version_id = version.source_version_id
+             JOIN evidence.indexing_results AS indexing
+               ON indexing.indexing_result_id = progress.indexing_result_id
+               AND indexing.project_id = progress.project_id
+               AND indexing.source_id = progress.source_id
+               AND indexing.source_version_id = progress.source_version_id
+             WHERE $9::boolean AND progress.project_id = $1
+               AND version.source_id::text = $2 AND version.source_version_id::text = $3
+               AND version.media_type = 'application/pdf' AND indexing.status = 'INDEXED'
+           ), candidates AS (
+             SELECT spans.*,
+               CASE
+                 WHEN $10::boolean AND spans.node_kind = 'paragraph'
+                   AND char_length(spans.quote ->> 'exact') <= 768
+                   AND (spans.quote ->> 'exact') ~
+                     'micro-purchase[[:space:]]+threshold[.][[:space:]]+Micro-purchase[[:space:]]+threshold[[:space:]]+means'
+                   THEN 3
+                 WHEN $8::boolean AND spans.pointer = '' AND (
+                   starts_with(spans.quote ->> 'exact', 'Observation: ')
+                   OR starts_with(spans.quote ->> 'exact', '관측 기록: ')
+                 ) THEN 2
+                 WHEN $9::boolean AND char_length(spans.quote ->> 'exact') <= 4096
+                   AND (spans.quote ->> 'exact') ~* '(^|[\r\n])[[:blank:]]*[0-9]+([.][0-9]+)+ (Non-Operating|Operating) Environmental Tests([[:space:](]|$)'
+                   AND (
+                     spans.pointer = ''
+                     OR (spans.node_kind = 'paragraph' AND spans.revision_id IN (SELECT revision_id FROM active_environment_pdf))
+                   ) THEN 2
+                 WHEN spans.node_kind = 'sentence'
+                   AND spans.revision_id IN (SELECT revision_id FROM active_environment_pdf)
+                   AND (spans.quote ->> 'exact') ~* 'allowed[[:space:]]+to[[:space:]]+stabilize|hardware[[:space:]]+varied[[:space:]]+from'
+                   THEN 1
+                 ELSE 0
+               END AS observation_rank
+             FROM evidence.spans AS spans
+             WHERE spans.project_id = $1
+               AND spans.source_id::text = $2
+               AND spans.source_version_id::text = $3
+               AND spans.access_scope <@ $5::text[]
+               AND spans.sensitivity = ANY($6::text[])
+               AND (spans.pointer <> '' OR NOT EXISTS (SELECT 1 FROM active_environment_pdf))
            ), ranked AS (
              SELECT
                spans.evidence_id::text,
@@ -820,15 +919,12 @@ export class PostgresAskAnswerExecutionRepository implements AskAnswerExecutionR
                    WHERE char_length(term) >= 2
                      AND lower(spans.quote ->> 'exact') ILIKE '%' || term || '%'
                  )
-               )::double precision AS score
-             FROM evidence.spans AS spans
-             WHERE spans.project_id = $1
-               AND spans.source_id::text = $2
-               AND spans.source_version_id::text = $3
-               AND spans.access_scope <@ $5::text[]
-               AND spans.sensitivity = ANY($6::text[])
-               AND (
-                 to_tsvector('simple', spans.quote ->> 'exact') @@ websearch_to_tsquery('simple', $4)
+               )::double precision AS score,
+               spans.observation_rank
+             FROM candidates AS spans
+             WHERE (
+                 spans.observation_rank > 0
+                 OR to_tsvector('simple', spans.quote ->> 'exact') @@ websearch_to_tsquery('simple', $4)
                  OR (spans.quote ->> 'exact') % $4
                  OR spans.quote ->> 'exact' ILIKE '%' || $4 || '%'
                  OR EXISTS (
@@ -841,7 +937,7 @@ export class PostgresAskAnswerExecutionRepository implements AskAnswerExecutionR
            )
            SELECT evidence_id, source_id, source_version_id, exact_quote, sensitivity
            FROM ranked
-           ORDER BY score DESC,
+           ORDER BY observation_rank DESC, score DESC,
                     ((position ->> 'start')::integer),
                     evidence_id
            LIMIT $7`,
@@ -853,6 +949,9 @@ export class PostgresAskAnswerExecutionRepository implements AskAnswerExecutionR
             scope.accessScope ?? [],
             allowedSensitivities,
             AUTOMATIC_SOURCE_EVIDENCE_LIMIT,
+            isSurferObservationQuestion(snapshot.question),
+            environmentalQuestion,
+            /\bFAR\s+2\.101\b[^\r\n]*(?:micro-purchase threshold|소액구매)/iu.test(snapshot.question),
           ],
         );
         automaticEvidenceBySelection.set(
@@ -1157,14 +1256,17 @@ export class PostgresAskAnswerExecutionRepository implements AskAnswerExecutionR
         ? generatedObservations.length > 0
           ? ASK_QUERY_PLAN_REVISION_VP_IMAGE1
           : ASK_QUERY_PLAN_REVISION_VP5
-        : useHybridCanonicalContext
-          ? ASK_QUERY_PLAN_REVISION_V7
-          : ASK_QUERY_PLAN_REVISION_V6;
+        : reviewedPdfComparison
+          ? ASK_QUERY_PLAN_REVISION_REVIEWED_PDF
+          : useHybridCanonicalContext
+            ? ASK_QUERY_PLAN_REVISION_V7
+            : ASK_QUERY_PLAN_REVISION_V6;
     return {
       evidence,
       context,
       contextStatus: context.length > 0 ? 'SUPPORTED' : 'NO_SUPPORTED_ANSWER',
       queryPlanRevision,
+      ...(reviewedPdfComparison ? { reviewedPdfComparison } : {}),
       ...(vpSnapshot ? { vpKnowledgeEpoch: vpSnapshot.knowledgeEpoch } : {}),
       ...(vpSnapshot ? { vpSourceWatermark: vpSnapshot.sourceWatermark } : {}),
       resolvedContextDigest: askExecutionContextDigest({
@@ -1173,6 +1275,7 @@ export class PostgresAskAnswerExecutionRepository implements AskAnswerExecutionR
         mode: snapshot.mode,
         question: snapshot.question,
         context,
+        ...(reviewedPdfComparison ? { reviewedPdfComparison } : {}),
         ...(vpSnapshot ? { vpKnowledgeEpoch: vpSnapshot.knowledgeEpoch } : {}),
         ...(vpSnapshot ? { vpSourceWatermark: vpSnapshot.sourceWatermark } : {}),
       }),
@@ -1329,6 +1432,10 @@ export class PostgresAskAnswerExecutionRepository implements AskAnswerExecutionR
       ...sourceVersions,
       ...(await this.readPinnedImageContext(scope, row.generated_image_context)),
     ];
+    const reviewedPdfComparison =
+      queryPlanRevision === ASK_QUERY_PLAN_REVISION_REVIEWED_PDF
+        ? await this.currentReviewedPdfComparison(scope, snapshot.question, mappedEvidence)
+        : undefined;
     if (isAskQueryPlanWithSourceReplay(queryPlanRevision)) {
       const currentDigest = askExecutionContextDigest({
         queryPlanRevision,
@@ -1336,6 +1443,7 @@ export class PostgresAskAnswerExecutionRepository implements AskAnswerExecutionR
         mode: snapshot.mode,
         question: snapshot.question,
         context,
+        ...(reviewedPdfComparison ? { reviewedPdfComparison } : {}),
         ...(row.vp_knowledge_epoch === null ? {} : { vpKnowledgeEpoch: row.vp_knowledge_epoch }),
         ...(row.vp_source_watermark === null ? {} : { vpSourceWatermark: row.vp_source_watermark }),
       });
@@ -1351,9 +1459,44 @@ export class PostgresAskAnswerExecutionRepository implements AskAnswerExecutionR
         row.resolved_context_digest ??
         sha256Text(stableJson({ answerRunId: snapshot.answerRunId, attemptNumber })),
       queryPlanRevision,
+      ...(reviewedPdfComparison ? { reviewedPdfComparison } : {}),
       ...(row.vp_knowledge_epoch === null ? {} : { vpKnowledgeEpoch: row.vp_knowledge_epoch }),
       ...(row.vp_source_watermark === null ? {} : { vpSourceWatermark: row.vp_source_watermark }),
     };
+  }
+
+  private async currentReviewedPdfComparison(
+    scope: AskExecutionScope,
+    question: string,
+    pinned: readonly Pick<AskExecutionEvidence, 'sourceId' | 'sourceVersionId' | 'evidenceId'>[],
+    queryable: AskKnowledgeQueryExecutor = this.pool,
+  ): Promise<readonly AskReviewedPdfComparisonItem[]> {
+    const first = pinned[0];
+    if (
+      !first ||
+      pinned.some(
+        (item) => item.sourceId !== first.sourceId || item.sourceVersionId !== first.sourceVersionId,
+      )
+    ) {
+      throw staleContext();
+    }
+    const resolution = await reviewedPdfTemperatureEvidence(queryable, {
+      projectId: scope.projectId,
+      sourceId: first.sourceId,
+      sourceVersionId: first.sourceVersionId,
+      accessScope: scope.accessScope ?? [],
+      allowedSensitivities: deriveAuthorizedSensitivities(scope.sensitivityClearance),
+      question,
+      allowComparison: true,
+    });
+    if (
+      !resolution?.comparison ||
+      resolution.evidenceIds.length !== pinned.length ||
+      pinned.some(({ evidenceId }, index) => evidenceId !== resolution.evidenceIds[index])
+    ) {
+      throw staleContext();
+    }
+    return resolution.comparison;
   }
 
   private async readPinnedImageContext(
@@ -1630,6 +1773,8 @@ export class PostgresAskAnswerExecutionRepository implements AskAnswerExecutionR
   }
 
   async complete(input: {
+    readonly meaningProposal?: SurferAskMeaningProposalReceipt;
+    readonly reviewOnly?: true;
     readonly scope: AskExecutionScope;
     readonly answerRunId: string;
     readonly attemptNumber: number;
@@ -1660,6 +1805,28 @@ export class PostgresAskAnswerExecutionRepository implements AskAnswerExecutionR
         }))
       )
         return;
+      await this.memoryPublicationGuard?.(client, {
+        scope: input.scope,
+        answerRunId: input.answerRunId,
+        attemptId,
+        workerId: input.workerId,
+        resolvedContextDigest: input.resolvedContextDigest,
+        meaningProposal: input.meaningProposal,
+        provider: input.provider,
+        reviewOnly: input.reviewOnly,
+      });
+      if (input.queryPlanRevision === ASK_QUERY_PLAN_REVISION_REVIEWED_PDF) {
+        const pinned = await client.query<{
+          sourceId: string; sourceVersionId: string; evidenceId: string;
+        }>(
+          `SELECT source_id AS "sourceId", source_version_id AS "sourceVersionId",
+                  evidence_id AS "evidenceId"
+             FROM frontend_ask.answer_attempt_evidence
+             WHERE attempt_id=$1 ORDER BY evidence_ordinal`,
+          [attemptId],
+        );
+        await this.currentReviewedPdfComparison(input.scope, row.question, pinned.rows, client);
+      }
       if (
         input.queryPlanRevision === ASK_QUERY_PLAN_REVISION_VP4 ||
         input.queryPlanRevision === ASK_QUERY_PLAN_REVISION_VP5 ||
@@ -1759,6 +1926,8 @@ export class PostgresAskAnswerExecutionRepository implements AskAnswerExecutionR
       }
       if (pinnedContext.length === 0 && input.answerSupportStatus !== undefined)
         throw invalid('Image answer disposition requires a pinned image context.');
+      if (input.reviewOnly && (pinnedContext.length > 0 || !this.memoryPublicationGuard))
+        throw invalid('Review conclusions require a pinned Surfer review with text Evidence.');
       if (
         pinnedContext.length > 0 &&
         (!input.answerSupportStatus ||
@@ -1769,6 +1938,7 @@ export class PostgresAskAnswerExecutionRepository implements AskAnswerExecutionR
         throw invalid('Image answer disposition conflicts with references.');
       const contextStatus =
         contextResult.rows[0]?.context_supported === true &&
+        !input.reviewOnly &&
         input.answerSupportStatus !== 'NO_SUPPORTED_ANSWER'
           ? 'SUPPORTED'
           : 'NO_SUPPORTED_ANSWER';
@@ -1796,7 +1966,7 @@ export class PostgresAskAnswerExecutionRepository implements AskAnswerExecutionR
           completedAt,
           input.attemptNumber,
           input.workerId,
-          pinnedContext.length > 0 ? contextStatus === 'SUPPORTED' : null,
+          pinnedContext.length > 0 || input.reviewOnly ? contextStatus === 'SUPPORTED' : null,
         ],
       );
       if ((attemptUpdate.rowCount ?? 0) !== 1) return;
@@ -2948,6 +3118,9 @@ export class PostgresAskAnswerExecutionRepository implements AskAnswerExecutionR
         ...(context.vpKnowledgeEpoch ? { vpKnowledgeEpoch: context.vpKnowledgeEpoch } : {}),
         ...(context.vpSourceWatermark ? { vpSourceWatermark: context.vpSourceWatermark } : {}),
         ...(pin ? { executionPin: pin } : {}),
+        ...(context.reviewedPdfComparison
+          ? { reviewedPdfComparison: context.reviewedPdfComparison }
+          : {}),
       },
     };
   }

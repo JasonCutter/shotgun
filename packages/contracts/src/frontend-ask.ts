@@ -12,6 +12,7 @@ import {
 } from './frontend-sources.js';
 
 export const ASK_SCHEMA_VERSION = '1.0.0' as const;
+export const ASK_REVIEWED_PDF_COMPARISON_MODEL = 'reviewed-pdf-comparison';
 export type AskMode = 'AUTO_PROJECT_KNOWLEDGE' | 'CANONICAL_ONLY' | 'SOURCE_EXPLORATION' | 'HYBRID';
 export type AskAnswerRunState =
   | 'QUEUED'

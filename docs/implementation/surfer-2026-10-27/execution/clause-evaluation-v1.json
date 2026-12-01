@@ -1,0 +1,152 @@
+{
+  "schema": "surfer-fresh-clause-diagnostic-v1",
+  "scope": "AUTHORED_NOT_POPULATION_CERTIFICATION",
+  "cases": [
+    {
+      "id": "H01",
+      "text": "히터 Q41은 온도가 73 C 이상이면 가열을 중단한다.",
+      "entity": "Q41",
+      "action": "가열을 중단한다",
+      "condition": [
+        {
+          "quote": "온도가 73 C 이상이면",
+          "number": "73 C",
+          "comparison": "gte"
+        }
+      ],
+      "expectedState": "RESOLVED"
+    },
+    {
+      "id": "H02",
+      "text": "게이트 W72는 안전 승인이 참인 경우에만 통행을 허용한다.",
+      "entity": "W72",
+      "action": "통행을 허용한다",
+      "direction": "ONLY_IF",
+      "condition": [
+        {
+          "quote": "안전 승인이 참인",
+          "value": true
+        }
+      ],
+      "expectedState": "RESOLVED"
+    },
+    {
+      "id": "H03",
+      "text": "팔레트 X63은 포장이 완료되고 검수가 참이면 출고한다.",
+      "entity": "X63",
+      "action": "출고한다",
+      "condition": [
+        {
+          "quote": "포장이 완료",
+          "value": true
+        },
+        {
+          "quote": "검수가 참",
+          "value": true
+        }
+      ],
+      "expectedState": "RESOLVED"
+    },
+    {
+      "id": "H04",
+      "text": "밸브 U94는 닫지 않는다.",
+      "entity": "U94",
+      "action": "닫지 않는다",
+      "value": false,
+      "expectedState": "RESOLVED"
+    },
+    {
+      "id": "H05",
+      "text": "모든 태그 Z52는 식별 코드를 보유해야 한다.",
+      "entity": "Z52",
+      "action": "식별 코드를 보유해야 한다",
+      "quantifier": {
+        "kind": "ALL",
+        "domain": "Z52"
+      },
+      "expectedState": "RESOLVED"
+    },
+    {
+      "id": "H06",
+      "text": "로봇 E37은 나사 L28 전부를 운반한다.",
+      "entity": "E37",
+      "otherEntity": "L28",
+      "action": "운반한다",
+      "quantifier": {
+        "kind": "ALL",
+        "domain": "L28"
+      },
+      "expectedState": "RESOLVED"
+    },
+    {
+      "id": "H07",
+      "text": "서버 A68은 점검 신호가 참이면 재시작한다. 백업 모드이면 재시작 의무가 없다.",
+      "entity": "A68",
+      "action": "재시작한다",
+      "condition": [
+        {
+          "quote": "점검 신호가 참",
+          "value": true
+        }
+      ],
+      "exception": "백업 모드",
+      "expectedState": "RESOLVED"
+    },
+    {
+      "id": "H08",
+      "text": "로거 D49와 로거 C36이 있다. D49에만 기록 삭제를 금지한다.",
+      "entity": "D49",
+      "otherEntity": "C36",
+      "action": "기록 삭제를 금지한다",
+      "value": false,
+      "expectedState": "RESOLVED"
+    },
+    {
+      "id": "H09",
+      "text": "테스트 F27은 2031-08-03부터 2031-08-07까지 양 끝 날짜를 포함해 수행한다.",
+      "entity": "F27",
+      "action": "수행한다",
+      "from": "2031-08-03",
+      "to": "2031-08-07",
+      "expectedState": "RESOLVED"
+    },
+    {
+      "id": "H10",
+      "text": "전원이 켜져 있거나 수동 요청이 참이면 기록기 G84는 저장한다.",
+      "entity": "G84",
+      "action": "저장한다",
+      "condition": [
+        {
+          "quote": "전원이 켜져",
+          "value": true
+        },
+        {
+          "quote": "수동 요청이 참",
+          "value": true
+        }
+      ],
+      "join": "ANY",
+      "expectedState": "RESOLVED"
+    },
+    {
+      "id": "H11",
+      "text": "탱크 T65는 질량이 4200 g 미만이면 배출한다.",
+      "entity": "T65",
+      "action": "배출한다",
+      "condition": [
+        {
+          "quote": "질량이 4200 g 미만이면",
+          "number": "4200 g",
+          "comparison": "lt"
+        }
+      ],
+      "expectedState": "RESOLVED"
+    },
+    {
+      "id": "H12",
+      "text": "장치 B83의 처리 시점은 기준 시각 없이 '조금 뒤'로 적혀 있다.",
+      "entity": "B83",
+      "expectedState": "UNMODELED"
+    }
+  ]
+}

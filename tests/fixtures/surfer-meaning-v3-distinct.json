@@ -1,0 +1,75 @@
+{
+  "origin": "배관지표는 pressure와 다른 항목이며 두 개념은 동등하지 않다. 두 값의 자료형 NUMBER와 단위 kPa가 같아도 별칭이 아니다.",
+  "witness": "배관 사전: pressure와 배관지표는 서로 다른 의미다. 자료형 NUMBER, 단위 kPa만 공유한다.",
+  "response": {
+    "relation": "DISTINCT",
+    "typeAssessment": "UNRESOLVED",
+    "unitAssessment": "UNRESOLVED",
+    "documentRole": "DEFINITION",
+    "roleCitations": [
+      {
+        "passageRef": "P1",
+        "quote": "배관지표는 pressure와 다른 항목이며 두 개념은 동등하지 않다."
+      },
+      {
+        "passageRef": "P2",
+        "quote": "pressure와 배관지표는 서로 다른 의미다."
+      }
+    ],
+    "facets": {
+      "subject": {
+        "state": "STATED",
+        "reason": "The passages explicitly name the two compared subjects, 배관지표 and pressure.",
+        "quotes": [
+          {
+            "passageRef": "P1",
+            "quote": "배관지표는 pressure와 다른 항목이며 두 개념은 동등하지 않다."
+          },
+          {
+            "passageRef": "P2",
+            "quote": "pressure와 배관지표는 서로 다른 의미다."
+          }
+        ]
+      },
+      "time": {
+        "state": "UNSTATED",
+        "reason": "No time or temporal condition is stated in the selected passages.",
+        "quotes": []
+      },
+      "condition": {
+        "state": "STATED",
+        "reason": "The passages state a shared type/unit condition while denying equivalence.",
+        "quotes": [
+          {
+            "passageRef": "P1",
+            "quote": "두 값의 자료형 NUMBER와 단위 kPa가 같아도 별칭이 아니다."
+          },
+          {
+            "passageRef": "P2",
+            "quote": "자료형 NUMBER, 단위 kPa만 공유한다."
+          }
+        ]
+      },
+      "exception": {
+        "state": "UNSTATED",
+        "reason": "No exception to the stated non-equivalence is given.",
+        "quotes": []
+      }
+    },
+    "support": [
+      {
+        "passageRef": "P1",
+        "quote": "배관지표는 pressure와 다른 항목이며 두 개념은 동등하지 않다."
+      },
+      {
+        "passageRef": "P2",
+        "quote": "pressure와 배관지표는 서로 다른 의미다."
+      }
+    ],
+    "counter": [],
+    "reason": "Both selected passages explicitly state that 배관지표 and pressure are different, non-equivalent concepts, so the relation is DISTINCT. The target field type/unit is a question, not Source evidence; the passages mention NUMBER and kPa only as shared attributes and do not establish the target field's type or unit, so both assessments are UNRESOLVED.",
+    "relationBasis": "EXPLICIT_TERM_RELATION",
+    "typeCitations": [],
+    "unitCitations": []
+  }
+}

@@ -13,6 +13,8 @@ export const createDefaultLaunchDeps = (): LaunchDeps => ({
   warn: (message) => console.warn(message),
   buildSpa: (cwd, env) => {
     execSync('npm run frontend:build', { cwd, stdio: 'inherit', env });
+    if (env.SHOTGUN_SURFER_INSPECTION_PROFILE_FILE)
+      execSync('npm run build:surfer-worker', { cwd, stdio: 'inherit', env });
   },
   probeDatabase: async (connectionString) => {
     const { default: pg } = await import('pg');

@@ -223,6 +223,27 @@ export type DocumentIR = {
   readonly blocks: readonly DocumentIRBlock[];
 };
 
+export type ReviewedPdfTemperatureScope = {
+  readonly test: 'LOW_TEMPERATURE' | 'HIGH_TEMPERATURE';
+  readonly attempt: 'INITIAL' | 'RETEST';
+  readonly operatingMode: 'OPERATING' | 'NON_OPERATING';
+  readonly finding: 'EXPOSURE' | 'COMPLETION';
+};
+
+export function isReviewedPdfTemperatureScope(
+  value: unknown,
+): value is ReviewedPdfTemperatureScope {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+  const data = value as Record<string, unknown>;
+  return (
+    Object.keys(data).length === 4 &&
+    (data.test === 'LOW_TEMPERATURE' || data.test === 'HIGH_TEMPERATURE') &&
+    (data.attempt === 'INITIAL' || data.attempt === 'RETEST') &&
+    (data.operatingMode === 'OPERATING' || data.operatingMode === 'NON_OPERATING') &&
+    (data.finding === 'EXPOSURE' || data.finding === 'COMPLETION')
+  );
+}
+
 export type SourceMapEntry = {
   readonly pointer: string;
   readonly nodeKind: SourceNodeKind;
@@ -233,6 +254,8 @@ export type SourceMapEntry = {
   readonly quote: TextQuoteSelector;
   readonly selectors?: readonly SourceSelector[];
   readonly exactHash: string;
+  /** Operator-verified routing metadata for a literal reviewed PDF paragraph. */
+  readonly reviewedPdfTemperature?: ReviewedPdfTemperatureScope;
 };
 
 export type SourceMap = {

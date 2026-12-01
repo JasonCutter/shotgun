@@ -1,0 +1,34 @@
+{
+  "revision": "surfer-meaning-review-v2-development-v1",
+  "meaning": "AUTHOR_CREATED_DEVELOPMENT_REGRESSION_NOT_INDEPENDENT_SEMANTIC_GOLD",
+  "cases": [
+    { "id": "explicit-definition", "change": "none", "assessment": "MODEL_SUPPORTED_UNVERIFIED" },
+    { "id": "same-observed-values", "change": "observation", "assessment": "MODEL_UNRESOLVED" },
+    { "id": "cooccurrence", "change": "cooccurrence", "assessment": "MODEL_UNRESOLVED" },
+    { "id": "field-name-inference", "change": "name-inference", "assessment": "MODEL_UNRESOLVED" },
+    { "id": "example-only", "change": "example", "assessment": "MODEL_UNRESOLVED" },
+    {
+      "id": "scope-counter",
+      "change": "scope-counter",
+      "assessment": "MODEL_SUPPORTED_UNVERIFIED"
+    },
+    { "id": "unbound-scope-counter", "change": "unbound-scope", "assessment": "MODEL_UNRESOLVED" },
+    { "id": "unclear-counter", "change": "unclear-counter", "assessment": "MODEL_UNRESOLVED" },
+    {
+      "id": "real-semantic-counter",
+      "change": "semantic-counter",
+      "assessment": "MODEL_CONTRADICTED_UNVERIFIED"
+    },
+    {
+      "id": "type-contradiction-with-scope",
+      "change": "type-counter",
+      "assessment": "MODEL_CONTRADICTED_UNVERIFIED"
+    },
+    {
+      "id": "unit-contradiction-with-observation",
+      "change": "unit-counter",
+      "assessment": "MODEL_CONTRADICTED_UNVERIFIED"
+    },
+    { "id": "unstated-type-unit", "change": "unstated-type-unit", "assessment": "MODEL_UNRESOLVED" }
+  ]
+}

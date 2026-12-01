@@ -1,0 +1,355 @@
+{
+  "status": "U3_INSTALL_AND_SOAK_VERIFIED_RELEASE_HELD",
+  "verificationDateLocal": "2026-12-01",
+  "report": "execution/u3-install-notebook-release-preflight.md",
+  "previousEvidence": "execution/u3-approved-inspection-five-turns-verification.json",
+  "totalSurferFunctionalEvidence": 2174,
+  "currentSurferFunctionalRerun": 88,
+  "historicalUnchangedSurferEvidence": 2086,
+  "actualModelCalls": 0,
+  "operatingDatabaseWrites": 0,
+  "githubPublication": 0,
+  "deployments": 0,
+  "fullU3Acceptance": false,
+  "U4Started": false,
+  "install": {
+    "attempt": 2,
+    "health": 200,
+    "home": 200,
+    "latest": "176_surfer_inspection_experiments.sql",
+    "workerBytes": 812,
+    "experimentsWithoutOwner": 0
+  },
+  "upgradeAndRestore": {
+    "restoredMatches": true,
+    "rollbackClean": true,
+    "upgradedMatches": true,
+    "after": [
+      "174_surfer_t3_reset_preflight.sql",
+      "175_surfer_section_policy_candidates.sql",
+      "176_surfer_inspection_experiments.sql"
+    ],
+    "sourceEvidenceDigest": "sha256:a2c55ba76f376cb22d9f49814e3ed49a42601be486fbb2ea20437b20a84ae307",
+    "operationDbWrites": 0
+  },
+  "freshProduct": {
+    "phase": "correction",
+    "manifestDigest": "ab595ed620c7da91cd5e62d48aa65298647cb70d70a556c96691b13518b229de",
+    "receipt": {
+      "total": 16,
+      "correct": 16,
+      "unknown": 0,
+      "status": "SCOPE_VALIDATED",
+      "validatorRevision": "surfer-guarded-rule-validator-v1",
+      "cases": [
+        {
+          "caseId": "NYC-3742e4f6ca13",
+          "correct": true,
+          "reasons": [],
+          "prediction": "FALSE"
+        },
+        {
+          "caseId": "NYC-48c9fce00e45",
+          "correct": true,
+          "reasons": [],
+          "prediction": "FALSE"
+        },
+        {
+          "caseId": "NYC-4b2ef2d53577",
+          "correct": true,
+          "reasons": [],
+          "prediction": "FALSE"
+        },
+        {
+          "caseId": "NYC-4cb0da087a17",
+          "correct": true,
+          "reasons": [],
+          "prediction": "FALSE"
+        },
+        {
+          "caseId": "NYC-6942266d8ede",
+          "correct": true,
+          "reasons": [],
+          "prediction": "TRUE"
+        },
+        {
+          "caseId": "NYC-711ed7ae5d5f",
+          "correct": true,
+          "reasons": [],
+          "prediction": "FALSE"
+        },
+        {
+          "caseId": "NYC-7efb1c88d47e",
+          "correct": true,
+          "reasons": [],
+          "prediction": "TRUE"
+        },
+        {
+          "caseId": "NYC-9cbc1b32e2d2",
+          "correct": true,
+          "reasons": [],
+          "prediction": "FALSE"
+        },
+        {
+          "caseId": "NYC-9f8f9945319e",
+          "correct": true,
+          "reasons": [],
+          "prediction": "FALSE"
+        },
+        {
+          "caseId": "NYC-bdb8d89024fe",
+          "correct": true,
+          "reasons": [],
+          "prediction": "FALSE"
+        },
+        {
+          "caseId": "NYC-c0a29ab1a5ae",
+          "correct": true,
+          "reasons": [],
+          "prediction": "TRUE"
+        },
+        {
+          "caseId": "NYC-ca4790ebb57a",
+          "correct": true,
+          "reasons": [],
+          "prediction": "TRUE"
+        },
+        {
+          "caseId": "NYC-cbd32b1aea6f",
+          "correct": true,
+          "reasons": [],
+          "prediction": "TRUE"
+        },
+        {
+          "caseId": "NYC-d3289dc8fecf",
+          "correct": true,
+          "reasons": [],
+          "prediction": "TRUE"
+        },
+        {
+          "caseId": "NYC-db07030118bd",
+          "correct": true,
+          "reasons": [],
+          "prediction": "TRUE"
+        },
+        {
+          "caseId": "NYC-fe1d8e5f9716",
+          "correct": true,
+          "reasons": [],
+          "prediction": "TRUE"
+        }
+      ]
+    },
+    "published": true,
+    "ordinaryAskState": "SUCCEEDED",
+    "asks": [
+      {
+        "score": 11,
+        "outcome": "TRUE",
+        "ruleCount": 1,
+        "citedTrainingSource": true
+      },
+      {
+        "score": 28,
+        "outcome": "FALSE",
+        "ruleCount": 1,
+        "citedTrainingSource": true
+      }
+    ],
+    "retainedReceiptAcrossRestart": true,
+    "unauthenticatedSubmissionDenied": true,
+    "modelCalls": 0,
+    "changedProfileBlocked": false
+  },
+  "notebook": {
+    "type": "complete",
+    "seconds": 7200.011,
+    "cycles": 122,
+    "asks": 488,
+    "intakeCount": 25,
+    "browserErrors": 0,
+    "askP95Ms": 8501.532500000205,
+    "uiP95Ms": 1,
+    "idlePeakMiB": 886.396875,
+    "activePeakMiB": 1065.6546875,
+    "idleSamples": 20,
+    "peakIdleIncludingSharedWSL": 3015.06640625,
+    "peakActiveIncludingSharedWSL": 3185.0546875,
+    "providerTransport": "STUB",
+    "concurrency": 4,
+    "physicalSuspendReplay": "NOT_RUN",
+    "matchedBaselineLatency": "NOT_RUN",
+    "separateBrowserAndApiSessions": true,
+    "initialFailureCode": "REQUEST_ORIGIN_DENIED",
+    "idle-start": "2026-11-30T23:15:35.982000+09:00",
+    "load-start": "2026-11-30T23:25:35.985000+09:00",
+    "loadEndLocal": "2026-12-01T01:25:35.996000+09:00"
+  },
+  "shortNotebook": {
+    "type": "complete",
+    "seconds": 120.008,
+    "cycles": 2,
+    "asks": 8,
+    "intakeCount": 1,
+    "browserErrors": 0,
+    "askP95Ms": 11191.808399999994,
+    "uiP95Ms": 1,
+    "idlePeakMiB": 913.9640625,
+    "activePeakMiB": 905.784375
+  },
+  "audit": {
+    "frozen": 147,
+    "detected": 175,
+    "newTransactions": 28,
+    "coordinateMoves": [
+      [
+        "safe:adapters/frontend-ask-execution-postgres/src/index.ts:2377",
+        "safe:adapters/frontend-ask-execution-postgres/src/index.ts:2547"
+      ],
+      [
+        "safe:adapters/frontend-ask-execution-postgres/src/index.ts:3123",
+        "safe:adapters/frontend-ask-execution-postgres/src/index.ts:3296"
+      ],
+      [
+        "safe:adapters/postgres-stage3/src/runtime-data-integrity.ts:122",
+        "safe:adapters/postgres-stage3/src/runtime-data-integrity.ts:142"
+      ],
+      [
+        "safe:adapters/postgres-stage3/src/runtime-data-integrity.ts:590",
+        "safe:adapters/postgres-stage3/src/runtime-data-integrity.ts:609"
+      ],
+      [
+        "safe:adapters/postgres-stage3/src/runtime-data-integrity.ts:995",
+        "safe:adapters/postgres-stage3/src/runtime-data-integrity.ts:1014"
+      ]
+    ],
+    "classification": {
+      "TX_BOUNDARY": 31,
+      "PORT_INFERRED": 106,
+      "TX_PARTICIPANT": 0,
+      "TX_DELEGATE": 0,
+      "NON_TX": 14,
+      "TEST_ONLY_OR_DEAD": 24,
+      "REVIEW_REQUIRED": 0
+    },
+    "provisionalExistingRelationsChecked": 105,
+    "provisionalExistingRelationIssues": [],
+    "provenWithoutApprovedRelation": [
+      {
+        "candidateId": "safe:adapters/surfer-account-authority-postgres/src/index.ts:127",
+        "method": "isCurrent"
+      },
+      {
+        "candidateId": "safe:adapters/surfer-ask-memory-postgres/src/meaning-queue.ts:182",
+        "method": "finish"
+      },
+      {
+        "candidateId": "safe:adapters/surfer-ask-memory-postgres/src/meaning-queue.ts:75",
+        "method": "enqueue"
+      },
+      {
+        "candidateId": "safe:adapters/surfer-ask-memory-postgres/src/section-policy.ts:34",
+        "method": "prepareIndexedFarPdfPolicy"
+      },
+      {
+        "candidateId": "safe:adapters/surfer-history-postgres/src/index.ts:49",
+        "method": "tx"
+      },
+      {
+        "candidateId": "safe:adapters/surfer-intake-postgres/src/index.ts:111",
+        "method": "list"
+      },
+      {
+        "candidateId": "safe:adapters/surfer-intake-postgres/src/index.ts:47",
+        "method": "enqueue"
+      },
+      {
+        "candidateId": "safe:adapters/surfer-knowledge-rows-postgres/src/index.ts:152",
+        "method": "tx"
+      },
+      {
+        "candidateId": "safe:adapters/surfer-shotgun-source-postgres/src/index.ts:257",
+        "method": "openSnapshot"
+      },
+      {
+        "candidateId": "safe:adapters/surfer-storage-postgres/src/index.ts:63",
+        "method": "tx"
+      }
+    ],
+    "indexedFar": {
+      "candidateId": "safe:adapters/surfer-ask-memory-postgres/src/section-policy.ts:34",
+      "classification": "PROVEN",
+      "callers": [
+        {
+          "file": "assemblies/shotgun-app/src/application.ts",
+          "symbol": "prepareIndexedFarPdfPolicy",
+          "callExpression": "prepareIndexedFarPdfPolicy(...)",
+          "callNeedle": "prepareIndexedFarPdfPolicy(",
+          "bindingEvidence": [
+            "export async function prepareIndexedFarPdfPolicy("
+          ],
+          "regressionEvidenceIds": [
+            "test:tests/database/surfer-app-runtime.database.test.ts::"
+          ],
+          "bindingKind": "DIRECT",
+          "bindingPort": null,
+          "bindingVia": "named import from adapters/surfer-ask-memory-postgres/src/section-policy.ts",
+          "receiverType": "prepareIndexedFarPdfPolicy",
+          "line": 1822,
+          "evidenceGrade": "DIRECT_CALLER"
+        }
+      ]
+    },
+    "released": false,
+    "strictGateFailures": 5,
+    "suitePassed": 57,
+    "suiteFailed": 9
+  },
+  "functionalTests": {
+    "launch-regression.json": 70,
+    "fresh-product-tests.json": 1,
+    "account-final-tests.json": 1,
+    "cancel-verified-tests.json": 1,
+    "audit-surfer-cutover-tests.json": 2,
+    "audit-surfer-history-tests.json": 2,
+    "audit-surfer-intake-tests.json": 1,
+    "audit-surfer-knowledge-rows-tests.json": 2,
+    "audit-surfer-routing-tests.json": 3,
+    "ts6-direct-import-tests.json": 4,
+    "far-boundary-tests.json": 1
+  },
+  "currentStaticChecks": {
+    "typescript": "PASS",
+    "architecture": "PASS",
+    "changedCodeLint": "PASS",
+    "whitespace": "PASS"
+  },
+  "sha256": {
+    "docs/implementation/surfer-2026-10-27/execution/u3-install-notebook-release-preflight.md": "a5c6d0aeeeae0c2e5d04d125264a81886471b3d9a301e0edc7a357d94e256ccc",
+    "docs/implementation/surfer-2026-10-27/execution/u3-approved-inspection-five-turns-verification.json": "3d2f17cce561e2f39e36f13b70313aef1efa532d5497ea6acac7ddb04455509b",
+    ".data/surfer-next-five/launch-regression.json": "8e348f41b165d853e402c1b0a2b81c74946315cb4f528eb7f158f294bcec6279",
+    ".data/surfer-next-five/fresh-product-tests.json": "6d1fdd20258f1f101fcb66cf9bc758924e1e2f419371b6a9123717f2ad631b94",
+    ".data/surfer-next-five/account-final-tests.json": "5b978eb0fb7a2e2d8f0238439382d0845f5141676dba254aacceead437127682",
+    ".data/surfer-next-five/cancel-verified-tests.json": "84bed319bfa94e8075e1b6d91391d2f581a8bd900f7c5ee00d211be97e7d5da5",
+    ".data/surfer-next-five/audit-surfer-cutover-tests.json": "a9a437a1a388e991be0f9799cc9afaeb4f14a642807b936e45d0f43ef83182ce",
+    ".data/surfer-next-five/audit-surfer-history-tests.json": "54b74bbe373bbff4641261e0ac6debc13c763dc6b328623a4528c11ed88307f6",
+    ".data/surfer-next-five/audit-surfer-intake-tests.json": "68974444906697102929a6609af45cc176fa9704ae9925400d083baed6393c77",
+    ".data/surfer-next-five/audit-surfer-knowledge-rows-tests.json": "27b6dfad5ee267889827dfc4558e861de52a46d0ced922376c9aba705019473d",
+    ".data/surfer-next-five/audit-surfer-routing-tests.json": "22ed45e8f82fd218b9d2adfd3d591bfb435bd1fd300014e5fd6ea03d96fbe9c9",
+    ".data/surfer-next-five/ts6-direct-import-tests.json": "ea61dc0059b5c7acd219496f71473d4e884cb76c99810087955f63d19006e4b8",
+    ".data/surfer-next-five/far-boundary-tests.json": "46312618c2e1a0e8cccfe3d95ac83f8b26f893cc6e451aa91d63c20f245d8263",
+    ".data/surfer-next-five/notebook-full.jsonl": "2d7c9c18ce879f743e885a230a6c3bfb2f668bb27850339c086b962d89f796b2",
+    ".data/surfer-next-five/notebook-full-test.json": "dcaa8fb7c51a525f0dc9c29dbe26731c87788001bc8d91b26e2b331815046bfc",
+    ".data/surfer-next-five/notebook-short.jsonl": "eaeb7ee447b849aa0596d80bcb5fc146170588ab43f1e87ec5ee4ee07e27a4f2",
+    ".data/surfer-next-five/ts6-final-tests.json": "901c5b37d0d119d8be6fe9358790ee618dbd884a38c5730427bb91af03e1d2f1",
+    ".data/surfer-next-five/ts6-final-gate.log": "91652e7a56f84bf7ece2f3ae01befc076636a4e1b4bdde0f4e1295494d265f02",
+    ".data/surfer-next-five/ts6-reconciliation-final.json": "8b2972f5ca2afc2a94a32a7e41501d96c8a3d09e171d9f666fced71026ff5ee3",
+    ".data/surfer-next-five/upgrade-restore.json": "f317eb618d0e60210d230ee47f44c50c298a5949de948d3f04e57f5c4e939fd8",
+    ".data/surfer-next-five/fresh-install-result.json": "df8f2005474f3b231aeee958cc82a73f28a3e17077fa832c0bed425721fac666",
+    ".data/surfer-next-five/far-boundary.json": "a553c6f0b4960a99d6c092a728de40b83854ba59bd2220b54e7c4a36e9ab8063",
+    "artifacts/ts6-phase-b-c2-r15/t3-frozen-history-manifest.json": "1c2d9ee5775e51d6b29d1bd29cc2c5ad4a5b0d522d245b1a7e6505868f721e5c",
+    "artifacts/ts6-phase-b-c2-r15/current-authority-manifest.v8.json": "4ea5e0f7cef74ed4e4e442c77d4105a1c84bbe83b0efef716ca25e01958f75ef",
+    "artifacts/ts6-phase-b-c2-r15/approved-regression-relations.v8.json": "d9073aa1d888998049fa7c8246df403d177a0afa9116c14e70b2915d087fc858",
+    "artifacts/ts6-phase-b-c2-r15/golden.v8.derived.json": "d15d13b042fc7df3d694a15d12eee4c39e57f9667046c9d0f1d0f3ba0b05f68c"
+  }
+}

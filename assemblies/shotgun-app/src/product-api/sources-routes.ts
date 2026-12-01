@@ -29,6 +29,7 @@ import type {
 } from '../../../../modules/frontend-sources-product/src/index.js';
 import type { SourcesProductWriteScope } from '../../../../modules/frontend-sources-write/src/product-service.js';
 import type { SecurityHeaders } from '../server.js';
+import type { SurferInspectionBrowserSession } from '../surfer-inspection-launch.js';
 import {
   markAcceptedCommandOutcomeUnknown,
   rejectAcceptedCommand,
@@ -41,7 +42,8 @@ type PrincipalSessionResolver = (
 ) => Promise<{
   principalContext: { principalId: string };
   context?: { principalId: string; projectId: string };
-  session: { sessionId: string; activeProjectId: string | null };
+  sessionToken?: string;
+  session: { sessionId: string; activeProjectId: string | null; expiresAt?: string };
 }>;
 
 const requireParameter = (value: unknown, name: string, maximum = 256): string => {
@@ -80,6 +82,7 @@ export const registerSourcesRoutes = (
   requirePrincipalBrowserSession: PrincipalSessionResolver,
   dependencies: {
     readonly connector: Pick<ConnectorRuntime, 'sendCommand'>;
+    readonly onSurferInspectionSource?: (session: SurferInspectionBrowserSession) => void;
   },
 ): void => {
   if (!server.hasContentTypeParser('application/octet-stream')) {
@@ -95,6 +98,7 @@ export const registerSourcesRoutes = (
   ): Promise<{
     read: ServerAuthorizedProjectSourcesReadScope;
     write: SourcesProductWriteScope;
+    offerInspectionAuthority: () => void;
   }> => {
     const current = await requirePrincipalBrowserSession(headers);
     const activeProjectId = current.session.activeProjectId;
@@ -115,6 +119,18 @@ export const registerSourcesRoutes = (
     const accessRevision = `${membership.projectId}:${membership.scopes.slice().sort().join(',')}`;
     const policyContextRevision = String(settings.policyContextRevision);
     return {
+      offerInspectionAuthority: () => {
+        if (membership.isOwner && current.sessionToken && current.session.expiresAt &&
+          current.context?.projectId === activeProjectId &&
+          current.context.principalId === current.principalContext.principalId) {
+          dependencies.onSurferInspectionSource?.({
+            projectId: activeProjectId,
+            principalId: current.principalContext.principalId,
+            sessionToken: current.sessionToken,
+            expiresAt: current.session.expiresAt,
+          });
+        }
+      },
       read: {
         principalId: current.principalContext.principalId,
         sessionId: current.session.sessionId,
@@ -392,6 +408,7 @@ export const registerSourcesRoutes = (
           }
         }
         const outcome = await completeSubmission(accepted.outcome.commandId, submission);
+        scope.offerInspectionAuthority();
         return { outcome, submission };
       } catch (error) {
         throw toProductApiCommandError(error, 'submit-sources-intake');
@@ -411,6 +428,7 @@ export const registerSourcesRoutes = (
       requireParameter(request.params.submissionId, 'submissionId'),
     );
     if (!submission) throw maskedNotFound();
+    scope.offerInspectionAuthority();
     return { submission };
   });
 

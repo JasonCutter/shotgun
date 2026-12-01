@@ -56,6 +56,38 @@ it('keeps a generic receiver bound to its outer repository type, not its payload
   expect(buildImplementationIndex(index).get('T')).toBeUndefined();
 });
 
+it('qualifies an imported transaction owner by its declaration and rejects shadowing or a same-name import', () => {
+  const { root } = fixture();
+  const file = 'adapters/fixture/src/owner.ts';
+  fs.writeFileSync(path.join(root, file), 'export async function prepare() {}\n');
+  fs.writeFileSync(
+    path.join(root, 'adapters/fixture/src/other.ts'),
+    'export async function prepare() {}\n',
+  );
+  fs.writeFileSync(
+    path.join(root, 'adapters/fixture/src/caller.ts'),
+    `
+    import { prepare as prepareOwner } from './owner.js';
+    import { prepare } from './other.js';
+    export async function run() { await prepareOwner(); await prepare(); }
+    export async function shadow(prepareOwner: () => Promise<void>) { await prepareOwner(); }
+  `,
+  );
+  const index = buildReachIndex(root);
+  const verdict = resolveReachability(
+    root,
+    { boundaryId: 'synthetic:owner.prepare', file, symbol: '<module>', method: 'prepare' },
+    index,
+  );
+  expect(verdict.callers).toEqual([
+    expect.objectContaining({
+      receiver: 'prepareOwner',
+      file: 'adapters/fixture/src/caller.ts',
+      directFunction: true,
+    }),
+  ]);
+});
+
 it('does not qualify same-name calls through an unrelated generic payload or container', () => {
   const { root, file, index } = fixture();
   const verdict = resolveReachability(

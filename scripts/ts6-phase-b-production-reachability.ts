@@ -117,6 +117,7 @@ export type ReachVerdict = {
     readonly receiver: string;
     readonly receiverType: string;
     readonly via: string;
+    readonly directFunction?: true;
   }[]; /** Call sites sharing the method name but on an unrelated receiver type. */
   readonly nameOnlyCollisions: readonly {
     readonly file: string;
@@ -1318,7 +1319,9 @@ export const classifyCallers = (
     port: string | null;
   }[] = [];
   for (const caller of verdict.callers) {
-    const kind = boundaryMatchKind(index, boundary, caller.receiverType);
+    const kind = caller.directFunction
+      ? 'DIRECT'
+      : boundaryMatchKind(index, boundary, caller.receiverType);
     if (!kind) continue;
     out.push({ caller, kind, port: kind === 'DIRECT' ? null : caller.receiverType });
   }
@@ -1445,6 +1448,66 @@ const computeLiteralPortBindings = (
   return out;
 };
 
+const directImportCache = new WeakMap<ReachIndex, Map<string, ReachVerdict['callers'][number][]>>();
+
+/** Direct calls to a named import use compiler binding, including aliases and lexical shadowing. */
+const directImportCalls = (root: string, index: ReachIndex) => {
+  const cached = directImportCache.get(index);
+  if (cached) return cached;
+  const projectFiles = new Set(index.files);
+  const program = ts.createProgram(
+    index.files.map((file) => path.join(root, file)),
+    {
+      module: ts.ModuleKind.NodeNext,
+      moduleResolution: ts.ModuleResolutionKind.NodeNext,
+      noEmit: true,
+      skipLibCheck: true,
+      types: [],
+    },
+  );
+  const checker = program.getTypeChecker();
+  const callIndex = new Map<string, ReachVerdict['callers'][number][]>();
+  for (const source of program.getSourceFiles()) {
+    const file = posix(path.relative(root, source.fileName));
+    if (!projectFiles.has(file)) continue;
+    const visit = (node: ts.Node): void => {
+      if (ts.isCallExpression(node) && ts.isIdentifier(node.expression)) {
+        const symbol = checker.getSymbolAtLocation(node.expression);
+        if (symbol?.declarations?.some(ts.isImportSpecifier)) {
+          const target = checker.getAliasedSymbol(symbol);
+          for (const declaration of target.declarations ?? []) {
+            if (
+              !ts.isFunctionDeclaration(declaration) ||
+              !declaration.name ||
+              !declaration.body ||
+              !ts.isSourceFile(declaration.parent)
+            )
+              continue;
+            const declaredFile = posix(path.relative(root, declaration.getSourceFile().fileName));
+            if (!projectFiles.has(declaredFile) || declaredFile === file) continue;
+            const key = `${declaredFile}:${declaration.name.text}`;
+            const declaredCalls = callIndex.get(key) ?? [];
+            declaredCalls.push({
+              file,
+              line: source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1,
+              owner: '<module>',
+              receiver: node.expression.text,
+              receiverType: declaration.name.text,
+              via: `named import from ${declaredFile}`,
+              directFunction: true,
+            });
+            callIndex.set(key, declaredCalls);
+          }
+        }
+      }
+      ts.forEachChild(node, visit);
+    };
+    visit(source);
+  }
+  directImportCache.set(index, callIndex);
+  return callIndex;
+};
+
 export const resolveReachability = (
   root: string,
   boundary: {
@@ -1461,14 +1524,10 @@ export const resolveReachability = (
   // never disagree.
   const matchesBoundary = (typeName: string): boolean =>
     boundaryMatchKind(index, boundary, typeName) !== null;
-  const callers: {
-    file: string;
-    line: number;
-    owner: string;
-    receiver: string;
-    receiverType: string;
-    via: string;
-  }[] = [];
+  const callers: ReachVerdict['callers'][number][] =
+    boundary.symbol === '<module>'
+      ? [...(directImportCalls(root, index).get(`${boundary.file}:${boundary.method}`) ?? [])]
+      : [];
   const collisions: { file: string; line: number; receiver: string; receiverType: string }[] = [];
   const callbackOwners = selfCallbackOwners(index, boundary);
 

@@ -1,7 +1,15 @@
+import type { SurferAskMeaningProposalReceipt } from '../../../packages/contracts/src/surfer-ask-discovery.js';
 import { randomUUID } from 'node:crypto';
+import { readSurferAttachedPolicyEvidence, type SurferAskMemoryContext } from '../../../packages/contracts/src/surfer-ask-memory.js';
+import {
+  SURFER_PUMP_REVIEW_PROVIDER,
+  readSurferPumpReviewQuestion,
+  type SurferAskPumpReview,
+} from '../../../packages/contracts/src/surfer-ask-pump-review.js';
 
 import {
   ShotgunError,
+  ASK_REVIEWED_PDF_COMPARISON_MODEL,
   type AskAnswerExportFormat,
   type AskAnswerFeedbackKind,
   type AskAnswerRunEventView,
@@ -22,6 +30,7 @@ import {
   type AskCapability,
   type ExternalSourceFreshnessView,
   type AskProviderPolicyResolverPort,
+  type ReviewedPdfTemperatureScope,
   sha256Text,
   stableJson,
 } from '../../../packages/contracts/src/index.js';
@@ -131,6 +140,7 @@ export type AskAnswerProviderCitation = {
 };
 
 export type AskAnswerProviderRequest = {
+  readonly surferMemory?: SurferAskMemoryContext;
   readonly answerRunId: string;
   readonly question: string;
   readonly mode: AskAnswerRunSnapshot['mode'];
@@ -149,6 +159,7 @@ export type AskAnswerProviderRequest = {
 };
 
 export type AskAnswerProviderResult = {
+  readonly meaningProposal?: SurferAskMeaningProposalReceipt;
   readonly answer: string;
   readonly citations: readonly AskAnswerProviderCitation[];
   readonly generatedObservationReferences?: readonly { readonly observationId: string }[];
@@ -241,11 +252,35 @@ export type AskExecutionRunContext = {
   readonly vpKnowledgeEpoch?: string;
   readonly vpSourceWatermark?: string;
   readonly executionPin?: AIExecutionPin;
+  readonly reviewedPdfComparison?: readonly AskReviewedPdfComparisonItem[];
 };
+
+export type AskReviewedPdfComparisonTarget = Pick<ReviewedPdfTemperatureScope, 'test'> &
+  Partial<Pick<ReviewedPdfTemperatureScope, 'attempt' | 'operatingMode'>>;
+
+export type AskReviewedPdfComparisonItem =
+  | {
+      readonly evidenceId: string;
+      readonly scope: ReviewedPdfTemperatureScope;
+      readonly temperature: { readonly value: number; readonly unit: 'degF' | 'degC' } | null;
+    }
+  | {
+      readonly evidenceId: null;
+      readonly scope: AskReviewedPdfComparisonTarget;
+      readonly temperature: null;
+    };
 
 export type AskClaimedExecution = {
   readonly attempt: AskExecutionAttempt;
   readonly context: AskExecutionRunContext;
+};
+export type AskMemoryContextPort = {
+  prepare(scope: AskExecutionScope, claimed: AskClaimedExecution): Promise<SurferAskMemoryContext>;
+  validate(
+    scope: AskExecutionScope,
+    claimed: AskClaimedExecution,
+    context: SurferAskMemoryContext,
+  ): Promise<void>;
 };
 
 export type AskExecutionIdentityResolverPort = {
@@ -384,6 +419,8 @@ export type AskAnswerExecutionRepositoryPort = {
     readonly workerId: string;
   }): Promise<void>;
   complete(input: {
+    readonly meaningProposal?: SurferAskMeaningProposalReceipt;
+    readonly reviewOnly?: true;
     readonly scope: AskExecutionScope;
     readonly answerRunId: string;
     readonly attemptNumber: number;
@@ -585,6 +622,7 @@ export const askExecutionContextDigest = (input: {
   readonly context: readonly AskExecutionContextItem[];
   readonly vpKnowledgeEpoch?: string;
   readonly vpSourceWatermark?: string;
+  readonly reviewedPdfComparison?: readonly AskReviewedPdfComparisonItem[];
 }): string =>
   sha256Text(
     stableJson({
@@ -596,6 +634,9 @@ export const askExecutionContextDigest = (input: {
       ...(input.vpSourceWatermark === undefined
         ? {}
         : { vpSourceWatermark: input.vpSourceWatermark }),
+      ...(input.reviewedPdfComparison === undefined
+        ? {}
+        : { reviewedPdfComparison: input.reviewedPdfComparison }),
       context: input.context.map((item) =>
         item.kind === 'EVIDENCE'
           ? {
@@ -683,17 +724,20 @@ export class AskAnswerExecutionService {
       readonly providerPolicy?: AskProviderPolicyResolverPort;
       readonly executionIdentityResolver?: AskExecutionIdentityResolverPort;
       readonly providerRouter?: AskAnswerProviderRouterPort;
+      readonly memoryContext?: AskMemoryContextPort;
     } = {},
   ) {
     this.maxConcurrency = Math.max(1, Math.floor(options.maxConcurrency ?? 4));
     this.providerPolicy = options.providerPolicy;
     this.executionIdentityResolver = options.executionIdentityResolver;
     this.providerRouter = options.providerRouter;
+    this.memoryContext = options.memoryContext;
   }
 
   private readonly providerPolicy?: AskProviderPolicyResolverPort;
   private readonly executionIdentityResolver?: AskExecutionIdentityResolverPort;
   private readonly providerRouter?: AskAnswerProviderRouterPort;
+  private readonly memoryContext?: AskMemoryContextPort;
 
   async enqueue(input: AskExecutionScope & { readonly answerRunId: string }): Promise<void> {
     // HTTP enqueue is only a wake hint. The durable worker owns claim and execution.
@@ -1047,21 +1091,37 @@ export class AskAnswerExecutionService {
           'validate-provider-identity',
         );
       }
-      const effectiveProviderPolicy = await this.resolveEffectiveProviderPolicy(
-        scope.projectId,
-        context.context,
-        attempt,
-        provider,
-      );
-      await this.repository.setAttemptAudit({
+      const baseProviderPolicy = await this.resolveEffectiveProviderPolicy(scope.projectId, context.context, attempt, provider);
+      const auditPolicy = (fingerprint: string) => this.repository.setAttemptAudit({
         scope,
         answerRunId: context.snapshot.answerRunId,
         attemptId: attempt.attemptId,
-        dataPolicyVersion: effectiveProviderPolicy.policyFingerprint,
-        effectiveProviderPolicyFingerprint: effectiveProviderPolicy.policyFingerprint,
+        dataPolicyVersion: fingerprint,
+        effectiveProviderPolicyFingerprint: fingerprint,
         workerId,
       });
-      if (context.contextStatus === 'NO_SUPPORTED_ANSWER') {
+      await auditPolicy(baseProviderPolicy.policyFingerprint);
+      const supportedContext = context.contextStatus !== 'NO_SUPPORTED_ANSWER';
+      const comparison = context.reviewedPdfComparison;
+      const memory =
+        !comparison &&
+        this.memoryContext &&
+        (supportedContext || readSurferPumpReviewQuestion(context.snapshot.question))
+          ? await this.memoryContext.prepare(scope, claimed)
+          : undefined;
+      if (memory) await this.memoryContext!.validate(scope, claimed, memory);
+      const attachedEvidence = memory ? readSurferAttachedPolicyEvidence(memory) : null;
+      if (attachedEvidence && context.evidence.some((e) => e.evidenceId === attachedEvidence.evidenceId))
+        throw executionError('STALE_VERSION', 'Historical policy Evidence overlaps the pinned context.', 'attach-policy-evidence');
+      const providerContext = attachedEvidence
+        ? [...context.context, { kind: 'EVIDENCE' as const, ...attachedEvidence }]
+        : context.context;
+      const effectiveProviderPolicy = attachedEvidence
+        ? await this.resolveEffectiveProviderPolicy(scope.projectId, providerContext, attempt, provider)
+        : baseProviderPolicy;
+      if (effectiveProviderPolicy.policyFingerprint !== baseProviderPolicy.policyFingerprint)
+        await auditPolicy(effectiveProviderPolicy.policyFingerprint);
+      if (!supportedContext && !memory?.pumpReview) {
         return await this.repository.complete({
           scope,
           answerRunId: context.snapshot.answerRunId,
@@ -1079,33 +1139,45 @@ export class AskAnswerExecutionService {
           workerId,
         });
       }
-      const result = await provider.execute({
-        answerRunId: context.snapshot.answerRunId,
-        question: context.snapshot.question,
-        mode: context.snapshot.mode,
-        context: context.context,
-        resolvedContextDigest: context.resolvedContextDigest,
-        queryPlanRevision: context.queryPlanRevision,
-        dataPolicyVersion: effectiveProviderPolicy.policyFingerprint,
-        effectiveProviderPolicy: {
-          eligible: effectiveProviderPolicy.eligible,
-          policyFingerprint: effectiveProviderPolicy.policyFingerprint,
-        },
-        ...(executionPin ? { executionPin } : {}),
-        signal: controller.signal,
-        onPartial: async (partialText) => {
-          if (!partialText.trim() || controller.signal.aborted) return;
-          await this.repository.appendPartial({
-            scope,
+      const review = memory?.pumpReview;
+      const localResult = comparison
+        ? answerReviewedPdfComparison(context.snapshot.question, comparison)
+        : review
+          ? answerPumpReview(review)
+          : undefined;
+      const result: AskAnswerProviderResult =
+        localResult ??
+        (await provider.execute({
+            ...(memory ? { surferMemory: memory } : {}),
             answerRunId: context.snapshot.answerRunId,
-            attemptId: attempt.attemptId,
-            attemptNumber: attempt.attemptNumber,
-            partialText,
-            workerId,
-          });
-        },
-      });
+            question: context.snapshot.question,
+            mode: context.snapshot.mode,
+            context: providerContext,
+            resolvedContextDigest: context.resolvedContextDigest,
+            queryPlanRevision: context.queryPlanRevision,
+            dataPolicyVersion: effectiveProviderPolicy.policyFingerprint,
+            effectiveProviderPolicy: {
+              eligible: effectiveProviderPolicy.eligible,
+              policyFingerprint: effectiveProviderPolicy.policyFingerprint,
+            },
+            ...(executionPin ? { executionPin } : {}),
+            signal: controller.signal,
+            onPartial: async (partialText) => {
+              // Enhanced answers are published only after final currentness checks.
+              if (memory?.packet || memory?.environmentalReports || memory?.sectionPolicies) return;
+              if (!partialText.trim() || controller.signal.aborted) return;
+              await this.repository.appendPartial({
+                scope,
+                answerRunId: context.snapshot.answerRunId,
+                attemptId: attempt.attemptId,
+                attemptNumber: attempt.attemptNumber,
+                partialText,
+                workerId,
+              });
+            },
+          }));
       if (
+        !localResult &&
         executionPin &&
         (result.provider.provider !== executionPin.providerId ||
           result.provider.model !== executionPin.modelId)
@@ -1151,7 +1223,8 @@ export class AskAnswerExecutionService {
           workerId,
         });
       }
-      const citations = this.validateCitations(context, result.citations);
+      const citations = this.validateCitations(attachedEvidence ? [...context.evidence, attachedEvidence] : context.evidence, result.citations);
+      if (memory) await this.memoryContext!.validate(scope, claimed, memory);
       const generatedObservationReferences = this.validateGeneratedObservationReferences(
         context,
         result.generatedObservationReferences ?? [],
@@ -1161,6 +1234,8 @@ export class AskAnswerExecutionService {
         answerRunId: context.snapshot.answerRunId,
         attemptNumber: attempt.attemptNumber,
         answer: result.answer,
+        ...(review ? { reviewOnly: true as const } : {}),
+        ...(result.meaningProposal ? { meaningProposal: result.meaningProposal } : {}),
         citations,
         ...(generatedObservationReferences.length ? { generatedObservationReferences } : {}),
         ...(result.answerSupportStatus ? { answerSupportStatus: result.answerSupportStatus } : {}),
@@ -1387,10 +1462,10 @@ export class AskAnswerExecutionService {
   }
 
   private validateCitations(
-    context: AskExecutionRunContext,
+    evidence: readonly AskExecutionEvidence[],
     citations: readonly AskAnswerProviderCitation[],
   ): readonly AskCitationView[] {
-    const byEvidence = new Map(context.evidence.map((evidence) => [evidence.evidenceId, evidence]));
+    const byEvidence = new Map(evidence.map((item) => [item.evidenceId, item]));
     return citations.map((citation, index) => {
       const evidence = byEvidence.get(citation.evidenceId);
       if (!evidence) {
@@ -1483,6 +1558,72 @@ export class AskAnswerExecutionService {
     }
     return validated;
   }
+}
+
+function answerReviewedPdfComparison(
+  question: string,
+  items: readonly AskReviewedPdfComparisonItem[],
+): AskAnswerProviderResult {
+  const korean = /[가-힣]/u.test(question);
+  const citations: AskAnswerProviderCitation[] = [];
+  const lines = items.map(({ scope, temperature, evidenceId }) => {
+    const missing = evidenceId === null;
+    if (!missing) citations.push({ evidenceId });
+    const ref = missing ? '' : ` [${citations.length}]`;
+    if (korean) {
+      const mode = scope.operatingMode === 'NON_OPERATING' ? '비가동 ' : scope.operatingMode === 'OPERATING' ? '가동 ' : '';
+      const test = scope.test === 'LOW_TEMPERATURE' ? '저온' : '고온';
+      const attempt = scope.attempt === 'RETEST' ? '재시험' : scope.attempt === 'INITIAL' ? '최초 시험' : '시험';
+      const finding = missing
+        ? '해당 시험의 검토 근거를 확인하지 못했습니다.'
+        : temperature
+        ? `챔버 온도 ${temperature.value}°${temperature.unit === 'degF' ? 'F' : 'C'}`
+        : '시험 완료가 기록됐으며, 챔버 온도는 해당 근거에서 확인되지 않습니다.';
+      return `- ${mode}${test} ${attempt} · ${finding}${ref}`;
+    }
+    const mode = scope.operatingMode === 'NON_OPERATING' ? 'non-operating ' : scope.operatingMode === 'OPERATING' ? 'operating ' : '';
+    const test = scope.test === 'LOW_TEMPERATURE' ? 'low-temperature' : 'high-temperature';
+    const attempt = scope.attempt === 'RETEST' ? 'retest' : scope.attempt === 'INITIAL' ? 'initial test' : 'test';
+    const finding = missing
+      ? 'no reviewed evidence was found for this test or attempt.'
+      : temperature
+      ? `chamber temperature ${temperature.value}°${temperature.unit === 'degF' ? 'F' : 'C'}`
+      : 'completion was recorded; the selected evidence gives no chamber temperature.';
+    const label = `${mode}${test} ${attempt}`;
+    return `- ${label[0]!.toUpperCase()}${label.slice(1)} · ${finding}${ref}`;
+  });
+  return {
+    answer: lines.join('\n'),
+    citations,
+    provider: {
+      provider: 'shotgun-context-resolver',
+      model: ASK_REVIEWED_PDF_COMPARISON_MODEL,
+      adapterVersion: '1.0.0',
+    },
+  };
+}
+
+function answerPumpReview(review: SurferAskPumpReview): AskAnswerProviderResult {
+  const citations = review.evidence.map(({ evidenceId }) => ({ evidenceId }));
+  const pending = '정식 활성 등록은 독립 실측 검증 대기 중입니다.';
+  if (review.outcome === 'UNKNOWN') {
+    const reasons = {
+      RIG_OUT_OF_SCOPE: '이 가설의 검토 범위는 ZeMA 시험대입니다.',
+      MISSING_EVIDENCE: '현재 선택한 원문에서 승인된 가설과 실측 기록을 모두 확인하지 못했습니다.',
+      CYCLE_OUT_OF_SCOPE: '선택한 실측 원문에서 해당 주기의 적용 조건과 FS1 값을 확인하지 못했습니다.',
+    };
+    return {
+      answer: `검토용 판정 — 판단 보류. ${reasons[review.reason]} ${pending}`,
+      citations,
+      provider: SURFER_PUMP_REVIEW_PROVIDER,
+    };
+  }
+  const signal = review.outcome === 'TRUE' ? '있음' : '없음';
+  return {
+    answer: `검토용 판정 — 누설 신호 ${signal}. ZeMA ${review.cycle}번 주기(안정 상태, 냉각기 20%)의 FS1 유량 P90−P10은 ${review.flowSpread.toFixed(2)} L/min입니다. 가설은 ${review.limit.toFixed(2)} L/min 이하를 누설 신호로 판정합니다. ${pending}`,
+    citations,
+    provider: SURFER_PUMP_REVIEW_PROVIDER,
+  };
 }
 
 export type AskAnswerRunTransitionSeedRequestForService = AskAnswerRunTransitionSeedRequest;

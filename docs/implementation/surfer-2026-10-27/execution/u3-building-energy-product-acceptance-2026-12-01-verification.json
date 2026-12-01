@@ -1,0 +1,215 @@
+{
+  "verificationDateLocal": "2026-12-01",
+  "status": "U3_ACCEPTANCE_HELD",
+  "report": "execution/u3-building-energy-product-acceptance-2026-12-01.md",
+  "priorReport": "execution/u3-acceptance-ten-turns-2026-12-01.md",
+  "candidate": {
+    "branch": "codex/surfer-u3-product-acceptance",
+    "implementationCommit": "492a0fda07629e89eb9eb81c4e01ec659c3265e3",
+    "baselineMainCommit": "a4599baa4d0c63e88a49e30ceff86f58bf449d15"
+  },
+  "ts6": {
+    "regressionPassed": 66,
+    "regressionTotal": 66,
+    "strictFailures": 0,
+    "lineageReplayIdentical": true,
+    "callerCoordinatesRefreshed": 2
+  },
+  "learningTrial": {
+    "source": "https://data.cityofnewyork.us/Business/DOB-Sustainability-Compliance-Map-Local-Law-33/355w-xvp2/data",
+    "mode": "STANDARD_APP_APPROVED_PARAGRAPH_UPLOAD",
+    "snapshotRows": 1000,
+    "distinctBuildings": 80,
+    "partitionCounts": [
+      32,
+      16,
+      16,
+      16
+    ],
+    "collectionTimeAvailable": false,
+    "datasetSeal": "f279374ef19368c5c6149f44bd5bbe9f51d62b168e483ac3f494b1aaff324e86",
+    "initialLockedCorrect": 14,
+    "initialUnknown": 2,
+    "initialPublished": false,
+    "independentCorrectionScores": [
+      84,
+      85
+    ],
+    "revisedHoldoutCorrect": 16,
+    "revisedUnknown": 0,
+    "standardApplicationActivation": true,
+    "standardApplicationGeneralAsk": true,
+    "sourceCitationsVerified": true,
+    "sourceRevisionStoppedPriorRule": true,
+    "answers": [
+      {
+        "score": 84,
+        "ruleOutcome": null,
+        "provider": "deepseek-flash",
+        "modelStubInvocations": 1
+      },
+      {
+        "score": 84,
+        "ruleOutcome": "FALSE",
+        "provider": "surfer-building-energy",
+        "modelStubInvocations": 0
+      },
+      {
+        "score": 85,
+        "ruleOutcome": "TRUE",
+        "provider": "surfer-building-energy",
+        "modelStubInvocations": 0
+      },
+      {
+        "score": 85,
+        "ruleOutcome": null,
+        "provider": "deepseek-flash",
+        "modelStubInvocations": 1
+      }
+    ],
+    "actualModelCalls": 0
+  },
+  "databaseIsolation": {
+    "guardedEntryPointsAdded": 50,
+    "canonicalDatabaseName": "shotgun_test_surfer",
+    "intake": {
+      "passed": 27,
+      "failed": 0,
+      "skipped": 0,
+      "success": true,
+      "failedFiles": []
+    },
+    "aggregateSession": {
+      "passed": 32,
+      "failed": 0,
+      "skipped": 0,
+      "success": true,
+      "failedFiles": []
+    },
+    "accountRuntime": {
+      "passed": 16,
+      "failed": 0,
+      "skipped": 0,
+      "success": true,
+      "failedFiles": []
+    },
+    "boundedInduction": {
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0,
+      "success": true,
+      "failedFiles": []
+    },
+    "storageCutoverContract": {
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0,
+      "success": true,
+      "failedFiles": []
+    }
+  },
+  "notebook": {
+    "baselineP95Ms": 1162.8098000000027,
+    "candidateP95Ms": 1249.240300000005,
+    "relativeP95ChangePct": 7.432900892304306,
+    "relativeP95LimitPct": 10,
+    "warmSamplesEach": 24,
+    "concurrency": 4,
+    "providerTransportForMatchedP95": "STUB",
+    "sharedWslIdleTargetMet": false,
+    "activeIncludingSharedWslTargetMet": true,
+    "browserLoad": {
+      "type": "complete",
+      "seconds": 128.662,
+      "cycles": 3,
+      "asks": 12,
+      "intakeCount": 1,
+      "browserErrors": 0,
+      "askP95Ms": 8482.068199999994,
+      "uiP95Ms": 1,
+      "idlePeakMiB": 819.75390625,
+      "activePeakMiB": 876.4296875,
+      "idleIncludingSharedWslMiB": 2774.71484375,
+      "activeIncludingSharedWslMiB": 2842.796875
+    },
+    "standaloneIdle": {
+      "secondsObserved": 30,
+      "sampleCount": 3,
+      "samples": [
+        {
+          "nodeMiB": 133.78515625,
+          "sharedWslMiB": 2326.4375,
+          "chromiumMiB": 244.94140625,
+          "totalIncludingSharedWslMiB": 2705.1640625
+        },
+        {
+          "nodeMiB": 133.3828125,
+          "sharedWslMiB": 2350.125,
+          "chromiumMiB": 244.953125,
+          "totalIncludingSharedWslMiB": 2728.4609375
+        },
+        {
+          "nodeMiB": 133.9609375,
+          "sharedWslMiB": 2349.25,
+          "chromiumMiB": 225.9609375,
+          "totalIncludingSharedWslMiB": 2709.171875
+        }
+      ],
+      "maximumIncludingSharedWslMiB": 2728.4609375
+    },
+    "idleTargetMiB": 2560,
+    "activeTargetMiB": 4096,
+    "physicalSuspend": "NOT_RUN"
+  },
+  "recovery": {
+    "postgresTcpCut": {
+      "cutConnections": 6,
+      "appStopped": true,
+      "exitCode": 3221226505,
+      "afterStatus": [
+        200,
+        200
+      ],
+      "preserved": {
+        "experiments": 2,
+        "answers": 4,
+        "citations": 34
+      },
+      "physicalSuspend": false,
+      "inferenceInFlight": false
+    },
+    "windowsLibuvAssertion": true,
+    "physicalSuspend": "NOT_RUN",
+    "networkCutDuringActiveLearning": "NOT_RUN"
+  },
+  "regression": {
+    "unit": {
+      "passed": 1868,
+      "failed": 0,
+      "skipped": 0,
+      "success": true,
+      "failedFiles": []
+    },
+    "contract": {
+      "passed": 1922,
+      "failed": 0,
+      "skipped": 0,
+      "success": true,
+      "failedFiles": []
+    },
+    "buildingEnergyProduct": {
+      "passed": 1,
+      "failed": 0,
+      "skipped": 120,
+      "success": true,
+      "failedFiles": []
+    },
+    "architecture": true,
+    "typescript": "PASSED",
+    "secretScan": true
+  },
+  "fullU3Acceptance": false,
+  "U4Started": false,
+  "operationsDatabaseWrites": 0,
+  "operationsDeployments": 0
+}

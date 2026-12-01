@@ -614,6 +614,9 @@ export const startShotgunApplication = async (
         `Shotgun runtime maintenance lock session lost unexpectedly (${reason}); fail-stopping.`,
         error,
       );
+      // The Windows loader can abort in libuv during process.exit() teardown.
+      // Terminate directly so no work continues after the shared lock is lost.
+      if (process.platform === 'win32') process.kill(process.pid, 'SIGTERM');
       process.exit(1);
     },
   });

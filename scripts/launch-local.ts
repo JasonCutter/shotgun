@@ -57,6 +57,13 @@ const runApplicationChild = async (): Promise<void> => {
   let shutdownRequested = false;
   let disconnected = false;
   let closing = false;
+  let finished = false;
+
+  const finish = (code: number): void => {
+    finished = true;
+    process.exitCode = code;
+    if (process.connected) process.disconnect();
+  };
 
   const closeApplication = (exitCode: number): void => {
     shutdownRequested = true;
@@ -65,7 +72,13 @@ const runApplicationChild = async (): Promise<void> => {
       return;
     }
     closing = true;
-    void application.close().finally(() => process.exit(exitCode));
+    void application.close().then(
+      () => finish(exitCode),
+      (error: unknown) => {
+        console.error('[launch] Runtime shutdown failed.', error);
+        finish(1);
+      },
+    );
   };
 
   process.on('message', (message: unknown) => {
@@ -78,6 +91,7 @@ const runApplicationChild = async (): Promise<void> => {
     }
   });
   process.once('disconnect', () => {
+    if (finished) return;
     disconnected = true;
     if (application) closeApplication(1);
     else process.exit(1);
@@ -108,9 +122,9 @@ const runApplicationChild = async (): Promise<void> => {
     );
   } catch (error) {
     if (!shutdownRequested && process.connected) {
-      process.send?.(formatFailure(error), () => process.exit(1));
+      process.send?.(formatFailure(error), () => finish(1));
     } else {
-      process.exit(1);
+      finish(1);
     }
     return;
   }

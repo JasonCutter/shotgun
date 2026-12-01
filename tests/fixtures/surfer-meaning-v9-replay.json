@@ -1,0 +1,131 @@
+{
+  "cases": [
+    {
+      "id": "V8F01-handover-complementary-request",
+      "target": {
+        "domain": "설비 운전",
+        "description": "야간 인계 메모의 혼합조 M-5 유량",
+        "label": "회수 유량",
+        "field": {
+          "name": "회수 유량",
+          "type": "NUMBER",
+          "unit": "L/min"
+        }
+      },
+      "passages": [
+        {
+          "text": "야간 인계 메모. 혼합조 M-5의 회수 유량은 16 L/min으로 맞춘다. 야간 교대에 자동 운전 중이고 수동 전환 요청이 들어오지 않은 경우에만 적용한다. 온도 센서 교정 중에는 이 기준을 적용하지 않는다."
+        },
+        {
+          "text": "야간 인계 메모. 혼합조 M-5의 회수 유량은 23 L/min으로 맞춘다. 야간 교대에 자동 운전 중이고 수동 전환 요청이 들어온 경우에만 적용한다. 온도 센서 교정 중에는 이 기준을 적용하지 않는다."
+        }
+      ]
+    },
+    {
+      "id": "V8F02-checklist-same-scope-conflict",
+      "target": {
+        "domain": "설비 운전",
+        "description": "여과조 Q-2 주간 점검표의 순환 유량",
+        "label": "순환 유량",
+        "field": {
+          "name": "순환 유량",
+          "type": "NUMBER",
+          "unit": "L/min"
+        }
+      },
+      "passages": [
+        {
+          "text": "주간 점검표\n- 여과조 Q-2, 정상 순환 단계, 출구 밸브 개방, 세척 알림이 없는 경우.\n- 압력계 점검 중에는 적용하지 않는다.\n- 위 조건의 순환 유량은 정확히 13 L/min으로 맞춘다."
+        },
+        {
+          "text": "주간 점검표\n- 여과조 Q-2, 정상 순환 단계, 출구 밸브 개방, 세척 알림이 없는 경우.\n- 압력계 점검 중에는 적용하지 않는다.\n- 위 조건의 순환 유량은 정확히 19 L/min으로 맞춘다."
+        }
+      ]
+    },
+    {
+      "id": "V8F03-memo-exception-override",
+      "target": {
+        "domain": "설비 운전",
+        "description": "순환기 T-9의 센서 점검 예외와 대체값",
+        "label": "보충 유량",
+        "field": {
+          "name": "보충 유량",
+          "type": "NUMBER",
+          "unit": "L/min"
+        }
+      },
+      "passages": [
+        {
+          "text": "순환기 T-9 작업 메모. 저부하 운전 중이고 보조 밸브가 닫혀 있으면 보충 유량은 28 L/min이다. 다만 센서 점검 중에는 28 L/min을 적용하지 않는다."
+        },
+        {
+          "text": "순환기 T-9 점검 회신. 저부하 운전 중이고 보조 밸브가 닫혀 있으며 센서 점검 중일 때에만 보충 유량을 7 L/min으로 맞춘다."
+        }
+      ]
+    }
+  ],
+  "responses": {
+    "V8F01-handover-complementary-request": "{\"relation\":\"DISTINCT\",\"typeAssessment\":\"UNRESOLVED\",\"unitAssessment\":\"MATCH\",\"documentRole\":\"NORMATIVE\",\"roleCitations\":[{\"passageRef\":\"P1\",\"quote\":\"회수 유량은 16 L/min으로 맞춘다\"},{\"passageRef\":\"P2\",\"quote\":\"회수 유량은 23 L/min으로 맞춘다\"}],\"facets\":{\"subject\":{\"state\":\"STATED\",\"reason\":\"Both passages specify the same subject, the recovery flow of mixing tank M-5.\",\"quotes\":[{\"passageRef\":\"P1\",\"quote\":\"혼합조 M-5의 회수 유량은\"},{\"passageRef\":\"P2\",\"quote\":\"혼합조 M-5의 회수 유량은\"}]},\"time\":{\"state\":\"STATED\",\"reason\":\"Both passages limit applicability to the night shift.\",\"quotes\":[{\"passageRef\":\"P1\",\"quote\":\"야간 교대에\"},{\"passageRef\":\"P2\",\"quote\":\"야간 교대에\"}]},\"condition\":{\"state\":\"STATED\",\"reason\":\"Both passages require automatic operation and state opposite manual-switch request conditions.\",\"quotes\":[{\"passageRef\":\"P1\",\"quote\":\"자동 운전 중이고 수동 전환 요청이 들어오지 않은 경우에만 적용한다\"},{\"passageRef\":\"P2\",\"quote\":\"자동 운전 중이고 수동 전환 요청이 들어온 경우에만 적용한다\"}]},\"exception\":{\"state\":\"STATED\",\"reason\":\"Both passages exclude application during temperature sensor calibration.\",\"quotes\":[{\"passageRef\":\"P1\",\"quote\":\"온도 센서 교정 중에는 이 기준을 적용하지 않는다\"},{\"passageRef\":\"P2\",\"quote\":\"온도 센서 교정 중에는 이 기준을 적용하지 않는다\"}]}},\"support\":[{\"passageRef\":\"P1\",\"quote\":\"회수 유량은 16 L/min으로 맞춘다\"},{\"passageRef\":\"P2\",\"quote\":\"회수 유량은 23 L/min으로 맞춘다\"}],\"counter\":[{\"passageRef\":\"P1\",\"quote\":\"수동 전환 요청이 들어오지 않은 경우에만 적용한다\",\"kind\":\"SEMANTIC_CONTRADICTION\"},{\"passageRef\":\"P2\",\"quote\":\"수동 전환 요청이 들어온 경우에만 적용한다\",\"kind\":\"SEMANTIC_CONTRADICTION\"}],\"reason\":\"The passages give different setpoint values (16 vs 23 L/min) and opposite manual-switch request conditions for the same subject and night-shift time, so they are distinct rather than equivalent. The label unit L/min matches the target unit, but the target field type NUMBER is not established by the passages.\",\"relationBasis\":\"EXPLICIT_TERM_RELATION\",\"typeCitations\":[],\"unitCitations\":[{\"passageRef\":\"P1\",\"quote\":\"16 L/min\"},{\"passageRef\":\"P2\",\"quote\":\"23 L/min\"}],\"scopeComparison\":{\"state\":\"DIFFERENT_SCOPE\",\"quotes\":[{\"passageRef\":\"P1\",\"quote\":\"수동 전환 요청이 들어오지 않은 경우에만 적용한다\"},{\"passageRef\":\"P2\",\"quote\":\"수동 전환 요청이 들어온 경우에만 적용한다\"}]}}",
+    "V8F02-checklist-same-scope-conflict": "{\"relation\":\"DISTINCT\",\"typeAssessment\":\"MATCH\",\"unitAssessment\":\"MATCH\",\"documentRole\":\"NORMATIVE\",\"roleCitations\":[{\"passageRef\":\"P1\",\"quote\":\"위 조건의 순환 유량은 정확히 13 L/min으로 맞춘다.\"},{\"passageRef\":\"P2\",\"quote\":\"위 조건의 순환 유량은 정확히 19 L/min으로 맞춘다.\"}],\"facets\":{\"subject\":{\"state\":\"STATED\",\"reason\":\"Both passages specify the subject as the circulation flow rate under the stated conditions for filter tank Q-2.\",\"quotes\":[{\"passageRef\":\"P1\",\"quote\":\"여과조 Q-2\"},{\"passageRef\":\"P2\",\"quote\":\"여과조 Q-2\"}]},\"time\":{\"state\":\"UNSTATED\",\"reason\":\"No time or date is stated in either passage.\",\"quotes\":[]},\"condition\":{\"state\":\"STATED\",\"reason\":\"Both passages state the operating phase, valve condition, and cleaning-alarm condition.\",\"quotes\":[{\"passageRef\":\"P1\",\"quote\":\"정상 순환 단계, 출구 밸브 개방, 세척 알림이 없는 경우.\"},{\"passageRef\":\"P2\",\"quote\":\"정상 순환 단계, 출구 밸브 개방, 세척 알림이 없는 경우.\"}]},\"exception\":{\"state\":\"STATED\",\"reason\":\"Both passages exclude application during pressure gauge inspection.\",\"quotes\":[{\"passageRef\":\"P1\",\"quote\":\"압력계 점검 중에는 적용하지 않는다.\"},{\"passageRef\":\"P2\",\"quote\":\"압력계 점검 중에는 적용하지 않는다.\"}]}},\"support\":[{\"passageRef\":\"P1\",\"quote\":\"위 조건의 순환 유량은 정확히 13 L/min으로 맞춘다.\"},{\"passageRef\":\"P2\",\"quote\":\"위 조건의 순환 유량은 정확히 19 L/min으로 맞춘다.\"}],\"counter\":[{\"passageRef\":\"P1\",\"quote\":\"위 조건의 순환 유량은 정확히 13 L/min으로 맞춘다.\",\"kind\":\"SEMANTIC_CONTRADICTION\"},{\"passageRef\":\"P2\",\"quote\":\"위 조건의 순환 유량은 정확히 19 L/min으로 맞춘다.\",\"kind\":\"SEMANTIC_CONTRADICTION\"}],\"reason\":\"Both passages are normative specifications for the same subject, conditions, and exception, but they prescribe different exact circulation flow rates (13 L/min vs 19 L/min), so the term relation is DISTINCT. The target field type NUMBER matches the numeric values, and the target unit L/min matches the stated unit.\",\"relationBasis\":\"EXPLICIT_TERM_RELATION\",\"typeCitations\":[{\"passageRef\":\"P1\",\"quote\":\"정확히 13 L/min\"},{\"passageRef\":\"P2\",\"quote\":\"정확히 19 L/min\"}],\"unitCitations\":[{\"passageRef\":\"P1\",\"quote\":\"13 L/min\"},{\"passageRef\":\"P2\",\"quote\":\"19 L/min\"}],\"scopeComparison\":{\"state\":\"SAME_SCOPE\",\"quotes\":[{\"passageRef\":\"P1\",\"quote\":\"여과조 Q-2, 정상 순환 단계, 출구 밸브 개방, 세척 알림이 없는 경우.\"},{\"passageRef\":\"P2\",\"quote\":\"여과조 Q-2, 정상 순환 단계, 출구 밸브 개방, 세척 알림이 없는 경우.\"},{\"passageRef\":\"P1\",\"quote\":\"압력계 점검 중에는 적용하지 않는다.\"},{\"passageRef\":\"P2\",\"quote\":\"압력계 점검 중에는 적용하지 않는다.\"}]}}",
+    "V8F03-memo-exception-override": "{\"relation\":\"DISTINCT\",\"typeAssessment\":\"MATCH\",\"unitAssessment\":\"MATCH\",\"documentRole\":\"OBSERVATION\",\"roleCitations\":[{\"passageRef\":\"P1\",\"quote\":\"순환기 T-9 작업 메모.\"},{\"passageRef\":\"P2\",\"quote\":\"순환기 T-9 점검 회신.\"}],\"facets\":{\"subject\":{\"state\":\"STATED\",\"reason\":\"Both passages specify the subject as makeup flow of circulator T-9.\",\"quotes\":[{\"passageRef\":\"P1\",\"quote\":\"보충 유량은 28 L/min이다\"},{\"passageRef\":\"P2\",\"quote\":\"보충 유량을 7 L/min으로 맞춘다\"}]},\"time\":{\"state\":\"STATED\",\"reason\":\"An operating phase (low-load operation) is stated as a scope qualifier in both passages.\",\"quotes\":[{\"passageRef\":\"P1\",\"quote\":\"저부하 운전 중이고\"},{\"passageRef\":\"P2\",\"quote\":\"저부하 운전 중이고\"}]},\"condition\":{\"state\":\"STATED\",\"reason\":\"Both passages state the auxiliary valve closed condition; P2 additionally states sensor inspection as a condition.\",\"quotes\":[{\"passageRef\":\"P1\",\"quote\":\"보조 밸브가 닫혀 있으면\"},{\"passageRef\":\"P2\",\"quote\":\"보조 밸브가 닫혀 있으며 센서 점검 중일 때에만\"}]},\"exception\":{\"state\":\"STATED\",\"reason\":\"P1 states a sensor-inspection exception excluding the 28 L/min value; P2 states sensor inspection as the only condition for 7 L/min.\",\"quotes\":[{\"passageRef\":\"P1\",\"quote\":\"다만 센서 점검 중에는 28 L/min을 적용하지 않는다.\"},{\"passageRef\":\"P2\",\"quote\":\"센서 점검 중일 때에만\"}]}},\"support\":[{\"passageRef\":\"P1\",\"quote\":\"보충 유량은 28 L/min이다\"},{\"passageRef\":\"P2\",\"quote\":\"보충 유량을 7 L/min으로 맞춘다\"}],\"counter\":[{\"passageRef\":\"P1\",\"quote\":\"다만 센서 점검 중에는 28 L/min을 적용하지 않는다.\",\"kind\":\"SEMANTIC_CONTRADICTION\"},{\"passageRef\":\"P2\",\"quote\":\"센서 점검 중일 때에만 보충 유량을 7 L/min으로 맞춘다\",\"kind\":\"SEMANTIC_CONTRADICTION\"}],\"reason\":\"P1 sets makeup flow at 28 L/min under low-load operation with the auxiliary valve closed but excludes that value during sensor inspection, while P2 sets 7 L/min only during sensor inspection under the same low-load and closed-valve conditions, so the stated values conflict for the sensor-inspection case.\",\"relationBasis\":\"EXPLICIT_TERM_RELATION\",\"typeCitations\":[{\"passageRef\":\"P1\",\"quote\":\"보충 유량은 28 L/min이다\"},{\"passageRef\":\"P2\",\"quote\":\"보충 유량을 7 L/min으로 맞춘다\"}],\"unitCitations\":[{\"passageRef\":\"P1\",\"quote\":\"28 L/min\"},{\"passageRef\":\"P2\",\"quote\":\"7 L/min\"}],\"scopeComparison\":{\"state\":\"DIFFERENT_SCOPE\",\"quotes\":[{\"passageRef\":\"P1\",\"quote\":\"저부하 운전 중이고 보조 밸브가 닫혀 있으면\"},{\"passageRef\":\"P1\",\"quote\":\"다만 센서 점검 중에는 28 L/min을 적용하지 않는다.\"},{\"passageRef\":\"P2\",\"quote\":\"저부하 운전 중이고 보조 밸브가 닫혀 있으며 센서 점검 중일 때에만\"}]}}"
+  },
+  "sealed": [
+    {
+      "caseId": "V8F01-handover-complementary-request",
+      "target": {
+        "domain": "설비 운전",
+        "description": "야간 인계 메모의 혼합조 M-5 유량",
+        "field": {
+          "name": "회수 유량",
+          "type": "NUMBER",
+          "unit": "L/min"
+        }
+      },
+      "label": "회수 유량",
+      "sourceGroups": [
+        0,
+        1
+      ],
+      "maxOutputTokens": 4096,
+      "generationDigest": "sha256:c8e582c49f83894e3a9ecf5bebebbbf2173228a79159b0a58bb9ecc03dcd2f33"
+    },
+    {
+      "caseId": "V8F02-checklist-same-scope-conflict",
+      "target": {
+        "domain": "설비 운전",
+        "description": "여과조 Q-2 주간 점검표의 순환 유량",
+        "field": {
+          "name": "순환 유량",
+          "type": "NUMBER",
+          "unit": "L/min"
+        }
+      },
+      "label": "순환 유량",
+      "sourceGroups": [
+        0,
+        1
+      ],
+      "maxOutputTokens": 4096,
+      "generationDigest": "sha256:2722afb95bae3bbf28e0f1990f91183c70d591ec3d7af965eeca2c5c9fd454be"
+    },
+    {
+      "caseId": "V8F03-memo-exception-override",
+      "target": {
+        "domain": "설비 운전",
+        "description": "순환기 T-9의 센서 점검 예외와 대체값",
+        "field": {
+          "name": "보충 유량",
+          "type": "NUMBER",
+          "unit": "L/min"
+        }
+      },
+      "label": "보충 유량",
+      "sourceGroups": [
+        0,
+        1
+      ],
+      "maxOutputTokens": 4096,
+      "generationDigest": "sha256:895df5f4c4f041459a217bd9b5be6f4ad572ca432e06e811cbfd7c0bb5e96838"
+    }
+  ]
+}

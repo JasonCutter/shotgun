@@ -1,66 +1,31 @@
-import { readFileSync } from 'node:fs';
+import replay from '../fixtures/surfer-meaning-v4-replay.json';
+import { expectArchivedMeaningPrompts } from '../helpers/surfer-meaning-replay-fixture.js';
 import { describe, expect, it } from 'vitest';
 import {
   groundSurferMeaningVerificationV4,
   SURFER_MEANING_VERIFIER_REVISION_V3 as V3,
   SURFER_MEANING_VERIFIER_REVISION_V4 as V4,
-  type SurferMeaningVerificationWork,
 } from '../../packages/contracts/src/surfer-meaning-verification.js';
-import type { SurferCognitiveView } from '../../packages/contracts/src/surfer-cognition.js';
 import { surferDigest } from '../../packages/contracts/src/surfer-learning.js';
-import { SurferMeaningVerificationCodec } from '../../adapters/surfer-structure-extraction/src/meaning-verification.js';
 import {
   meaningReviewWireV2,
   meaningVerifierFixture,
 } from '../helpers/surfer-meaning-verifier-fixture.js';
 
-const execution = new URL(
-  '../../docs/implementation/surfer-2026-10-27/execution/',
-  import.meta.url,
-);
-const frozen = 'r2-08-public-meaning-benchmark/';
-const live = 'r2-08-public-meaning-live-evidence/live/';
-const fresh = 'r2-08-meaning-v4-holdout/';
-const read = (file: string) => readFileSync(new URL(file, execution), 'utf8');
-const inputs = JSON.parse(read(frozen + 'inputs.json'));
-const events = read(live + 'transport.jsonl')
-  .trim()
-  .split('\n')
-  .map((line) => JSON.parse(line));
+const inputs = replay.cases;
 const noScope = { state: 'NOT_ESTABLISHED', quotes: [] };
 const quote = (passageRef: string, text: string) => ({ passageRef, quote: text });
 const unstated = { state: 'UNSTATED', reason: 'Not stated in selected passages.', quotes: [] };
 
 function archived(id: string) {
-  const input = inputs.find((item: { id: string }) => item.id === id);
-  const event = events.find((item) => item.caseId === id && item.event === 'BODY_ARCHIVED');
-  const rawText = JSON.parse(read(live + 'provider-responses/' + event.callId + '.json')).choices[0]
-    .message.content as string;
+  const input = inputs.find((item) => item.id === id)!;
+  const rawText = replay.responses[id as keyof typeof replay.responses];
   return { passages: input.passages, rawText, raw: JSON.parse(rawText) };
 }
 
 describe('V4 exact citations and scope comparison', () => {
-  it('preserves all five sealed v3 prompt bytes', () => {
-    const profile = JSON.parse(read(live + 'profile.json'));
-    const works = JSON.parse(read(live + 'sealed-works.json')) as {
-      caseId: string;
-      work: SurferMeaningVerificationWork;
-      generationDigest: string;
-    }[];
-    expect(works).toHaveLength(5);
-    for (const entry of works) {
-      const input = inputs.find((item: { id: string }) => item.id === entry.caseId);
-      const view = {
-        viewDigest: entry.work.viewDigest,
-        anchors: entry.work.selections.map((selection, index) => ({
-          source: { sourceId: selection.sourceId },
-          rawLiteral: input.passages[index].text,
-        })),
-      } as SurferCognitiveView;
-      expect(
-        surferDigest(new SurferMeaningVerificationCodec(entry.work, V3).generation(view, profile)),
-      ).toBe(entry.generationDigest);
-    }
+  it('preserves the archived v3 generation with a test binding', () => {
+    expectArchivedMeaningPrompts(V3, inputs, replay.sealed);
   });
 
   it('withholds the archived ungrounded unit and cross-scope counter without rewriting other findings', () => {
@@ -108,8 +73,8 @@ describe('V4 exact citations and scope comparison', () => {
     const { passages, raw } = archived('PUB05-sector-scope');
     const f = meaningVerifierFixture({
       revision: V4,
-      origin: passages[0].text,
-      witness: passages[1].text,
+      origin: passages[0]!.text,
+      witness: passages[1]!.text,
     });
     const result = groundSurferMeaningVerificationV4(
       {
@@ -152,8 +117,8 @@ describe('V4 exact citations and scope comparison', () => {
     const { passages, raw } = archived('PUB02-turbidity-surrogate');
     const f = meaningVerifierFixture({
       revision: V4,
-      origin: passages[0].text,
-      witness: passages[1].text,
+      origin: passages[0]!.text,
+      witness: passages[1]!.text,
     });
     const output = {
       ...raw,
@@ -173,8 +138,8 @@ describe('V4 exact citations and scope comparison', () => {
     const { passages, raw } = archived('PUB05-sector-scope');
     const f = meaningVerifierFixture({
       revision: V4,
-      origin: passages[0].text,
-      witness: passages[1].text,
+      origin: passages[0]!.text,
+      witness: passages[1]!.text,
     });
     expect(() =>
       groundSurferMeaningVerificationV4(
@@ -204,8 +169,8 @@ describe('V4 exact citations and scope comparison', () => {
 });
 
 describe('V4 offline transfer on fresh public excerpts', () => {
-  const examples = JSON.parse(read(fresh + 'inputs.json'));
-  const refs = JSON.parse(read(fresh + 'oracle.json'));
+  const examples = replay.freshInputs;
+  const refs = replay.freshOracle;
   const expected = [
     {
       relation: 'DISTINCT',
@@ -252,8 +217,8 @@ describe('V4 offline transfer on fresh public excerpts', () => {
     'grounds the authored check for $relation on its fixed fresh sources',
     (response) => {
       const index = expected.indexOf(response);
-      const sample = examples[index];
-      const ref = refs[index];
+      const sample = examples[index]!;
+      const ref = refs[index]!;
       expect(sample.id).toBe(ref.id);
       const [origin, witness] = sample.passages.map((p: { text: string }) => p.text);
       const f = meaningVerifierFixture({ revision: V4, origin, witness });

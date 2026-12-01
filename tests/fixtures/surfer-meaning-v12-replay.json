@@ -1,0 +1,131 @@
+{
+  "cases": [
+    {
+      "id": "V11F01-label-check-speed",
+      "target": {
+        "domain": "포장 설비",
+        "description": "밀봉기 P-7의 예열 중 기본 속도와 라벨 정렬 점검 속도",
+        "label": "이송 속도",
+        "field": {
+          "name": "이송 속도",
+          "type": "NUMBER",
+          "unit": "m/min"
+        }
+      },
+      "passages": [
+        {
+          "text": "밀봉기 P-7 표준 카드. 예열 단계에서 보호 덮개가 닫혀 있으면 이송 속도는 36 m/min이다. 단, 라벨 정렬 확인 중에는 36 m/min을 적용하지 않는다."
+        },
+        {
+          "text": "밀봉기 P-7 현장 메모. 예열 단계에서 보호 덮개가 닫혀 있고 라벨 정렬 확인 중일 때에만 이송 속도를 14 m/min으로 유지한다."
+        }
+      ]
+    },
+    {
+      "id": "V11F02-both-repeated-batch-hold",
+      "target": {
+        "domain": "시험실 절차",
+        "description": "항온함 T-3의 일반 안정화와 교차 확인의 대기 시간",
+        "label": "대기 시간",
+        "field": {
+          "name": "대기 시간",
+          "type": "NUMBER",
+          "unit": "min"
+        }
+      },
+      "passages": [
+        {
+          "text": "항온함 T-3 일반 안정화 표. 첫 안정화 단계에서 교차 확인 요청이 없으면 대기 시간은 25 min이다. 교차 확인 중에는 25 min을 적용하지 않는다."
+        },
+        {
+          "text": "항온함 T-3 교차 확인 지침. 첫 안정화 단계에서 교차 확인 요청이 있을 때에만 대기 시간을 8 min으로 설정한다. 교차 확인이 끝나면 8 min을 적용하지 않는다."
+        }
+      ]
+    },
+    {
+      "id": "V11F03-shared-hold-quantity-conflict",
+      "target": {
+        "domain": "재고 절차",
+        "description": "동일한 검수 조건과 공통 보류 예외가 있는 목표 검수량",
+        "label": "목표 검수량",
+        "field": {
+          "name": "목표 검수량",
+          "type": "NUMBER",
+          "unit": "kg"
+        }
+      },
+      "passages": [
+        {
+          "text": "오후 검수 기록\n- 분류대 J-5, 정상 검수 단계, 교대 인수 보류 요청이 없는 경우.\n- 중량계 영점 조정 중에는 이 기준을 적용하지 않는다.\n- 위 조건의 목표 검수량은 48 kg이다."
+        },
+        {
+          "text": "오후 검수 기록\n- 분류대 J-5, 정상 검수 단계, 교대 인수 보류 요청이 없는 경우.\n- 중량계 영점 조정 중에는 이 기준을 적용하지 않는다.\n- 위 조건의 목표 검수량은 57 kg이다."
+        }
+      ]
+    }
+  ],
+  "responses": {
+    "V11F01-label-check-speed": "{\"relation\":\"DISTINCT\",\"typeAssessment\":\"MATCH\",\"unitAssessment\":\"MATCH\",\"documentRole\":\"NORMATIVE\",\"roleCitations\":[{\"passageRef\":\"P1\",\"quote\":\"이송 속도는 36 m/min이다\"},{\"passageRef\":\"P2\",\"quote\":\"이송 속도를 14 m/min으로 유지한다\"}],\"facets\":{\"subject\":{\"state\":\"STATED\",\"reason\":\"Both passages state the subject as feed speed of sealing machine P-7.\",\"quotes\":[{\"passageRef\":\"P1\",\"quote\":\"밀봉기 P-7\"},{\"passageRef\":\"P2\",\"quote\":\"밀봉기 P-7\"}]},\"time\":{\"state\":\"STATED\",\"reason\":\"Both passages specify the preheating phase as the operating time.\",\"quotes\":[{\"passageRef\":\"P1\",\"quote\":\"예열 단계에서\"},{\"passageRef\":\"P2\",\"quote\":\"예열 단계에서\"}]},\"condition\":{\"state\":\"STATED\",\"reason\":\"P1 states the guard-closed condition and excludes label alignment checking; P2 states guard closed and label alignment checking.\",\"quotes\":[{\"passageRef\":\"P1\",\"quote\":\"보호 덮개가 닫혀 있으면\"},{\"passageRef\":\"P1\",\"quote\":\"라벨 정렬 확인 중에는\"},{\"passageRef\":\"P2\",\"quote\":\"보호 덮개가 닫혀 있고 라벨 정렬 확인 중일 때에만\"}]},\"exception\":{\"state\":\"STATED\",\"reason\":\"P1 explicitly excludes applying 36 m/min during label alignment checking.\",\"quotes\":[{\"passageRef\":\"P1\",\"quote\":\"라벨 정렬 확인 중에는 36 m/min을 적용하지 않는다\"}]}},\"support\":[{\"passageRef\":\"P1\",\"quote\":\"이송 속도는 36 m/min이다\"},{\"passageRef\":\"P2\",\"quote\":\"이송 속도를 14 m/min으로 유지한다\"}],\"counter\":[{\"passageRef\":\"P1\",\"quote\":\"라벨 정렬 확인 중에는 36 m/min을 적용하지 않는다\",\"kind\":\"SCOPE_LIMITATION\"},{\"passageRef\":\"P2\",\"quote\":\"라벨 정렬 확인 중일 때에만 이송 속도를 14 m/min으로 유지한다\",\"kind\":\"SCOPE_LIMITATION\"}],\"reason\":\"Both passages give numeric feed speeds in m/min for sealing machine P-7 during preheating with the guard closed, but P1 sets 36 m/min and excludes label alignment checking, while P2 sets 14 m/min only during label alignment checking. The values apply under different stated conditions, so the relation is DISTINCT with scope limitations rather than a same-scope contradiction.\",\"relationBasis\":\"EXPLICIT_TERM_RELATION\",\"typeCitations\":[{\"passageRef\":\"P1\",\"quote\":\"이송 속도는 36 m/min이다\"},{\"passageRef\":\"P2\",\"quote\":\"이송 속도를 14 m/min으로 유지한다\"}],\"unitCitations\":[{\"passageRef\":\"P1\",\"quote\":\"36 m/min\"},{\"passageRef\":\"P2\",\"quote\":\"14 m/min\"}],\"scopeComparison\":{\"state\":\"DIFFERENT_SCOPE\",\"quotes\":[{\"passageRef\":\"P1\",\"quote\":\"예열 단계에서 보호 덮개가 닫혀 있으면\"},{\"passageRef\":\"P1\",\"quote\":\"라벨 정렬 확인 중에는 36 m/min을 적용하지 않는다\"},{\"passageRef\":\"P2\",\"quote\":\"예열 단계에서 보호 덮개가 닫혀 있고 라벨 정렬 확인 중일 때에만\"}]}}",
+    "V11F02-both-repeated-batch-hold": "{\"relation\":\"DISTINCT\",\"typeAssessment\":\"MATCH\",\"unitAssessment\":\"MATCH\",\"documentRole\":\"NORMATIVE\",\"roleCitations\":[{\"passageRef\":\"P1\",\"quote\":\"대기 시간은 25 min이다\"},{\"passageRef\":\"P2\",\"quote\":\"대기 시간을 8 min으로 설정한다\"}],\"facets\":{\"subject\":{\"state\":\"STATED\",\"reason\":\"Both passages specify the wait time for the same chamber T-3 stabilization step.\",\"quotes\":[{\"passageRef\":\"P1\",\"quote\":\"항온함 T-3 일반 안정화 표\"},{\"passageRef\":\"P2\",\"quote\":\"항온함 T-3 교차 확인 지침\"}]},\"time\":{\"state\":\"STATED\",\"reason\":\"Both passages tie the wait time to the first stabilization step.\",\"quotes\":[{\"passageRef\":\"P1\",\"quote\":\"첫 안정화 단계에서\"},{\"passageRef\":\"P2\",\"quote\":\"첫 안정화 단계에서\"}]},\"condition\":{\"state\":\"STATED\",\"reason\":\"P1 applies when no cross-check is requested; P2 applies only when a cross-check is requested.\",\"quotes\":[{\"passageRef\":\"P1\",\"quote\":\"교차 확인 요청이 없으면\"},{\"passageRef\":\"P2\",\"quote\":\"교차 확인 요청이 있을 때에만\"}]},\"exception\":{\"state\":\"STATED\",\"reason\":\"Both passages exclude applying the value during cross-check or after it ends.\",\"quotes\":[{\"passageRef\":\"P1\",\"quote\":\"교차 확인 중에는 25 min을 적용하지 않는다\"},{\"passageRef\":\"P2\",\"quote\":\"교차 확인이 끝나면 8 min을 적용하지 않는다\"}]}},\"support\":[{\"passageRef\":\"P1\",\"quote\":\"대기 시간은 25 min이다\"},{\"passageRef\":\"P2\",\"quote\":\"대기 시간을 8 min으로 설정한다\"}],\"counter\":[{\"passageRef\":\"P1\",\"quote\":\"교차 확인 요청이 없으면\",\"kind\":\"SCOPE_LIMITATION\"},{\"passageRef\":\"P2\",\"quote\":\"교차 확인 요청이 있을 때에만\",\"kind\":\"SCOPE_LIMITATION\"}],\"reason\":\"The two passages give different wait-time values (25 min vs 8 min) for the same chamber and first stabilization step, but under mutually exclusive cross-check conditions, so they are distinct scope-limited settings rather than a same-scope contradiction.\",\"relationBasis\":\"EXPLICIT_TERM_RELATION\",\"typeCitations\":[{\"passageRef\":\"P1\",\"quote\":\"대기 시간은 25 min이다\"},{\"passageRef\":\"P2\",\"quote\":\"대기 시간을 8 min으로 설정한다\"}],\"unitCitations\":[{\"passageRef\":\"P1\",\"quote\":\"25 min\"},{\"passageRef\":\"P2\",\"quote\":\"8 min\"}],\"scopeComparison\":{\"state\":\"DIFFERENT_SCOPE\",\"quotes\":[{\"passageRef\":\"P1\",\"quote\":\"첫 안정화 단계에서 교차 확인 요청이 없으면\"},{\"passageRef\":\"P2\",\"quote\":\"첫 안정화 단계에서 교차 확인 요청이 있을 때에만\"}]}}",
+    "V11F03-shared-hold-quantity-conflict": "{\"relation\":\"DISTINCT\",\"typeAssessment\":\"MATCH\",\"unitAssessment\":\"MATCH\",\"documentRole\":\"NORMATIVE\",\"roleCitations\":[{\"passageRef\":\"P1\",\"quote\":\"위 조건의 목표 검수량은 48 kg이다.\"},{\"passageRef\":\"P2\",\"quote\":\"위 조건의 목표 검수량은 57 kg이다.\"}],\"facets\":{\"subject\":{\"state\":\"STATED\",\"reason\":\"Both passages state the same subject, the target inspection quantity under the listed conditions.\",\"quotes\":[{\"passageRef\":\"P1\",\"quote\":\"목표 검수량은 48 kg이다\"},{\"passageRef\":\"P2\",\"quote\":\"목표 검수량은 57 kg이다\"}]},\"time\":{\"state\":\"STATED\",\"reason\":\"Both passages specify the afternoon inspection phase.\",\"quotes\":[{\"passageRef\":\"P1\",\"quote\":\"오후 검수 기록\"},{\"passageRef\":\"P2\",\"quote\":\"오후 검수 기록\"}]},\"condition\":{\"state\":\"STATED\",\"reason\":\"Both passages state the same operating conditions: sorting station J-5, normal inspection stage, and no shift handover hold request.\",\"quotes\":[{\"passageRef\":\"P1\",\"quote\":\"분류대 J-5, 정상 검수 단계, 교대 인수 보류 요청이 없는 경우.\"},{\"passageRef\":\"P2\",\"quote\":\"분류대 J-5, 정상 검수 단계, 교대 인수 보류 요청이 없는 경우.\"}]},\"exception\":{\"state\":\"STATED\",\"reason\":\"Both passages state the same exception for scale zero adjustment.\",\"quotes\":[{\"passageRef\":\"P1\",\"quote\":\"중량계 영점 조정 중에는 이 기준을 적용하지 않는다.\"},{\"passageRef\":\"P2\",\"quote\":\"중량계 영점 조정 중에는 이 기준을 적용하지 않는다.\"}]}},\"support\":[{\"passageRef\":\"P1\",\"quote\":\"위 조건의 목표 검수량은 48 kg이다.\"},{\"passageRef\":\"P2\",\"quote\":\"위 조건의 목표 검수량은 57 kg이다.\"}],\"counter\":[{\"passageRef\":\"P1\",\"quote\":\"위 조건의 목표 검수량은 48 kg이다.\",\"kind\":\"SEMANTIC_CONTRADICTION\"},{\"passageRef\":\"P2\",\"quote\":\"위 조건의 목표 검수량은 57 kg이다.\",\"kind\":\"SEMANTIC_CONTRADICTION\"}],\"reason\":\"Both passages set the target inspection quantity under identical subject, time, conditions and exception, but state different numeric values (48 kg vs 57 kg), so they are distinct and contradictory under the same scope.\",\"relationBasis\":\"EXPLICIT_TERM_RELATION\",\"typeCitations\":[{\"passageRef\":\"P1\",\"quote\":\"목표 검수량은 48 kg이다\"},{\"passageRef\":\"P2\",\"quote\":\"목표 검수량은 57 kg이다\"}],\"unitCitations\":[{\"passageRef\":\"P1\",\"quote\":\"48 kg\"},{\"passageRef\":\"P2\",\"quote\":\"57 kg\"}],\"scopeComparison\":{\"state\":\"SAME_SCOPE\",\"quotes\":[{\"passageRef\":\"P1\",\"quote\":\"오후 검수 기록\"},{\"passageRef\":\"P2\",\"quote\":\"오후 검수 기록\"},{\"passageRef\":\"P1\",\"quote\":\"분류대 J-5, 정상 검수 단계, 교대 인수 보류 요청이 없는 경우.\"},{\"passageRef\":\"P2\",\"quote\":\"분류대 J-5, 정상 검수 단계, 교대 인수 보류 요청이 없는 경우.\"},{\"passageRef\":\"P1\",\"quote\":\"중량계 영점 조정 중에는 이 기준을 적용하지 않는다.\"},{\"passageRef\":\"P2\",\"quote\":\"중량계 영점 조정 중에는 이 기준을 적용하지 않는다.\"}]}}"
+  },
+  "sealed": [
+    {
+      "caseId": "V11F01-label-check-speed",
+      "target": {
+        "domain": "포장 설비",
+        "description": "밀봉기 P-7의 예열 중 기본 속도와 라벨 정렬 점검 속도",
+        "field": {
+          "name": "이송 속도",
+          "type": "NUMBER",
+          "unit": "m/min"
+        }
+      },
+      "label": "이송 속도",
+      "sourceGroups": [
+        0,
+        1
+      ],
+      "maxOutputTokens": 4096,
+      "generationDigest": "sha256:ce90ef5e52d0e4e632dab1e6f17e489ddc5500c061e79aa477e579ef043f5996"
+    },
+    {
+      "caseId": "V11F02-both-repeated-batch-hold",
+      "target": {
+        "domain": "시험실 절차",
+        "description": "항온함 T-3의 일반 안정화와 교차 확인의 대기 시간",
+        "field": {
+          "name": "대기 시간",
+          "type": "NUMBER",
+          "unit": "min"
+        }
+      },
+      "label": "대기 시간",
+      "sourceGroups": [
+        0,
+        1
+      ],
+      "maxOutputTokens": 4096,
+      "generationDigest": "sha256:07aee75a0961c4bd2245177c58653dc0dc776a007ccb879713707d3cdc26ad67"
+    },
+    {
+      "caseId": "V11F03-shared-hold-quantity-conflict",
+      "target": {
+        "domain": "재고 절차",
+        "description": "동일한 검수 조건과 공통 보류 예외가 있는 목표 검수량",
+        "field": {
+          "name": "목표 검수량",
+          "type": "NUMBER",
+          "unit": "kg"
+        }
+      },
+      "label": "목표 검수량",
+      "sourceGroups": [
+        0,
+        1
+      ],
+      "maxOutputTokens": 4096,
+      "generationDigest": "sha256:a92791f4d13847a37f8f728a72bfd803ce9636699ad58fd43d581d47e1ec226d"
+    }
+  ]
+}

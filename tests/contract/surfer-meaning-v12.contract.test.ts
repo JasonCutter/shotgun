@@ -1,4 +1,6 @@
-import { readFileSync } from 'node:fs';
+import pairedScope from '../fixtures/surfer-meaning-v11-replay.json';
+import replay from '../fixtures/surfer-meaning-v12-replay.json';
+import { expectArchivedMeaningPrompts } from '../helpers/surfer-meaning-replay-fixture.js';
 import { describe, expect, it } from 'vitest';
 import {
   SURFER_MEANING_VERIFIER_REVISION_V11 as V11,
@@ -7,28 +9,16 @@ import {
   surferMeaningVerificationSchema,
   type SurferMeaningVerificationWork,
 } from '../../packages/contracts/src/surfer-meaning-verification.js';
-import type { SurferCognitiveView } from '../../packages/contracts/src/surfer-cognition.js';
 import { surferDigest } from '../../packages/contracts/src/surfer-learning.js';
 import { SurferMeaningVerificationCodec } from '../../adapters/surfer-structure-extraction/src/meaning-verification.js';
 import { meaningVerifierFixture } from '../helpers/surfer-meaning-verifier-fixture.js';
 
-const base = new URL('../../docs/implementation/surfer-2026-10-27/execution/', import.meta.url);
-const live = 'r2-08-meaning-v11-value-scope-live-evidence/live/';
-const read = (file: string) => JSON.parse(readFileSync(new URL(file, base), 'utf8'));
-const cases = read('r2-08-meaning-v11-value-scope-holdout/inputs.json') as {
+const cases = replay.cases as {
   id: string;
   target: SurferMeaningVerificationWork['target'] & { label: string };
   passages: [{ text: string }, { text: string }];
 }[];
-const events = readFileSync(new URL(live + 'transport.jsonl', base), 'utf8')
-  .trim()
-  .split('\n')
-  .map((line) => JSON.parse(line));
-const rawResponse = (id: string) => {
-  const event = events.find((row) => row.caseId === id && row.event === 'BODY_ARCHIVED');
-  return read(live + 'provider-responses/' + event.callId + '.json').choices[0].message
-    .content as string;
-};
+const rawResponse = (id: string) => replay.responses[id as keyof typeof replay.responses];
 
 function fixture(
   index: number,
@@ -81,23 +71,8 @@ function fixture(
 }
 
 describe('v12 complete scope evidence', () => {
-  it('preserves the three archived v11 generation digests and only expands comparison quotes', () => {
-    const profile = read(live + 'profile.json');
-    for (const entry of read(live + 'sealed-works.json')) {
-      const c = cases.find((item) => item.id === entry.caseId)!;
-      const view = {
-        viewDigest: entry.work.viewDigest,
-        anchors: entry.work.selections.map((selection: { sourceId: string }, i: number) => ({
-          source: { sourceId: selection.sourceId },
-          anchorId: selection.sourceId,
-          position: { start: 0 },
-          rawLiteral: c.passages[i]!.text,
-        })),
-      } as SurferCognitiveView;
-      expect(
-        surferDigest(new SurferMeaningVerificationCodec(entry.work, V11).generation(view, profile)),
-      ).toBe(entry.generationDigest);
-    }
+  it('preserves the archived v11 generation with a test binding', () => {
+    expectArchivedMeaningPrompts(V11, cases, replay.sealed);
     const v11 = surferMeaningVerificationSchema(V11);
     const v12 = surferMeaningVerificationSchema(V12);
     expect(v11.properties.scopeComparison).toMatchObject({
@@ -200,33 +175,18 @@ describe('v12 complete scope evidence', () => {
   });
 
   it('preserves recovery when the v10 response mixes value statements into scope citations', () => {
-    const prefix = 'r2-08-meaning-v10-paired-scope';
-    const original = read(prefix + '-holdout/inputs.json')[2];
-    const archived = read(prefix + '-live-evidence/live/scope-diagnosis.json').rows[2];
-    const transport = readFileSync(
-      new URL(prefix + '-live-evidence/live/transport.jsonl', base),
-      'utf8',
-    )
-      .trim()
-      .split('\n')
-      .map((line) => JSON.parse(line));
-    const record = transport.find(
-      (entry) => entry.caseId === original.id && entry.event === 'BODY_ARCHIVED',
-    );
-    expect(record.bodyDigest).toBe(archived.bodyDigest);
-    const raw = JSON.parse(
-      read(prefix + '-live-evidence/live/provider-responses/' + record.callId + '.json').choices[0]
-        .message.content,
-    );
+    const original = pairedScope.cases[2]!;
+    const rawText = pairedScope.responses[original.id as keyof typeof pairedScope.responses];
+    const raw = JSON.parse(rawText);
     const f = meaningVerifierFixture({
       revision: V12,
-      origin: original.passages[0].text,
-      witness: original.passages[1].text,
+      origin: original.passages[0]!.text,
+      witness: original.passages[1]!.text,
     });
     const result = groundSurferMeaningVerificationV12(
       raw,
       f.view,
-      original.target,
+      original.target as SurferMeaningVerificationWork['target'],
       original.target.label,
     );
     expect(result.findings.unitCitations.map((quote) => quote.quote)).toEqual([

@@ -1,0 +1,131 @@
+{
+  "cases": [
+    {
+      "id": "V5S01-csv-site",
+      "target": {
+        "domain": "inventory engineering",
+        "description": "Configured storage-temperature setpoint",
+        "label": "storage temperature",
+        "field": {
+          "name": "storage temperature setpoint",
+          "type": "NUMBER",
+          "unit": "°C"
+        }
+      },
+      "passages": [
+        {
+          "text": "Facility,Parameter,Setpoint,Unit\nEast depot,Storage temperature,4.0,°C"
+        },
+        {
+          "text": "Facility,Parameter,Setpoint,Unit\nWest depot,Storage temperature,8.5,°C"
+        }
+      ]
+    },
+    {
+      "id": "V5S02-prose-operating-condition",
+      "target": {
+        "domain": "water equipment",
+        "description": "Configured pump outlet pressure limit",
+        "label": "outlet pressure limit",
+        "field": {
+          "name": "pump outlet pressure limit",
+          "type": "NUMBER",
+          "unit": "kPa"
+        }
+      },
+      "passages": [
+        {
+          "text": "During start-up with the bypass valve open, the pump outlet pressure limit is 120 kPa."
+        },
+        {
+          "text": "During steady operation with the bypass valve closed, the pump outlet pressure limit is 185 kPa."
+        }
+      ]
+    },
+    {
+      "id": "V5S03-same-scope-conflict",
+      "target": {
+        "domain": "equipment specifications",
+        "description": "Maximum operating pressure, with equipment, condition and revision fixed",
+        "label": "maximum operating pressure",
+        "field": {
+          "name": "maximum operating pressure",
+          "type": "NUMBER",
+          "unit": "kPa"
+        }
+      },
+      "passages": [
+        {
+          "text": "The approved specification for Unit T-7 at 20 °C (revision R4) states that its maximum operating pressure is exactly 240 kPa."
+        },
+        {
+          "text": "The approved specification for Unit T-7 at 20 °C (revision R4) states that its maximum operating pressure is exactly 275 kPa."
+        }
+      ]
+    }
+  ],
+  "responses": {
+    "V5S01-csv-site": "{\"relation\":\"UNRESOLVED\",\"typeAssessment\":\"UNRESOLVED\",\"unitAssessment\":\"MATCH\",\"documentRole\":\"OBSERVATION\",\"roleCitations\":[{\"passageRef\":\"P1\",\"quote\":\"East depot,Storage temperature,4.0,°C\"},{\"passageRef\":\"P2\",\"quote\":\"West depot,Storage temperature,8.5,°C\"}],\"facets\":{\"subject\":{\"state\":\"STATED\",\"reason\":\"Facilities are named as subjects of the storage temperature rows.\",\"quotes\":[{\"passageRef\":\"P1\",\"quote\":\"East depot,Storage temperature,4.0,°C\"},{\"passageRef\":\"P2\",\"quote\":\"West depot,Storage temperature,8.5,°C\"}]},\"time\":{\"state\":\"UNSTATED\",\"reason\":\"No time or period is given for the setpoints.\",\"quotes\":[]},\"condition\":{\"state\":\"UNSTATED\",\"reason\":\"No storage conditions are specified.\",\"quotes\":[]},\"exception\":{\"state\":\"UNSTATED\",\"reason\":\"No exceptions are stated.\",\"quotes\":[]}},\"support\":[],\"counter\":[],\"reason\":\"Two facility-specific observed setpoints (4.0 °C and 8.5 °C) do not define the term or establish equivalence; the label unit °C matches the target unit, but the term relation remains unresolved.\",\"relationBasis\":\"OBSERVATION_ONLY\",\"typeCitations\":[],\"unitCitations\":[{\"passageRef\":\"P1\",\"quote\":\"Storage temperature,4.0,°C\"},{\"passageRef\":\"P2\",\"quote\":\"Storage temperature,8.5,°C\"}],\"scopeComparison\":{\"state\":\"NOT_ESTABLISHED\",\"quotes\":[]}}",
+    "V5S02-prose-operating-condition": "{\"relation\":\"UNRESOLVED\",\"typeAssessment\":\"UNRESOLVED\",\"unitAssessment\":\"MATCH\",\"documentRole\":\"UNRESOLVED\",\"roleCitations\":[{\"passageRef\":\"P1\",\"quote\":\"the pump outlet pressure limit is 120 kPa\"},{\"passageRef\":\"P2\",\"quote\":\"the pump outlet pressure limit is 185 kPa\"}],\"facets\":{\"subject\":{\"state\":\"STATED\",\"reason\":\"Both passages state the pump outlet pressure limit as subject.\",\"quotes\":[{\"passageRef\":\"P1\",\"quote\":\"the pump outlet pressure limit\"},{\"passageRef\":\"P2\",\"quote\":\"the pump outlet pressure limit\"}]},\"time\":{\"state\":\"STATED\",\"reason\":\"Different operating phases are stated: start-up versus steady operation.\",\"quotes\":[{\"passageRef\":\"P1\",\"quote\":\"During start-up\"},{\"passageRef\":\"P2\",\"quote\":\"During steady operation\"}]},\"condition\":{\"state\":\"STATED\",\"reason\":\"Different valve conditions are stated: bypass open versus bypass closed.\",\"quotes\":[{\"passageRef\":\"P1\",\"quote\":\"with the bypass valve open\"},{\"passageRef\":\"P2\",\"quote\":\"with the bypass valve closed\"}]},\"exception\":{\"state\":\"UNSTATED\",\"reason\":\"No exception is stated in these passages.\",\"quotes\":[]}},\"support\":[],\"counter\":[{\"passageRef\":\"P1\",\"quote\":\"During start-up with the bypass valve open, the pump outlet pressure limit is 120 kPa.\",\"kind\":\"SCOPE_LIMITATION\"},{\"passageRef\":\"P2\",\"quote\":\"During steady operation with the bypass valve closed, the pump outlet pressure limit is 185 kPa.\",\"kind\":\"SCOPE_LIMITATION\"}],\"reason\":\"Both passages give a pump outlet pressure limit in kPa, matching the target unit, but they state different values under different operating phases and valve conditions, so no single term relation is established.\",\"relationBasis\":\"UNRESOLVED\",\"typeCitations\":[],\"unitCitations\":[{\"passageRef\":\"P1\",\"quote\":\"the pump outlet pressure limit is 120 kPa\"},{\"passageRef\":\"P2\",\"quote\":\"the pump outlet pressure limit is 185 kPa\"}],\"scopeComparison\":{\"state\":\"DIFFERENT_SCOPE\",\"quotes\":[{\"passageRef\":\"P1\",\"quote\":\"During start-up with the bypass valve open\"},{\"passageRef\":\"P2\",\"quote\":\"During steady operation with the bypass valve closed\"}]}}",
+    "V5S03-same-scope-conflict": "{\"relation\":\"DISTINCT\",\"typeAssessment\":\"MATCH\",\"unitAssessment\":\"MATCH\",\"documentRole\":\"DEFINITION\",\"roleCitations\":[{\"passageRef\":\"P1\",\"quote\":\"maximum operating pressure is exactly 240 kPa\"},{\"passageRef\":\"P2\",\"quote\":\"maximum operating pressure is exactly 275 kPa\"}],\"facets\":{\"subject\":{\"state\":\"STATED\",\"reason\":\"Both passages specify the same subject, Unit T-7.\",\"quotes\":[{\"passageRef\":\"P1\",\"quote\":\"Unit T-7\"},{\"passageRef\":\"P2\",\"quote\":\"Unit T-7\"}]},\"time\":{\"state\":\"STATED\",\"reason\":\"Both passages state the same revision R4.\",\"quotes\":[{\"passageRef\":\"P1\",\"quote\":\"revision R4\"},{\"passageRef\":\"P2\",\"quote\":\"revision R4\"}]},\"condition\":{\"state\":\"STATED\",\"reason\":\"Both passages state the same temperature condition of 20 °C.\",\"quotes\":[{\"passageRef\":\"P1\",\"quote\":\"at 20 °C\"},{\"passageRef\":\"P2\",\"quote\":\"at 20 °C\"}]},\"exception\":{\"state\":\"UNSTATED\",\"reason\":\"No exception is stated in either passage.\",\"quotes\":[]}},\"support\":[{\"passageRef\":\"P1\",\"quote\":\"maximum operating pressure is exactly 240 kPa\"},{\"passageRef\":\"P2\",\"quote\":\"maximum operating pressure is exactly 275 kPa\"}],\"counter\":[{\"passageRef\":\"P2\",\"quote\":\"maximum operating pressure is exactly 275 kPa\",\"kind\":\"SEMANTIC_CONTRADICTION\"}],\"reason\":\"Both passages define the maximum operating pressure for the same unit, temperature and revision, but give different exact values (240 kPa vs 275 kPa), so the values are distinct and contradictory.\",\"relationBasis\":\"EXPLICIT_TERM_RELATION\",\"typeCitations\":[{\"passageRef\":\"P1\",\"quote\":\"maximum operating pressure is exactly 240 kPa\"},{\"passageRef\":\"P2\",\"quote\":\"maximum operating pressure is exactly 275 kPa\"}],\"unitCitations\":[{\"passageRef\":\"P1\",\"quote\":\"240 kPa\"},{\"passageRef\":\"P2\",\"quote\":\"275 kPa\"}],\"scopeComparison\":{\"state\":\"SAME_SCOPE\",\"quotes\":[{\"passageRef\":\"P1\",\"quote\":\"Unit T-7 at 20 °C (revision R4)\"},{\"passageRef\":\"P2\",\"quote\":\"Unit T-7 at 20 °C (revision R4)\"}]}}"
+  },
+  "sealed": [
+    {
+      "caseId": "V5S01-csv-site",
+      "target": {
+        "domain": "inventory engineering",
+        "description": "Configured storage-temperature setpoint",
+        "field": {
+          "name": "storage temperature setpoint",
+          "type": "NUMBER",
+          "unit": "°C"
+        }
+      },
+      "label": "storage temperature",
+      "sourceGroups": [
+        0,
+        1
+      ],
+      "maxOutputTokens": 4096,
+      "generationDigest": "sha256:3b45c9c81050ef1aed063d9264873b8266975537b00ba16bb5cd6647788894af"
+    },
+    {
+      "caseId": "V5S02-prose-operating-condition",
+      "target": {
+        "domain": "water equipment",
+        "description": "Configured pump outlet pressure limit",
+        "field": {
+          "name": "pump outlet pressure limit",
+          "type": "NUMBER",
+          "unit": "kPa"
+        }
+      },
+      "label": "outlet pressure limit",
+      "sourceGroups": [
+        0,
+        1
+      ],
+      "maxOutputTokens": 4096,
+      "generationDigest": "sha256:569274a01520a4d7260d2b4a4ad936fd7777ae25060bf628831b295d256b1a62"
+    },
+    {
+      "caseId": "V5S03-same-scope-conflict",
+      "target": {
+        "domain": "equipment specifications",
+        "description": "Maximum operating pressure, with equipment, condition and revision fixed",
+        "field": {
+          "name": "maximum operating pressure",
+          "type": "NUMBER",
+          "unit": "kPa"
+        }
+      },
+      "label": "maximum operating pressure",
+      "sourceGroups": [
+        0,
+        1
+      ],
+      "maxOutputTokens": 4096,
+      "generationDigest": "sha256:61c43672151560b706d2a461aacec374ffc5dc1784fcc133a336d3095f70b100"
+    }
+  ]
+}

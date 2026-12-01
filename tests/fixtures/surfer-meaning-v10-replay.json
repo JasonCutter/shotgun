@@ -1,0 +1,131 @@
+{
+  "cases": [
+    {
+      "id": "V9F01-meeting-alert-gate",
+      "target": {
+        "domain": "설비 운전",
+        "description": "집수조 J-7 주말 원격 운전의 배출 유량",
+        "label": "배출 유량",
+        "field": {
+          "name": "배출 유량",
+          "type": "NUMBER",
+          "unit": "L/min"
+        }
+      },
+      "passages": [
+        {
+          "text": "주말 운전 회의 메모. 집수조 J-7의 배출 유량은 17 L/min으로 조정한다. 주말 원격 운전 중이고 누수 알림이 켜지지 않은 경우에만 적용한다. 제어기 시험 중에는 적용하지 않는다."
+        },
+        {
+          "text": "주말 운전 회의 메모. 집수조 J-7의 배출 유량은 9 L/min으로 조정한다. 주말 원격 운전 중이고 누수 알림이 켜진 경우에만 적용한다. 제어기 시험 중에는 적용하지 않는다."
+        }
+      ]
+    },
+    {
+      "id": "V9F02-shift-log-same-scope",
+      "target": {
+        "domain": "설비 운전",
+        "description": "냉각조 C-4 동일 범위의 공급 유량",
+        "label": "공급 유량",
+        "field": {
+          "name": "공급 유량",
+          "type": "NUMBER",
+          "unit": "L/min"
+        }
+      },
+      "passages": [
+        {
+          "text": "야간 교대 기록\n- 냉각조 C-4, 안정 냉각 단계, 예비 밸브 폐쇄, 배수 경보가 없는 경우.\n- 온도계 검정 중에는 적용하지 않는다.\n- 위 범위의 공급 유량은 정확히 14 L/min이다."
+        },
+        {
+          "text": "야간 교대 기록\n- 냉각조 C-4, 안정 냉각 단계, 예비 밸브 폐쇄, 배수 경보가 없는 경우.\n- 온도계 검정 중에는 적용하지 않는다.\n- 위 범위의 공급 유량은 정확히 22 L/min이다."
+        }
+      ]
+    },
+    {
+      "id": "V9F03-service-ticket-exception",
+      "target": {
+        "domain": "설비 운전",
+        "description": "세척기 W-7 유량 기본값과 유량계 검정 예외",
+        "label": "보충 유량",
+        "field": {
+          "name": "보충 유량",
+          "type": "NUMBER",
+          "unit": "L/min"
+        }
+      },
+      "passages": [
+        {
+          "text": "세척기 W-7 서비스 요청. 저속 운전 중이고 배수 밸브가 닫혀 있으면 보충 유량은 31 L/min이다. 다만 유량계 검정 중에는 31 L/min을 적용하지 않는다."
+        },
+        {
+          "text": "세척기 W-7 서비스 회신. 저속 운전 중이고 배수 밸브가 닫혀 있으며 유량계 검정 중일 때에만 보충 유량을 6 L/min으로 맞춘다."
+        }
+      ]
+    }
+  ],
+  "responses": {
+    "V9F01-meeting-alert-gate": "{\"relation\":\"DISTINCT\",\"typeAssessment\":\"UNRESOLVED\",\"unitAssessment\":\"MATCH\",\"documentRole\":\"NORMATIVE\",\"roleCitations\":[{\"passageRef\":\"P1\",\"quote\":\"배출 유량은 17 L/min으로 조정한다\"},{\"passageRef\":\"P2\",\"quote\":\"배출 유량은 9 L/min으로 조정한다\"}],\"facets\":{\"subject\":{\"state\":\"STATED\",\"reason\":\"Both passages specify the discharge flow of sump J-7.\",\"quotes\":[{\"passageRef\":\"P1\",\"quote\":\"집수조 J-7의 배출 유량은\"},{\"passageRef\":\"P2\",\"quote\":\"집수조 J-7의 배출 유량은\"}]},\"time\":{\"state\":\"STATED\",\"reason\":\"Both passages state the weekend remote operation phase.\",\"quotes\":[{\"passageRef\":\"P1\",\"quote\":\"주말 원격 운전 중이고\"},{\"passageRef\":\"P2\",\"quote\":\"주말 원격 운전 중이고\"}]},\"condition\":{\"state\":\"STATED\",\"reason\":\"Each passage conditions on a different leak-alarm state.\",\"quotes\":[{\"passageRef\":\"P1\",\"quote\":\"누수 알림이 켜지지 않은 경우에만 적용한다\"},{\"passageRef\":\"P2\",\"quote\":\"누수 알림이 켜진 경우에만 적용한다\"}]},\"exception\":{\"state\":\"STATED\",\"reason\":\"Both exclude controller testing.\",\"quotes\":[{\"passageRef\":\"P1\",\"quote\":\"제어기 시험 중에는 적용하지 않는다\"},{\"passageRef\":\"P2\",\"quote\":\"제어기 시험 중에는 적용하지 않는다\"}]}},\"support\":[{\"passageRef\":\"P1\",\"quote\":\"배출 유량은 17 L/min으로 조정한다\"},{\"passageRef\":\"P2\",\"quote\":\"배출 유량은 9 L/min으로 조정한다\"}],\"counter\":[{\"passageRef\":\"P1\",\"quote\":\"누수 알림이 켜지지 않은 경우에만 적용한다\",\"kind\":\"SCOPE_LIMITATION\"},{\"passageRef\":\"P2\",\"quote\":\"누수 알림이 켜진 경우에만 적용한다\",\"kind\":\"SCOPE_LIMITATION\"}],\"reason\":\"Both passages set the discharge flow of sump J-7 during weekend remote operation with controller testing excluded, but they apply under mutually exclusive leak-alarm conditions (off vs on) and give different values (17 vs 9 L/min). The differing conditions are scope limitations rather than a same-scope contradiction.\",\"relationBasis\":\"EXPLICIT_TERM_RELATION\",\"typeCitations\":[],\"unitCitations\":[{\"passageRef\":\"P1\",\"quote\":\"17 L/min\"},{\"passageRef\":\"P2\",\"quote\":\"9 L/min\"}],\"scopeComparison\":{\"state\":\"DIFFERENT_SCOPE\",\"quotes\":[{\"passageRef\":\"P1\",\"quote\":\"누수 알림이 켜지지 않은 경우에만 적용한다\"},{\"passageRef\":\"P2\",\"quote\":\"누수 알림이 켜진 경우에만 적용한다\"}]}}",
+    "V9F02-shift-log-same-scope": "{\"relation\":\"DISTINCT\",\"typeAssessment\":\"UNRESOLVED\",\"unitAssessment\":\"MATCH\",\"documentRole\":\"OBSERVATION\",\"roleCitations\":[{\"passageRef\":\"P1\",\"quote\":\"야간 교대 기록\"},{\"passageRef\":\"P2\",\"quote\":\"야간 교대 기록\"}],\"facets\":{\"subject\":{\"state\":\"STATED\",\"reason\":\"Both passages specify the same subject: cooling tank C-4 supply flow.\",\"quotes\":[{\"passageRef\":\"P1\",\"quote\":\"냉각조 C-4\"},{\"passageRef\":\"P2\",\"quote\":\"냉각조 C-4\"}]},\"time\":{\"state\":\"STATED\",\"reason\":\"Both passages are night shift records.\",\"quotes\":[{\"passageRef\":\"P1\",\"quote\":\"야간 교대 기록\"},{\"passageRef\":\"P2\",\"quote\":\"야간 교대 기록\"}]},\"condition\":{\"state\":\"STATED\",\"reason\":\"Both passages state the same operating phase and valve condition.\",\"quotes\":[{\"passageRef\":\"P1\",\"quote\":\"안정 냉각 단계, 예비 밸브 폐쇄, 배수 경보가 없는 경우\"},{\"passageRef\":\"P2\",\"quote\":\"안정 냉각 단계, 예비 밸브 폐쇄, 배수 경보가 없는 경우\"}]},\"exception\":{\"state\":\"STATED\",\"reason\":\"Both passages exclude thermometer calibration.\",\"quotes\":[{\"passageRef\":\"P1\",\"quote\":\"온도계 검정 중에는 적용하지 않는다\"},{\"passageRef\":\"P2\",\"quote\":\"온도계 검정 중에는 적용하지 않는다\"}]}},\"support\":[{\"passageRef\":\"P1\",\"quote\":\"위 범위의 공급 유량은 정확히 14 L/min이다\"},{\"passageRef\":\"P2\",\"quote\":\"위 범위의 공급 유량은 정확히 22 L/min이다\"}],\"counter\":[{\"passageRef\":\"P2\",\"quote\":\"위 범위의 공급 유량은 정확히 22 L/min이다\",\"kind\":\"SEMANTIC_CONTRADICTION\"}],\"reason\":\"Both passages describe the same subject, time, conditions and exception but state different exact supply flow values (14 L/min vs 22 L/min), so the values conflict under the same scope. The label unit L/min matches the target unit, but the numeric type is not explicitly defined.\",\"relationBasis\":\"OBSERVATION_ONLY\",\"typeCitations\":[],\"unitCitations\":[{\"passageRef\":\"P1\",\"quote\":\"14 L/min\"},{\"passageRef\":\"P2\",\"quote\":\"22 L/min\"}],\"scopeComparison\":{\"state\":\"SAME_SCOPE\",\"quotes\":[{\"passageRef\":\"P1\",\"quote\":\"냉각조 C-4, 안정 냉각 단계, 예비 밸브 폐쇄, 배수 경보가 없는 경우\"},{\"passageRef\":\"P2\",\"quote\":\"냉각조 C-4, 안정 냉각 단계, 예비 밸브 폐쇄, 배수 경보가 없는 경우\"}]}}",
+    "V9F03-service-ticket-exception": "{\"relation\":\"DISTINCT\",\"typeAssessment\":\"MATCH\",\"unitAssessment\":\"MATCH\",\"documentRole\":\"OBSERVATION\",\"roleCitations\":[{\"passageRef\":\"P1\",\"quote\":\"세척기 W-7 서비스 요청.\"},{\"passageRef\":\"P2\",\"quote\":\"세척기 W-7 서비스 회신.\"}],\"facets\":{\"subject\":{\"state\":\"STATED\",\"reason\":\"두 지문 모두 세척기 W-7의 보충 유량을 대상으로 한다.\",\"quotes\":[{\"passageRef\":\"P1\",\"quote\":\"보충 유량은\"},{\"passageRef\":\"P2\",\"quote\":\"보충 유량을\"}]},\"time\":{\"state\":\"STATED\",\"reason\":\"두 지문 모두 저속 운전 중이라는 운전 단계를 조건으로 제시한다.\",\"quotes\":[{\"passageRef\":\"P1\",\"quote\":\"저속 운전 중이고\"},{\"passageRef\":\"P2\",\"quote\":\"저속 운전 중이고\"}]},\"condition\":{\"state\":\"STATED\",\"reason\":\"배수 밸브 닫힘과 유량계 검정 여부가 조건으로 제시된다.\",\"quotes\":[{\"passageRef\":\"P1\",\"quote\":\"배수 밸브가 닫혀 있으면\"},{\"passageRef\":\"P2\",\"quote\":\"배수 밸브가 닫혀 있으며 유량계 검정 중일 때에만\"}]},\"exception\":{\"state\":\"STATED\",\"reason\":\"P1은 유량계 검정 중에는 31 L/min을 적용하지 않는다는 예외를 둔다.\",\"quotes\":[{\"passageRef\":\"P1\",\"quote\":\"다만 유량계 검정 중에는 31 L/min을 적용하지 않는다.\"}]}},\"support\":[{\"passageRef\":\"P1\",\"quote\":\"보충 유량은 31 L/min이다\"},{\"passageRef\":\"P2\",\"quote\":\"보충 유량을 6 L/min으로 맞춘다\"}],\"counter\":[{\"passageRef\":\"P2\",\"quote\":\"유량계 검정 중일 때에만 보충 유량을 6 L/min으로 맞춘다\",\"kind\":\"SEMANTIC_CONTRADICTION\"}],\"reason\":\"P1은 검정 중이 아닌 경우 31 L/min, 검정 중에는 적용하지 않음으로 규정하고, P2는 검정 중일 때에만 6 L/min으로 규정하여 같은 조건 범위에서 값이 상충한다. 유형은 NUMBER, 단위는 L/min으로 일치한다.\",\"relationBasis\":\"UNRESOLVED\",\"typeCitations\":[{\"passageRef\":\"P1\",\"quote\":\"보충 유량은 31 L/min이다\"},{\"passageRef\":\"P2\",\"quote\":\"보충 유량을 6 L/min으로 맞춘다\"}],\"unitCitations\":[{\"passageRef\":\"P1\",\"quote\":\"31 L/min\"},{\"passageRef\":\"P2\",\"quote\":\"6 L/min\"}],\"scopeComparison\":{\"state\":\"SAME_SCOPE\",\"quotes\":[{\"passageRef\":\"P1\",\"quote\":\"저속 운전 중이고 배수 밸브가 닫혀 있으면\"},{\"passageRef\":\"P2\",\"quote\":\"저속 운전 중이고 배수 밸브가 닫혀 있으며 유량계 검정 중일 때에만\"}]}}"
+  },
+  "sealed": [
+    {
+      "caseId": "V9F01-meeting-alert-gate",
+      "target": {
+        "domain": "설비 운전",
+        "description": "집수조 J-7 주말 원격 운전의 배출 유량",
+        "field": {
+          "name": "배출 유량",
+          "type": "NUMBER",
+          "unit": "L/min"
+        }
+      },
+      "label": "배출 유량",
+      "sourceGroups": [
+        0,
+        1
+      ],
+      "maxOutputTokens": 4096,
+      "generationDigest": "sha256:58693197914f8b5a7152c8513bab65761f97ed360cb97a1144d7a61ab4bd05ce"
+    },
+    {
+      "caseId": "V9F02-shift-log-same-scope",
+      "target": {
+        "domain": "설비 운전",
+        "description": "냉각조 C-4 동일 범위의 공급 유량",
+        "field": {
+          "name": "공급 유량",
+          "type": "NUMBER",
+          "unit": "L/min"
+        }
+      },
+      "label": "공급 유량",
+      "sourceGroups": [
+        0,
+        1
+      ],
+      "maxOutputTokens": 4096,
+      "generationDigest": "sha256:35ac9163bcc916b8200a98cda4e419cb90d382da5cc514b5e2d480fa210f2101"
+    },
+    {
+      "caseId": "V9F03-service-ticket-exception",
+      "target": {
+        "domain": "설비 운전",
+        "description": "세척기 W-7 유량 기본값과 유량계 검정 예외",
+        "field": {
+          "name": "보충 유량",
+          "type": "NUMBER",
+          "unit": "L/min"
+        }
+      },
+      "label": "보충 유량",
+      "sourceGroups": [
+        0,
+        1
+      ],
+      "maxOutputTokens": 4096,
+      "generationDigest": "sha256:6ad28f53cb8fa1de573b9d6ade6cc1e2aa396199c14daaaaf844b4c6751f6d01"
+    }
+  ]
+}

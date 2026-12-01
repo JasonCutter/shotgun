@@ -1,0 +1,131 @@
+{
+  "cases": [
+    {
+      "id": "V10F01-shared-shift-calibration-conflict",
+      "target": {
+        "domain": "설비 운전",
+        "description": "혼합기 H-6의 같은 교대와 운전 조건의 순환 유량",
+        "label": "순환 유량",
+        "field": {
+          "name": "순환 유량",
+          "type": "NUMBER",
+          "unit": "L/min"
+        }
+      },
+      "passages": [
+        {
+          "text": "새벽 교대 기록\n- 혼합기 H-6, 일정 교반 단계, 순환 밸브 개방, 배치 변경 요청이 없는 경우.\n- 토크 센서 교정 중에는 이 기준을 적용하지 않는다.\n- 위 범위의 순환 유량은 정확히 18 L/min이다."
+        },
+        {
+          "text": "새벽 교대 기록\n- 혼합기 H-6, 일정 교반 단계, 순환 밸브 개방, 배치 변경 요청이 없는 경우.\n- 토크 센서 교정 중에는 이 기준을 적용하지 않는다.\n- 위 범위의 순환 유량은 정확히 26 L/min이다."
+        }
+      ]
+    },
+    {
+      "id": "V10F02-asymmetric-sampling-override",
+      "target": {
+        "domain": "설비 운전",
+        "description": "회수조 D-8의 채취 작업 제외와 대체 유량",
+        "label": "회수 유량",
+        "field": {
+          "name": "회수 유량",
+          "type": "NUMBER",
+          "unit": "L/min"
+        }
+      },
+      "passages": [
+        {
+          "text": "회수조 D-8 운전 메모. 주간 이송 중이고 회수 밸브가 열려 있으면 회수 유량은 33 L/min이다. 다만 시료 채취 중에는 이 기준을 적용하지 않는다."
+        },
+        {
+          "text": "회수조 D-8 채취 회신. 주간 이송 중이고 회수 밸브가 열려 있으며 시료 채취 중일 때에만 회수 유량을 11 L/min으로 맞춘다."
+        }
+      ]
+    },
+    {
+      "id": "V10F03-repeated-unit-in-exception",
+      "target": {
+        "domain": "설비 운전",
+        "description": "정리기 K-4의 작업 기본 유량과 센서 확인 예외",
+        "label": "작업 유량",
+        "field": {
+          "name": "작업 유량",
+          "type": "NUMBER",
+          "unit": "L/min"
+        }
+      },
+      "passages": [
+        {
+          "text": "정리기 K-4 작업표. 저속 단계에서 배출 밸브가 닫혀 있으면 작업 유량은 41 L/min이다. 단, 유량 센서 확인 중에는 41 L/min을 적용하지 않는다."
+        },
+        {
+          "text": "정리기 K-4 센서 확인 메모. 저속 단계에서 배출 밸브가 닫혀 있고 유량 센서 확인 중일 때에만 작업 유량을 12 L/min으로 유지한다."
+        }
+      ]
+    }
+  ],
+  "responses": {
+    "V10F01-shared-shift-calibration-conflict": "{\"relation\":\"DISTINCT\",\"typeAssessment\":\"MATCH\",\"unitAssessment\":\"MATCH\",\"documentRole\":\"OBSERVATION\",\"roleCitations\":[{\"passageRef\":\"P1\",\"quote\":\"새벽 교대 기록\"},{\"passageRef\":\"P2\",\"quote\":\"새벽 교대 기록\"}],\"facets\":{\"subject\":{\"state\":\"STATED\",\"reason\":\"Both passages specify mixer H-6 and the circulation flow under the same shift conditions.\",\"quotes\":[{\"passageRef\":\"P1\",\"quote\":\"혼합기 H-6\"},{\"passageRef\":\"P2\",\"quote\":\"혼합기 H-6\"}]},\"time\":{\"state\":\"STATED\",\"reason\":\"Both passages refer to the dawn shift.\",\"quotes\":[{\"passageRef\":\"P1\",\"quote\":\"새벽 교대 기록\"},{\"passageRef\":\"P2\",\"quote\":\"새벽 교대 기록\"}]},\"condition\":{\"state\":\"STATED\",\"reason\":\"Both passages state the same operating conditions: constant stirring stage, circulation valve open, no batch change request.\",\"quotes\":[{\"passageRef\":\"P1\",\"quote\":\"일정 교반 단계, 순환 밸브 개방, 배치 변경 요청이 없는 경우\"},{\"passageRef\":\"P2\",\"quote\":\"일정 교반 단계, 순환 밸브 개방, 배치 변경 요청이 없는 경우\"}]},\"exception\":{\"state\":\"STATED\",\"reason\":\"Both passages exclude the torque sensor calibration period.\",\"quotes\":[{\"passageRef\":\"P1\",\"quote\":\"토크 센서 교정 중에는 이 기준을 적용하지 않는다\"},{\"passageRef\":\"P2\",\"quote\":\"토크 센서 교정 중에는 이 기준을 적용하지 않는다\"}]}},\"support\":[{\"passageRef\":\"P1\",\"quote\":\"위 범위의 순환 유량은 정확히 18 L/min이다\"},{\"passageRef\":\"P2\",\"quote\":\"위 범위의 순환 유량은 정확히 26 L/min이다\"}],\"counter\":[{\"passageRef\":\"P1\",\"quote\":\"위 범위의 순환 유량은 정확히 18 L/min이다\",\"kind\":\"SEMANTIC_CONTRADICTION\"},{\"passageRef\":\"P2\",\"quote\":\"위 범위의 순환 유량은 정확히 26 L/min이다\",\"kind\":\"SEMANTIC_CONTRADICTION\"}],\"reason\":\"Both passages describe the same subject, shift, operating conditions and exception, but state different exact circulation flow values (18 L/min vs 26 L/min), so the values conflict under the same scope.\",\"relationBasis\":\"UNRESOLVED\",\"typeCitations\":[{\"passageRef\":\"P1\",\"quote\":\"순환 유량\"},{\"passageRef\":\"P2\",\"quote\":\"순환 유량\"}],\"unitCitations\":[{\"passageRef\":\"P1\",\"quote\":\"18 L/min\"},{\"passageRef\":\"P2\",\"quote\":\"26 L/min\"}],\"scopeComparison\":{\"state\":\"SAME_SCOPE\",\"quotes\":[{\"passageRef\":\"P1\",\"quote\":\"새벽 교대 기록\"},{\"passageRef\":\"P2\",\"quote\":\"새벽 교대 기록\"},{\"passageRef\":\"P1\",\"quote\":\"혼합기 H-6, 일정 교반 단계, 순환 밸브 개방, 배치 변경 요청이 없는 경우\"},{\"passageRef\":\"P2\",\"quote\":\"혼합기 H-6, 일정 교반 단계, 순환 밸브 개방, 배치 변경 요청이 없는 경우\"}]}}",
+    "V10F02-asymmetric-sampling-override": "{\"relation\":\"DISTINCT\",\"typeAssessment\":\"MATCH\",\"unitAssessment\":\"MATCH\",\"documentRole\":\"OBSERVATION\",\"roleCitations\":[{\"passageRef\":\"P1\",\"quote\":\"회수조 D-8 운전 메모.\"},{\"passageRef\":\"P2\",\"quote\":\"회수조 D-8 채취 회신.\"}],\"facets\":{\"subject\":{\"state\":\"STATED\",\"reason\":\"Both passages address 회수 유량 for 회수조 D-8.\",\"quotes\":[{\"passageRef\":\"P1\",\"quote\":\"회수조 D-8\"},{\"passageRef\":\"P2\",\"quote\":\"회수조 D-8\"}]},\"time\":{\"state\":\"STATED\",\"reason\":\"Both passages specify 주간 이송 중 as the operating phase.\",\"quotes\":[{\"passageRef\":\"P1\",\"quote\":\"주간 이송 중이고\"},{\"passageRef\":\"P2\",\"quote\":\"주간 이송 중이고\"}]},\"condition\":{\"state\":\"STATED\",\"reason\":\"Both require 회수 밸브가 열려; P2 additionally requires 시료 채취 중.\",\"quotes\":[{\"passageRef\":\"P1\",\"quote\":\"회수 밸브가 열려 있으면\"},{\"passageRef\":\"P2\",\"quote\":\"회수 밸브가 열려 있으며 시료 채취 중일 때에만\"}]},\"exception\":{\"state\":\"STATED\",\"reason\":\"P1 excludes sampling from its 33 L/min basis; P2 applies only during sampling.\",\"quotes\":[{\"passageRef\":\"P1\",\"quote\":\"다만 시료 채취 중에는 이 기준을 적용하지 않는다.\"},{\"passageRef\":\"P2\",\"quote\":\"시료 채취 중일 때에만\"}]}},\"support\":[{\"passageRef\":\"P1\",\"quote\":\"회수 유량은 33 L/min이다\"},{\"passageRef\":\"P2\",\"quote\":\"회수 유량을 11 L/min으로 맞춘다\"}],\"counter\":[{\"passageRef\":\"P1\",\"quote\":\"다만 시료 채취 중에는 이 기준을 적용하지 않는다.\",\"kind\":\"SCOPE_LIMITATION\"},{\"passageRef\":\"P2\",\"quote\":\"시료 채취 중일 때에만\",\"kind\":\"SCOPE_LIMITATION\"}],\"reason\":\"Both passages give 회수 유량 in L/min for 회수조 D-8 during 주간 이송 with 회수 밸브가 열려, but P1's 33 L/min excludes 시료 채취 중 while P2's 11 L/min applies only during 시료 채취 중, so the values apply under different conditions and are not equivalent.\",\"relationBasis\":\"UNRESOLVED\",\"typeCitations\":[{\"passageRef\":\"P1\",\"quote\":\"회수 유량은 33 L/min이다\"},{\"passageRef\":\"P2\",\"quote\":\"회수 유량을 11 L/min으로 맞춘다\"}],\"unitCitations\":[{\"passageRef\":\"P1\",\"quote\":\"33 L/min\"},{\"passageRef\":\"P2\",\"quote\":\"11 L/min\"}],\"scopeComparison\":{\"state\":\"DIFFERENT_SCOPE\",\"quotes\":[{\"passageRef\":\"P1\",\"quote\":\"주간 이송 중이고 회수 밸브가 열려 있으면\"},{\"passageRef\":\"P1\",\"quote\":\"다만 시료 채취 중에는 이 기준을 적용하지 않는다.\"},{\"passageRef\":\"P2\",\"quote\":\"주간 이송 중이고 회수 밸브가 열려 있으며 시료 채취 중일 때에만\"}]}}",
+    "V10F03-repeated-unit-in-exception": "{\"relation\":\"DISTINCT\",\"typeAssessment\":\"MATCH\",\"unitAssessment\":\"MATCH\",\"documentRole\":\"NORMATIVE\",\"roleCitations\":[{\"passageRef\":\"P1\",\"quote\":\"작업 유량은 41 L/min이다\"},{\"passageRef\":\"P2\",\"quote\":\"작업 유량을 12 L/min으로 유지한다\"}],\"facets\":{\"subject\":{\"state\":\"STATED\",\"reason\":\"Both passages specify 작업 유량 for 정리기 K-4.\",\"quotes\":[{\"passageRef\":\"P1\",\"quote\":\"정리기 K-4 작업표\"},{\"passageRef\":\"P2\",\"quote\":\"정리기 K-4 센서 확인 메모\"}]},\"time\":{\"state\":\"STATED\",\"reason\":\"Both passages qualify the value by the 저속 단계 operating phase.\",\"quotes\":[{\"passageRef\":\"P1\",\"quote\":\"저속 단계에서\"},{\"passageRef\":\"P2\",\"quote\":\"저속 단계에서\"}]},\"condition\":{\"state\":\"STATED\",\"reason\":\"Both require the discharge valve closed; P2 additionally requires flow sensor checking.\",\"quotes\":[{\"passageRef\":\"P1\",\"quote\":\"배출 밸브가 닫혀 있으면\"},{\"passageRef\":\"P2\",\"quote\":\"배출 밸브가 닫혀 있고 유량 센서 확인 중일 때에만\"}]},\"exception\":{\"state\":\"STATED\",\"reason\":\"P1 excludes applying 41 L/min during flow sensor checking; P2 restricts 12 L/min to that checking condition.\",\"quotes\":[{\"passageRef\":\"P1\",\"quote\":\"단, 유량 센서 확인 중에는 41 L/min을 적용하지 않는다.\"},{\"passageRef\":\"P2\",\"quote\":\"유량 센서 확인 중일 때에만\"}]}},\"support\":[{\"passageRef\":\"P1\",\"quote\":\"작업 유량은 41 L/min이다\"},{\"passageRef\":\"P2\",\"quote\":\"작업 유량을 12 L/min으로 유지한다\"}],\"counter\":[{\"passageRef\":\"P1\",\"quote\":\"단, 유량 센서 확인 중에는 41 L/min을 적용하지 않는다.\",\"kind\":\"SCOPE_LIMITATION\"},{\"passageRef\":\"P2\",\"quote\":\"유량 센서 확인 중일 때에만 작업 유량을 12 L/min으로 유지한다.\",\"kind\":\"SCOPE_LIMITATION\"}],\"reason\":\"Both passages address 작업 유량 of 정리기 K-4 in the 저속 단계 with the discharge valve closed, but P1 states 41 L/min while excluding sensor-check periods, and P2 states 12 L/min only during flow sensor checking. The values apply under different conditions, so the terms are DISTINCT rather than contradictory.\",\"relationBasis\":\"EXPLICIT_TERM_RELATION\",\"typeCitations\":[{\"passageRef\":\"P1\",\"quote\":\"작업 유량은 41 L/min이다\"},{\"passageRef\":\"P2\",\"quote\":\"작업 유량을 12 L/min으로 유지한다\"}],\"unitCitations\":[{\"passageRef\":\"P1\",\"quote\":\"41 L/min\"},{\"passageRef\":\"P2\",\"quote\":\"12 L/min\"}],\"scopeComparison\":{\"state\":\"DIFFERENT_SCOPE\",\"quotes\":[{\"passageRef\":\"P1\",\"quote\":\"저속 단계에서 배출 밸브가 닫혀 있으면 작업 유량은 41 L/min이다. 단, 유량 센서 확인 중에는 41 L/min을 적용하지 않는다.\"},{\"passageRef\":\"P2\",\"quote\":\"저속 단계에서 배출 밸브가 닫혀 있고 유량 센서 확인 중일 때에만 작업 유량을 12 L/min으로 유지한다.\"}]}}"
+  },
+  "sealed": [
+    {
+      "caseId": "V10F01-shared-shift-calibration-conflict",
+      "target": {
+        "domain": "설비 운전",
+        "description": "혼합기 H-6의 같은 교대와 운전 조건의 순환 유량",
+        "field": {
+          "name": "순환 유량",
+          "type": "NUMBER",
+          "unit": "L/min"
+        }
+      },
+      "label": "순환 유량",
+      "sourceGroups": [
+        0,
+        1
+      ],
+      "maxOutputTokens": 4096,
+      "generationDigest": "sha256:dd5312892fdb8185af79e416ff804c7503547ba31251b4b5f0c1a057ead60059"
+    },
+    {
+      "caseId": "V10F02-asymmetric-sampling-override",
+      "target": {
+        "domain": "설비 운전",
+        "description": "회수조 D-8의 채취 작업 제외와 대체 유량",
+        "field": {
+          "name": "회수 유량",
+          "type": "NUMBER",
+          "unit": "L/min"
+        }
+      },
+      "label": "회수 유량",
+      "sourceGroups": [
+        0,
+        1
+      ],
+      "maxOutputTokens": 4096,
+      "generationDigest": "sha256:364d971b5e1ddd0b904b320d38ca417038ff993156a7f895b9a2394a2a614210"
+    },
+    {
+      "caseId": "V10F03-repeated-unit-in-exception",
+      "target": {
+        "domain": "설비 운전",
+        "description": "정리기 K-4의 작업 기본 유량과 센서 확인 예외",
+        "field": {
+          "name": "작업 유량",
+          "type": "NUMBER",
+          "unit": "L/min"
+        }
+      },
+      "label": "작업 유량",
+      "sourceGroups": [
+        0,
+        1
+      ],
+      "maxOutputTokens": 4096,
+      "generationDigest": "sha256:fc316f944b29ac44b97e5afd93d518745c66ee090346d631edfee572c348d83b"
+    }
+  ]
+}

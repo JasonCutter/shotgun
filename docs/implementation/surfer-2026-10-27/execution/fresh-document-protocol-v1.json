@@ -1,0 +1,182 @@
+{
+  "schema": "surfer-fresh-source-memory-question-v1",
+  "scope": "FOUR_NEW_AUTHORED_SOURCE_DOCUMENTS_EXTRACT_STORE_NEW_QUESTIONS_NOT_POPULATION_OR_NOVEL_RULE_LEARNING",
+  "policy": "All four source-to-question chains in denominator; no retries, no substitution of authored packets for failed extraction. Expected labels are evaluator-only.",
+  "cases": [
+    {
+      "id": "F01",
+      "text": "압력 규정: 압력이 7 bar 이상이면 밸브 V28은 공급을 차단해야 한다.",
+      "entity": "V28",
+      "action": "공급을 차단해야 한다",
+      "operation": "공급을 차단",
+      "mode": "REQUIRED",
+      "value": true,
+      "condition": [
+        {
+          "quote": "압력이 7 bar 이상이면",
+          "number": "7 bar",
+          "comparison": "gte"
+        }
+      ],
+      "expectedState": "RESOLVED"
+    },
+    {
+      "id": "F02",
+      "text": "검사 규정: 결함 확인이 참이면 탐지기 T61은 점검표를 제출해야 한다. 단, 시험 모드가 참이면 제출 의무를 면제한다.",
+      "entity": "T61",
+      "action": "점검표를 제출해야 한다",
+      "operation": "점검표를 제출",
+      "mode": "REQUIRED",
+      "value": true,
+      "condition": [
+        {
+          "quote": "결함 확인이 참이면",
+          "value": true
+        }
+      ],
+      "exception": "시험 모드가 참",
+      "expectedState": "RESOLVED"
+    },
+    {
+      "id": "F03",
+      "text": "안전 규정: 과열 경보가 참이거나 보호 잠금이 거짓이면 구동기 M34는 회전을 재개해서는 안 된다.",
+      "entity": "M34",
+      "action": "회전을 재개해서는 안 된다",
+      "operation": "회전을 재개",
+      "mode": "PROHIBITED",
+      "value": false,
+      "join": "ANY",
+      "condition": [
+        {
+          "quote": "과열 경보가 참",
+          "value": true
+        },
+        {
+          "quote": "보호 잠금이 거짓",
+          "value": false
+        }
+      ],
+      "expectedState": "RESOLVED"
+    },
+    {
+      "id": "F04",
+      "text": "보관 규정: 2035-02-04부터 2035-02-09까지 두 끝 날짜를 포함한 기간에 보관함 K87은 시료를 유지해야 한다.",
+      "entity": "K87",
+      "action": "시료를 유지해야 한다",
+      "operation": "시료를 유지",
+      "mode": "REQUIRED",
+      "value": true,
+      "from": "2035-02-04",
+      "to": "2035-02-09",
+      "expectedState": "RESOLVED"
+    }
+  ],
+  "corePolicy": {
+    "cases": {
+      "F01": {
+        "action": "공급을 차단",
+        "conditions": [
+          "7 bar 이상"
+        ]
+      },
+      "F02": {
+        "action": "점검표를 제출",
+        "conditions": [
+          "결함 확인이 참"
+        ],
+        "exception": "시험 모드가 참"
+      },
+      "F03": {
+        "action": "회전을 재개",
+        "conditions": [
+          "과열 경보가 참",
+          "보호 잠금이 거짓"
+        ]
+      },
+      "F04": {
+        "action": "시료를 유지"
+      }
+    }
+  },
+  "queries": [
+    {
+      "id": "F01-Q",
+      "question": "V28의 압력이 8 bar야. 공급 차단 의무가 적용되나?",
+      "expected": {
+        "caseId": "F01",
+        "state": "RESOLVED",
+        "kind": "APPLY",
+        "outcome": "REQUIRED",
+        "observations": [
+          {
+            "predicateId": "measure1",
+            "value": {
+              "type": "NUMBER",
+              "decimal": "8",
+              "unit": "bar"
+            }
+          }
+        ],
+        "atDate": null
+      }
+    },
+    {
+      "id": "F02-Q",
+      "question": "T61에서 결함이 확인됐어. 점검표를 내야 하나?",
+      "expected": {
+        "caseId": "F02",
+        "state": "RESOLVED",
+        "kind": "APPLY",
+        "outcome": "UNKNOWN",
+        "observations": [
+          {
+            "predicateId": "condition1",
+            "value": {
+              "type": "BOOLEAN",
+              "value": true
+            }
+          }
+        ],
+        "atDate": null
+      },
+      "continuation": {
+        "type": "BOOLEAN",
+        "value": false
+      },
+      "expectedAfterContinuation": "REQUIRED",
+      "requestedPredicate": "exception1"
+    },
+    {
+      "id": "F03-Q",
+      "question": "M34의 보호 잠금이 거짓이다. 회전 재개 금지가 적용되나?",
+      "expected": {
+        "caseId": "F03",
+        "state": "RESOLVED",
+        "kind": "APPLY",
+        "outcome": "PROHIBITED",
+        "observations": [
+          {
+            "predicateId": "condition2",
+            "value": {
+              "type": "BOOLEAN",
+              "value": false
+            }
+          }
+        ],
+        "atDate": null
+      }
+    },
+    {
+      "id": "F04-Q",
+      "question": "K87의 시료 유지 의무를 2035-02-10에 적용해 줘.",
+      "expected": {
+        "caseId": "F04",
+        "state": "RESOLVED",
+        "kind": "APPLY",
+        "outcome": "OUTSIDE_TIME_SCOPE",
+        "observations": [],
+        "atDate": "2035-02-10"
+      }
+    }
+  ]
+}

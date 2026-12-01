@@ -1,3 +1,4 @@
+import archived from '../fixtures/surfer-bounded-candidate-replay.json';
 import { beforeAll, afterAll, describe, it, expect, vi } from 'vitest';
 import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import os from 'node:os';
@@ -20,34 +21,28 @@ import {
 } from '../../modules/surfer-learning/src/bounded-candidate.js';
 import type { SurferScopedRuleProof } from '../../packages/contracts/src/surfer-rule-memory.js';
 import type { SurferExperimentReceipt } from '../../packages/contracts/src/surfer-experiment.js';
+import { decodeSurferInductionDevelopment } from '../../packages/contracts/src/surfer-induction.js';
+import type { SurferBoundedProposal } from '../../packages/contracts/src/surfer-bounded-induction.js';
 import type { SurferObservation } from '../../packages/contracts/src/surfer-learning.js';
 
 describe('Completed-only experiment reads', () => {
-  it('preserves the prior sealed candidate and locked spec digests with the shared constructor', async () => {
-    const root = new URL(
-        '../../docs/implementation/surfer-2026-10-27/execution/r2-07-bounded-evidence/diagnostic/',
-        import.meta.url,
-      ),
-      read = async (name: string) => JSON.parse(await readFile(new URL(name, root), 'utf8')),
-      previous = await read('result.json'),
-      development = await read('development.json'),
-      prepared = await read('prepared.json'),
-      manifest = await read('dataset-manifest.json'),
-      candidate = surferBoundedCandidate(
-        development,
-        prepared.task.operationId,
-        previous.result.proposal,
-        previous.result.execution.reservationId,
-      ),
-      spec = surferBoundedExperimentSpec(
-        development,
-        prepared.task.operationId,
-        manifest.revision,
-        candidate,
-      );
-    expect(candidate).toEqual(previous.candidate);
-    expect(surferDigest(candidate)).toBe(previous.evaluation.receipt.candidateDigest);
-    expect(surferDigest(spec)).toBe(previous.evaluation.receipt.specDigest);
+  it('preserves the prior sealed candidate and locked spec digests with the shared constructor', () => {
+    const development = decodeSurferInductionDevelopment(archived.development);
+    const candidate = surferBoundedCandidate(
+      development,
+      archived.operationId,
+      archived.proposal as SurferBoundedProposal,
+      archived.reservationId,
+    );
+    const spec = surferBoundedExperimentSpec(
+      development,
+      archived.operationId,
+      archived.datasetRevision,
+      candidate,
+    );
+    expect(candidate).toEqual(archived.candidate);
+    expect(surferDigest(candidate)).toBe(archived.candidateDigest);
+    expect(surferDigest(spec)).toBe(archived.specDigest);
   });
   const reservation = { experimentId: 'one', selectionKey: 'private', meaningDigest: 'input' };
   for (const durable of [false, true]) {

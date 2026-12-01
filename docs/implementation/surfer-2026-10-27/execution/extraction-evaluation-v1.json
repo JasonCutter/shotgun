@@ -1,0 +1,96 @@
+{
+  "schema": "surfer-fresh-structure-extraction-evaluation-v1",
+  "scope": "AUTHORED_FIRST_EXTRACTION_DIAGNOSTIC_NOT_POPULATION_CERTIFICATION",
+  "cases": [
+    {
+      "id": "E01",
+      "text": "장치 V85는 압력이 9 bar 이상이면 점검한다.",
+      "entity": "V85",
+      "kind": "threshold",
+      "number": "9 bar",
+      "expectedState": "RESOLVED"
+    },
+    {
+      "id": "E02",
+      "text": "작업 J64는 승인 확인이 참인 경우에만 완료한다.",
+      "entity": "J64",
+      "kind": "direction",
+      "expectedState": "RESOLVED"
+    },
+    {
+      "id": "E03",
+      "text": "문 G27은 카드 승인과 잠금 해제가 모두 참이면 개방한다.",
+      "entity": "G27",
+      "kind": "conjunction",
+      "expectedState": "RESOLVED"
+    },
+    {
+      "id": "E04",
+      "text": "모터 R93은 작동시키지 않는다.",
+      "entity": "R93",
+      "kind": "polarity",
+      "expectedState": "RESOLVED"
+    },
+    {
+      "id": "E05",
+      "text": "모든 센서 T48은 보정 검사를 통과해야 한다.",
+      "entity": "T48",
+      "kind": "quantifier",
+      "expectedState": "RESOLVED"
+    },
+    {
+      "id": "E06",
+      "text": "운반차 D76은 상자 B53 전부를 운반한다.",
+      "entity": "D76",
+      "otherEntity": "B53",
+      "kind": "quantifier-domain",
+      "expectedState": "RESOLVED"
+    },
+    {
+      "id": "E07",
+      "text": "라인 K39는 연결 검사가 참이면 가동한다. 정비 모드에서는 가동 의무를 제외한다.",
+      "entity": "K39",
+      "kind": "exception",
+      "expectedState": "RESOLVED"
+    },
+    {
+      "id": "E08",
+      "text": "펌프 H82와 펌프 F65를 구분한다. H82에만 정기 점검을 적용한다.",
+      "entity": "H82",
+      "otherEntity": "F65",
+      "kind": "scope",
+      "expectedState": "RESOLVED"
+    },
+    {
+      "id": "E09",
+      "text": "실험 S24는 2030-05-06부터 2030-05-09까지 양 끝 날짜를 포함한 기간에 기록을 확인한다.",
+      "entity": "S24",
+      "kind": "time",
+      "from": "2030-05-06",
+      "to": "2030-05-09",
+      "expectedState": "RESOLVED"
+    },
+    {
+      "id": "E10",
+      "text": "로거 N56은 전원이 켜져 있으면 기록한다.",
+      "entity": "N56",
+      "kind": "form",
+      "expectedState": "RESOLVED"
+    },
+    {
+      "id": "E11",
+      "text": "저울 P87은 하중이 2500 g 이상이면 교정을 허용한다.",
+      "entity": "P87",
+      "kind": "unit",
+      "number": "2500 g",
+      "expectedState": "RESOLVED"
+    },
+    {
+      "id": "E12",
+      "text": "장치 M26은 기준일 없이 '다음 날 처리'라고만 기록되어 있다.",
+      "entity": "M26",
+      "kind": "unsupported-relative-date",
+      "expectedState": "UNMODELED"
+    }
+  ]
+}

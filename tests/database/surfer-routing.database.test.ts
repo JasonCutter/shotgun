@@ -1,3 +1,4 @@
+import { requireTestDatabaseTarget } from '../../scripts/database-target-guard.js';
 import {
   PostgresSurferMeaningIntents,
   selectAutomaticMeaningInputs,
@@ -70,9 +71,12 @@ let pool: Pool,
 describe.skipIf(!target)('Surfer app storage dispatcher and memory operations', () => {
   beforeAll(async () => {
     const u = new URL(target!);
-    if (u.hostname !== '127.0.0.1' || u.username !== 'surfer_test' || u.pathname !== '/surfer_test')
+    if (u.hostname !== '127.0.0.1' || u.username !== 'surfer_test' || u.pathname !== '/shotgun_test_surfer')
       throw new Error('Disposable database only');
-    pool = new Pool({ connectionString: target, max: 5, statement_timeout: 15000 });
+    const databaseUrl = await requireTestDatabaseTarget({
+      environment: { ...process.env, TEST_DATABASE_URL: target },
+    });
+    pool = new Pool({ connectionString: databaseUrl, max: 5, statement_timeout: 15000 });
     await migrateSurferSourceDatabase(pool, '157_surfer_account_bootstrap.sql');
     const migration = await readFile(
         new URL('../../db/migrations/158_surfer_ask_memory_context.sql', import.meta.url),
@@ -1264,10 +1268,11 @@ describe.skipIf(!target)('Surfer app storage dispatcher and memory operations', 
   });
   it('deduplicates enqueue without replacing the original preparation or reactivating completed work', async () => {
     const x = await queuedFixture(),
+      queue: PostgresSurferMeaningQueue = x.queue,
       otherWork = await x.service.prepare(x.p.f.actual.request, x.reference, x.selections),
       out = await Promise.all([
-        x.queue.enqueue(x.identity, otherWork),
-        x.queue.enqueue(x.identity, x.work),
+        queue.enqueue(x.identity, otherWork),
+        queue.enqueue(x.identity, x.work),
       ]);
     expect(out.every((x) => x.replayed)).toBe(true);
     expect(
@@ -1280,7 +1285,7 @@ describe.skipIf(!target)('Surfer app storage dispatcher and memory operations', 
     ]);
     expect(cycles.map((r) => r.status).sort()).toEqual(['COMPLETED', 'EMPTY']);
     expect(x.f.control.sends).toBe(1);
-    expect((await x.queue.enqueue(x.identity, x.work)).state).toBe('COMPLETED');
+    expect((await queue.enqueue(x.identity, x.work)).state).toBe('COMPLETED');
     expect((await x.worker().cycle(x.p.f.actual.request)).status).toBe('EMPTY');
   });
   it('uses DB expiry and token CAS while preserving run/profile/principal pins', async () => {

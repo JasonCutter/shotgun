@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import fs from 'node:fs';
+import malformedResponse from '../fixtures/surfer-induction-invalid-response.json';
 import { inductionFixture, inductionWire } from '../helpers/surfer-induction-fixture.js';
 import { SchemaRegistry } from '../../packages/contracts/src/schema-registry.js';
 import {
@@ -166,13 +166,7 @@ describe('Canonical grammar based induction generation', () => {
   });
   it('preserves original malformed actual response without repairing or certifying it', async () => {
     const f = fixture(),
-      archive = JSON.parse(
-        fs.readFileSync(
-          'docs/implementation/surfer-2026-10-27/execution/r2-07-feedback-live-evidence/live/budget-final.json',
-          'utf8',
-        ),
-      ),
-      raw = archive.state.records[0].checkpoint.response.rawText,
+      raw = malformedResponse.rawText,
       read = vi.spyOn(f.corpus.evaluation, 'read');
     expect(() => JSON.parse(raw)).toThrow();
     f.p.response.rawText = raw;

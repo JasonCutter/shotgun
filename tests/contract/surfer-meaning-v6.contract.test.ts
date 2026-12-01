@@ -1,4 +1,5 @@
-import { readFileSync } from 'node:fs';
+import replay from '../fixtures/surfer-meaning-v6-replay.json';
+import { expectArchivedMeaningPrompts } from '../helpers/surfer-meaning-replay-fixture.js';
 import { describe, expect, it } from 'vitest';
 import {
   scopedTableObservations,
@@ -6,28 +7,16 @@ import {
   SURFER_MEANING_VERIFIER_REVISION_V6 as V6,
   type SurferMeaningVerificationWork,
 } from '../../packages/contracts/src/surfer-meaning-verification.js';
-import type { SurferCognitiveView } from '../../packages/contracts/src/surfer-cognition.js';
 import { surferDigest } from '../../packages/contracts/src/surfer-learning.js';
 import { SurferMeaningVerificationCodec } from '../../adapters/surfer-structure-extraction/src/meaning-verification.js';
 import { meaningVerifierFixture } from '../helpers/surfer-meaning-verifier-fixture.js';
 
-const base = new URL('../../docs/implementation/surfer-2026-10-27/execution/', import.meta.url);
-const live = 'r2-08-meaning-v5-scope-live-evidence/live/';
-const read = (file: string) => JSON.parse(readFileSync(new URL(file, base), 'utf8'));
-const inputs = read('r2-08-meaning-v5-scope-holdout/inputs.json') as {
+const inputs = replay.cases as {
   id: string;
   target: SurferMeaningVerificationWork['target'] & { label: string };
   passages: [{ text: string }, { text: string }];
 }[];
-const events = readFileSync(new URL(live + 'transport.jsonl', base), 'utf8')
-  .trim()
-  .split('\n')
-  .map((line) => JSON.parse(line));
-const archive = (id: string) => {
-  const event = events.find((item) => item.caseId === id && item.event === 'BODY_ARCHIVED');
-  return read(live + 'provider-responses/' + event.callId + '.json').choices[0].message
-    .content as string;
-};
+const archive = (id: string) => replay.responses[id as keyof typeof replay.responses];
 
 function fixture(index: number, revision = V6, texts?: [string, string]) {
   const {
@@ -65,21 +54,8 @@ function fixture(index: number, revision = V6, texts?: [string, string]) {
 }
 
 describe('v6 composite scope and exact facility setpoints', () => {
-  it('preserves all three frozen v5 request digests', () => {
-    const profile = read(live + 'profile.json');
-    for (const entry of read(live + 'sealed-works.json')) {
-      const input = inputs.find((item) => item.id === entry.caseId)!;
-      const view = {
-        viewDigest: entry.work.viewDigest,
-        anchors: entry.work.selections.map((selection: { sourceId: string }, i: number) => ({
-          source: { sourceId: selection.sourceId },
-          rawLiteral: input.passages[i]!.text,
-        })),
-      } as SurferCognitiveView;
-      expect(
-        surferDigest(new SurferMeaningVerificationCodec(entry.work, V5).generation(view, profile)),
-      ).toBe(entry.generationDigest);
-    }
+  it('preserves the archived v5 generation with a test binding', () => {
+    expectArchivedMeaningPrompts(V5, inputs, replay.sealed);
   });
 
   it('preserves both exact CSV rows and their values from the unmodified v5 archive', () => {

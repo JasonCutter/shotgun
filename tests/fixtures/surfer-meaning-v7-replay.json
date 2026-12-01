@@ -1,0 +1,131 @@
+{
+  "cases": [
+    {
+      "id": "V6S01-csv-room-setpoints",
+      "target": {
+        "domain": "equipment storage",
+        "description": "Configured humidity setpoint for a facility",
+        "label": "humidity",
+        "field": {
+          "name": "humidity setpoint",
+          "type": "NUMBER",
+          "unit": "%RH"
+        }
+      },
+      "passages": [
+        {
+          "text": "Facility,Parameter,Setpoint,Unit\nArchive A,Humidity,42.0,%RH"
+        },
+        {
+          "text": "Facility,Parameter,Setpoint,Unit\nArchive B,Humidity,55.5,%RH"
+        }
+      ]
+    },
+    {
+      "id": "V6S02-prose-cleaning-mode",
+      "target": {
+        "domain": "equipment process settings",
+        "description": "Circulation rate for pump M-9",
+        "label": "순환 유량",
+        "field": {
+          "name": "순환 유량",
+          "type": "NUMBER",
+          "unit": "L/min"
+        }
+      },
+      "passages": [
+        {
+          "text": "세정 단계에서 우회 밸브가 열린 경우 펌프 M-9의 순환 유량은 18 L/min으로 설정한다."
+        },
+        {
+          "text": "정상 운전 단계에서 우회 밸브가 닫힌 경우 펌프 M-9의 순환 유량은 32 L/min으로 설정한다."
+        }
+      ]
+    },
+    {
+      "id": "V6S03-same-scope-dose-conflict",
+      "target": {
+        "domain": "packaging line settings",
+        "description": "Exact duration of a quality-control air purge",
+        "label": "air purge duration",
+        "field": {
+          "name": "air purge duration",
+          "type": "NUMBER",
+          "unit": "s"
+        }
+      },
+      "passages": [
+        {
+          "text": "The air purge duration for Line C under Standard Mode (revision K2) must be exactly 12 s."
+        },
+        {
+          "text": "The air purge duration for Line C under Standard Mode (revision K2) must be exactly 19 s."
+        }
+      ]
+    }
+  ],
+  "responses": {
+    "V6S01-csv-room-setpoints": "{\"relation\":\"UNRESOLVED\",\"typeAssessment\":\"UNRESOLVED\",\"unitAssessment\":\"MATCH\",\"documentRole\":\"OBSERVATION\",\"roleCitations\":[{\"passageRef\":\"P1\",\"quote\":\"Archive A,Humidity,42.0,%RH\"},{\"passageRef\":\"P2\",\"quote\":\"Archive B,Humidity,55.5,%RH\"}],\"facets\":{\"subject\":{\"state\":\"STATED\",\"reason\":\"Passages identify facility-specific humidity parameters.\",\"quotes\":[{\"passageRef\":\"P1\",\"quote\":\"Archive A,Humidity\"},{\"passageRef\":\"P2\",\"quote\":\"Archive B,Humidity\"}]},\"time\":{\"state\":\"UNSTATED\",\"reason\":\"No time or date is given in the selected passages.\",\"quotes\":[]},\"condition\":{\"state\":\"UNSTATED\",\"reason\":\"No storage conditions are specified beyond facility and parameter.\",\"quotes\":[]},\"exception\":{\"state\":\"UNSTATED\",\"reason\":\"No exceptions are stated in the selected passages.\",\"quotes\":[]}},\"support\":[],\"counter\":[],\"reason\":\"The passages are facility-specific observations of humidity setpoints with matching %RH units, but they do not define the target term 'humidity setpoint' or establish equivalence between the label and field. Different facility values do not create a semantic contradiction.\",\"relationBasis\":\"OBSERVATION_ONLY\",\"typeCitations\":[],\"unitCitations\":[{\"passageRef\":\"P1\",\"quote\":\"Humidity,42.0,%RH\"},{\"passageRef\":\"P2\",\"quote\":\"Humidity,55.5,%RH\"}],\"scopeComparison\":{\"state\":\"NOT_ESTABLISHED\",\"quotes\":[]}}",
+    "V6S02-prose-cleaning-mode": "{\"relation\":\"UNRESOLVED\",\"typeAssessment\":\"UNRESOLVED\",\"unitAssessment\":\"MATCH\",\"documentRole\":\"NORMATIVE\",\"roleCitations\":[{\"passageRef\":\"P1\",\"quote\":\"순환 유량은 18 L/min으로 설정한다.\"},{\"passageRef\":\"P2\",\"quote\":\"순환 유량은 32 L/min으로 설정한다.\"}],\"facets\":{\"subject\":{\"state\":\"STATED\",\"reason\":\"Both passages specify the circulation rate of pump M-9.\",\"quotes\":[{\"passageRef\":\"P1\",\"quote\":\"펌프 M-9의 순환 유량\"},{\"passageRef\":\"P2\",\"quote\":\"펌프 M-9의 순환 유량\"}]},\"time\":{\"state\":\"UNSTATED\",\"reason\":\"No time facet is stated in either passage.\",\"quotes\":[]},\"condition\":{\"state\":\"STATED\",\"reason\":\"Each passage states a different valve condition for the setting.\",\"quotes\":[{\"passageRef\":\"P1\",\"quote\":\"우회 밸브가 열린 경우\"},{\"passageRef\":\"P2\",\"quote\":\"우회 밸브가 닫힌 경우\"}]},\"exception\":{\"state\":\"UNSTATED\",\"reason\":\"No exception is stated in either passage.\",\"quotes\":[]}},\"support\":[],\"counter\":[],\"reason\":\"Both passages give normative settings for the same pump's circulation rate under different valve conditions, but neither defines the term or establishes an equivalence relation; the differing values are condition-specific settings, not a term definition.\",\"relationBasis\":\"UNRESOLVED\",\"typeCitations\":[],\"unitCitations\":[{\"passageRef\":\"P1\",\"quote\":\"18 L/min\"},{\"passageRef\":\"P2\",\"quote\":\"32 L/min\"}],\"scopeComparison\":{\"state\":\"DIFFERENT_SCOPE\",\"quotes\":[{\"passageRef\":\"P1\",\"quote\":\"우회 밸브가 열린 경우\"},{\"passageRef\":\"P2\",\"quote\":\"우회 밸브가 닫힌 경우\"}]}}",
+    "V6S03-same-scope-dose-conflict": "{\"relation\":\"DISTINCT\",\"typeAssessment\":\"MATCH\",\"unitAssessment\":\"MATCH\",\"documentRole\":\"NORMATIVE\",\"roleCitations\":[{\"passageRef\":\"P1\",\"quote\":\"must be exactly 12 s\"},{\"passageRef\":\"P2\",\"quote\":\"must be exactly 19 s\"}],\"facets\":{\"subject\":{\"state\":\"STATED\",\"reason\":\"Both passages specify the air purge duration for Line C.\",\"quotes\":[{\"passageRef\":\"P1\",\"quote\":\"The air purge duration for Line C\"},{\"passageRef\":\"P2\",\"quote\":\"The air purge duration for Line C\"}]},\"time\":{\"state\":\"UNSTATED\",\"reason\":\"No time period is stated in either passage.\",\"quotes\":[]},\"condition\":{\"state\":\"STATED\",\"reason\":\"Both passages state Standard Mode (revision K2).\",\"quotes\":[{\"passageRef\":\"P1\",\"quote\":\"under Standard Mode (revision K2)\"},{\"passageRef\":\"P2\",\"quote\":\"under Standard Mode (revision K2)\"}]},\"exception\":{\"state\":\"UNSTATED\",\"reason\":\"No exceptions are stated in either passage.\",\"quotes\":[]}},\"support\":[{\"passageRef\":\"P1\",\"quote\":\"must be exactly 12 s\"},{\"passageRef\":\"P2\",\"quote\":\"must be exactly 19 s\"}],\"counter\":[{\"passageRef\":\"P2\",\"quote\":\"must be exactly 19 s\",\"kind\":\"SEMANTIC_CONTRADICTION\"}],\"reason\":\"Both passages are normative requirements for the same subject, condition and revision, but they mandate different exact durations (12 s vs 19 s), so the stated values are semantically contradictory and non-equivalent.\",\"relationBasis\":\"EXPLICIT_TERM_RELATION\",\"typeCitations\":[{\"passageRef\":\"P1\",\"quote\":\"must be exactly 12 s\"},{\"passageRef\":\"P2\",\"quote\":\"must be exactly 19 s\"}],\"unitCitations\":[{\"passageRef\":\"P1\",\"quote\":\"must be exactly 12 s\"},{\"passageRef\":\"P2\",\"quote\":\"must be exactly 19 s\"}],\"scopeComparison\":{\"state\":\"SAME_SCOPE\",\"quotes\":[{\"passageRef\":\"P1\",\"quote\":\"The air purge duration for Line C under Standard Mode (revision K2)\"},{\"passageRef\":\"P2\",\"quote\":\"The air purge duration for Line C under Standard Mode (revision K2)\"}]}}"
+  },
+  "sealed": [
+    {
+      "caseId": "V6S01-csv-room-setpoints",
+      "target": {
+        "domain": "equipment storage",
+        "description": "Configured humidity setpoint for a facility",
+        "field": {
+          "name": "humidity setpoint",
+          "type": "NUMBER",
+          "unit": "%RH"
+        }
+      },
+      "label": "humidity",
+      "sourceGroups": [
+        0,
+        1
+      ],
+      "maxOutputTokens": 4096,
+      "generationDigest": "sha256:74372d049619b20ff4cb75970d23152e15c8d661395187a7883ee7b08743f708"
+    },
+    {
+      "caseId": "V6S02-prose-cleaning-mode",
+      "target": {
+        "domain": "equipment process settings",
+        "description": "Circulation rate for pump M-9",
+        "field": {
+          "name": "순환 유량",
+          "type": "NUMBER",
+          "unit": "L/min"
+        }
+      },
+      "label": "순환 유량",
+      "sourceGroups": [
+        0,
+        1
+      ],
+      "maxOutputTokens": 4096,
+      "generationDigest": "sha256:418700a4506ea38f76bc67e5af9bfaebaa7949f17a8f0e335b022c4a5c04b1d1"
+    },
+    {
+      "caseId": "V6S03-same-scope-dose-conflict",
+      "target": {
+        "domain": "packaging line settings",
+        "description": "Exact duration of a quality-control air purge",
+        "field": {
+          "name": "air purge duration",
+          "type": "NUMBER",
+          "unit": "s"
+        }
+      },
+      "label": "air purge duration",
+      "sourceGroups": [
+        0,
+        1
+      ],
+      "maxOutputTokens": 4096,
+      "generationDigest": "sha256:e4a5088c86e598b6e42b63c4fa62bea284407714d6352666b564cf019e3a870c"
+    }
+  ]
+}

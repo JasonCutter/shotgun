@@ -1,0 +1,111 @@
+{
+  "schema": "surfer-directive-v2-fresh-paired-v1",
+  "scope": "NEW_AUTHORED_PRE_EXECUTION_DIAGNOSTIC_NOT_POPULATION_CERTIFICATION",
+  "evaluationPolicy": "Both arms use the same eight Source documents and independent authored reference/core-span coverage. Every supported case stays in denominator, including invalid or abstained. V2 requires validating its complete envelope before clause comparison. No response-dependent changes.",
+  "armA": "surfer-source-clauses-flat-v1",
+  "armB": "surfer-directive-meaning-v2",
+  "cases": [
+    {
+      "id": "K01",
+      "text": "운전 지침: 압력이 23 bar 이상이면 압축기 P73은 냉각을 중단해야 한다.",
+      "entity": "P73",
+      "action": "냉각을 중단해야 한다",
+      "operation": "냉각을 중단",
+      "mode": "REQUIRED",
+      "value": true,
+      "condition": [{ "quote": "압력이 23 bar 이상이면", "number": "23 bar", "comparison": "gte" }],
+      "expectedState": "RESOLVED"
+    },
+    {
+      "id": "K02",
+      "text": "운전 지침: 잠금 상태가 거짓이면 이송기 D81은 반송을 중단해서는 안 된다.",
+      "entity": "D81",
+      "action": "반송을 중단해서는 안 된다",
+      "operation": "반송을 중단",
+      "mode": "PROHIBITED",
+      "value": false,
+      "condition": [{ "quote": "잠금 상태가 거짓이면", "value": false }],
+      "expectedState": "RESOLVED"
+    },
+    {
+      "id": "K03",
+      "text": "처리 지침: 검증 성공이 참이면 전송기 F26은 확인서를 발송해야 한다. 다만 시험 운전이 참이면 발송 의무를 면제한다.",
+      "entity": "F26",
+      "action": "확인서를 발송해야 한다",
+      "operation": "확인서를 발송",
+      "mode": "REQUIRED",
+      "value": true,
+      "condition": [{ "quote": "검증 성공이 참이면", "value": true }],
+      "exception": "시험 운전이 참",
+      "expectedState": "RESOLVED"
+    },
+    {
+      "id": "K04",
+      "text": "보관 지침: 기록기 M52는 원본을 보존해야 한다. 단, 폐기 승인이 참이면 보존 의무를 면제한다.",
+      "entity": "M52",
+      "action": "원본을 보존해야 한다",
+      "operation": "원본을 보존",
+      "mode": "REQUIRED",
+      "value": true,
+      "exception": "폐기 승인이 참",
+      "expectedState": "RESOLVED"
+    },
+    {
+      "id": "K05",
+      "text": "안전 지침: 경계 침범이 참이거나 통신 정상 상태가 거짓이면 운반차 W64는 출발을 재개해서는 안 된다.",
+      "entity": "W64",
+      "action": "출발을 재개해서는 안 된다",
+      "operation": "출발을 재개",
+      "mode": "PROHIBITED",
+      "value": false,
+      "join": "ANY",
+      "condition": [
+        { "quote": "경계 침범이 참", "value": true },
+        { "quote": "통신 정상 상태가 거짓", "value": false }
+      ],
+      "expectedState": "RESOLVED"
+    },
+    {
+      "id": "K06",
+      "text": "운전 지침: 누적 주입량이 31 L 이상이거나 수동 요청이 참이면 주입기 E37은 공급을 시작해야 한다.",
+      "entity": "E37",
+      "action": "공급을 시작해야 한다",
+      "operation": "공급을 시작",
+      "mode": "REQUIRED",
+      "value": true,
+      "join": "ANY",
+      "condition": [
+        { "quote": "누적 주입량이 31 L 이상", "number": "31 L", "comparison": "gte" },
+        { "quote": "수동 요청이 참", "value": true }
+      ],
+      "expectedState": "RESOLVED"
+    },
+    {
+      "id": "K07",
+      "text": "보관 지침: 2033-04-16부터 2033-04-20까지 두 끝 날짜를 포함한 기간에 보관함 T91은 표본을 유지해야 한다.",
+      "entity": "T91",
+      "action": "표본을 유지해야 한다",
+      "operation": "표본을 유지",
+      "mode": "REQUIRED",
+      "value": true,
+      "from": "2033-04-16",
+      "to": "2033-04-20",
+      "expectedState": "RESOLVED"
+    },
+    {
+      "id": "K08",
+      "text": "안전 지침: 인증 완료가 참이고 비상 신호가 거짓이면 제어기 A58은 덮개를 해제해야 한다.",
+      "entity": "A58",
+      "action": "덮개를 해제해야 한다",
+      "operation": "덮개를 해제",
+      "mode": "REQUIRED",
+      "value": true,
+      "join": "ALL",
+      "condition": [
+        { "quote": "인증 완료가 참", "value": true },
+        { "quote": "비상 신호가 거짓", "value": false }
+      ],
+      "expectedState": "RESOLVED"
+    }
+  ]
+}

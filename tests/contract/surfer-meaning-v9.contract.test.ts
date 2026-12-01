@@ -1,32 +1,21 @@
-import { readFileSync } from 'node:fs';
+import replay from '../fixtures/surfer-meaning-v9-replay.json';
+import { expectArchivedMeaningPrompts } from '../helpers/surfer-meaning-replay-fixture.js';
 import { describe, expect, it } from 'vitest';
 import {
   SURFER_MEANING_VERIFIER_REVISION_V8 as V8,
   SURFER_MEANING_VERIFIER_REVISION_V9 as V9,
   type SurferMeaningVerificationWork,
 } from '../../packages/contracts/src/surfer-meaning-verification.js';
-import type { SurferCognitiveView } from '../../packages/contracts/src/surfer-cognition.js';
 import { surferDigest } from '../../packages/contracts/src/surfer-learning.js';
 import { SurferMeaningVerificationCodec } from '../../adapters/surfer-structure-extraction/src/meaning-verification.js';
 import { meaningVerifierFixture } from '../helpers/surfer-meaning-verifier-fixture.js';
 
-const base = new URL('../../docs/implementation/surfer-2026-10-27/execution/', import.meta.url);
-const live = 'r2-08-meaning-v8-freeform-live-evidence/live/';
-const read = (file: string) => JSON.parse(readFileSync(new URL(file, base), 'utf8'));
-const cases = read('r2-08-meaning-v8-freeform-holdout/inputs.json') as {
+const cases = replay.cases as {
   id: string;
   target: SurferMeaningVerificationWork['target'] & { label: string };
   passages: [{ text: string }, { text: string }];
 }[];
-const events = readFileSync(new URL(live + 'transport.jsonl', base), 'utf8')
-  .trim()
-  .split('\n')
-  .map((line) => JSON.parse(line));
-const rawResponse = (id: string) => {
-  const event = events.find((row) => row.caseId === id && row.event === 'BODY_ARCHIVED');
-  return read(live + 'provider-responses/' + event.callId + '.json').choices[0].message
-    .content as string;
-};
+const rawResponse = (id: string) => replay.responses[id as keyof typeof replay.responses];
 
 function fixture(index: number, revision = V9) {
   const {
@@ -72,23 +61,8 @@ function fixture(index: number, revision = V9) {
 }
 
 describe('v9 comparison qualifiers and counter classification', () => {
-  it('preserves the three frozen v8 freeform request digests', () => {
-    const profile = read(live + 'profile.json');
-    for (const entry of read(live + 'sealed-works.json')) {
-      const c = cases.find((item) => item.id === entry.caseId)!;
-      const view = {
-        viewDigest: entry.work.viewDigest,
-        anchors: entry.work.selections.map((selection: { sourceId: string }, i: number) => ({
-          source: { sourceId: selection.sourceId },
-          anchorId: selection.sourceId,
-          position: { start: 0 },
-          rawLiteral: c.passages[i]!.text,
-        })),
-      } as SurferCognitiveView;
-      expect(
-        surferDigest(new SurferMeaningVerificationCodec(entry.work, V8).generation(view, profile)),
-      ).toBe(entry.generationDigest);
-    }
+  it('preserves the archived v8 generation with a test binding', () => {
+    expectArchivedMeaningPrompts(V8, cases, replay.sealed);
   });
 
   it('preserves both common handover qualifiers and the distinguishing conditions from the unchanged archive', () => {

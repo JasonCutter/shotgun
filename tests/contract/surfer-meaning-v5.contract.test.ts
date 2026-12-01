@@ -1,4 +1,5 @@
-import { readFileSync } from 'node:fs';
+import replay from '../fixtures/surfer-meaning-v5-replay.json';
+import { expectArchivedMeaningPrompts } from '../helpers/surfer-meaning-replay-fixture.js';
 import { describe, expect, it } from 'vitest';
 import {
   decodeSurferMeaningVerificationWork,
@@ -7,30 +8,17 @@ import {
   SURFER_MEANING_VERIFIER_REVISION_V5 as V5,
   type SurferMeaningVerificationWork,
 } from '../../packages/contracts/src/surfer-meaning-verification.js';
-import type { SurferCognitiveView } from '../../packages/contracts/src/surfer-cognition.js';
 import { surferDigest } from '../../packages/contracts/src/surfer-learning.js';
 import { SurferMeaningVerificationCodec } from '../../adapters/surfer-structure-extraction/src/meaning-verification.js';
 import { meaningVerifierFixture } from '../helpers/surfer-meaning-verifier-fixture.js';
 
-const base = new URL('../../docs/implementation/surfer-2026-10-27/execution/', import.meta.url);
-const holdout = 'r2-08-meaning-v4-holdout/';
-const live = 'r2-08-meaning-v4-live-evidence/live/';
-const read = (file: string) => JSON.parse(readFileSync(new URL(file, base), 'utf8'));
-const inputs = read(holdout + 'inputs.json');
-const archived = inputs.find((item: { id: string }) => item.id === 'V4P03-noaa-station-scope');
+const inputs = replay.cases;
+const archived = inputs.find((item: { id: string }) => item.id === 'V4P03-noaa-station-scope')!;
 const [first, second] = archived.passages.map((item: { text: string }) => item.text) as [
   string,
   string,
 ];
-const events = readFileSync(new URL(live + 'transport.jsonl', base), 'utf8')
-  .trim()
-  .split('\n')
-  .map((line) => JSON.parse(line));
-const body = events.find(
-  (event) => event.caseId === archived.id && event.event === 'BODY_ARCHIVED',
-);
-const rawText = read(live + 'provider-responses/' + body.callId + '.json').choices[0].message
-  .content as string;
+const rawText = replay.responses[archived!.id as keyof typeof replay.responses];
 const target = {
   domain: archived.target.domain,
   description: archived.target.description,
@@ -59,27 +47,8 @@ function fixture(revision = V5, origin = first, witness = second) {
 }
 
 describe('V5 explicit station datum scopes', () => {
-  it('preserves the three sealed v4 generation digests', () => {
-    const profile = read(live + 'profile.json');
-    const works = read(live + 'sealed-works.json') as {
-      caseId: string;
-      work: SurferMeaningVerificationWork;
-      generationDigest: string;
-    }[];
-    expect(works).toHaveLength(3);
-    for (const entry of works) {
-      const input = inputs.find((item: { id: string }) => item.id === entry.caseId);
-      const view = {
-        viewDigest: entry.work.viewDigest,
-        anchors: entry.work.selections.map((selection, index) => ({
-          source: { sourceId: selection.sourceId },
-          rawLiteral: input.passages[index].text,
-        })),
-      } as SurferCognitiveView;
-      expect(
-        surferDigest(new SurferMeaningVerificationCodec(entry.work, V4).generation(view, profile)),
-      ).toBe(entry.generationDigest);
-    }
+  it('preserves the archived v4 generation with a test binding', () => {
+    expectArchivedMeaningPrompts(V4, inputs, replay.sealed);
   });
 
   it('retains both station values and exact citations when replaying the unmodified archived output', () => {

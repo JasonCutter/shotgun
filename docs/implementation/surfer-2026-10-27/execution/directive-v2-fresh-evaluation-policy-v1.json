@@ -1,0 +1,14 @@
+{
+  "schema": "surfer-paired-source-core-policy-v1",
+  "rule": "Unchanged common success criterion: grounded matching graph and all unique Source core spans. Full v2 packet must validate first; rejection/abstention is failure. Do not rewrite expected answers after observing responses.",
+  "cases": {
+    "K01": { "action": "냉각을 중단", "conditions": ["23 bar 이상"] },
+    "K02": { "action": "반송을 중단", "conditions": ["잠금 상태"] },
+    "K03": { "action": "확인서를 발송", "conditions": ["검증 성공"], "exception": "시험 운전" },
+    "K04": { "action": "원본을 보존", "exception": "폐기 승인" },
+    "K05": { "action": "출발을 재개", "conditions": ["경계 침범", "통신 정상 상태"] },
+    "K06": { "action": "공급을 시작", "conditions": ["31 L 이상", "수동 요청"] },
+    "K07": { "action": "표본을 유지" },
+    "K08": { "action": "덮개를 해제", "conditions": ["인증 완료", "비상 신호"] }
+  }
+}

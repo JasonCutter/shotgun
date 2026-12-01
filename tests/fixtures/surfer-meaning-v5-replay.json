@@ -1,0 +1,131 @@
+{
+  "cases": [
+    {
+      "id": "V4P01-nist-mass-weight",
+      "target": {
+        "domain": "SI quantities",
+        "description": "Technical measurement quantity",
+        "label": "weight",
+        "field": {
+          "name": "mass",
+          "type": "NUMBER",
+          "unit": "kg"
+        }
+      },
+      "passages": [
+        {
+          "text": "SI unit of mass is the kilogram (kg).\nweight defined in this way (force) is the newton (N)."
+        },
+        {
+          "text": "the weight of a body is the product of its mass and the acceleration due to gravity"
+        }
+      ]
+    },
+    {
+      "id": "V4P02-usgs-conductance",
+      "target": {
+        "domain": "water monitoring",
+        "description": "Measurement at a reference temperature",
+        "label": "specific conductance",
+        "field": {
+          "name": "electrical conductivity",
+          "type": "NUMBER",
+          "unit": "µS/cm"
+        }
+      },
+      "passages": [
+        {
+          "text": "The USGS typically reports the electrical conductivity of water as specific conductance in units of microsiemens per centimeter (µS/cm) at 25 °C."
+        },
+        {
+          "text": "specific conductance compensates for this by normalizing measurements to what they likely would be if the water were 25 degrees Celsius."
+        }
+      ]
+    },
+    {
+      "id": "V4P03-noaa-station-scope",
+      "target": {
+        "domain": "local tidal datum records",
+        "description": "Station-specific datum height",
+        "label": "MLLW",
+        "field": {
+          "name": "Mean Lower-Low Water",
+          "type": "NUMBER",
+          "unit": "feet"
+        }
+      },
+      "passages": [
+        {
+          "text": "\"units\": \"feet\"\n\"name\": \"MLLW\",\n\"description\": \"Mean Lower-Low Water\",\n\"value\": 5.98\n\"self\": \"https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/9414290/datums.json\""
+        },
+        {
+          "text": "\"units\": \"feet\"\n\"name\": \"MLLW\",\n\"description\": \"Mean Lower-Low Water\",\n\"value\": 3.29\n\"self\": \"https://api.tidesandcurrents.noaa.gov/mdapi/prod/webapi/stations/8518750/datums.json\""
+        }
+      ]
+    }
+  ],
+  "responses": {
+    "V4P01-nist-mass-weight": "{\"relation\":\"DISTINCT\",\"typeAssessment\":\"MISMATCH\",\"unitAssessment\":\"MISMATCH\",\"documentRole\":\"DEFINITION\",\"roleCitations\":[{\"passageRef\":\"P1\",\"quote\":\"SI unit of mass is the kilogram (kg).\"},{\"passageRef\":\"P2\",\"quote\":\"the weight of a body is the product of its mass and the acceleration due to gravity\"}],\"facets\":{\"subject\":{\"state\":\"STATED\",\"reason\":\"Both passages address a body's mass/weight as the subject.\",\"quotes\":[{\"passageRef\":\"P2\",\"quote\":\"the weight of a body\"}]},\"time\":{\"state\":\"UNSTATED\",\"reason\":\"No time scope is given in the selected passages.\",\"quotes\":[]},\"condition\":{\"state\":\"UNSTATED\",\"reason\":\"No condition beyond the definition is stated.\",\"quotes\":[]},\"exception\":{\"state\":\"UNSTATED\",\"reason\":\"No exceptions are stated in the selected passages.\",\"quotes\":[]}},\"support\":[{\"passageRef\":\"P1\",\"quote\":\"SI unit of mass is the kilogram (kg).\"},{\"passageRef\":\"P2\",\"quote\":\"the weight of a body is the product of its mass and the acceleration due to gravity\"}],\"counter\":[{\"passageRef\":\"P1\",\"quote\":\"weight defined in this way (force) is the newton (N).\",\"kind\":\"SEMANTIC_CONTRADICTION\"}],\"reason\":\"Weight is defined as a force (newton) and as the product of mass and gravitational acceleration, whereas the target field is mass in kilograms; the label's quantity is force, not mass, so type and unit differ.\",\"relationBasis\":\"EXPLICIT_TERM_RELATION\",\"typeCitations\":[{\"passageRef\":\"P1\",\"quote\":\"weight defined in this way (force) is the newton (N).\"}],\"unitCitations\":[{\"passageRef\":\"P1\",\"quote\":\"weight defined in this way (force) is the newton (N).\"}],\"scopeComparison\":{\"state\":\"NOT_ESTABLISHED\",\"quotes\":[]}}",
+    "V4P02-usgs-conductance": "{\"relation\":\"EQUIVALENT\",\"typeAssessment\":\"MATCH\",\"unitAssessment\":\"MATCH\",\"documentRole\":\"DEFINITION\",\"roleCitations\":[{\"passageRef\":\"P1\",\"quote\":\"The USGS typically reports the electrical conductivity of water as specific conductance in units of microsiemens per centimeter (µS/cm) at 25 °C.\"}],\"facets\":{\"subject\":{\"state\":\"STATED\",\"reason\":\"Subject is the electrical conductivity of water reported as specific conductance.\",\"quotes\":[{\"passageRef\":\"P1\",\"quote\":\"the electrical conductivity of water as specific conductance\"}]},\"time\":{\"state\":\"UNSTATED\",\"reason\":\"No time period is stated in the selected passages.\",\"quotes\":[]},\"condition\":{\"state\":\"STATED\",\"reason\":\"Reference temperature condition of 25 °C is stated.\",\"quotes\":[{\"passageRef\":\"P1\",\"quote\":\"at 25 °C\"},{\"passageRef\":\"P2\",\"quote\":\"normalizing measurements to what they likely would be if the water were 25 degrees Celsius\"}]},\"exception\":{\"state\":\"UNSTATED\",\"reason\":\"No exceptions are stated in the selected passages.\",\"quotes\":[]}},\"support\":[{\"passageRef\":\"P1\",\"quote\":\"The USGS typically reports the electrical conductivity of water as specific conductance in units of microsiemens per centimeter (µS/cm) at 25 °C.\"},{\"passageRef\":\"P2\",\"quote\":\"specific conductance compensates for this by normalizing measurements to what they likely would be if the water were 25 degrees Celsius.\"}],\"counter\":[],\"reason\":\"P1 explicitly equates reporting electrical conductivity of water as specific conductance in µS/cm at 25 °C, matching the target field type NUMBER and unit µS/cm; P2 confirms the 25 °C normalization condition.\",\"relationBasis\":\"EXPLICIT_TERM_RELATION\",\"typeCitations\":[{\"passageRef\":\"P1\",\"quote\":\"electrical conductivity of water as specific conductance\"}],\"unitCitations\":[{\"passageRef\":\"P1\",\"quote\":\"in units of microsiemens per centimeter (µS/cm)\"}],\"scopeComparison\":{\"state\":\"NOT_ESTABLISHED\",\"quotes\":[]}}",
+    "V4P03-noaa-station-scope": "{\"relation\":\"EQUIVALENT\",\"typeAssessment\":\"MATCH\",\"unitAssessment\":\"MATCH\",\"documentRole\":\"OBSERVATION\",\"roleCitations\":[{\"passageRef\":\"P1\",\"quote\":\"\\\"name\\\": \\\"MLLW\\\",\\n\\\"description\\\": \\\"Mean Lower-Low Water\\\",\\n\\\"value\\\": 5.98\"},{\"passageRef\":\"P2\",\"quote\":\"\\\"name\\\": \\\"MLLW\\\",\\n\\\"description\\\": \\\"Mean Lower-Low Water\\\",\\n\\\"value\\\": 3.29\"}],\"facets\":{\"subject\":{\"state\":\"STATED\",\"reason\":\"Both passages name the datum MLLW and describe it as Mean Lower-Low Water.\",\"quotes\":[{\"passageRef\":\"P1\",\"quote\":\"\\\"name\\\": \\\"MLLW\\\",\\n\\\"description\\\": \\\"Mean Lower-Low Water\\\"\"},{\"passageRef\":\"P2\",\"quote\":\"\\\"name\\\": \\\"MLLW\\\",\\n\\\"description\\\": \\\"Mean Lower-Low Water\\\"\"}]},\"time\":{\"state\":\"UNSTATED\",\"reason\":\"No time period or epoch is given in the selected passages.\",\"quotes\":[]},\"condition\":{\"state\":\"UNSTATED\",\"reason\":\"No conditions are stated for the datum values.\",\"quotes\":[]},\"exception\":{\"state\":\"UNSTATED\",\"reason\":\"No exceptions are stated.\",\"quotes\":[]}},\"support\":[{\"passageRef\":\"P1\",\"quote\":\"\\\"name\\\": \\\"MLLW\\\",\\n\\\"description\\\": \\\"Mean Lower-Low Water\\\"\"},{\"passageRef\":\"P2\",\"quote\":\"\\\"name\\\": \\\"MLLW\\\",\\n\\\"description\\\": \\\"Mean Lower-Low Water\\\"\"}],\"counter\":[],\"reason\":\"Both passages explicitly pair the label MLLW with the description Mean Lower-Low Water and report values in feet, matching the target field type and unit; the differing values are station-specific observations, not a definitional conflict.\",\"relationBasis\":\"EXPLICIT_TERM_RELATION\",\"typeCitations\":[{\"passageRef\":\"P1\",\"quote\":\"\\\"value\\\": 5.98\"},{\"passageRef\":\"P2\",\"quote\":\"\\\"value\\\": 3.29\"}],\"unitCitations\":[{\"passageRef\":\"P1\",\"quote\":\"\\\"units\\\": \\\"feet\\\"\"},{\"passageRef\":\"P2\",\"quote\":\"\\\"units\\\": \\\"feet\\\"\"}],\"scopeComparison\":{\"state\":\"NOT_ESTABLISHED\",\"quotes\":[]}}"
+  },
+  "sealed": [
+    {
+      "caseId": "V4P01-nist-mass-weight",
+      "target": {
+        "domain": "SI quantities",
+        "description": "Technical measurement quantity",
+        "field": {
+          "name": "mass",
+          "type": "NUMBER",
+          "unit": "kg"
+        }
+      },
+      "label": "weight",
+      "sourceGroups": [
+        0,
+        1
+      ],
+      "maxOutputTokens": 4096,
+      "generationDigest": "sha256:c1f0f90a787c3382668693c775a227b7736e367b7db45aa1b08f2e337c4ca79c"
+    },
+    {
+      "caseId": "V4P02-usgs-conductance",
+      "target": {
+        "domain": "water monitoring",
+        "description": "Measurement at a reference temperature",
+        "field": {
+          "name": "electrical conductivity",
+          "type": "NUMBER",
+          "unit": "µS/cm"
+        }
+      },
+      "label": "specific conductance",
+      "sourceGroups": [
+        0,
+        1
+      ],
+      "maxOutputTokens": 4096,
+      "generationDigest": "sha256:e7f1910fe33f7b4903e491f63f495d542821419af7dd8f3089f29f69c81c333d"
+    },
+    {
+      "caseId": "V4P03-noaa-station-scope",
+      "target": {
+        "domain": "local tidal datum records",
+        "description": "Station-specific datum height",
+        "field": {
+          "name": "Mean Lower-Low Water",
+          "type": "NUMBER",
+          "unit": "feet"
+        }
+      },
+      "label": "MLLW",
+      "sourceGroups": [
+        0,
+        1
+      ],
+      "maxOutputTokens": 4096,
+      "generationDigest": "sha256:d3365953c9b32a9f414914369ba0d915428c22ca68b9aaee9f5774aae2229120"
+    }
+  ]
+}

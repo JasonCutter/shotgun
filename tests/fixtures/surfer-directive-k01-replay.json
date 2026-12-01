@@ -1,0 +1,31 @@
+{
+  "interpretation": {
+    "state": "RESOLVED",
+    "action": {
+      "subject": "M1",
+      "quote": "압축기 P73은 냉각을 중단해야 한다.",
+      "operationQuote": "냉각을 중단해야 한다",
+      "mode": "REQUIRED"
+    },
+    "conditions": {
+      "join": "ALL",
+      "terms": [
+        {
+          "type": "NUMBER",
+          "subject": "M0",
+          "quote": "압력이 23 bar 이상이면",
+          "comparison": "gte",
+          "mention": "M0"
+        }
+      ]
+    },
+    "direction": "IF",
+    "quantifier": null,
+    "exception": null,
+    "subjectScope": [
+      "M1"
+    ],
+    "time": null,
+    "documentRole": "NORMATIVE"
+  }
+}

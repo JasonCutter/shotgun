@@ -1,3 +1,4 @@
+import bad from '../fixtures/surfer-directive-k01-replay.json';
 import { readFileSync } from 'node:fs';
 import { describe, it, expect } from 'vitest';
 import { cognitiveFixture } from '../helpers/surfer-cognitive-fixture.js';
@@ -51,23 +52,9 @@ function fixture(text = data.cases[0].text) {
     validate: (wire: unknown) => registry.validateInput('surfer.role-catalog-test', '1.0.0', wire),
   };
 }
-const savedState = JSON.parse(
-  readFileSync(base + 'r2-05-directive-v2-evidence/improved/journal-final.json', 'utf8'),
-);
-const savedBudget = JSON.parse(
-  readFileSync(base + 'r2-05-directive-v2-evidence/improved/budget-final.json', 'utf8'),
-);
-const bad = JSON.parse(
-  savedBudget.state.records.find(
-    (r: { reservationId: string; checkpoint: { response: { rawText: string } } }) =>
-      r.reservationId ===
-      savedState.rows.find((r: { caseId: string; reservationId: string }) => r.caseId === 'K01')
-        .reservationId,
-  ).checkpoint.response.rawText,
-);
 const authored = () => {
   const w = structuredClone(bad);
-  w.interpretation.conditions.terms[0].subject = w.interpretation.action.subject;
+  w.interpretation.conditions.terms[0]!.subject = w.interpretation.action.subject;
   w.interpretation.action.operationQuote = data.cases[0].operation;
   return w;
 };
@@ -98,7 +85,7 @@ describe('Source role catalog generation, not measured model improvement', () =>
         f.p.profile,
       ),
     ).toBeNull();
-    expect(bad.interpretation.conditions.terms[0].subject).toBe('M0');
+    expect(bad.interpretation.conditions.terms[0]!.subject).toBe('M0');
   });
   it('accepts an explicitly authored correctly typed wire and retains the generation revision', () => {
     const f = fixture(),
@@ -128,7 +115,7 @@ describe('Source role catalog generation, not measured model improvement', () =>
   it('does not offer entity aliases as a numerical value', () => {
     const f = fixture(),
       w = authored();
-    w.interpretation.conditions.terms[0].mention = 'M1';
+    w.interpretation.conditions.terms[0]!.mention = 'M1';
     expect(() => f.validate(w)).toThrow();
   });
   it('leaves unsupported sources eligible for UNMODELED without inventing an entity', () => {

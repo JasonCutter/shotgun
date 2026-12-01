@@ -1,0 +1,131 @@
+{
+  "cases": [
+    {
+      "id": "V7K01-pump-operating-phases",
+      "target": {
+        "domain": "설비 운전",
+        "description": "펌프 R-3의 냉각 유량 설정",
+        "label": "냉각 유량",
+        "field": {
+          "name": "냉각 유량",
+          "type": "NUMBER",
+          "unit": "L/min"
+        }
+      },
+      "passages": [
+        {
+          "text": "예비 순환 단계에서 우회 밸브가 닫힌 경우 펌프 R-3의 냉각 유량은 11 L/min으로 설정한다."
+        },
+        {
+          "text": "안정 운전 단계에서 우회 밸브가 열린 경우 펌프 R-3의 냉각 유량은 24 L/min으로 설정한다."
+        }
+      ]
+    },
+    {
+      "id": "V7K02-prose-qualifiers-and-exception",
+      "target": {
+        "domain": "설비 운전",
+        "description": "열 교환기 H-2의 순환 유량 조건",
+        "label": "순환 유량",
+        "field": {
+          "name": "순환 유량",
+          "type": "NUMBER",
+          "unit": "L/min"
+        }
+      },
+      "passages": [
+        {
+          "text": "열 교환기 H-2를 예열하는 동안, 입구 바이패스 밸브가 닫혀 있으면 순환 유량을 14 L/min으로 맞춘다. 누설 점검 중에는 이 기준을 적용하지 않는다."
+        },
+        {
+          "text": "열 교환기 H-2를 부하 운전하는 동안, 입구 바이패스 밸브가 열려 있으면 순환 유량을 27 L/min으로 맞춘다. 누설 점검 중에는 이 기준을 적용하지 않는다."
+        }
+      ]
+    },
+    {
+      "id": "V7K03-same-operating-scope-conflict",
+      "target": {
+        "domain": "설비 운전",
+        "description": "배관 B-4의 동일 단계·밸브 상태에 대한 필수 유량",
+        "label": "유량",
+        "field": {
+          "name": "유량",
+          "type": "NUMBER",
+          "unit": "L/min"
+        }
+      },
+      "passages": [
+        {
+          "text": "배관 B-4의 유량은 저부하 순환 단계에서 입구 차단 밸브가 열린 상태일 때 정확히 9 L/min이어야 한다."
+        },
+        {
+          "text": "배관 B-4의 유량은 저부하 순환 단계에서 입구 차단 밸브가 열린 상태일 때 정확히 16 L/min이어야 한다."
+        }
+      ]
+    }
+  ],
+  "responses": {
+    "V7K01-pump-operating-phases": "{\"relation\":\"UNRESOLVED\",\"typeAssessment\":\"MATCH\",\"unitAssessment\":\"MATCH\",\"documentRole\":\"NORMATIVE\",\"roleCitations\":[{\"passageRef\":\"P1\",\"quote\":\"냉각 유량은 11 L/min으로 설정한다.\"},{\"passageRef\":\"P2\",\"quote\":\"냉각 유량은 24 L/min으로 설정한다.\"}],\"facets\":{\"subject\":{\"state\":\"STATED\",\"reason\":\"Both passages specify the cooling flow rate of pump R-3.\",\"quotes\":[{\"passageRef\":\"P1\",\"quote\":\"펌프 R-3의 냉각 유량\"},{\"passageRef\":\"P2\",\"quote\":\"펌프 R-3의 냉각 유량\"}]},\"time\":{\"state\":\"STATED\",\"reason\":\"Each passage names a different operating phase.\",\"quotes\":[{\"passageRef\":\"P1\",\"quote\":\"예비 순환 단계에서\"},{\"passageRef\":\"P2\",\"quote\":\"안정 운전 단계에서\"}]},\"condition\":{\"state\":\"STATED\",\"reason\":\"Each passage states a bypass valve condition.\",\"quotes\":[{\"passageRef\":\"P1\",\"quote\":\"우회 밸브가 닫힌 경우\"},{\"passageRef\":\"P2\",\"quote\":\"우회 밸브가 열린 경우\"}]},\"exception\":{\"state\":\"UNSTATED\",\"reason\":\"No exception is stated in the selected passages.\",\"quotes\":[]}},\"support\":[{\"passageRef\":\"P1\",\"quote\":\"냉각 유량은 11 L/min으로 설정한다.\"},{\"passageRef\":\"P2\",\"quote\":\"냉각 유량은 24 L/min으로 설정한다.\"}],\"counter\":[{\"passageRef\":\"P1\",\"quote\":\"예비 순환 단계에서 우회 밸브가 닫힌 경우 펌프 R-3의 냉각 유량은 11 L/min으로 설정한다.\",\"kind\":\"SCOPE_LIMITATION\"},{\"passageRef\":\"P2\",\"quote\":\"안정 운전 단계에서 우회 밸브가 열린 경우 펌프 R-3의 냉각 유량은 24 L/min으로 설정한다.\",\"kind\":\"SCOPE_LIMITATION\"}],\"reason\":\"Both passages normatively set pump R-3 cooling flow in L/min, matching the target type and unit, but they give different values under different operating phases and bypass valve conditions, so no single term relation is established.\",\"relationBasis\":\"UNRESOLVED\",\"typeCitations\":[{\"passageRef\":\"P1\",\"quote\":\"냉각 유량은 11 L/min으로 설정한다.\"},{\"passageRef\":\"P2\",\"quote\":\"냉각 유량은 24 L/min으로 설정한다.\"}],\"unitCitations\":[{\"passageRef\":\"P1\",\"quote\":\"11 L/min\"},{\"passageRef\":\"P2\",\"quote\":\"24 L/min\"}],\"scopeComparison\":{\"state\":\"DIFFERENT_SCOPE\",\"quotes\":[{\"passageRef\":\"P1\",\"quote\":\"예비 순환 단계에서 우회 밸브가 닫힌 경우\"},{\"passageRef\":\"P2\",\"quote\":\"안정 운전 단계에서 우회 밸브가 열린 경우\"}]}}",
+    "V7K02-prose-qualifiers-and-exception": "{\"relation\":\"UNRESOLVED\",\"typeAssessment\":\"MATCH\",\"unitAssessment\":\"MATCH\",\"documentRole\":\"NORMATIVE\",\"roleCitations\":[{\"passageRef\":\"P1\",\"quote\":\"순환 유량을 14 L/min으로 맞춘다\"},{\"passageRef\":\"P2\",\"quote\":\"순환 유량을 27 L/min으로 맞춘다\"}],\"facets\":{\"subject\":{\"state\":\"STATED\",\"reason\":\"Both passages specify the circulation flow for heat exchanger H-2.\",\"quotes\":[{\"passageRef\":\"P1\",\"quote\":\"열 교환기 H-2를 예열하는 동안\"},{\"passageRef\":\"P2\",\"quote\":\"열 교환기 H-2를 부하 운전하는 동안\"}]},\"time\":{\"state\":\"STATED\",\"reason\":\"Each passage states an operating phase during which the setting applies.\",\"quotes\":[{\"passageRef\":\"P1\",\"quote\":\"예열하는 동안\"},{\"passageRef\":\"P2\",\"quote\":\"부하 운전하는 동안\"}]},\"condition\":{\"state\":\"STATED\",\"reason\":\"Each passage conditions the setting on the inlet bypass valve state.\",\"quotes\":[{\"passageRef\":\"P1\",\"quote\":\"입구 바이패스 밸브가 닫혀 있으면\"},{\"passageRef\":\"P2\",\"quote\":\"입구 바이패스 밸브가 열려 있으면\"}]},\"exception\":{\"state\":\"STATED\",\"reason\":\"Both passages exclude the leak inspection period.\",\"quotes\":[{\"passageRef\":\"P1\",\"quote\":\"누설 점검 중에는 이 기준을 적용하지 않는다\"},{\"passageRef\":\"P2\",\"quote\":\"누설 점검 중에는 이 기준을 적용하지 않는다\"}]}},\"support\":[{\"passageRef\":\"P1\",\"quote\":\"순환 유량을 14 L/min으로 맞춘다\"},{\"passageRef\":\"P2\",\"quote\":\"순환 유량을 27 L/min으로 맞춘다\"}],\"counter\":[{\"passageRef\":\"P1\",\"quote\":\"입구 바이패스 밸브가 닫혀 있으면 순환 유량을 14 L/min으로 맞춘다\",\"kind\":\"SCOPE_LIMITATION\"},{\"passageRef\":\"P2\",\"quote\":\"입구 바이패스 밸브가 열려 있으면 순환 유량을 27 L/min으로 맞춘다\",\"kind\":\"SCOPE_LIMITATION\"}],\"reason\":\"Both passages normatively set the circulation flow of H-2 in L/min, matching the target type and unit. The values differ (14 vs 27 L/min) but apply to different operating phases and opposite bypass valve states, so no single term relation is established; the differing values are scope-limited rather than contradictory.\",\"relationBasis\":\"UNRESOLVED\",\"typeCitations\":[{\"passageRef\":\"P1\",\"quote\":\"순환 유량을 14 L/min으로 맞춘다\"},{\"passageRef\":\"P2\",\"quote\":\"순환 유량을 27 L/min으로 맞춘다\"}],\"unitCitations\":[{\"passageRef\":\"P1\",\"quote\":\"14 L/min\"},{\"passageRef\":\"P2\",\"quote\":\"27 L/min\"}],\"scopeComparison\":{\"state\":\"DIFFERENT_SCOPE\",\"quotes\":[{\"passageRef\":\"P1\",\"quote\":\"예열하는 동안, 입구 바이패스 밸브가 닫혀 있으면\"},{\"passageRef\":\"P2\",\"quote\":\"부하 운전하는 동안, 입구 바이패스 밸브가 열려 있으면\"}]}}",
+    "V7K03-same-operating-scope-conflict": "{\"relation\":\"DISTINCT\",\"typeAssessment\":\"MATCH\",\"unitAssessment\":\"MATCH\",\"documentRole\":\"NORMATIVE\",\"roleCitations\":[{\"passageRef\":\"P1\",\"quote\":\"정확히 9 L/min이어야 한다\"},{\"passageRef\":\"P2\",\"quote\":\"정확히 16 L/min이어야 한다\"}],\"facets\":{\"subject\":{\"state\":\"STATED\",\"reason\":\"Both passages specify the same subject, flow of pipe B-4.\",\"quotes\":[{\"passageRef\":\"P1\",\"quote\":\"배관 B-4의 유량\"},{\"passageRef\":\"P2\",\"quote\":\"배관 B-4의 유량\"}]},\"time\":{\"state\":\"UNSTATED\",\"reason\":\"No time or date is stated; only an operating phase is given.\",\"quotes\":[]},\"condition\":{\"state\":\"STATED\",\"reason\":\"Both passages state the same phase and valve condition.\",\"quotes\":[{\"passageRef\":\"P1\",\"quote\":\"저부하 순환 단계에서 입구 차단 밸브가 열린 상태일 때\"},{\"passageRef\":\"P2\",\"quote\":\"저부하 순환 단계에서 입구 차단 밸브가 열린 상태일 때\"}]},\"exception\":{\"state\":\"UNSTATED\",\"reason\":\"No exception is stated in either passage.\",\"quotes\":[]}},\"support\":[{\"passageRef\":\"P1\",\"quote\":\"배관 B-4의 유량은 저부하 순환 단계에서 입구 차단 밸브가 열린 상태일 때 정확히 9 L/min이어야 한다.\"},{\"passageRef\":\"P2\",\"quote\":\"배관 B-4의 유량은 저부하 순환 단계에서 입구 차단 밸브가 열린 상태일 때 정확히 16 L/min이어야 한다.\"}],\"counter\":[{\"passageRef\":\"P2\",\"quote\":\"정확히 16 L/min이어야 한다\",\"kind\":\"SEMANTIC_CONTRADICTION\"}],\"reason\":\"Both normative passages address the same subject, phase and valve condition but mandate different exact flow values (9 L/min vs 16 L/min), so the required flow is contradictory. The label unit L/min matches the target unit.\",\"relationBasis\":\"EXPLICIT_TERM_RELATION\",\"typeCitations\":[{\"passageRef\":\"P1\",\"quote\":\"정확히 9 L/min\"},{\"passageRef\":\"P2\",\"quote\":\"정확히 16 L/min\"}],\"unitCitations\":[{\"passageRef\":\"P1\",\"quote\":\"9 L/min\"},{\"passageRef\":\"P2\",\"quote\":\"16 L/min\"}],\"scopeComparison\":{\"state\":\"SAME_SCOPE\",\"quotes\":[{\"passageRef\":\"P1\",\"quote\":\"배관 B-4의 유량은 저부하 순환 단계에서 입구 차단 밸브가 열린 상태일 때\"},{\"passageRef\":\"P2\",\"quote\":\"배관 B-4의 유량은 저부하 순환 단계에서 입구 차단 밸브가 열린 상태일 때\"}]}}"
+  },
+  "sealed": [
+    {
+      "caseId": "V7K01-pump-operating-phases",
+      "target": {
+        "domain": "설비 운전",
+        "description": "펌프 R-3의 냉각 유량 설정",
+        "field": {
+          "name": "냉각 유량",
+          "type": "NUMBER",
+          "unit": "L/min"
+        }
+      },
+      "label": "냉각 유량",
+      "sourceGroups": [
+        0,
+        1
+      ],
+      "maxOutputTokens": 4096,
+      "generationDigest": "sha256:118e7ff4458b55fba28dea11979976217c66bc390c741d31c618d694f780241d"
+    },
+    {
+      "caseId": "V7K02-prose-qualifiers-and-exception",
+      "target": {
+        "domain": "설비 운전",
+        "description": "열 교환기 H-2의 순환 유량 조건",
+        "field": {
+          "name": "순환 유량",
+          "type": "NUMBER",
+          "unit": "L/min"
+        }
+      },
+      "label": "순환 유량",
+      "sourceGroups": [
+        0,
+        1
+      ],
+      "maxOutputTokens": 4096,
+      "generationDigest": "sha256:0a6d01675a41d99541ca492a45f76ef111471bb159da379e5d51369ff10e20f1"
+    },
+    {
+      "caseId": "V7K03-same-operating-scope-conflict",
+      "target": {
+        "domain": "설비 운전",
+        "description": "배관 B-4의 동일 단계·밸브 상태에 대한 필수 유량",
+        "field": {
+          "name": "유량",
+          "type": "NUMBER",
+          "unit": "L/min"
+        }
+      },
+      "label": "유량",
+      "sourceGroups": [
+        0,
+        1
+      ],
+      "maxOutputTokens": 4096,
+      "generationDigest": "sha256:12ec070213d83857bebf480af5693a666ebe122140b36571097f28ce30f63f6f"
+    }
+  ]
+}

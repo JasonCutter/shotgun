@@ -1,3 +1,4 @@
+import { requireTestDatabaseTarget } from '../../scripts/database-target-guard.js';
 import { randomUUID } from 'node:crypto';
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import { performance } from 'node:perf_hooks';
@@ -31,17 +32,21 @@ describe.skipIf(!target)('Surfer source-binding v2 actual PostgreSQL', () => {
     if (
       url.hostname !== '127.0.0.1' ||
       url.username !== 'surfer_test' ||
-      url.pathname !== '/surfer_test'
+      url.pathname !== '/shotgun_test_surfer'
     )
       throw new Error('Disposable DB only.');
+    const databaseUrl = await requireTestDatabaseTarget({
+      environment: { ...process.env, TEST_DATABASE_URL: target },
+    });
     pool = new Pool({
-      connectionString: target,
+      connectionString: databaseUrl,
       max: 5,
       connectionTimeoutMillis: 5000,
       statement_timeout: 10000,
     });
     const migrations = await migrateSurferSourceDatabase(pool);
-    expect(migrations.at(-1)).toBe('173_surfer_meaning_review_prompt_v12.sql');
+    expect(migrations).toContain('173_surfer_meaning_review_prompt_v12.sql');
+    expect(migrations.at(-1)).toBe('176_surfer_inspection_experiments.sql');
     await mkdir('.data/surfer-source-v2', { recursive: true });
     await writeFile(
       '.data/surfer-source-v2/schema.json',

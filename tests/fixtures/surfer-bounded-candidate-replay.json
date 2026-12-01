@@ -1,0 +1,1264 @@
+{
+  "development": {
+    "contract": "surfer.induction-development.v1",
+    "datasetId": "induction-f1-v2:b0a764af7fafae08",
+    "cases": [
+      {
+        "schemaVersion": "1.0.0",
+        "caseId": "induction-f1-v2:b0a764af7fafae08:development:0",
+        "eventGroup": "induction-f1-v2:b0a764af7fafae08:development:device-0",
+        "domain": "surfer.induction-f1.v2",
+        "scope": {
+          "spaceId": "surfer-source-c70c6998-4910-46d1-a44e-ba179d6c4e76",
+          "accessScope": [
+            "owner"
+          ],
+          "sensitivity": "private"
+        },
+        "features": {
+          "temperature": {
+            "value": 55,
+            "unit": "Cel"
+          },
+          "humidity": {
+            "value": 47,
+            "unit": "%"
+          },
+          "materialGrade": {
+            "value": "A"
+          }
+        },
+        "observedOutcome": true,
+        "witnesses": [
+          {
+            "sourceId": "synthetic:development:0",
+            "sourceVersionId": "v2",
+            "evidenceId": "observation",
+            "materialDigest": "sha256:1a4400938efae106e9e9200f3b38d529106e4e5c18c7ddada32893d1455b277c"
+          }
+        ]
+      },
+      {
+        "schemaVersion": "1.0.0",
+        "caseId": "induction-f1-v2:b0a764af7fafae08:development:1",
+        "eventGroup": "induction-f1-v2:b0a764af7fafae08:development:device-1",
+        "domain": "surfer.induction-f1.v2",
+        "scope": {
+          "spaceId": "surfer-source-c70c6998-4910-46d1-a44e-ba179d6c4e76",
+          "accessScope": [
+            "owner"
+          ],
+          "sensitivity": "private"
+        },
+        "features": {
+          "temperature": {
+            "value": 54,
+            "unit": "Cel"
+          },
+          "humidity": {
+            "value": 47,
+            "unit": "%"
+          },
+          "materialGrade": {
+            "value": "A"
+          }
+        },
+        "observedOutcome": false,
+        "witnesses": [
+          {
+            "sourceId": "synthetic:development:1",
+            "sourceVersionId": "v2",
+            "evidenceId": "observation",
+            "materialDigest": "sha256:685f959f14b8c0677b76978ade9939a332e12196311880e5e55c3411f0fdf8d9"
+          }
+        ]
+      },
+      {
+        "schemaVersion": "1.0.0",
+        "caseId": "induction-f1-v2:b0a764af7fafae08:development:2",
+        "eventGroup": "induction-f1-v2:b0a764af7fafae08:development:device-2",
+        "domain": "surfer.induction-f1.v2",
+        "scope": {
+          "spaceId": "surfer-source-c70c6998-4910-46d1-a44e-ba179d6c4e76",
+          "accessScope": [
+            "owner"
+          ],
+          "sensitivity": "private"
+        },
+        "features": {
+          "temperature": {
+            "value": 56,
+            "unit": "Cel"
+          },
+          "humidity": {
+            "value": 45,
+            "unit": "%"
+          },
+          "materialGrade": {
+            "value": "A"
+          }
+        },
+        "observedOutcome": false,
+        "witnesses": [
+          {
+            "sourceId": "synthetic:development:2",
+            "sourceVersionId": "v2",
+            "evidenceId": "observation",
+            "materialDigest": "sha256:fee4165a3b72291628b83a5a430593d929df8700adf74dc2e7cf647f1b3655bb"
+          }
+        ]
+      },
+      {
+        "schemaVersion": "1.0.0",
+        "caseId": "induction-f1-v2:b0a764af7fafae08:development:3",
+        "eventGroup": "induction-f1-v2:b0a764af7fafae08:development:device-3",
+        "domain": "surfer.induction-f1.v2",
+        "scope": {
+          "spaceId": "surfer-source-c70c6998-4910-46d1-a44e-ba179d6c4e76",
+          "accessScope": [
+            "owner"
+          ],
+          "sensitivity": "private"
+        },
+        "features": {
+          "temperature": {
+            "value": 56,
+            "unit": "Cel"
+          },
+          "humidity": {
+            "value": 46,
+            "unit": "%"
+          },
+          "materialGrade": {
+            "value": "A"
+          }
+        },
+        "observedOutcome": true,
+        "witnesses": [
+          {
+            "sourceId": "synthetic:development:3",
+            "sourceVersionId": "v2",
+            "evidenceId": "observation",
+            "materialDigest": "sha256:e1139c17c014874545ac2a079ae801f3eec6dab9f30e9cad8240c3ce3429c749"
+          }
+        ]
+      },
+      {
+        "schemaVersion": "1.0.0",
+        "caseId": "induction-f1-v2:b0a764af7fafae08:development:4",
+        "eventGroup": "induction-f1-v2:b0a764af7fafae08:development:device-4",
+        "domain": "surfer.induction-f1.v2",
+        "scope": {
+          "spaceId": "surfer-source-c70c6998-4910-46d1-a44e-ba179d6c4e76",
+          "accessScope": [
+            "owner"
+          ],
+          "sensitivity": "private"
+        },
+        "features": {
+          "temperature": {
+            "value": 55,
+            "unit": "Cel"
+          },
+          "humidity": {
+            "value": 48,
+            "unit": "%"
+          },
+          "materialGrade": {
+            "value": "A"
+          }
+        },
+        "observedOutcome": true,
+        "witnesses": [
+          {
+            "sourceId": "synthetic:development:4",
+            "sourceVersionId": "v2",
+            "evidenceId": "observation",
+            "materialDigest": "sha256:1f798540cca567b5163c24fcdda282752012d50d48a141d97cf1ab6493a152a0"
+          }
+        ]
+      },
+      {
+        "schemaVersion": "1.0.0",
+        "caseId": "induction-f1-v2:b0a764af7fafae08:development:5",
+        "eventGroup": "induction-f1-v2:b0a764af7fafae08:development:device-5",
+        "domain": "surfer.induction-f1.v2",
+        "scope": {
+          "spaceId": "surfer-source-c70c6998-4910-46d1-a44e-ba179d6c4e76",
+          "accessScope": [
+            "owner"
+          ],
+          "sensitivity": "private"
+        },
+        "features": {
+          "temperature": {
+            "value": 54,
+            "unit": "Cel"
+          },
+          "humidity": {
+            "value": 48,
+            "unit": "%"
+          },
+          "materialGrade": {
+            "value": "A"
+          }
+        },
+        "observedOutcome": false,
+        "witnesses": [
+          {
+            "sourceId": "synthetic:development:5",
+            "sourceVersionId": "v2",
+            "evidenceId": "observation",
+            "materialDigest": "sha256:e9a9321bf56e5540170907e703d853743de6669579eb1f703a2cb65df5fd3ef3"
+          }
+        ]
+      },
+      {
+        "schemaVersion": "1.0.0",
+        "caseId": "induction-f1-v2:b0a764af7fafae08:development:6",
+        "eventGroup": "induction-f1-v2:b0a764af7fafae08:development:device-6",
+        "domain": "surfer.induction-f1.v2",
+        "scope": {
+          "spaceId": "surfer-source-c70c6998-4910-46d1-a44e-ba179d6c4e76",
+          "accessScope": [
+            "owner"
+          ],
+          "sensitivity": "private"
+        },
+        "features": {
+          "temperature": {
+            "value": 57,
+            "unit": "Cel"
+          },
+          "humidity": {
+            "value": 45,
+            "unit": "%"
+          },
+          "materialGrade": {
+            "value": "A"
+          }
+        },
+        "observedOutcome": false,
+        "witnesses": [
+          {
+            "sourceId": "synthetic:development:6",
+            "sourceVersionId": "v2",
+            "evidenceId": "observation",
+            "materialDigest": "sha256:cd2a2e58dd6e89e4e5400d673673d9dce4e0317db9460dad141211fbc4848d62"
+          }
+        ]
+      },
+      {
+        "schemaVersion": "1.0.0",
+        "caseId": "induction-f1-v2:b0a764af7fafae08:development:7",
+        "eventGroup": "induction-f1-v2:b0a764af7fafae08:development:device-7",
+        "domain": "surfer.induction-f1.v2",
+        "scope": {
+          "spaceId": "surfer-source-c70c6998-4910-46d1-a44e-ba179d6c4e76",
+          "accessScope": [
+            "owner"
+          ],
+          "sensitivity": "private"
+        },
+        "features": {
+          "temperature": {
+            "value": 57,
+            "unit": "Cel"
+          },
+          "humidity": {
+            "value": 46,
+            "unit": "%"
+          },
+          "materialGrade": {
+            "value": "A"
+          }
+        },
+        "observedOutcome": true,
+        "witnesses": [
+          {
+            "sourceId": "synthetic:development:7",
+            "sourceVersionId": "v2",
+            "evidenceId": "observation",
+            "materialDigest": "sha256:9a76a7d8c55e0deac21e64c149a5af54dcaa84278ff2edec1064a11674e4eea4"
+          }
+        ]
+      },
+      {
+        "schemaVersion": "1.0.0",
+        "caseId": "induction-f1-v2:b0a764af7fafae08:development:8",
+        "eventGroup": "induction-f1-v2:b0a764af7fafae08:development:device-8",
+        "domain": "surfer.induction-f1.v2",
+        "scope": {
+          "spaceId": "surfer-source-c70c6998-4910-46d1-a44e-ba179d6c4e76",
+          "accessScope": [
+            "owner"
+          ],
+          "sensitivity": "private"
+        },
+        "features": {
+          "temperature": {
+            "value": 55,
+            "unit": "Cel"
+          },
+          "humidity": {
+            "value": 49,
+            "unit": "%"
+          },
+          "materialGrade": {
+            "value": "A"
+          }
+        },
+        "observedOutcome": true,
+        "witnesses": [
+          {
+            "sourceId": "synthetic:development:8",
+            "sourceVersionId": "v2",
+            "evidenceId": "observation",
+            "materialDigest": "sha256:3ac14bfe3859d408b157d679dcbf07d9e740821ac4f5aa9a698b54b3b58fc90f"
+          }
+        ]
+      },
+      {
+        "schemaVersion": "1.0.0",
+        "caseId": "induction-f1-v2:b0a764af7fafae08:development:9",
+        "eventGroup": "induction-f1-v2:b0a764af7fafae08:development:device-9",
+        "domain": "surfer.induction-f1.v2",
+        "scope": {
+          "spaceId": "surfer-source-c70c6998-4910-46d1-a44e-ba179d6c4e76",
+          "accessScope": [
+            "owner"
+          ],
+          "sensitivity": "private"
+        },
+        "features": {
+          "temperature": {
+            "value": 54,
+            "unit": "Cel"
+          },
+          "humidity": {
+            "value": 49,
+            "unit": "%"
+          },
+          "materialGrade": {
+            "value": "A"
+          }
+        },
+        "observedOutcome": false,
+        "witnesses": [
+          {
+            "sourceId": "synthetic:development:9",
+            "sourceVersionId": "v2",
+            "evidenceId": "observation",
+            "materialDigest": "sha256:d761db2451d116c4c1797d12e6df74438d42ea313c3b6b446b23ce92802c28a8"
+          }
+        ]
+      },
+      {
+        "schemaVersion": "1.0.0",
+        "caseId": "induction-f1-v2:b0a764af7fafae08:development:10",
+        "eventGroup": "induction-f1-v2:b0a764af7fafae08:development:device-10",
+        "domain": "surfer.induction-f1.v2",
+        "scope": {
+          "spaceId": "surfer-source-c70c6998-4910-46d1-a44e-ba179d6c4e76",
+          "accessScope": [
+            "owner"
+          ],
+          "sensitivity": "private"
+        },
+        "features": {
+          "temperature": {
+            "value": 58,
+            "unit": "Cel"
+          },
+          "humidity": {
+            "value": 45,
+            "unit": "%"
+          },
+          "materialGrade": {
+            "value": "A"
+          }
+        },
+        "observedOutcome": false,
+        "witnesses": [
+          {
+            "sourceId": "synthetic:development:10",
+            "sourceVersionId": "v2",
+            "evidenceId": "observation",
+            "materialDigest": "sha256:7939bb384575f9fbec0a399d1655187351b2190af7478d485ccb7842bdfa69b1"
+          }
+        ]
+      },
+      {
+        "schemaVersion": "1.0.0",
+        "caseId": "induction-f1-v2:b0a764af7fafae08:development:11",
+        "eventGroup": "induction-f1-v2:b0a764af7fafae08:development:device-11",
+        "domain": "surfer.induction-f1.v2",
+        "scope": {
+          "spaceId": "surfer-source-c70c6998-4910-46d1-a44e-ba179d6c4e76",
+          "accessScope": [
+            "owner"
+          ],
+          "sensitivity": "private"
+        },
+        "features": {
+          "temperature": {
+            "value": 58,
+            "unit": "Cel"
+          },
+          "humidity": {
+            "value": 46,
+            "unit": "%"
+          },
+          "materialGrade": {
+            "value": "A"
+          }
+        },
+        "observedOutcome": true,
+        "witnesses": [
+          {
+            "sourceId": "synthetic:development:11",
+            "sourceVersionId": "v2",
+            "evidenceId": "observation",
+            "materialDigest": "sha256:3e21c553750ba8a11fa9ee5574c260327ab76b8dc415f92a2878cbd978fe0bdb"
+          }
+        ]
+      },
+      {
+        "schemaVersion": "1.0.0",
+        "caseId": "induction-f1-v2:b0a764af7fafae08:development:12",
+        "eventGroup": "induction-f1-v2:b0a764af7fafae08:development:device-12",
+        "domain": "surfer.induction-f1.v2",
+        "scope": {
+          "spaceId": "surfer-source-c70c6998-4910-46d1-a44e-ba179d6c4e76",
+          "accessScope": [
+            "owner"
+          ],
+          "sensitivity": "private"
+        },
+        "features": {
+          "temperature": {
+            "value": 55,
+            "unit": "Cel"
+          },
+          "humidity": {
+            "value": 50,
+            "unit": "%"
+          },
+          "materialGrade": {
+            "value": "A"
+          }
+        },
+        "observedOutcome": true,
+        "witnesses": [
+          {
+            "sourceId": "synthetic:development:12",
+            "sourceVersionId": "v2",
+            "evidenceId": "observation",
+            "materialDigest": "sha256:d3ccb30691c069ece5337ec9b72cd52a54511a6b4c8c0f4f3b1c67ffb0269d1f"
+          }
+        ]
+      },
+      {
+        "schemaVersion": "1.0.0",
+        "caseId": "induction-f1-v2:b0a764af7fafae08:development:13",
+        "eventGroup": "induction-f1-v2:b0a764af7fafae08:development:device-13",
+        "domain": "surfer.induction-f1.v2",
+        "scope": {
+          "spaceId": "surfer-source-c70c6998-4910-46d1-a44e-ba179d6c4e76",
+          "accessScope": [
+            "owner"
+          ],
+          "sensitivity": "private"
+        },
+        "features": {
+          "temperature": {
+            "value": 54,
+            "unit": "Cel"
+          },
+          "humidity": {
+            "value": 50,
+            "unit": "%"
+          },
+          "materialGrade": {
+            "value": "A"
+          }
+        },
+        "observedOutcome": false,
+        "witnesses": [
+          {
+            "sourceId": "synthetic:development:13",
+            "sourceVersionId": "v2",
+            "evidenceId": "observation",
+            "materialDigest": "sha256:a0c653dedb8a401221c2f4fd25bd601d53df5f8a609ecf9165acde1e57e56d96"
+          }
+        ]
+      },
+      {
+        "schemaVersion": "1.0.0",
+        "caseId": "induction-f1-v2:b0a764af7fafae08:development:14",
+        "eventGroup": "induction-f1-v2:b0a764af7fafae08:development:device-14",
+        "domain": "surfer.induction-f1.v2",
+        "scope": {
+          "spaceId": "surfer-source-c70c6998-4910-46d1-a44e-ba179d6c4e76",
+          "accessScope": [
+            "owner"
+          ],
+          "sensitivity": "private"
+        },
+        "features": {
+          "temperature": {
+            "value": 59,
+            "unit": "Cel"
+          },
+          "humidity": {
+            "value": 45,
+            "unit": "%"
+          },
+          "materialGrade": {
+            "value": "A"
+          }
+        },
+        "observedOutcome": false,
+        "witnesses": [
+          {
+            "sourceId": "synthetic:development:14",
+            "sourceVersionId": "v2",
+            "evidenceId": "observation",
+            "materialDigest": "sha256:b180bd4197cdbf3ef58bf2ba6c8b2aa352cbae11574ea81fdd4256b1e07df8cf"
+          }
+        ]
+      },
+      {
+        "schemaVersion": "1.0.0",
+        "caseId": "induction-f1-v2:b0a764af7fafae08:development:15",
+        "eventGroup": "induction-f1-v2:b0a764af7fafae08:development:device-15",
+        "domain": "surfer.induction-f1.v2",
+        "scope": {
+          "spaceId": "surfer-source-c70c6998-4910-46d1-a44e-ba179d6c4e76",
+          "accessScope": [
+            "owner"
+          ],
+          "sensitivity": "private"
+        },
+        "features": {
+          "temperature": {
+            "value": 59,
+            "unit": "Cel"
+          },
+          "humidity": {
+            "value": 46,
+            "unit": "%"
+          },
+          "materialGrade": {
+            "value": "A"
+          }
+        },
+        "observedOutcome": true,
+        "witnesses": [
+          {
+            "sourceId": "synthetic:development:15",
+            "sourceVersionId": "v2",
+            "evidenceId": "observation",
+            "materialDigest": "sha256:7cab06fc1a116e3136b2b138c8bcfd4590d3c28a44f5c216f70809b296577473"
+          }
+        ]
+      },
+      {
+        "schemaVersion": "1.0.0",
+        "caseId": "induction-f1-v2:b0a764af7fafae08:development:16",
+        "eventGroup": "induction-f1-v2:b0a764af7fafae08:development:device-16",
+        "domain": "surfer.induction-f1.v2",
+        "scope": {
+          "spaceId": "surfer-source-c70c6998-4910-46d1-a44e-ba179d6c4e76",
+          "accessScope": [
+            "owner"
+          ],
+          "sensitivity": "private"
+        },
+        "features": {
+          "temperature": {
+            "value": 55,
+            "unit": "Cel"
+          },
+          "humidity": {
+            "value": 51,
+            "unit": "%"
+          },
+          "materialGrade": {
+            "value": "A"
+          }
+        },
+        "observedOutcome": true,
+        "witnesses": [
+          {
+            "sourceId": "synthetic:development:16",
+            "sourceVersionId": "v2",
+            "evidenceId": "observation",
+            "materialDigest": "sha256:8ebb4272fce6a7315084ed22be89debbfd38e442185150511ccc82edccd43e7b"
+          }
+        ]
+      },
+      {
+        "schemaVersion": "1.0.0",
+        "caseId": "induction-f1-v2:b0a764af7fafae08:development:17",
+        "eventGroup": "induction-f1-v2:b0a764af7fafae08:development:device-17",
+        "domain": "surfer.induction-f1.v2",
+        "scope": {
+          "spaceId": "surfer-source-c70c6998-4910-46d1-a44e-ba179d6c4e76",
+          "accessScope": [
+            "owner"
+          ],
+          "sensitivity": "private"
+        },
+        "features": {
+          "temperature": {
+            "value": 54,
+            "unit": "Cel"
+          },
+          "humidity": {
+            "value": 51,
+            "unit": "%"
+          },
+          "materialGrade": {
+            "value": "A"
+          }
+        },
+        "observedOutcome": false,
+        "witnesses": [
+          {
+            "sourceId": "synthetic:development:17",
+            "sourceVersionId": "v2",
+            "evidenceId": "observation",
+            "materialDigest": "sha256:2f70f46012626680e01b7d386a1e60798651b6aa9d2e86c484bb0a6eac48873f"
+          }
+        ]
+      },
+      {
+        "schemaVersion": "1.0.0",
+        "caseId": "induction-f1-v2:b0a764af7fafae08:development:18",
+        "eventGroup": "induction-f1-v2:b0a764af7fafae08:development:device-18",
+        "domain": "surfer.induction-f1.v2",
+        "scope": {
+          "spaceId": "surfer-source-c70c6998-4910-46d1-a44e-ba179d6c4e76",
+          "accessScope": [
+            "owner"
+          ],
+          "sensitivity": "private"
+        },
+        "features": {
+          "temperature": {
+            "value": 60,
+            "unit": "Cel"
+          },
+          "humidity": {
+            "value": 45,
+            "unit": "%"
+          },
+          "materialGrade": {
+            "value": "A"
+          }
+        },
+        "observedOutcome": false,
+        "witnesses": [
+          {
+            "sourceId": "synthetic:development:18",
+            "sourceVersionId": "v2",
+            "evidenceId": "observation",
+            "materialDigest": "sha256:1de8b1c4830ef76faeacfbfa48439600a793a25d7f63b752bafbda32f8f2cd8f"
+          }
+        ]
+      },
+      {
+        "schemaVersion": "1.0.0",
+        "caseId": "induction-f1-v2:b0a764af7fafae08:development:19",
+        "eventGroup": "induction-f1-v2:b0a764af7fafae08:development:device-19",
+        "domain": "surfer.induction-f1.v2",
+        "scope": {
+          "spaceId": "surfer-source-c70c6998-4910-46d1-a44e-ba179d6c4e76",
+          "accessScope": [
+            "owner"
+          ],
+          "sensitivity": "private"
+        },
+        "features": {
+          "temperature": {
+            "value": 60,
+            "unit": "Cel"
+          },
+          "humidity": {
+            "value": 46,
+            "unit": "%"
+          },
+          "materialGrade": {
+            "value": "A"
+          }
+        },
+        "observedOutcome": true,
+        "witnesses": [
+          {
+            "sourceId": "synthetic:development:19",
+            "sourceVersionId": "v2",
+            "evidenceId": "observation",
+            "materialDigest": "sha256:a62126bbf73f2c23b356c371ba0f57f46f38322b84538fc9fc0008cf7d78265e"
+          }
+        ]
+      },
+      {
+        "schemaVersion": "1.0.0",
+        "caseId": "induction-f1-v2:b0a764af7fafae08:development:20",
+        "eventGroup": "induction-f1-v2:b0a764af7fafae08:development:device-20",
+        "domain": "surfer.induction-f1.v2",
+        "scope": {
+          "spaceId": "surfer-source-c70c6998-4910-46d1-a44e-ba179d6c4e76",
+          "accessScope": [
+            "owner"
+          ],
+          "sensitivity": "private"
+        },
+        "features": {
+          "temperature": {
+            "value": 55,
+            "unit": "Cel"
+          },
+          "humidity": {
+            "value": 52,
+            "unit": "%"
+          },
+          "materialGrade": {
+            "value": "A"
+          }
+        },
+        "observedOutcome": true,
+        "witnesses": [
+          {
+            "sourceId": "synthetic:development:20",
+            "sourceVersionId": "v2",
+            "evidenceId": "observation",
+            "materialDigest": "sha256:45d426eb701275c5b5ccee746eeefb31b529df6c94c2960d9d01398c74c03572"
+          }
+        ]
+      },
+      {
+        "schemaVersion": "1.0.0",
+        "caseId": "induction-f1-v2:b0a764af7fafae08:development:21",
+        "eventGroup": "induction-f1-v2:b0a764af7fafae08:development:device-21",
+        "domain": "surfer.induction-f1.v2",
+        "scope": {
+          "spaceId": "surfer-source-c70c6998-4910-46d1-a44e-ba179d6c4e76",
+          "accessScope": [
+            "owner"
+          ],
+          "sensitivity": "private"
+        },
+        "features": {
+          "temperature": {
+            "value": 54,
+            "unit": "Cel"
+          },
+          "humidity": {
+            "value": 52,
+            "unit": "%"
+          },
+          "materialGrade": {
+            "value": "A"
+          }
+        },
+        "observedOutcome": false,
+        "witnesses": [
+          {
+            "sourceId": "synthetic:development:21",
+            "sourceVersionId": "v2",
+            "evidenceId": "observation",
+            "materialDigest": "sha256:75b63cdadc2e835505676c3abffa68a0ca73b0a7ccc3c259b4c9da8d397b4bb6"
+          }
+        ]
+      },
+      {
+        "schemaVersion": "1.0.0",
+        "caseId": "induction-f1-v2:b0a764af7fafae08:development:22",
+        "eventGroup": "induction-f1-v2:b0a764af7fafae08:development:device-22",
+        "domain": "surfer.induction-f1.v2",
+        "scope": {
+          "spaceId": "surfer-source-c70c6998-4910-46d1-a44e-ba179d6c4e76",
+          "accessScope": [
+            "owner"
+          ],
+          "sensitivity": "private"
+        },
+        "features": {
+          "temperature": {
+            "value": 61,
+            "unit": "Cel"
+          },
+          "humidity": {
+            "value": 45,
+            "unit": "%"
+          },
+          "materialGrade": {
+            "value": "A"
+          }
+        },
+        "observedOutcome": false,
+        "witnesses": [
+          {
+            "sourceId": "synthetic:development:22",
+            "sourceVersionId": "v2",
+            "evidenceId": "observation",
+            "materialDigest": "sha256:6f328bad3adfdce66c36125ebb9af17282ff2810cf8dee8aaeab763ba0e7d476"
+          }
+        ]
+      },
+      {
+        "schemaVersion": "1.0.0",
+        "caseId": "induction-f1-v2:b0a764af7fafae08:development:23",
+        "eventGroup": "induction-f1-v2:b0a764af7fafae08:development:device-23",
+        "domain": "surfer.induction-f1.v2",
+        "scope": {
+          "spaceId": "surfer-source-c70c6998-4910-46d1-a44e-ba179d6c4e76",
+          "accessScope": [
+            "owner"
+          ],
+          "sensitivity": "private"
+        },
+        "features": {
+          "temperature": {
+            "value": 61,
+            "unit": "Cel"
+          },
+          "humidity": {
+            "value": 46,
+            "unit": "%"
+          },
+          "materialGrade": {
+            "value": "A"
+          }
+        },
+        "observedOutcome": true,
+        "witnesses": [
+          {
+            "sourceId": "synthetic:development:23",
+            "sourceVersionId": "v2",
+            "evidenceId": "observation",
+            "materialDigest": "sha256:86c1f74533aaa3a337cd3743f4623da7d34bee6373abdcbe2a2b518940a807f4"
+          }
+        ]
+      },
+      {
+        "schemaVersion": "1.0.0",
+        "caseId": "induction-f1-v2:b0a764af7fafae08:development:24",
+        "eventGroup": "induction-f1-v2:b0a764af7fafae08:development:device-24",
+        "domain": "surfer.induction-f1.v2",
+        "scope": {
+          "spaceId": "surfer-source-c70c6998-4910-46d1-a44e-ba179d6c4e76",
+          "accessScope": [
+            "owner"
+          ],
+          "sensitivity": "private"
+        },
+        "features": {
+          "temperature": {
+            "value": 55,
+            "unit": "Cel"
+          },
+          "humidity": {
+            "value": 53,
+            "unit": "%"
+          },
+          "materialGrade": {
+            "value": "A"
+          }
+        },
+        "observedOutcome": true,
+        "witnesses": [
+          {
+            "sourceId": "synthetic:development:24",
+            "sourceVersionId": "v2",
+            "evidenceId": "observation",
+            "materialDigest": "sha256:c9d56f2dbd34561af6a373f389be598b56da26451f9e11626878f02bb75a82cb"
+          }
+        ]
+      },
+      {
+        "schemaVersion": "1.0.0",
+        "caseId": "induction-f1-v2:b0a764af7fafae08:development:25",
+        "eventGroup": "induction-f1-v2:b0a764af7fafae08:development:device-25",
+        "domain": "surfer.induction-f1.v2",
+        "scope": {
+          "spaceId": "surfer-source-c70c6998-4910-46d1-a44e-ba179d6c4e76",
+          "accessScope": [
+            "owner"
+          ],
+          "sensitivity": "private"
+        },
+        "features": {
+          "temperature": {
+            "value": 54,
+            "unit": "Cel"
+          },
+          "humidity": {
+            "value": 53,
+            "unit": "%"
+          },
+          "materialGrade": {
+            "value": "A"
+          }
+        },
+        "observedOutcome": false,
+        "witnesses": [
+          {
+            "sourceId": "synthetic:development:25",
+            "sourceVersionId": "v2",
+            "evidenceId": "observation",
+            "materialDigest": "sha256:b9c36f7a6a9068021df5ae30fdac77a55d733921df5b3a1c3e356151f3fd1c2e"
+          }
+        ]
+      },
+      {
+        "schemaVersion": "1.0.0",
+        "caseId": "induction-f1-v2:b0a764af7fafae08:development:26",
+        "eventGroup": "induction-f1-v2:b0a764af7fafae08:development:device-26",
+        "domain": "surfer.induction-f1.v2",
+        "scope": {
+          "spaceId": "surfer-source-c70c6998-4910-46d1-a44e-ba179d6c4e76",
+          "accessScope": [
+            "owner"
+          ],
+          "sensitivity": "private"
+        },
+        "features": {
+          "temperature": {
+            "value": 62,
+            "unit": "Cel"
+          },
+          "humidity": {
+            "value": 45,
+            "unit": "%"
+          },
+          "materialGrade": {
+            "value": "A"
+          }
+        },
+        "observedOutcome": false,
+        "witnesses": [
+          {
+            "sourceId": "synthetic:development:26",
+            "sourceVersionId": "v2",
+            "evidenceId": "observation",
+            "materialDigest": "sha256:6733d709441e6037bd8566e3da20661c0016b389d6a23afa9befb41211aa420a"
+          }
+        ]
+      },
+      {
+        "schemaVersion": "1.0.0",
+        "caseId": "induction-f1-v2:b0a764af7fafae08:development:27",
+        "eventGroup": "induction-f1-v2:b0a764af7fafae08:development:device-27",
+        "domain": "surfer.induction-f1.v2",
+        "scope": {
+          "spaceId": "surfer-source-c70c6998-4910-46d1-a44e-ba179d6c4e76",
+          "accessScope": [
+            "owner"
+          ],
+          "sensitivity": "private"
+        },
+        "features": {
+          "temperature": {
+            "value": 62,
+            "unit": "Cel"
+          },
+          "humidity": {
+            "value": 46,
+            "unit": "%"
+          },
+          "materialGrade": {
+            "value": "A"
+          }
+        },
+        "observedOutcome": true,
+        "witnesses": [
+          {
+            "sourceId": "synthetic:development:27",
+            "sourceVersionId": "v2",
+            "evidenceId": "observation",
+            "materialDigest": "sha256:e7c7b43f62ad6c245e5847922e80ebfc0e2a088cda093270b40fdc15b2b99b74"
+          }
+        ]
+      },
+      {
+        "schemaVersion": "1.0.0",
+        "caseId": "induction-f1-v2:b0a764af7fafae08:development:28",
+        "eventGroup": "induction-f1-v2:b0a764af7fafae08:development:device-28",
+        "domain": "surfer.induction-f1.v2",
+        "scope": {
+          "spaceId": "surfer-source-c70c6998-4910-46d1-a44e-ba179d6c4e76",
+          "accessScope": [
+            "owner"
+          ],
+          "sensitivity": "private"
+        },
+        "features": {
+          "temperature": {
+            "value": 55,
+            "unit": "Cel"
+          },
+          "humidity": {
+            "value": 54,
+            "unit": "%"
+          },
+          "materialGrade": {
+            "value": "A"
+          }
+        },
+        "observedOutcome": true,
+        "witnesses": [
+          {
+            "sourceId": "synthetic:development:28",
+            "sourceVersionId": "v2",
+            "evidenceId": "observation",
+            "materialDigest": "sha256:489d0b63b17221ddd4e45abba99348d07f9d3238423d452db99f67a6064daee8"
+          }
+        ]
+      },
+      {
+        "schemaVersion": "1.0.0",
+        "caseId": "induction-f1-v2:b0a764af7fafae08:development:29",
+        "eventGroup": "induction-f1-v2:b0a764af7fafae08:development:device-29",
+        "domain": "surfer.induction-f1.v2",
+        "scope": {
+          "spaceId": "surfer-source-c70c6998-4910-46d1-a44e-ba179d6c4e76",
+          "accessScope": [
+            "owner"
+          ],
+          "sensitivity": "private"
+        },
+        "features": {
+          "temperature": {
+            "value": 54,
+            "unit": "Cel"
+          },
+          "humidity": {
+            "value": 54,
+            "unit": "%"
+          },
+          "materialGrade": {
+            "value": "A"
+          }
+        },
+        "observedOutcome": false,
+        "witnesses": [
+          {
+            "sourceId": "synthetic:development:29",
+            "sourceVersionId": "v2",
+            "evidenceId": "observation",
+            "materialDigest": "sha256:79c6264a52b7f44117a0d205c919b2329a40913c11d8307d294b7845a73b601c"
+          }
+        ]
+      },
+      {
+        "schemaVersion": "1.0.0",
+        "caseId": "induction-f1-v2:b0a764af7fafae08:development:30",
+        "eventGroup": "induction-f1-v2:b0a764af7fafae08:development:device-30",
+        "domain": "surfer.induction-f1.v2",
+        "scope": {
+          "spaceId": "surfer-source-c70c6998-4910-46d1-a44e-ba179d6c4e76",
+          "accessScope": [
+            "owner"
+          ],
+          "sensitivity": "private"
+        },
+        "features": {
+          "temperature": {
+            "value": 63,
+            "unit": "Cel"
+          },
+          "humidity": {
+            "value": 45,
+            "unit": "%"
+          },
+          "materialGrade": {
+            "value": "A"
+          }
+        },
+        "observedOutcome": false,
+        "witnesses": [
+          {
+            "sourceId": "synthetic:development:30",
+            "sourceVersionId": "v2",
+            "evidenceId": "observation",
+            "materialDigest": "sha256:a2dd61fc8a3a1a8fea2fb94c473a96ed1dff4eb228862b5271874d7952e5abe8"
+          }
+        ]
+      },
+      {
+        "schemaVersion": "1.0.0",
+        "caseId": "induction-f1-v2:b0a764af7fafae08:development:31",
+        "eventGroup": "induction-f1-v2:b0a764af7fafae08:development:device-31",
+        "domain": "surfer.induction-f1.v2",
+        "scope": {
+          "spaceId": "surfer-source-c70c6998-4910-46d1-a44e-ba179d6c4e76",
+          "accessScope": [
+            "owner"
+          ],
+          "sensitivity": "private"
+        },
+        "features": {
+          "temperature": {
+            "value": 63,
+            "unit": "Cel"
+          },
+          "humidity": {
+            "value": 46,
+            "unit": "%"
+          },
+          "materialGrade": {
+            "value": "A"
+          }
+        },
+        "observedOutcome": true,
+        "witnesses": [
+          {
+            "sourceId": "synthetic:development:31",
+            "sourceVersionId": "v2",
+            "evidenceId": "observation",
+            "materialDigest": "sha256:59683e1bf5e74be7cb3c723be4ecff9a325b8efe30fd15a6bc42a7e5e67d941d"
+          }
+        ]
+      }
+    ]
+  },
+  "operationId": "semantic:69d82060-7a61-42c4-b554-c81b8e384b41:bounded-induction",
+  "datasetRevision": 2,
+  "proposal": {
+    "contract": "surfer.bounded-induction-proposal.v1",
+    "revision": "surfer-bounded-comparison-v1",
+    "requestDigest": "sha256:d7080b0c70588393fafb609e1eb2553d08603a19bf0e26e0676a39318f64e8be",
+    "limitsDigest": "sha256:f30eeeebe62f8639abfcf6ba1052f88293f3c62a0617da38a7c356b3061bd969",
+    "developmentDigest": "sha256:b1991f3a3bdcb6c07b2e2ba444a51b66ed570cc936a91eff19d4f1b6fcda5f16",
+    "status": "PROPOSED",
+    "expression": {
+      "op": "all",
+      "args": [
+        {
+          "op": "gte",
+          "left": {
+            "op": "field",
+            "name": "humidity"
+          },
+          "right": {
+            "op": "literal",
+            "value": 46,
+            "unit": "%"
+          }
+        },
+        {
+          "op": "gte",
+          "left": {
+            "op": "field",
+            "name": "temperature"
+          },
+          "right": {
+            "op": "literal",
+            "value": 55,
+            "unit": "Cel"
+          }
+        }
+      ]
+    },
+    "statistics": {
+      "generatedAtoms": 122,
+      "distinctPredicates": 66,
+      "expressionsChecked": 135,
+      "primitiveEvaluations": 3904,
+      "selectedClauses": 2
+    },
+    "reason": "FIRST_DEVELOPMENT_CONSISTENT_EXPRESSION"
+  },
+  "reservationId": "sha256:b4aa76a404408cfac6baef016d9198dc2cef3e44f7c72c18603ed61217a4173a",
+  "candidate": {
+    "schemaVersion": "1.0.0",
+    "candidateId": "bounded-induction:65b7aebf9383aeaecccb3332271e3164182ddd7b618e1ccc50f8c19f7779822b",
+    "domain": "surfer.induction-f1.v2",
+    "scope": {
+      "spaceId": "surfer-source-c70c6998-4910-46d1-a44e-ba179d6c4e76",
+      "accessScope": [
+        "owner"
+      ],
+      "sensitivity": "private"
+    },
+    "origin": "INDUCTION",
+    "description": "Finite grammar candidate consistent with observed development;not causal or universal truth.",
+    "conclusionKey": "observedOutcome",
+    "expression": {
+      "op": "all",
+      "args": [
+        {
+          "op": "gte",
+          "left": {
+            "op": "field",
+            "name": "humidity"
+          },
+          "right": {
+            "op": "literal",
+            "value": 46,
+            "unit": "%"
+          }
+        },
+        {
+          "op": "gte",
+          "left": {
+            "op": "field",
+            "name": "temperature"
+          },
+          "right": {
+            "op": "literal",
+            "value": 55,
+            "unit": "Cel"
+          }
+        }
+      ]
+    },
+    "developmentCaseIds": [
+      "induction-f1-v2:b0a764af7fafae08:development:0",
+      "induction-f1-v2:b0a764af7fafae08:development:1",
+      "induction-f1-v2:b0a764af7fafae08:development:2",
+      "induction-f1-v2:b0a764af7fafae08:development:3",
+      "induction-f1-v2:b0a764af7fafae08:development:4",
+      "induction-f1-v2:b0a764af7fafae08:development:5",
+      "induction-f1-v2:b0a764af7fafae08:development:6",
+      "induction-f1-v2:b0a764af7fafae08:development:7",
+      "induction-f1-v2:b0a764af7fafae08:development:8",
+      "induction-f1-v2:b0a764af7fafae08:development:9",
+      "induction-f1-v2:b0a764af7fafae08:development:10",
+      "induction-f1-v2:b0a764af7fafae08:development:11",
+      "induction-f1-v2:b0a764af7fafae08:development:12",
+      "induction-f1-v2:b0a764af7fafae08:development:13",
+      "induction-f1-v2:b0a764af7fafae08:development:14",
+      "induction-f1-v2:b0a764af7fafae08:development:15",
+      "induction-f1-v2:b0a764af7fafae08:development:16",
+      "induction-f1-v2:b0a764af7fafae08:development:17",
+      "induction-f1-v2:b0a764af7fafae08:development:18",
+      "induction-f1-v2:b0a764af7fafae08:development:19",
+      "induction-f1-v2:b0a764af7fafae08:development:20",
+      "induction-f1-v2:b0a764af7fafae08:development:21",
+      "induction-f1-v2:b0a764af7fafae08:development:22",
+      "induction-f1-v2:b0a764af7fafae08:development:23",
+      "induction-f1-v2:b0a764af7fafae08:development:24",
+      "induction-f1-v2:b0a764af7fafae08:development:25",
+      "induction-f1-v2:b0a764af7fafae08:development:26",
+      "induction-f1-v2:b0a764af7fafae08:development:27",
+      "induction-f1-v2:b0a764af7fafae08:development:28",
+      "induction-f1-v2:b0a764af7fafae08:development:29",
+      "induction-f1-v2:b0a764af7fafae08:development:30",
+      "induction-f1-v2:b0a764af7fafae08:development:31"
+    ],
+    "assumptions": [
+      "Finite comparison/Boolean grammar;unseen values/categories and causal validity are unvalidated."
+    ],
+    "proposer": {
+      "provider": "local-symbolic",
+      "model": "surfer-bounded-comparison-v1",
+      "executionId": "sha256:b4aa76a404408cfac6baef016d9198dc2cef3e44f7c72c18603ed61217a4173a"
+    }
+  },
+  "candidateDigest": "sha256:01aa89b60c0afb47bd502a74c5d7da84cfce3561a237e12082007f62ede93f15",
+  "specDigest": "sha256:0ff941c9544b2ebfd0a3497caf806885f385a19761735708b6be1770577afcef"
+}

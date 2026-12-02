@@ -1,0 +1,159 @@
+BULLETIN
+Tropical Storm Barry Advisory Number  12
+NWS National Hurricane Center Miami FL       AL022019
+Maximum sustained winds are near 65 mph (100 km/h)
+
+BULLETIN
+Tropical Storm Chantal Advisory Number   1
+NWS National Hurricane Center Miami FL       AL042019
+Maximum sustained winds are near 40 mph (65 km/h)
+
+BULLETIN
+Tropical Storm Dorian Advisory Number  11
+NWS National Hurricane Center Miami FL       AL052019
+Maximum sustained winds are near 50 mph (85 km/h)
+
+BULLETIN
+Tropical Storm Fernand Advisory Number   6
+NWS National Hurricane Center Miami FL       AL072019
+Maximum sustained winds are near 45 mph (75 km/h)
+
+BULLETIN
+Tropical Storm Gabrielle Advisory Number  20
+NWS National Hurricane Center Miami FL       AL082019
+Maximum sustained winds are near 60 mph (95 km/h)
+
+BULLETIN
+Hurricane Humberto Advisory Number  15
+NWS National Hurricane Center Miami FL       AL092019
+Maximum sustained winds have increased to near 85 mph (140 km/h)
+
+BULLETIN
+Hurricane Lorenzo Advisory Number  14
+NWS National Hurricane Center Miami FL       AL132019
+Maximum sustained winds are near 100 mph (155 km/h)
+
+BULLETIN
+Tropical Storm Pablo Advisory Number   7
+NWS National Hurricane Center Miami FL       AL182019
+Maximum sustained winds have increased to near 70 mph (110 km/h)
+
+BULLETIN
+Tropical Storm Alvin Advisory Number  11
+NWS National Hurricane Center Miami FL       EP012019
+Maximum sustained winds are near 70 mph (110 km/h)
+
+BULLETIN
+Tropical Storm Barbara Advisory Number   5
+NWS National Hurricane Center Miami FL       EP022019
+Maximum sustained winds are near 70 mph (110 km/h)
+
+BULLETIN
+Hurricane Flossie Advisory Number  12
+NWS National Hurricane Center Miami FL       EP072019
+Maximum sustained winds are near 80 mph (130 km/h)
+
+BULLETIN
+Tropical Storm Juliette Advisory Number  23
+NWS National Hurricane Center Miami FL       EP112019
+Maximum sustained winds have decreased to near 70 mph (110 km/h)
+
+BULLETIN
+Tropical Storm Kiko Advisory Number   9
+NWS National Hurricane Center Miami FL       EP132019
+Maximum sustained winds have increased to near 70 mph (110 km/h)
+
+BULLETIN
+Tropical Storm Lorena Advisory Number  11
+NWS National Hurricane Center Miami FL       EP152019
+Maximum sustained winds are near 70 mph (110 km/h)
+
+BULLETIN
+Hurricane Hanna Advisory Number  12
+NWS National Hurricane Center Miami FL       AL082020
+Maximum sustained winds are near 90 mph (150 km/h)
+
+BULLETIN
+Hurricane Marco Advisory Number  14
+NWS National Hurricane Center Miami FL       AL142020
+Maximum sustained winds are near 75 mph (120 km/h)
+
+BULLETIN
+Tropical Storm Paulette Advisory Number  23
+NWS National Hurricane Center Miami FL       AL172020
+Maximum sustained winds are near 70 mph (110 km/h)
+
+BULLETIN
+Hurricane Teddy Advisory Number  32
+NWS National Hurricane Center Miami FL       AL202020
+Maximum sustained winds are near 115 mph (185 km/h)
+
+BULLETIN
+Tropical Storm Zeta Advisory Number   8
+NWS National Hurricane Center Miami FL       AL282020
+Maximum sustained winds are near 70 mph (110 km/h)
+
+BULLETIN
+Hurricane Eta Advisory Number   9
+NWS National Hurricane Center Miami FL       AL292020
+Maximum sustained winds have increased to near 130 mph (215 km/h)
+
+BULLETIN
+Tropical Storm Theta Advisory Number   5
+NWS National Hurricane Center Miami FL       AL302020
+Maximum sustained winds are near 70 mph (110 km/h)
+
+BULLETIN
+Hurricane Iota Advisory Number  11
+NWS National Hurricane Center Miami FL       AL312020
+Maximum sustained winds are near 105 mph (165 km/h)
+
+BULLETIN
+Tropical Storm Cristina Advisory Number  13
+NWS National Hurricane Center Miami FL       EP052020
+Maximum sustained winds are near 70 mph (110 km/h)
+
+BULLETIN
+Hurricane Elida Advisory Number  14
+NWS National Hurricane Center Miami FL       EP092020
+Maximum sustained winds are near 75 mph (120 km/h)
+
+BULLETIN
+Hurricane Genevieve Advisory Number  11
+NWS National Hurricane Center Miami FL       EP122020
+Maximum sustained winds are near 120 mph (195 km/h)
+
+BULLETIN
+Hurricane Marie Advisory Number  11
+NWS National Hurricane Center Miami FL       EP182020
+Maximum sustained winds have increased to near 110 mph (175 km/h)
+
+BULLETIN
+Tropical Storm Elsa Advisory Number  14
+NWS National Hurricane Center Miami FL       AL052021
+Maximum sustained winds are near 70 mph (110 km/h)
+
+BULLETIN
+Hurricane Henri Advisory Number  23
+NWS National Hurricane Center Miami FL       AL082021
+Maximum sustained winds have increased to near 75 mph (120 km/h)
+
+BULLETIN
+Hurricane Sam Advisory Number  26
+NWS National Hurricane Center Miami FL       AL182021
+Maximum sustained winds are near 140 mph (220 km/h)
+
+BULLETIN
+Hurricane Enrique Advisory Number   5
+NWS National Hurricane Center Miami FL       EP052021
+Maximum sustained winds have increased to near 75 mph (120 km/h)
+
+BULLETIN
+Hurricane Nora Advisory Number  16
+NWS National Hurricane Center Miami FL       EP142021
+Maximum sustained winds are near 75 mph (120 km/h)
+
+BULLETIN
+Hurricane Olaf Advisory Number   8
+NWS National Hurricane Center Miami FL       EP152021
+Maximum sustained winds have increased to near 75 mph (120 km/h)

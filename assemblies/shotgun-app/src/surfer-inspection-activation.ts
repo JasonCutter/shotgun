@@ -23,6 +23,7 @@ import {
   readSurferInspectionLocked,
 } from '../../../modules/surfer-learning/src/inspection-development.js';
 import { isSurferBuildingEnergySource } from '../../../modules/surfer-learning/src/building-energy-records.js';
+import { isSurferNhcAdvisorySource } from '../../../modules/surfer-learning/src/nhc-advisory-records.js';
 
 type DocumentPin = { sourceId: string; sourceVersionId: string };
 type ApprovedInspectionSources = {
@@ -81,11 +82,13 @@ function completePassages(material: SurferSourceMaterial) {
     sha256Text(root.quote.exact) !== material.sourceContentHash
   )
     throw surferFailure('Inspection learning requires a complete indexed text document.');
-  const recorded =
-    isSurferRecordedInspectionSource(root.quote.exact) || isSurferBuildingEnergySource(root.quote.exact);
-  const separator = recorded ? '\n\n' : root.quote.exact.includes('\r\n') ? '\r\n' : '\n';
+  const paragraphRecords =
+    isSurferRecordedInspectionSource(root.quote.exact) ||
+    isSurferBuildingEnergySource(root.quote.exact) ||
+    isSurferNhcAdvisorySource(root.quote.exact);
+  const separator = paragraphRecords ? '\n\n' : root.quote.exact.includes('\r\n') ? '\r\n' : '\n';
   const lines = root.quote.exact.split(separator);
-  if (recorded && lines.length !== 16 && lines.length !== 32)
+  if (paragraphRecords && lines.length !== 16 && lines.length !== 32)
     throw surferFailure('Expected sixteen or thirty-two recorded inspection passages.');
   const contentLines = lines.flatMap((line, index) => (line.trim() ? [index] : []));
   if (contentLines.length < 16) {

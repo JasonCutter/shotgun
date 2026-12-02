@@ -3,6 +3,7 @@ import type { SurferObservation } from '../../../packages/contracts/src/surfer-l
 import { surferDigest, surferFailure } from '../../../packages/contracts/src/surfer-learning.js';
 import { unicodeLength } from '../../../packages/contracts/src/document-evidence.js';
 import { SURFER_BUILDING_ENERGY_SCORE } from '../../../packages/contracts/src/surfer-building-energy.js';
+import { SURFER_NHC_SUSTAINED_WIND } from '../../../packages/contracts/src/surfer-nhc-advisory.js';
 import {
   assertSurferAskPremiseQuestion,
   type SurferAskPremiseGrounding,
@@ -61,7 +62,9 @@ export function groundSurferAskRulePremises(
     }
     const label = field.name === SURFER_BUILDING_ENERGY_SCORE && field.unit === 'points'
       ? '(?:energyStarScore|ENERGY STAR score|에너지스타 점수)'
-      : escape(field.name);
+      : field.name === SURFER_NHC_SUSTAINED_WIND && field.unit === 'mph'
+        ? '(?:maximumSustainedWind|[Mm]aximum sustained wind|최대 지속 풍속)'
+        : escape(field.name);
     const mentions = [
       ...visible.matchAll(
         new RegExp(`(?<![\\p{L}\\p{N}_])${label}(?=\\s|=|은|는|이|가|$)`, 'gu'),

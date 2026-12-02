@@ -2716,7 +2716,7 @@
             "bindingPort": "AskAnswerExecutionRepositoryPort",
             "bindingVia": "field repository of AskAnswerExecutionService declared as AskAnswerExecutionRepositoryPort",
             "receiverType": "AskAnswerExecutionRepositoryPort",
-            "line": 855,
+            "line": 856,
             "evidenceGrade": "PORT_INFERRED"
           }
         ]
@@ -8111,7 +8111,7 @@
             "bindingPort": "AskMemoryContextPort",
             "bindingVia": "field memoryContext of AskAnswerExecutionService declared as AskMemoryContextPort",
             "receiverType": "AskMemoryContextPort",
-            "line": 1146,
+            "line": 1147,
             "evidenceGrade": "PORT_INFERRED"
           }
         ]

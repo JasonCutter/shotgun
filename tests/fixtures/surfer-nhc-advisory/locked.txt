@@ -1,0 +1,79 @@
+BULLETIN
+Tropical Storm Bonnie Advisory Number  17
+NWS National Hurricane Center Miami FL       AL022022
+Maximum sustained winds have increased to near 45 mph (75 km/h)
+
+BULLETIN
+Tropical Storm Colin Advisory Number   1
+NWS National Hurricane Center Miami FL       AL032022
+Maximum sustained winds are near 40 mph (65 km/h)
+
+BULLETIN
+Hurricane Danielle Advisory Number   6
+NWS National Hurricane Center Miami FL       AL052022
+Maximum sustained winds have increased to near 75 mph (120 km/h)
+
+BULLETIN
+Tropical Storm Earl Advisory Number   6
+NWS National Hurricane Center Miami FL       AL062022
+Maximum sustained winds are near 50 mph (85 km/h)
+
+BULLETIN
+Hurricane Fiona Advisory Number  21
+NWS National Hurricane Center Miami FL       AL072022
+Maximum sustained winds are near 85 mph (140 km/h)
+
+BULLETIN
+Tropical Storm Gaston Advisory Number   8
+NWS National Hurricane Center Miami FL       AL082022
+Maximum sustained winds are near 65 mph (100 km/h)
+
+BULLETIN
+Hurricane Ian Advisory Number  26
+NWS National Hurricane Center Miami FL       AL092022
+Maximum sustained winds have decreased to near 90 mph (150 km/h)
+
+BULLETIN
+Tropical Storm Karl Advisory Number   6
+NWS National Hurricane Center Miami FL       AL142022
+Maximum sustained winds are near 60 mph (95 km/h)
+
+BULLETIN
+Tropical Storm Nicole Advisory Number  10
+NWS National Hurricane Center Miami FL       AL172022
+Maximum sustained winds are near 70 mph (110 km/h)
+
+BULLETIN
+Tropical Storm Agatha Advisory Number   6
+NWS National Hurricane Center Miami FL       EP012022
+Maximum sustained winds have increased to near 70 mph (110 km/h)
+
+BULLETIN
+Hurricane Darby Advisory Number  16
+NWS National Hurricane Center Miami FL       EP052022
+Maximum sustained winds have decreased to near 100 mph (155 km/h)
+
+BULLETIN
+Tropical Storm Estelle Advisory Number   5
+NWS National Hurricane Center Miami FL       EP062022
+Maximum sustained winds have increased to near 70 mph (110 km/h)
+
+BULLETIN
+Hurricane Frank Advisory Number  16
+NWS National Hurricane Center Miami FL       EP072022
+Maximum sustained winds have increased to near 80 mph (130 km/h)
+
+BULLETIN
+Hurricane Franklin Advisory Number  41
+NWS National Hurricane Center Miami FL       AL082023
+Maximum sustained winds are near 105 mph (165 km/h)
+
+BULLETIN
+Hurricane Calvin Advisory Number  12
+NWS National Hurricane Center Miami FL       EP032023
+Maximum sustained winds are near 120 mph (195 km/h)
+
+BULLETIN
+Hurricane Dora Advisory Number   9
+NWS National Hurricane Center Miami FL       EP052023
+Maximum sustained winds have increased to near 110 mph (175 km/h)

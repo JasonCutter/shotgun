@@ -2,6 +2,7 @@ import type { SurferAskMeaningProposalReceipt } from '../../../packages/contract
 import { randomUUID } from 'node:crypto';
 import { readSurferAttachedPolicyEvidence, type SurferAskMemoryContext } from '../../../packages/contracts/src/surfer-ask-memory.js';
 import { SURFER_BUILDING_ENERGY_DOMAIN, SURFER_BUILDING_ENERGY_SCORE } from '../../../packages/contracts/src/surfer-building-energy.js';
+import { SURFER_NHC_ADVISORY_DOMAIN, SURFER_NHC_SUSTAINED_WIND } from '../../../packages/contracts/src/surfer-nhc-advisory.js';
 import {
   SURFER_PUMP_REVIEW_PROVIDER,
   readSurferPumpReviewQuestion,
@@ -1180,7 +1181,8 @@ export class AskAnswerExecutionService {
         ? answerReviewedPdfComparison(context.snapshot.question, comparison)
         : review
           ? answerPumpReview(review)
-          : answerBuildingEnergyGrade(context.snapshot.question, memory);
+          : answerBuildingEnergyGrade(context.snapshot.question, memory) ??
+            answerNhcArchiveClass(context.snapshot.question, memory);
       const result: AskAnswerProviderResult =
         localResult ??
         (await provider.execute({
@@ -1684,6 +1686,33 @@ function answerBuildingEnergyGrade(
       : `The learned NYC building energy rule puts ${score.value} points ${qualifies ? 'in' : 'outside'} the Grade A range.`,
     citations: rule.citations.map(({ evidenceId }) => ({ evidenceId })),
     provider: { provider: 'shotgun-context-resolver', model: 'surfer-building-energy', adapterVersion: '1.0.0' },
+  };
+}
+
+function answerNhcArchiveClass(
+  question: string,
+  memory: SurferAskMemoryContext | undefined,
+): AskAnswerProviderResult | undefined {
+  if (!/(?:^|\n)(?:Does the learned NHC archive rule classify this as a Hurricane advisory\?|학습한 NHC 보관 기록 규칙에서 허리케인 공보에 해당하나요\?)\s*$/iu.test(question))
+    return;
+  const rules = memory?.packet?.rules?.filter((rule) => rule.domain === SURFER_NHC_ADVISORY_DOMAIN);
+  if (rules?.length !== 1) return;
+  const rule = rules[0]!;
+  const wind = rule.premises.find(({ name }) => name === SURFER_NHC_SUSTAINED_WIND);
+  if (
+    rule.state !== 'ACTIVE' || typeof wind?.value !== 'number' || wind.unit !== 'mph' ||
+    rule.outcome === 'UNKNOWN' || !rule.citations.length ||
+    !rule.grounding?.bindings.some(({ name }) => name === SURFER_NHC_SUSTAINED_WIND)
+  ) return;
+  const classification = rule.outcome === 'TRUE'
+    ? { en: 'Hurricane', ko: '허리케인' }
+    : { en: 'Tropical Storm', ko: '열대폭풍' };
+  return {
+    answer: /[가-힣]/u.test(question)
+      ? 'NHC 보관 기록에서 학습한 규칙은 ' + wind.value + ' mph를 ' + classification.ko + ' 공보로 분류합니다.'
+      : 'The learned NHC archive rule classifies ' + wind.value + ' mph as a ' + classification.en + ' advisory.',
+    citations: rule.citations.map(({ evidenceId }) => ({ evidenceId })),
+    provider: { provider: 'shotgun-context-resolver', model: 'surfer-nhc-archive', adapterVersion: '1.0.0' },
   };
 }
 

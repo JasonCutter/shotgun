@@ -1,0 +1,813 @@
+{
+  "verificationDateLocal": "2026-12-02",
+  "status": "U3_ACCEPTANCE_HELD",
+  "report": "execution/u3-full-archive-learning-soak-2026-12-02.md",
+  "priorReport": "execution/u3-nhc-advisory-learning-idle-2026-12-02.md",
+  "priorVerification": "execution/u3-nhc-advisory-learning-idle-2026-12-02-verification.json",
+  "candidate": {
+    "branch": "codex/surfer-u3-full-source-acceptance",
+    "implementationCommit": "7ddd106a600674d54cedd021795ce5b840347afc"
+  },
+  "ts6": {
+    "strictFailures": 0
+  },
+  "askWakeup": {
+    "historicalEvidence": "execution/u3-ask-wakeup-native-approval-2026-12-02-verification.json"
+  },
+  "learningTrial": {
+    "mode": "APPROVED_PROVIDER_ACTIVATION",
+    "initialLockedCorrect": 15,
+    "revisedHoldoutCorrect": 16,
+    "standardApplicationGeneralAsk": true,
+    "standardApplicationActivation": true,
+    "actualModelCalls": 2
+  },
+  "nhcAdvisoryTrial": {
+    "developmentCount": 32,
+    "lockedCount": 16,
+    "actualModelCalls": 1,
+    "live": {
+      "published": true,
+      "scores": {
+        "correct": 16,
+        "unknown": 0,
+        "total": 16
+      }
+    }
+  },
+  "nhcOriginalTrial": {
+    "developmentCount": 32,
+    "publicLockedCount": 16,
+    "discussionLockedCount": 16,
+    "developmentRevision": {
+      "index": 3,
+      "prior": "https://www.nhc.noaa.gov/archive/2019/ep01/ep012019.public.009.shtml",
+      "replacement": "https://www.nhc.noaa.gov/archive/2019/ep01/ep012019.public.011.shtml",
+      "priorMph": 65,
+      "replacementMph": 70
+    },
+    "public": {
+      "inputDigest": "776e2ce163987569a83a05204ebda24d79b27f0c87d15ac6d920133604a48813",
+      "live": true,
+      "lost": false,
+      "reject": false,
+      "throughFile": true,
+      "dispatches": [
+        {
+          "status": 200,
+          "promptHash": "58458ebd60699d536212afa94fac338ce40fef5ec63a0824c299a1376614534c"
+        }
+      ],
+      "fullOriginal": true,
+      "revisedBeforeLearning": false,
+      "outcome": "SUCCEEDED",
+      "state": "SETTLED",
+      "observedUsage": {
+        "calls": 1,
+        "elapsedMs": 1284,
+        "inputTokens": 3441,
+        "moneyMicros": 3572,
+        "outputTokens": 131
+      },
+      "scores": {
+        "correct": 16,
+        "unknown": 0,
+        "total": 16
+      },
+      "published": true,
+      "repeatedSpread": [
+        {
+          "windMph": 70,
+          "expected": "FALSE",
+          "localModel": "surfer-nhc-archive",
+          "citations": 1
+        },
+        {
+          "windMph": 75,
+          "expected": "TRUE",
+          "localModel": "surfer-nhc-archive",
+          "citations": 1
+        },
+        {
+          "windMph": 75,
+          "expected": null,
+          "localModel": "deepseek-flash",
+          "citations": 1
+        },
+        {
+          "windMph": 75,
+          "expected": null,
+          "localModel": "deepseek-flash",
+          "citations": 1
+        },
+        {
+          "windMph": 75,
+          "expected": null,
+          "localModel": "deepseek-flash",
+          "citations": 1
+        }
+      ],
+      "ordinaryAskVerified": true
+    },
+    "discussion": {
+      "inputDigest": "5c122a7352eaaa5a0925e26ee2c7ce07ecb82f7e4cef545de999b55f617d28c0",
+      "live": true,
+      "lost": false,
+      "reject": false,
+      "throughFile": true,
+      "dispatches": [
+        {
+          "status": 200,
+          "promptHash": "3c6c1df3314a136ffbcffc9ee6ee139aaec2add515efab177bb511d6bcd7b8a8"
+        }
+      ],
+      "fullOriginal": true,
+      "revisedBeforeLearning": true,
+      "outcome": "SUCCEEDED",
+      "state": "SETTLED",
+      "observedUsage": {
+        "calls": 1,
+        "elapsedMs": 1438,
+        "inputTokens": 3441,
+        "moneyMicros": 3556,
+        "outputTokens": 115
+      },
+      "scores": {
+        "correct": 16,
+        "unknown": 0,
+        "total": 16
+      },
+      "published": true,
+      "repeatedSpread": [
+        {
+          "windMph": 70,
+          "expected": "FALSE",
+          "localModel": "surfer-nhc-archive",
+          "citations": 1
+        },
+        {
+          "windMph": 75,
+          "expected": "TRUE",
+          "localModel": "surfer-nhc-archive",
+          "citations": 1
+        },
+        {
+          "windMph": 75,
+          "expected": null,
+          "localModel": "deepseek-flash",
+          "citations": 1
+        },
+        {
+          "windMph": 75,
+          "expected": null,
+          "localModel": "deepseek-flash",
+          "citations": 1
+        },
+        {
+          "windMph": 75,
+          "expected": null,
+          "localModel": "deepseek-flash",
+          "citations": 1
+        }
+      ],
+      "ordinaryAskVerified": true
+    },
+    "scopedLifecycleVerified": true,
+    "developmentObservationsOnlyEgress": true,
+    "qualifiedLiveCalls": 2,
+    "earlierLiveAskMemoryBudgetFailure": true,
+    "forecastCounterexample": {
+      "storm": "AL062024",
+      "initialMph": 65,
+      "forecast12hMph": 75,
+      "outcome": "TROPICAL_STORM"
+    },
+    "evidenceIntegrityNegatives": [
+      "conflicting current-wind summaries",
+      "missing INIT assessment",
+      "missing original evidence span"
+    ]
+  },
+  "notebook": {
+    "baselineP95Ms": 1120.708200000001,
+    "candidateP95Ms": 677.3625000000029,
+    "p95ChangePct": -39.55942322899018,
+    "p95LimitPct": 10,
+    "p95TargetMet": true,
+    "physicalSuspend": "PASSED",
+    "standaloneIdle": {
+      "maximumIncludingSharedWslMiB": 2750.43359375
+    },
+    "idleTargetMiB": 2560,
+    "activeTargetMiB": 4096,
+    "sharedWslIdleTargetMet": false
+  },
+  "notebookWorkload": {
+    "plannedSeconds": 7200,
+    "baseline": {
+      "at": "2026-12-02T09:29:13.812Z",
+      "type": "criterion-failed",
+      "elapsedSeconds": 127.971,
+      "rounds": 3,
+      "intakes": 1,
+      "asks": 8,
+      "idlePeak": 2750.43359375,
+      "activePeak": 2672.0390625
+    },
+    "baselineEvents": [
+      {
+        "at": "2026-12-02T09:27:05.841Z",
+        "type": "start",
+        "duration": 7200
+      },
+      {
+        "at": "2026-12-02T09:27:19.014Z",
+        "type": "memory",
+        "phase": "idle",
+        "round": 1,
+        "nodeMiB": 144.49609375,
+        "browserMiB": 244.58203125,
+        "vmMiB": 2247.3671875,
+        "totalMiB": 2636.4453125
+      },
+      {
+        "at": "2026-12-02T09:27:20.248Z",
+        "type": "memory",
+        "phase": "active",
+        "round": 1,
+        "nodeMiB": 180.08203125,
+        "browserMiB": 244.58203125,
+        "vmMiB": 2247.375,
+        "totalMiB": 2672.0390625
+      },
+      {
+        "at": "2026-12-02T09:27:30.836Z",
+        "type": "round",
+        "round": 1,
+        "answers": [
+          {
+            "ms": 11779.787199999999,
+            "model": "surfer-building-energy"
+          },
+          {
+            "ms": 11442.294500000004,
+            "model": "surfer-building-energy"
+          },
+          {
+            "ms": 11773.893799999998,
+            "model": "surfer-building-energy"
+          },
+          {
+            "ms": 11439.825400000005,
+            "model": "surfer-building-energy"
+          }
+        ],
+        "browserErrors": 0,
+        "intakes": 1
+      },
+      {
+        "at": "2026-12-02T09:28:15.716Z",
+        "type": "memory",
+        "phase": "idle",
+        "round": 2,
+        "nodeMiB": 149.66796875,
+        "browserMiB": 222.96875,
+        "vmMiB": 2249.1640625,
+        "totalMiB": 2621.80078125
+      },
+      {
+        "at": "2026-12-02T09:28:16.993Z",
+        "type": "memory",
+        "phase": "active",
+        "round": 2,
+        "nodeMiB": 186.05078125,
+        "browserMiB": 222.96875,
+        "vmMiB": 2249.25,
+        "totalMiB": 2658.26953125
+      },
+      {
+        "at": "2026-12-02T09:28:28.896Z",
+        "type": "round",
+        "round": 2,
+        "answers": [
+          {
+            "ms": 13154.565499999997,
+            "model": "surfer-building-energy"
+          },
+          {
+            "ms": 13157.50880000001,
+            "model": "surfer-building-energy"
+          },
+          {
+            "ms": 13152.468299999993,
+            "model": "surfer-building-energy"
+          },
+          {
+            "ms": 13162.034999999989,
+            "model": "surfer-building-energy"
+          }
+        ],
+        "browserErrors": 0,
+        "intakes": 1
+      },
+      {
+        "at": "2026-12-02T09:29:13.811Z",
+        "type": "memory",
+        "phase": "idle",
+        "round": 3,
+        "nodeMiB": 150.4375,
+        "browserMiB": 221.5390625,
+        "vmMiB": 2378.45703125,
+        "totalMiB": 2750.43359375
+      },
+      {
+        "at": "2026-12-02T09:29:13.812Z",
+        "type": "criterion-failed",
+        "elapsedSeconds": 127.971,
+        "rounds": 3,
+        "intakes": 1,
+        "asks": 8,
+        "idlePeak": 2750.43359375,
+        "activePeak": 2672.0390625
+      }
+    ],
+    "control": {
+      "at": "2026-12-02T09:42:36.534Z",
+      "type": "complete",
+      "seconds": 180.012,
+      "rounds": 4,
+      "intakes": 1,
+      "asks": 16,
+      "browserErrors": 0,
+      "idlePeak": 2571.72265625,
+      "activePeak": 2572.390625,
+      "askP95Ms": 6608.1109,
+      "idlePass": false,
+      "activePass": true
+    },
+    "controlEvents": [
+      {
+        "at": "2026-12-02T09:39:36.522Z",
+        "type": "start",
+        "duration": 180
+      },
+      {
+        "at": "2026-12-02T09:39:49.515Z",
+        "type": "memory",
+        "phase": "idle",
+        "round": 1,
+        "nodeMiB": 143.625,
+        "browserMiB": 247.5078125,
+        "vmMiB": 2120.13671875,
+        "totalMiB": 2511.26953125
+      },
+      {
+        "at": "2026-12-02T09:39:50.732Z",
+        "type": "memory",
+        "phase": "active",
+        "round": 1,
+        "nodeMiB": 163.68359375,
+        "browserMiB": 247.5078125,
+        "vmMiB": 2120.65625,
+        "totalMiB": 2531.84765625
+      },
+      {
+        "at": "2026-12-02T09:39:55.853Z",
+        "type": "round",
+        "round": 1,
+        "answers": [
+          {
+            "ms": 6297.0491,
+            "model": "surfer-building-energy"
+          },
+          {
+            "ms": 6291.8038000000015,
+            "model": "surfer-building-energy"
+          },
+          {
+            "ms": 6292.060799999999,
+            "model": "surfer-building-energy"
+          },
+          {
+            "ms": 6283.591400000005,
+            "model": "surfer-building-energy"
+          }
+        ],
+        "browserErrors": 0,
+        "intakes": 1
+      },
+      {
+        "at": "2026-12-02T09:40:40.602Z",
+        "type": "memory",
+        "phase": "idle",
+        "round": 2,
+        "nodeMiB": 151.17578125,
+        "browserMiB": 225.90625,
+        "vmMiB": 2120.66015625,
+        "totalMiB": 2497.7421875
+      },
+      {
+        "at": "2026-12-02T09:40:41.800Z",
+        "type": "memory",
+        "phase": "active",
+        "round": 2,
+        "nodeMiB": 170.796875,
+        "browserMiB": 225.90625,
+        "vmMiB": 2120.66015625,
+        "totalMiB": 2517.36328125
+      },
+      {
+        "at": "2026-12-02T09:40:46.893Z",
+        "type": "round",
+        "round": 2,
+        "answers": [
+          {
+            "ms": 5945.701000000001,
+            "model": "surfer-building-energy"
+          },
+          {
+            "ms": 6271.001199999999,
+            "model": "surfer-building-energy"
+          },
+          {
+            "ms": 6268.3006999999925,
+            "model": "surfer-building-energy"
+          },
+          {
+            "ms": 5953.7687000000005,
+            "model": "surfer-building-energy"
+          }
+        ],
+        "browserErrors": 0,
+        "intakes": 1
+      },
+      {
+        "at": "2026-12-02T09:41:31.725Z",
+        "type": "memory",
+        "phase": "idle",
+        "round": 3,
+        "nodeMiB": 151.5859375,
+        "browserMiB": 220.4765625,
+        "vmMiB": 2050.62890625,
+        "totalMiB": 2422.69140625
+      },
+      {
+        "at": "2026-12-02T09:41:32.649Z",
+        "type": "memory",
+        "phase": "active",
+        "round": 3,
+        "nodeMiB": 188.17578125,
+        "browserMiB": 220.4765625,
+        "vmMiB": 2051.45703125,
+        "totalMiB": 2460.109375
+      },
+      {
+        "at": "2026-12-02T09:41:37.861Z",
+        "type": "round",
+        "round": 3,
+        "answers": [
+          {
+            "ms": 5771.888200000001,
+            "model": "surfer-building-energy"
+          },
+          {
+            "ms": 5774.125800000009,
+            "model": "surfer-building-energy"
+          },
+          {
+            "ms": 6116.359700000001,
+            "model": "surfer-building-energy"
+          },
+          {
+            "ms": 5804.517899999992,
+            "model": "surfer-building-energy"
+          }
+        ],
+        "browserErrors": 0,
+        "intakes": 1
+      },
+      {
+        "at": "2026-12-02T09:42:22.614Z",
+        "type": "memory",
+        "phase": "idle",
+        "round": 4,
+        "nodeMiB": 292.9765625,
+        "browserMiB": 221.234375,
+        "vmMiB": 2057.51171875,
+        "totalMiB": 2571.72265625
+      },
+      {
+        "at": "2026-12-02T09:42:23.692Z",
+        "type": "memory",
+        "phase": "active",
+        "round": 4,
+        "nodeMiB": 293.37890625,
+        "browserMiB": 221.234375,
+        "vmMiB": 2057.77734375,
+        "totalMiB": 2572.390625
+      },
+      {
+        "at": "2026-12-02T09:42:29.240Z",
+        "type": "round",
+        "round": 4,
+        "answers": [
+          {
+            "ms": 6300.865900000004,
+            "model": "surfer-building-energy"
+          },
+          {
+            "ms": 6296.6524999999965,
+            "model": "surfer-building-energy"
+          },
+          {
+            "ms": 6608.1109,
+            "model": "surfer-building-energy"
+          },
+          {
+            "ms": 6294.61010000002,
+            "model": "surfer-building-energy"
+          }
+        ],
+        "browserErrors": 0,
+        "intakes": 1
+      },
+      {
+        "at": "2026-12-02T09:42:36.534Z",
+        "type": "complete",
+        "seconds": 180.012,
+        "rounds": 4,
+        "intakes": 1,
+        "asks": 16,
+        "browserErrors": 0,
+        "idlePeak": 2571.72265625,
+        "activePeak": 2572.390625,
+        "askP95Ms": 6608.1109,
+        "idlePass": false,
+        "activePass": true
+      }
+    ],
+    "controlledSummary": "단일 시험 DB에서 PostgreSQL 설정을 낮춘 180.0초 진단의 유휴 최고는 2,571.72 MiB였고 2,560 MiB 기준을 초과했다. 장시간 기준의 재검증이 필요하다.",
+    "repeatControl": {
+      "at": "2026-12-02T09:50:54.293Z",
+      "type": "complete",
+      "seconds": 180.01,
+      "rounds": 4,
+      "intakes": 1,
+      "asks": 16,
+      "browserErrors": 0,
+      "idlePeak": 2687.20703125,
+      "activePeak": 2692.72265625,
+      "askP95Ms": 8008.567699999996,
+      "idlePass": false,
+      "activePass": true
+    },
+    "repeatControlEvents": [
+      {
+        "at": "2026-12-02T09:47:54.283Z",
+        "type": "start",
+        "duration": 180
+      },
+      {
+        "at": "2026-12-02T09:48:07.312Z",
+        "type": "memory",
+        "phase": "idle",
+        "round": 1,
+        "nodeMiB": 146.53515625,
+        "browserMiB": 247.37890625,
+        "vmMiB": 2160.48828125,
+        "totalMiB": 2554.40234375
+      },
+      {
+        "at": "2026-12-02T09:48:08.676Z",
+        "type": "memory",
+        "phase": "active",
+        "round": 1,
+        "nodeMiB": 165.19921875,
+        "browserMiB": 247.37890625,
+        "vmMiB": 2160.49609375,
+        "totalMiB": 2573.07421875
+      },
+      {
+        "at": "2026-12-02T09:48:15.362Z",
+        "type": "round",
+        "round": 1,
+        "answers": [
+          {
+            "ms": 7666.395999999997,
+            "model": "surfer-building-energy"
+          },
+          {
+            "ms": 7976.470399999995,
+            "model": "surfer-building-energy"
+          },
+          {
+            "ms": 7953.4568,
+            "model": "surfer-building-energy"
+          },
+          {
+            "ms": 8008.567699999996,
+            "model": "surfer-building-energy"
+          }
+        ],
+        "browserErrors": 0,
+        "intakes": 1
+      },
+      {
+        "at": "2026-12-02T09:49:00.337Z",
+        "type": "memory",
+        "phase": "idle",
+        "round": 2,
+        "nodeMiB": 152.890625,
+        "browserMiB": 225.37109375,
+        "vmMiB": 2160.52734375,
+        "totalMiB": 2538.7890625
+      },
+      {
+        "at": "2026-12-02T09:49:01.634Z",
+        "type": "memory",
+        "phase": "active",
+        "round": 2,
+        "nodeMiB": 185.28125,
+        "browserMiB": 225.37109375,
+        "vmMiB": 2160.53515625,
+        "totalMiB": 2571.1875
+      },
+      {
+        "at": "2026-12-02T09:49:07.536Z",
+        "type": "round",
+        "round": 2,
+        "answers": [
+          {
+            "ms": 7133.718599999993,
+            "model": "surfer-building-energy"
+          },
+          {
+            "ms": 7180.1247,
+            "model": "surfer-building-energy"
+          },
+          {
+            "ms": 6914.159,
+            "model": "surfer-building-energy"
+          },
+          {
+            "ms": 7156.1829,
+            "model": "surfer-building-energy"
+          }
+        ],
+        "browserErrors": 0,
+        "intakes": 1
+      },
+      {
+        "at": "2026-12-02T09:49:52.378Z",
+        "type": "memory",
+        "phase": "idle",
+        "round": 3,
+        "nodeMiB": 288.5859375,
+        "browserMiB": 223.5546875,
+        "vmMiB": 2160.58984375,
+        "totalMiB": 2672.73046875
+      },
+      {
+        "at": "2026-12-02T09:49:53.876Z",
+        "type": "memory",
+        "phase": "active",
+        "round": 3,
+        "nodeMiB": 291.08203125,
+        "browserMiB": 224.421875,
+        "vmMiB": 2160.59375,
+        "totalMiB": 2676.09765625
+      },
+      {
+        "at": "2026-12-02T09:49:58.693Z",
+        "type": "round",
+        "round": 3,
+        "answers": [
+          {
+            "ms": 6037.099199999997,
+            "model": "surfer-building-energy"
+          },
+          {
+            "ms": 5986.903900000005,
+            "model": "surfer-building-energy"
+          },
+          {
+            "ms": 6222.842200000014,
+            "model": "surfer-building-energy"
+          },
+          {
+            "ms": 6295.42750000002,
+            "model": "surfer-building-energy"
+          }
+        ],
+        "browserErrors": 0,
+        "intakes": 1
+      },
+      {
+        "at": "2026-12-02T09:50:43.589Z",
+        "type": "memory",
+        "phase": "idle",
+        "round": 4,
+        "nodeMiB": 302.33203125,
+        "browserMiB": 224.265625,
+        "vmMiB": 2160.609375,
+        "totalMiB": 2687.20703125
+      },
+      {
+        "at": "2026-12-02T09:50:44.762Z",
+        "type": "memory",
+        "phase": "active",
+        "round": 4,
+        "nodeMiB": 307.8359375,
+        "browserMiB": 224.265625,
+        "vmMiB": 2160.62109375,
+        "totalMiB": 2692.72265625
+      },
+      {
+        "at": "2026-12-02T09:50:49.529Z",
+        "type": "round",
+        "round": 4,
+        "answers": [
+          {
+            "ms": 5593.815600000002,
+            "model": "surfer-building-energy"
+          },
+          {
+            "ms": 5924.116700000013,
+            "model": "surfer-building-energy"
+          },
+          {
+            "ms": 5585.9639000000025,
+            "model": "surfer-building-energy"
+          },
+          {
+            "ms": 5898.782100000011,
+            "model": "surfer-building-energy"
+          }
+        ],
+        "browserErrors": 0,
+        "intakes": 1
+      },
+      {
+        "at": "2026-12-02T09:50:54.293Z",
+        "type": "complete",
+        "seconds": 180.01,
+        "rounds": 4,
+        "intakes": 1,
+        "asks": 16,
+        "browserErrors": 0,
+        "idlePeak": 2687.20703125,
+        "activePeak": 2692.72265625,
+        "askP95Ms": 8008.567699999996,
+        "idlePass": false,
+        "activePass": true
+      }
+    ],
+    "nodeProcessSamples": [
+      {
+        "privateCommitMiB": 306.94921875,
+        "rssMiB": 287.44140625,
+        "at": "2026-12-02T09:49:12.6756091+00:00"
+      },
+      {
+        "privateCommitMiB": 307.6953125,
+        "rssMiB": 287.80859375,
+        "at": "2026-12-02T09:49:30.8265301+00:00"
+      },
+      {
+        "privateCommitMiB": 307.6953125,
+        "rssMiB": 288.453125,
+        "at": "2026-12-02T09:49:48.8431315+00:00"
+      },
+      {
+        "privateCommitMiB": 318.94140625,
+        "rssMiB": 300.94140625,
+        "at": "2026-12-02T09:50:06.8589368+00:00"
+      },
+      {
+        "privateCommitMiB": 320.46484375,
+        "rssMiB": 302.12109375,
+        "at": "2026-12-02T09:50:24.8703570+00:00"
+      }
+    ],
+    "controlSettings": {
+      "onlyOwnedDatabase": true,
+      "containerMiB": 256,
+      "sharedBuffersMiB": 32,
+      "workMemMiB": 2
+    },
+    "shortControlPass": false,
+    "memoryAcceptance": "FAILED_BASELINE",
+    "hostConfigurationChanged": false
+  },
+  "regression": {
+    "targetedPassed": 1259,
+    "focusedAskAndCognitionPassed": 47,
+    "typecheck": "PASSED",
+    "architecture": "PASSED",
+    "ts6Strict": "PASSED"
+  },
+  "fullU3Acceptance": false,
+  "U4Started": false,
+  "operationsDatabaseWrites": 0,
+  "operationsDeployments": 0
+}

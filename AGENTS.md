@@ -4,6 +4,10 @@
 
 ## 0. 현재 개발 전략 — ADR-173
 
+[2026-12-02 Surfer U3 공보 전문 학습과 노트북 장시간 검증](docs/implementation/surfer-2026-10-27/execution/u3-full-archive-learning-soak-2026-12-02.md) · [검증](docs/implementation/surfer-2026-10-27/execution/u3-full-archive-learning-soak-2026-12-02-verification.json)
+
+NOAA 일반 공보 전문과 개정 자료를 사용한 기술 토의문이 각 16/16으로 자동 등록됐고 재시작 뒤 일반 Ask에서 재사용됐다. 노트북의 장시간 시험은 유휴 기준 초과로 조기 종료했다. 단일 시험 DB의 저메모리 설정에서도 유휴 기준을 초과해 U3 전체 인수와 U4 전환을 보류했다.
+
 [2026-12-02 Surfer U3 NOAA 공보 규칙 학습과 노트북 유휴 메모리](docs/implementation/surfer-2026-10-27/execution/u3-nhc-advisory-learning-idle-2026-12-02.md) · [검증](docs/implementation/surfer-2026-10-27/execution/u3-nhc-advisory-learning-idle-2026-12-02-verification.json)
 
 과거 공보 발췌의 실제 모델 제안은 별개 폭풍 평가 16/16으로 자동 등록됐고 재시작 뒤 일반 Ask에서 적용됐다. 공유 WSL을 포함한 두 단기 유휴 측정은 기준 이내였다. 장시간 유휴와 더 자유로운 원문 형식의 인수는 남았다.

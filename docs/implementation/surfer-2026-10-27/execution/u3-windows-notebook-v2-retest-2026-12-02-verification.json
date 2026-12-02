@@ -1,0 +1,104 @@
+{
+  "schemaVersion": "1.0.0",
+  "verificationDateLocal": "2026-12-02",
+  "askRepairCommit": "4a0d7804",
+  "priorInterruptedRun": "u3-windows-notebook-v2-soak-2026-12-02-verification.json",
+  "candidateCommit": "d3f61f6df5a2a7acc4e880dd97e1e6d5839dcf7e",
+  "criteria": {
+    "profileId": "surfer-u3-windows-docker-wsl-v2",
+    "effectiveDateLocal": "2026-12-02",
+    "idleMaxMiB": 3072,
+    "activeMaxMiB": 4096,
+    "minimumSoakSeconds": 7200
+  },
+  "status": "PASSED",
+  "workload": {
+    "mode": "WINDOWS_INSTALLED_RUNTIME_AND_CHROMIUM",
+    "containerLimitMiB": 512,
+    "postgresBufferSettings": "IMAGE_DEFAULT",
+    "askConcurrency": 4,
+    "activeRuleSeeded": true,
+    "documentsUploadedDuringMeasure": true,
+    "actualModelRequests": 0,
+    "operationsDatabaseWrites": 0
+  },
+  "windowsContinuity": {
+    "bootAt": "2026-12-02T13:54:35.0342450+09:00",
+    "continuous": true,
+    "intervalStart": "2026-12-02T12:49:50.7770000+00:00",
+    "queried": true,
+    "events": [],
+    "intervalEnd": "2026-12-02T14:49:50.7830000+00:00"
+  },
+  "measurement": {
+    "state": "complete",
+    "startedAt": "2026-12-02T12:49:50.777Z",
+    "lastEventAt": "2026-12-02T14:49:50.783Z",
+    "elapsedSeconds": 7200.006,
+    "durationTarget": 7200,
+    "idlePeak": {
+      "at": "2026-12-02T14:23:01.960Z",
+      "type": "memory",
+      "phase": "idle",
+      "round": 111,
+      "nodeMiB": 349.484375,
+      "browserMiB": 217.6484375,
+      "vmMiB": 2234.08203125,
+      "totalMiB": 2801.21484375,
+      "nodeMemory": {
+        "rss": 366460928,
+        "heapTotal": 223895552,
+        "heapUsed": 123015208,
+        "external": 16878655,
+        "arrayBuffers": 11418551
+      }
+    },
+    "activePeak": {
+      "at": "2026-12-02T14:23:03.199Z",
+      "type": "memory",
+      "phase": "active",
+      "round": 111,
+      "nodeMiB": 346.87890625,
+      "browserMiB": 217.6484375,
+      "vmMiB": 2234.09375,
+      "totalMiB": 2798.62109375,
+      "nodeMemory": {
+        "rss": 364195840,
+        "heapTotal": 223633408,
+        "heapUsed": 112964232,
+        "external": 12949680,
+        "arrayBuffers": 7489576
+      }
+    },
+    "idleSamples": 142,
+    "activeSamples": 142,
+    "intakes": 29,
+    "asks": 568,
+    "answerModels": [
+      "surfer-building-energy"
+    ],
+    "browserErrors": 0,
+    "idleOver": 0,
+    "activeOver": 0,
+    "maxIdleGapSeconds": 52.105,
+    "phaseThresholdsMet": true,
+    "trial": {
+      "at": "2026-12-02T14:49:50.783Z",
+      "type": "complete",
+      "seconds": 7200.006,
+      "rounds": 142,
+      "intakes": 29,
+      "asks": 568,
+      "browserErrors": 0,
+      "idlePeak": 2801.21484375,
+      "activePeak": 2798.62109375,
+      "askP95Ms": 6545.149100000039,
+      "idlePass": true,
+      "activePass": true,
+      "durationRequirementMet": true
+    },
+    "eventStreamSha256": "034c2dd89dc1fdf103774a855919da2226d9a3364e4cb22da411b5e585aceabf"
+  },
+  "U3Complete": false,
+  "U4Started": false
+}

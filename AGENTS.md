@@ -4,6 +4,10 @@
 
 ## 0. 현재 개발 전략 — ADR-173
 
+[2026-12-02 Surfer U3 Windows·WSL 3 GiB 노트북 재시험](docs/implementation/surfer-2026-10-27/execution/u3-windows-notebook-v2-retest-2026-12-02.md) · [검증](docs/implementation/surfer-2026-10-27/execution/u3-windows-notebook-v2-retest-2026-12-02-verification.json)
+
+Ask 대화 목록의 500개 경계 오류를 수정했다. 새 프로파일에서 2시간 연속으로 일반 Ask 568건과 문서 등록 29건을 완료했다. 유휴 최고 2,801.21 MiB와 부하 최고 2,798.62 MiB로 노트북 시험을 통과했다. 원문 학습의 추가 문서 유형과 U4 전환은 대기 중이다.
+
 [2026-12-02 Surfer U3 공보 전문 학습과 노트북 장시간 검증](docs/implementation/surfer-2026-10-27/execution/u3-full-archive-learning-soak-2026-12-02.md) · [검증](docs/implementation/surfer-2026-10-27/execution/u3-full-archive-learning-soak-2026-12-02-verification.json)
 
 NOAA 일반 공보 전문과 개정 자료를 사용한 기술 토의문이 각 16/16으로 자동 등록됐고 재시작 뒤 일반 Ask에서 재사용됐다. 노트북의 장시간 시험은 유휴 기준 초과로 조기 종료했다. 단일 시험 DB의 저메모리 설정에서도 유휴 기준을 초과해 U3 전체 인수와 U4 전환을 보류했다.

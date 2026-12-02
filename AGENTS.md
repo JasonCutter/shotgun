@@ -4,6 +4,10 @@
 
 ## 0. 현재 개발 전략 — ADR-173
 
+[2026-12-02 Surfer U3 NOAA 공보 규칙 학습과 노트북 유휴 메모리](docs/implementation/surfer-2026-10-27/execution/u3-nhc-advisory-learning-idle-2026-12-02.md) · [검증](docs/implementation/surfer-2026-10-27/execution/u3-nhc-advisory-learning-idle-2026-12-02-verification.json)
+
+과거 공보 발췌의 실제 모델 제안은 별개 폭풍 평가 16/16으로 자동 등록됐고 재시작 뒤 일반 Ask에서 적용됐다. 공유 WSL을 포함한 두 단기 유휴 측정은 기준 이내였다. 장시간 유휴와 더 자유로운 원문 형식의 인수는 남았다.
+
 ### 2026-10-12 VP 전체 연속 구현 승인
 
 [후속 사용자 지시](docs/implementation/vp-full-completion-2026-10-12/execution-directive.md)와 [Master Plan](docs/implementation/vp-full-completion-2026-10-12/master-execution-plan.md)을 적용한다. A3와 VP-03~11의 비파괴적 개발·격리 검증은 승인됐다. 아래의 과거 VP-06/07 개발 STOP은 이 범위에서 대체되며, 역사 기록은 보존한다. 실제 AI 검증은 기존 인가 credential·egress·전역 예산이 유효한 격리 workload에서만 가능하다. 동결 72/432/B12·B 잔여24·Gold-B-7 보존, 운영 권위·데이터·release 안전 경계와 별도 merge 승인은 유지한다. v6·0.9 현행 정책은 이번 기능 보완에서 유지하고 v11 활성화·SSC·새 모델 채택은 자동 승인으로 해석하지 않는다. 사용자 개별 지식 검토는 추가하지 않는다.

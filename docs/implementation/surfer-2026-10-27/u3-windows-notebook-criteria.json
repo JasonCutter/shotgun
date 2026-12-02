@@ -1,0 +1,7 @@
+{
+  "profileId": "surfer-u3-windows-docker-wsl-v2",
+  "effectiveDateLocal": "2026-12-02",
+  "idleMaxMiB": 3072,
+  "activeMaxMiB": 4096,
+  "minimumSoakSeconds": 7200
+}

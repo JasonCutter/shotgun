@@ -2401,7 +2401,7 @@
             "bindingPort": null,
             "bindingVia": "value of discoveryRuntimeRepository is the declared return type of a helper",
             "receiverType": "PostgresDiscoveryRuntimeRepository",
-            "line": 1401,
+            "line": 1408,
             "evidenceGrade": "DIRECT_CALLER"
           }
         ]
@@ -2446,7 +2446,7 @@
             "bindingPort": null,
             "bindingVia": "value of discoveryRuntimeRepository is the declared return type of a helper",
             "receiverType": "PostgresDiscoveryRuntimeRepository",
-            "line": 1422,
+            "line": 1429,
             "evidenceGrade": "DIRECT_CALLER"
           }
         ]
@@ -2716,7 +2716,7 @@
             "bindingPort": "AskAnswerExecutionRepositoryPort",
             "bindingVia": "field repository of AskAnswerExecutionService declared as AskAnswerExecutionRepositoryPort",
             "receiverType": "AskAnswerExecutionRepositoryPort",
-            "line": 853,
+            "line": 855,
             "evidenceGrade": "PORT_INFERRED"
           }
         ]
@@ -3360,7 +3360,7 @@
           }
         ]
       },
-      "legacyRecordedCallers": 28,
+      "legacyRecordedCallers": 29,
       "ackLossPolicy": {
         "kind": "EXACT_READBACK",
         "evidence": "same command_id + COMPLETED + SUCCEEDED + exact produced_resources"
@@ -4904,7 +4904,7 @@
             "bindingPort": null,
             "bindingVia": "value of sourcesProductService is the declared return type of a helper",
             "receiverType": "PostgresSourcesProductService",
-            "line": 1903,
+            "line": 1910,
             "evidenceGrade": "DIRECT_CALLER"
           }
         ]
@@ -7620,7 +7620,7 @@
             "bindingPort": null,
             "bindingVia": "value of knowledgeResetPersistence is the declared return type of a helper",
             "receiverType": "PostgresKnowledgeResetPersistence",
-            "line": 1619,
+            "line": 1626,
             "evidenceGrade": "DIRECT_CALLER"
           }
         ]
@@ -7778,7 +7778,7 @@
           }
         ]
       },
-      "legacyRecordedCallers": 24,
+      "legacyRecordedCallers": 25,
       "ackLossPolicy": {
         "kind": "PROPAGATE_UNKNOWN",
         "evidence": "existing safe transaction helper outcome contract"
@@ -8111,7 +8111,7 @@
             "bindingPort": "AskMemoryContextPort",
             "bindingVia": "field memoryContext of AskAnswerExecutionService declared as AskMemoryContextPort",
             "receiverType": "AskMemoryContextPort",
-            "line": 1111,
+            "line": 1146,
             "evidenceGrade": "PORT_INFERRED"
           }
         ]
@@ -8303,7 +8303,7 @@
             "bindingPort": null,
             "bindingVia": "named import from adapters/surfer-ask-memory-postgres/src/section-policy.ts",
             "receiverType": "prepareIndexedFarPdfPolicy",
-            "line": 1825,
+            "line": 1832,
             "evidenceGrade": "DIRECT_CALLER"
           }
         ]
@@ -8583,7 +8583,7 @@
             "bindingPort": null,
             "bindingVia": "value of inbox is the declared return type of a helper",
             "receiverType": "PostgresSurferIntakeInbox",
-            "line": 305,
+            "line": 309,
             "evidenceGrade": "DIRECT_CALLER"
           }
         ]
@@ -8669,7 +8669,7 @@
             "bindingPort": null,
             "bindingVia": "value of inbox is the declared return type of a helper",
             "receiverType": "PostgresSurferIntakeInbox",
-            "line": 299,
+            "line": 303,
             "evidenceGrade": "DIRECT_CALLER"
           }
         ]
@@ -9880,7 +9880,7 @@
             "bindingPort": null,
             "bindingVia": "value of productJobs is the declared return type of a helper",
             "receiverType": "PostgresIsolatedNegativeKnowledgeJobs",
-            "line": 1949,
+            "line": 1956,
             "evidenceGrade": "DIRECT_CALLER"
           }
         ]
@@ -9943,7 +9943,7 @@
             "bindingPort": "PostgresIsolatedNegativeKnowledgeJobs",
             "bindingVia": "value of productJobs is the declared return type of a helper",
             "receiverType": "PostgresIsolatedNegativeKnowledgeJobs",
-            "line": 1952,
+            "line": 1959,
             "evidenceGrade": "PORT_INFERRED"
           },
           {
@@ -9961,7 +9961,7 @@
             "bindingPort": null,
             "bindingVia": "value of vpRelationJobs is the declared return type of a helper",
             "receiverType": "PostgresVPRelationJobs",
-            "line": 2023,
+            "line": 2030,
             "evidenceGrade": "DIRECT_CALLER"
           }
         ]

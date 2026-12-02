@@ -17,12 +17,18 @@ import type {
 } from '../../../packages/contracts/src/surfer-provider.js';
 import type { SurferProviderCodec } from '../../../modules/surfer-execution/src/provider-executor.js';
 
+export const SURFER_APPROVED_INDUCTION_REVISION = 'surfer-approved-inspection-induction-v1';
+
 /** Domain/rule selection authority stays on the server. Models return a proposal, never validation. */
 export class SurferInductionCodec implements SurferProviderCodec<SurferRuleCandidate> {
-  readonly revision = 'surfer-induction-f1-v1';
+  readonly revision: string;
   private readonly development: ReturnType<typeof decodeSurferInductionDevelopment>;
   private readonly pages: string[];
-  constructor(input: unknown) {
+  constructor(
+    input: unknown,
+    private readonly sourceMatches?: (development: ReturnType<typeof decodeSurferInductionDevelopment>, view: SurferCognitiveView) => boolean,
+  ) {
+    this.revision = sourceMatches ? SURFER_APPROVED_INDUCTION_REVISION : 'surfer-induction-f1-v1';
     this.development = decodeSurferInductionDevelopment(input);
     this.pages = surferInductionPages(input);
     if (this.development.cases.some((c) => c.scope.sensitivity === 'restricted'))
@@ -31,7 +37,9 @@ export class SurferInductionCodec implements SurferProviderCodec<SurferRuleCandi
   private current(view: SurferCognitiveView) {
     if (
       view.basis.authority.projectId !== this.development.cases[0]!.scope.spaceId ||
-      surferDigest(view.anchors.map((a) => a.rawLiteral)) !== surferDigest(this.pages)
+      (this.sourceMatches
+        ? !this.sourceMatches(this.development, view)
+        : surferDigest(view.anchors.map((a) => a.rawLiteral)) !== surferDigest(this.pages))
     )
       throw surferFailure('Induction Source does not match the fixed development pages.');
   }
@@ -93,7 +101,7 @@ export class SurferInductionCodec implements SurferProviderCodec<SurferRuleCandi
         scope: first.scope,
         origin: 'INDUCTION',
         description: wire.description,
-        conclusionKey: 'anomaly',
+        conclusionKey: this.sourceMatches ? 'observedOutcome' : 'anomaly',
         expression: wire.expression,
         developmentCaseIds: this.development.cases.map((c) => c.caseId),
         assumptions: wire.assumptions,

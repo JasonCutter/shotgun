@@ -1,3 +1,4 @@
+import { createSurferProviderRuleActivation } from '../../../adapters/surfer-document-memory/src/provider-rule-activation.js';
 import { createSurferMeaningRuntime } from './surfer-meaning-runtime.js';
 import { PostgresSurferIntakeInbox } from '../../../adapters/surfer-intake-postgres/src/index.js';
 import { SurferIntakeWorker } from '../../../adapters/surfer-document-memory/src/intake.js';
@@ -180,7 +181,10 @@ export function createSurferApplicationRuntime(
     createInspectionActivation: (options: SurferInspectionActivationOptions) =>
       createSurferInspectionActivation(options, ruleSource, (actor, sourceId) =>
         rawSessions.withRoutedSnapshot(decodeSurferSourceRequest(actor), 'READ', async ({ session }) =>
-          (await session.readMaterialV2(sourceId)).material), owner, createBoundedRuleActivation),
+          (await session.readMaterialV2(sourceId)).material), owner, (registration, model) =>
+          model
+            ? createSurferProviderRuleActivation(registration, model, ruleSource, sessions, owner)
+            : createBoundedRuleActivation(registration)),
     prepareRuleFeatures: (actor: unknown, input: unknown) =>
       prepareSurferRuleFeatures(sessions, actor, input),
     createRuleReplacementWorker: (options: SurferRuleReplacementWorkerOptions) =>

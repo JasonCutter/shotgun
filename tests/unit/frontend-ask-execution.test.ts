@@ -53,6 +53,60 @@ const provider = (execute: AskAnswerProviderPort['execute']): AskAnswerProviderP
 });
 
 describe('AskAnswerExecutionService', () => {
+  it('wakes immediately, preserves a hint during a claim, and drains at capacity', async () => {
+    const repository = new InMemoryAskAnswerExecutionRepository();
+    const claim = repository.claimQueuedForWorker.bind(repository);
+    let unblock!: () => void;
+    let entered!: () => void;
+    const pausedClaim = new Promise<void>((resolve) => { unblock = resolve; });
+    const claimStarted = new Promise<void>((resolve) => { entered = resolve; });
+    let attempts = 0;
+    vi.spyOn(repository, 'claimQueuedForWorker').mockImplementation(async (...args) => {
+      const result = await claim(...args);
+      if (result.length && ++attempts === 1) {
+        entered();
+        await pausedClaim;
+      }
+      return result;
+    });
+    const recover = vi.spyOn(repository, 'recoverInterrupted');
+    const invoke = vi.fn(async () => ({
+      answer: 'A supported answer.',
+      citations: [{ evidenceId: 'evidence-1' }],
+      provider: { provider: 'test-provider', model: 'test-model' },
+    }));
+    const service = new AskAnswerExecutionService(repository, provider(invoke), { maxConcurrency: 1 });
+    const evidence = [{
+      evidenceId: 'evidence-1',
+      sourceId: 'source-1',
+      sourceVersionId: 'version-1',
+      exactQuote: 'A supported answer.',
+      sensitivity: 'internal' as const,
+    }];
+    const stop = await service.startWorker(60_000);
+    try {
+      repository.register(snapshot(), evidence);
+      await service.enqueue({ ...scope, answerRunId: 'run-1' });
+      await claimStarted;
+      repository.register(snapshot({ answerRunId: 'run-2', turnId: 'turn-2' }), evidence);
+      await service.enqueue({ ...scope, answerRunId: 'run-2' });
+      unblock();
+
+      await expect.poll(async () => (await service.getAnswerRun(scope, 'run-2')).state).toBe('SUCCEEDED');
+      expect((await service.getAnswerRun(scope, 'run-1')).state).toBe('SUCCEEDED');
+      expect((await service.getAnswerRun(scope, 'run-2')).statements[0]?.citations[0]?.evidenceId)
+        .toBe('evidence-1');
+      expect(invoke).toHaveBeenCalledTimes(2);
+      expect(recover).toHaveBeenCalledTimes(1);
+    } finally {
+      unblock();
+      await stop();
+    }
+    repository.register(snapshot({ answerRunId: 'run-3', turnId: 'turn-3' }), evidence);
+    await service.enqueue({ ...scope, answerRunId: 'run-3' });
+    expect((await service.getAnswerRun(scope, 'run-3')).state).toBe('QUEUED');
+  });
+
   it('serves active run and event polls without resolving the Evidence context again', async () => {
     const repository = new InMemoryAskAnswerExecutionRepository();
     repository.register(snapshot());

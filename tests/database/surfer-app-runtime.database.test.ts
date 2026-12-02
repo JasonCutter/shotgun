@@ -278,18 +278,19 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
     standardMeaningLaunch = false,
     liveAsk?: LiveAsk,
     projectId?: string,
+    nativeLiveCredential = false,
   ) {
     const actual = await createSurferSourceFixture(pool, principalId, projectId, notebookSoakOutput ? 3 * 3600_000 : undefined),
       f = memoryFixture();
     const registry = initialProviderRegistry(),
       repository = new PostgresProjectAIConfigurationRepository(pool);
-    const masterKey = liveAsk ? randomBytes(32) : Buffer.alloc(32, 9);
-    if (liveAsk) vi.stubEnv('SHOTGUN_CREDENTIAL_MASTER_KEY', masterKey.toString('base64url'));
+    const masterKey = liveAsk || nativeLiveCredential ? randomBytes(32) : Buffer.alloc(32, 9);
+    if (liveAsk || nativeLiveCredential) vi.stubEnv('SHOTGUN_CREDENTIAL_MASTER_KEY', masterKey.toString('base64url'));
     const vault = new CredentialVaultService(new PostgresCredentialVaultRepository(pool), {
       read: () => ({ key: Buffer.from(masterKey), keyVersion: 'fixture-v1' }),
     });
-    const liveCredential = liveAsk && process.env.DEEPSEEK_API_KEY;
-    if (liveAsk && !liveCredential) throw Error('Configured DeepSeek credential required');
+    const liveCredential = (liveAsk || nativeLiveCredential) && process.env.DEEPSEEK_API_KEY;
+    if ((liveAsk || nativeLiveCredential) && !liveCredential) throw Error('Configured DeepSeek credential required');
     const secret = Buffer.from(liveCredential || 'ISOLATED_NOT_A_REAL_KEY_' + randomUUID());
     const metadata = await vault.create({
       projectId: actual.projectId,
@@ -825,6 +826,7 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
       activation?: StartShotgunApplicationOptions['surferBoundedActivation'],
       inspection?: StartShotgunApplicationOptions['surferInspectionActivation'],
       inspectionProfile?: string,
+      inspectionAuthority?: string,
     ) => {
       if (upgradedClone) {
         app = (await createDefaultLaunchDeps().startApplication({
@@ -856,6 +858,7 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
             DATABASE_URL: target,
             SOURCES_STAGING_SECRET: 'isolated-app-runtime-staging-secret-0001',
             SHOTGUN_SURFER_INSPECTION_PROFILE_FILE: inspectionProfile,
+            ...(inspectionAuthority ? { VP_GLOBAL_RELATION_BUDGET_DATABASE_URL: inspectionAuthority } : {}),
             ...(mode === 'standard-meaning'
               ? {
                   SHOTGUN_SURFER_MEANING_PROFILE_FILE: launchFile,
@@ -5581,6 +5584,242 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
       await app.stop();
     },
     notebookSoakOutput ? 8_400_000 : 130_000,
+  );
+
+  it.skipIf(!process.env.SURFER_U3_MODEL_INDUCTION_EVIDENCE)(
+    'publishes only a verified native model proposal from approved document uploads',
+    async () => {
+      const output = process.env.SURFER_U3_MODEL_INDUCTION_EVIDENCE!;
+      const live = process.env.SURFER_U3_MODEL_INDUCTION_LIVE === '1';
+      const throughFile = process.env.SURFER_U3_MODEL_INDUCTION_FILE === '1';
+      const lost = process.env.SURFER_U3_MODEL_INDUCTION_LOST === '1';
+      const reject = process.env.SURFER_U3_MODEL_INDUCTION_REJECT === '1';
+      const prefix = reject ? '' : 'qualified-';
+      const dir = 'tests/fixtures/surfer-building-energy-native';
+      const hash = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
+      const manifest = await readFile(dir + '/' + prefix + 'manifest.json');
+      expect(hash(manifest)).toBe(reject
+        ? 'df371ace060931a103323e39208dfefaab4359df969e980cf48fec13c06a1e1f'
+        : 'd6eb733b90f4f68f9c1cbe34675b555d4db2f1b8ad64b93acd777b0ad5b32c54');
+      const { hashes } = JSON.parse(manifest.toString('utf8')) as { hashes: Record<string,string> };
+      const app = await setup(false, false, false, false, undefined, undefined, live);
+      const { SURFER_APPROVED_INDUCTION_REVISION } = await import('../../adapters/surfer-structure-extraction/src/induction.js');
+      const { SurferDeepSeekContextBound } = await import('../../adapters/ai-provider-deepseek/src/surfer-budget.js');
+      const metadata = throughFile ? readSurferDeepSeekMetadata({
+        object: 'list', data: [{ id: 'deepseek-flash', name: 'DeepSeek-V4.1-Flash',
+          context_window: 1048576, max_output_tokens: 4096,
+          input_modalities: ['text'], output_modalities: ['text'] }],
+      }, Date.now()) : undefined;
+      const ceiling = metadata ? new SurferDeepSeekContextBound(metadata) : undefined;
+      const profile = { ...app.profile, mode: 'LIVE' as const, promptRevision: SURFER_APPROVED_INDUCTION_REVISION,
+        ...(ceiling ? { inputBoundRevision: ceiling.revision } : {}),
+        maximum: { calls: 1, inputTokens: metadata?.contextWindow ?? 24_000,
+          outputTokens: metadata ? 4096 : 1200, moneyMicros: metadata ? 1_100_000 : 60_000, elapsedMs: 45_000 } };
+      const accountConfig = decodeSurferAccountAuthorityConfigV2({
+        ...app.config, profile,
+        rootPolicy: { ...app.config.rootPolicy, mode: profile.mode },
+      });
+      await admin.query(
+        'INSERT INTO provider_account.roots(root_id,store_id,policy,policy_digest,enabled) VALUES($1,$2,$3::jsonb,$4,true)',
+        [accountConfig.rootPolicy.rootId, storeId, JSON.stringify(accountConfig.rootPolicy), surferDigest(accountConfig.rootPolicy)],
+      );
+      await admin.query(
+        "INSERT INTO provider_account.registrations(registration_id,root_id,profile,profile_digest,identity_digest,project_ids,access_scopes,runtime_role,expires_at,enabled) VALUES($1,$2,$3::jsonb,$4,$5,$6,ARRAY['owner'],'shotgun_runtime',clock_timestamp()+interval '1 hour',true)",
+        [accountConfig.registrationId, accountConfig.rootPolicy.rootId, JSON.stringify(profile),
+          surferDigest(profile), surferDigest(profile.identity), [app.actual.projectId]],
+      );
+      const priorTransport = globalThis.fetch;
+      const dispatches: { status: number | null, promptHash: string }[] = [];
+      vi.stubGlobal('fetch', async (input: string | URL | Request, init?: RequestInit) => {
+        const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+        const body = JSON.parse(String(init?.body ?? '{}'));
+        const proposal = body.messages?.map((message: { content: string }) => {
+          try { return JSON.parse(message.content); } catch { return null; }
+        }).find((item: { contract?: string } | null) => item?.contract === 'surfer.induction-development.v1');
+        if (!proposal) return priorTransport(input, init);
+        expect(url).toBe('https://api.deepseek.com/chat/completions');
+        expect(dispatches).toHaveLength(0);
+        expect(body.model).toBe('deepseek-flash');
+        expect(body.max_tokens).toBe(profile.maximum.outputTokens);
+        expect(proposal.cases).toHaveLength(32);
+        expect(proposal.cases.every(({ caseId }: { caseId: string }) => caseId.includes(':development:'))).toBe(true);
+        expect(Object.keys(proposal).sort()).toEqual(['cases','contentRole','contract','datasetId']);
+        expect(JSON.stringify(proposal)).not.toContain(':locked:');
+        const dispatch = { status: null as number | null, promptHash: hash(Buffer.from(JSON.stringify(proposal))) };
+        dispatches.push(dispatch);
+        if (live) {
+          const response = await network(input, { ...init, redirect: 'error' });
+          dispatch.status = response.status;
+          if (lost) {
+            await response.body?.cancel();
+            throw new Error('Approval test dropped the provider response at the transport boundary.');
+          }
+          return response;
+        }
+        dispatch.status = 200;
+        return Response.json({ model: 'deepseek-flash', id: 'fixture-induction', choices: [{ message: { content: JSON.stringify({
+          description: 'Threshold consistent with the supplied observations.',
+          assumptions: ['Limited to the supplied observations.'],
+          expression: { op: 'gte', left: { op: 'field', name: 'energyStarScore' },
+            right: { op: 'literal', unit: 'points', value: 85 } },
+        }) } }], usage: { prompt_tokens: 20, completion_tokens: 10, total_tokens: 30 } });
+      });
+
+      const upload = async (name: 'development' | 'locked', revisionOf?: string) => {
+        const bytes = await readFile(dir + '/' + prefix + name + '.txt');
+        expect(hash(bytes)).toBe(hashes[name]);
+        const submission = await app.submit({ fileName: name + '.txt', mediaType: 'text/plain', bytes,
+          requestedClassification: 'public', requestedSourceId: revisionOf });
+        const id = submission.submission.submissionId;
+        await expect.poll(async () => (await pool.query(
+          'SELECT state FROM source_product.intake_submissions WHERE submission_id=$1', [id],
+        )).rows[0]?.state, { timeout: 30_000 }).toBe('SUCCEEDED');
+        const source = (await pool.query(
+          'SELECT produced_source_id AS "sourceId", produced_source_version_id AS "sourceVersionId" FROM source_product.intake_submission_items WHERE submission_id=$1',
+          [id],
+        )).rows[0];
+        await expect.poll(async () => (await pool.query(
+          'SELECT state FROM source_product.source_stage3_progress WHERE source_version_id=$1', [source.sourceVersionId],
+        )).rows[0]?.state, { timeout: 30_000 }).toBe('STAGE3_COMPLETED');
+        return { ...source, submissionId: id } as { sourceId: string, sourceVersionId: string, submissionId: string };
+      };
+      await app.start('default', true);
+      const training = await upload('development');
+      const evaluation = await upload('locked');
+      await app.stop();
+      const runId = randomUUID();
+      const policy = { ...app.execution.policy, budgetId: 'inspection-native-' + runId,
+        generation: 'inspection-native-' + runId, deadlineAtMs: Date.now() + 420_000, limits: profile.maximum, backgroundLimits: { calls: 0, inputTokens: 0, outputTokens: 0, moneyMicros: 0, elapsedMs: 0 }, unitMaxMs: 45_000 };
+      const runtime = createSurferApplicationRuntime(pool);
+      const local = { propose: async () => { throw new Error('Unexpected symbolic proposal in the model path.'); } };
+      const inspection = {
+        resolveActor: async () => app.actual.request,
+        intervalMs: 1000,
+        account: { ...app.execution, accountConfig, runId, policy,
+          inputBound: { revision: profile.inputBoundRevision,
+            upperBound: (request: unknown) => Buffer.byteLength(JSON.stringify(request)) + 512 },
+        },
+        registration: {
+          context: { spaceId: app.actual.projectId, accessScope: ['owner'], clearance: 'private' as const },
+          runId, expectedActiveSnapshotId: null, requireGuardedEvaluation: true as const,
+          resolveApprovedSources: async () => ({ developmentSourceIds: [training.sourceId], evaluationSourceIds: [evaluation.sourceId] }),
+          experiments: new PostgresSurferExperimentStore(pool, app.actual.projectId),
+          ledger: { read: async () => { throw new Error('Unexpected local ledger read in the model path.'); } },
+          proposer: local,
+        },
+      };
+      const read = () => new SurferExecutionLedger(new PostgresSurferExecutionStore(pool), policy).read(
+        surferDigest(['semantic:' + runId + ':model-induction', 1]), app.actual.projectId,
+      );
+      const publish = () => runtime.sessions.withReadSession(app.actual.request,
+        (session) => session.findCommit('model-activation:' + runId + ':publish'));
+      const evaluations = async () => (await pool.query(
+        'SELECT receipt FROM frontend_ask.surfer_inspection_experiments WHERE project_id=$1 AND state=$2',
+        [app.actual.projectId, 'SUCCEEDED'],
+      )).rows.map(({ receipt }) => receipt as SurferExperimentReceipt);
+      const file = metadata ? path.resolve(root, 'native-inspection-' + runId + '.json') : undefined;
+      if (file) await writeFile(file, JSON.stringify({
+        schemaVersion: '1.0.0', projectId: app.actual.projectId, principalId,
+        expiresAtMs: policy.deadlineAtMs, expectedActiveSnapshotId: null, runId,
+        developmentSourceIds: [training.sourceId], evaluationSourceIds: [evaluation.sourceId],
+        provider: { accountConfig, metadata, policy },
+      }));
+      const openApprovedInspection = async () => {
+        if (!file) {
+          await app.start('default', true, undefined, undefined, undefined, inspection);
+          return;
+        }
+        await app.start('default', true, undefined, undefined, undefined, undefined, file, app.execution.authorityDatabaseUrl);
+        const authorized = await network(app.httpBase() + '/product-api/frontend/sources/submissions/' + evaluation.submissionId, {
+          headers: { cookie: 'shotgun_session=' + app.actual.session.sessionToken },
+        });
+        expect(authorized.status).toBe(200);
+      };
+      await openApprovedInspection();
+      try {
+        await expect.poll(async () => ['SETTLED','FAILED_KNOWN','OUTCOME_UNKNOWN'].includes((await read().catch(() => undefined))?.state ?? ''),
+          { timeout: 58_000 }).toBe(true);
+        const record = await read();
+        if (record.outcome === 'SUCCEEDED') {
+          const independent = expect.poll(async () => (await evaluations()).length, { timeout: 9_000 }).toBe(1);
+          if (live) await independent.catch(() => {});
+          else await independent;
+          const [receipt] = await evaluations();
+          if (receipt?.correct === 16 && receipt.unknown === 0) {
+            await expect.poll(publish).not.toBeNull();
+          }
+        }
+        const completedReceipt = (await evaluations())[0] ?? null;
+        const published = Boolean(await publish());
+        const askLocal = async (pin: { sourceId: string, sourceVersionId: string }, score: number, expected: 'TRUE' | 'FALSE' | null) => {
+          const sessions = new PostgresSurferSourceSession(pool);
+          const { material } = await sessions.withSnapshotV2(app.actual.request, (session) => session.readMaterialV2(pin.sourceId));
+          const id = material.rootEvidenceId;
+          const reply = await app.post('/product-api/frontend/ask/questions', {
+            schemaVersion: '1.0.0', clientRequestId: randomUUID(), idempotencyKey: randomUUID(),
+            mode: 'SOURCE_EXPLORATION',
+            question: 'ENERGY STAR score is ' + score + ' points.\nDoes this NYC building qualify for Grade A?',
+            sourceSelections: [{ sourceId: pin.sourceId, sourceVersionId: pin.sourceVersionId, evidenceIds: [id] }],
+          });
+          expect(reply.code).toBe(200);
+          const run = reply.body.submission.answerRun.answerRunId;
+          const snapshot = async () => (await (await network(app.httpBase() + '/product-api/frontend/ask/answer-runs/' + run, {
+            headers: { cookie: 'shotgun_session=' + app.actual.session.sessionToken },
+          })).json()).answerRun as AskAnswerRunSnapshot;
+          await expect.poll(async () => (await snapshot()).state, { timeout: 24_000 }).toBe('SUCCEEDED');
+          const answer = await snapshot();
+          if (expected) {
+            expect(answer.provider?.model).toBe('surfer-building-energy');
+            expect(answer.statements.flatMap((statement) => statement.citations)).toContainEqual(
+              expect.objectContaining({ sourceId: pin.sourceId, sourceVersionId: pin.sourceVersionId, evidenceId: id }),
+            );
+            expect(answer.statements[0]?.text).toContain(expected === 'TRUE' ? 'in the Grade A range' : 'outside the Grade A range');
+          } else expect(answer.provider?.model).not.toBe('surfer-building-energy');
+          return { score, expected, localModel: answer.provider?.model, citations: answer.statements.flatMap((statement) => statement.citations).length };
+        };
+        const reuse = [];
+        if (lost) {
+          expect(record.state).toBe('OUTCOME_UNKNOWN');
+          expect(completedReceipt).toBeNull();
+          await app.stop();
+          await openApprovedInspection();
+          await new Promise((resolve) => setTimeout(resolve, 2500));
+          expect((await read()).state).toBe('OUTCOME_UNKNOWN');
+          expect(await evaluations()).toEqual([]);
+          expect(await publish()).toBeNull();
+        }
+        if (published) {
+          await app.stop();
+          await openApprovedInspection();
+          reuse.push(await askLocal(training, 84, 'FALSE'), await askLocal(training, 85, 'TRUE'));
+          const replacement = await app.submit({ fileName: 'changed.txt', mediaType: 'text/plain',
+            bytes: new TextEncoder().encode('This source has been replaced.'), requestedClassification: 'public', requestedSourceId: training.sourceId });
+          await expect.poll(async () => (await pool.query(
+            'SELECT state FROM source_product.intake_submissions WHERE submission_id=$1', [replacement.submission.submissionId],
+          )).rows[0]?.state, { timeout: 25_000 }).toBe('SUCCEEDED');
+          const changed = (await pool.query(
+            'SELECT produced_source_id AS "sourceId", produced_source_version_id AS "sourceVersionId" FROM source_product.intake_submission_items WHERE submission_id=$1',
+            [replacement.submission.submissionId],
+          )).rows[0] as { sourceId: string, sourceVersionId: string };
+          expect(changed.sourceId).toBe(training.sourceId);
+          expect(changed.sourceVersionId).not.toBe(training.sourceVersionId);
+          await expect.poll(async () => (await pool.query(
+            'SELECT state FROM source_product.source_stage3_progress WHERE source_version_id=$1', [changed.sourceVersionId],
+          )).rows[0]?.state, { timeout: 30_000 }).toBe('STAGE3_COMPLETED');
+          reuse.push(await askLocal(changed, 85, null));
+        }
+        await writeFile(output, JSON.stringify({ inputDigest: hash(manifest), live, lost, reject, throughFile, dispatches,
+          outcome: record.outcome, state: record.state, observedUsage: record.usage,
+          scores: completedReceipt && { correct: completedReceipt.correct, unknown: completedReceipt.unknown, total: completedReceipt.total },
+          published, repeatedSpread: reuse }, null, 2) + '\n', { flag: 'wx' });
+        expect(dispatches).toHaveLength(1);
+        if (reject) {
+          expect(completedReceipt).toMatchObject({ total: 16, correct: 15, unknown: 1 });
+          expect(published).toBe(false);
+        } else if (!live) expect(published).toBe(true);
+      } finally { await app.stop(); }
+    },
+    235_000,
   );
 
   it.skipIf(!process.env.SHOTGUN_SURFER_BUILDING_ENERGY_EVIDENCE)(

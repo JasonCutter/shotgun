@@ -25,6 +25,7 @@ import {
 import {
   zeroSurferUsage,
   type SurferExecutionRecord,
+  type SurferReservationRequest,
   type SurferUsage,
 } from '../../../packages/contracts/src/surfer-execution.js';
 import {
@@ -212,6 +213,98 @@ export class SurferProviderExecutor<T> {
       return null;
     }
   }
+  private reservation(
+    task: SurferInterpretationTask,
+    view: SurferCognitiveView,
+    generation: SurferGenerationRequest,
+  ): SurferReservationRequest {
+    const p = this.profile;
+    const profileDigest = surferDigest(p);
+    return {
+      schemaVersion: '1.0.0',
+      operationId: task.operationId,
+      attempt: task.attempt,
+      runId: task.runId,
+      stepId: task.stepId,
+      spaceId: view.basis.authority.projectId,
+      inputDigest: surferDigest({
+        generation,
+        profileDigest,
+        viewDigest: view.viewDigest,
+        ...(this.options.minimumSensitivity
+          ? { minimumSensitivity: this.options.minimumSensitivity }
+          : {}),
+      }),
+      priority: task.priority,
+      kind: 'INTERPRET',
+      executionKind: 'PROVIDER',
+      dependsOn: [],
+      maximum: p.maximum,
+    };
+  }
+
+  private binding(
+    reservationId: string,
+    task: SurferInterpretationTask,
+    view: SurferCognitiveView,
+    generation: SurferGenerationRequest,
+  ): SurferProviderBinding {
+    const p = this.profile;
+    const profileDigest = surferDigest(p);
+    const rank = { public: 0, internal: 1, private: 2, restricted: 3 },
+      scope = view.anchors.map((a) => a.scope);
+    return {
+      workloadClass: 'SURFER_COGNITION',
+      mode: p.mode,
+      operationId: task.operationId,
+      reservationId,
+      projectId: view.basis.authority.projectId,
+      sourceVersionId: view.anchors[0]!.source.sourceVersionId,
+      sensitivity: scope.reduce(
+        (s, a) => (rank[a.sensitivity] > rank[s] ? a.sensitivity : s),
+        this.options.minimumSensitivity ?? ('public' as SurferProviderBinding['sensitivity']),
+      ),
+      accessScope: [...new Set(scope.flatMap((a) => a.accessScope))].sort(),
+      identityDigest: surferDigest(p.identity),
+      profileDigest,
+      inputDigest: surferDigest(generation),
+      maximum: structuredClone(p.maximum),
+    };
+  }
+
+  /** Read a fully settled proposal under the caller's current Source transaction. Never sends. */
+  async readSettled(view: SurferCognitiveView, task: SurferInterpretationTask) {
+    if (surferDigest(view.basis) !== surferDigest(task.basis))
+      throw surferFailure('Settled proposal Source basis differs.');
+    const generation = this.generation(view);
+    const request = this.reservation(task, view, generation);
+    const id = surferDigest([task.operationId, task.attempt]);
+    const record = await this.ledger.read(id, request.spaceId);
+    if (
+      record.state !== 'SETTLED' ||
+      record.outcome !== 'SUCCEEDED' ||
+      record.requestDigest !== surferDigest(request) ||
+      !record.checkpoint ||
+      !record.usage
+    )
+      throw surferFailure('A settled provider proposal matching the current inputs is required.');
+    const observation = record.checkpoint as Observation;
+    const binding = this.binding(record.reservationId, task, view, generation);
+    if (
+      surferDigest(observation.binding) !== surferDigest(binding) ||
+      surferDigest(observation.usage) !== surferDigest(record.usage)
+    )
+      throw surferFailure('Settled provider proposal no longer matches its execution.');
+    const replay = await this.complete(observation, view, record, true);
+    if (
+      replay.status !== 'CANDIDATE_NOT_SEMANTICALLY_VALIDATED' ||
+      replay.frame === null ||
+      record.resultRef !== surferDigest({ frame: replay.frame, profile: surferDigest(this.profile) })
+    )
+      throw surferFailure('Settled proposal differs from its authoritative result.');
+    return { execution: record, candidate: replay.frame };
+  }
+
   private async complete(
     observation: Observation,
     view: SurferCognitiveView,
@@ -274,51 +367,12 @@ export class SurferProviderExecutor<T> {
     } catch {
       return result<T>('SOURCE_UNAVAILABLE', null);
     }
-    const generation = this.generation(view),
-      p = this.profile,
-      profileDigest = surferDigest(p);
-    const reserved = await this.ledger.reserve({
-      schemaVersion: '1.0.0',
-      operationId: task.operationId,
-      attempt: task.attempt,
-      runId: task.runId,
-      stepId: task.stepId,
-      spaceId: view.basis.authority.projectId,
-      inputDigest: surferDigest({
-        generation,
-        profileDigest,
-        viewDigest: view.viewDigest,
-        ...(this.options.minimumSensitivity
-          ? { minimumSensitivity: this.options.minimumSensitivity }
-          : {}),
-      }),
-      priority: task.priority,
-      kind: 'INTERPRET',
-      executionKind: 'PROVIDER',
-      dependsOn: [],
-      maximum: p.maximum,
-    });
-    let record = reserved.record,
-      prepared: SurferPreparedProvider | undefined;
-    const rank = { public: 0, internal: 1, private: 2, restricted: 3 },
-      scope = view.anchors.map((a) => a.scope);
-    const binding: SurferProviderBinding = {
-      workloadClass: 'SURFER_COGNITION',
-      mode: p.mode,
-      operationId: task.operationId,
-      reservationId: record.reservationId,
-      projectId: view.basis.authority.projectId,
-      sourceVersionId: view.anchors[0]!.source.sourceVersionId,
-      sensitivity: scope.reduce(
-        (s, a) => (rank[a.sensitivity] > rank[s] ? a.sensitivity : s),
-        this.options.minimumSensitivity ?? ('public' as SurferProviderBinding['sensitivity']),
-      ),
-      accessScope: [...new Set(scope.flatMap((a) => a.accessScope))].sort(),
-      identityDigest: surferDigest(p.identity),
-      profileDigest,
-      inputDigest: surferDigest(generation),
-      maximum: structuredClone(p.maximum),
-    };
+    const generation = this.generation(view);
+    const p = this.profile;
+    const reserved = await this.ledger.reserve(this.reservation(task, view, generation));
+    let record = reserved.record;
+    let prepared: SurferPreparedProvider | undefined;
+    const binding = this.binding(record.reservationId, task, view, generation);
     try {
       if (record.checkpoint) {
         const observed = record.checkpoint as Observation;

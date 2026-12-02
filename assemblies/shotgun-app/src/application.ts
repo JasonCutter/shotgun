@@ -371,6 +371,7 @@ export type StartShotgunApplicationOptions = {
   };
   readonly surferInspectionActivation?: SurferIntakeScheduleOptions & {
     readonly registration: SurferInspectionActivationOptions;
+    readonly account?: SurferAccountApplicationOptions;
   };
   /** Explicit review profile/actor capability; no default, recovery or candidate selection hook. */
   readonly surferMeaning?: SurferMeaningApplicationOptions;
@@ -1053,54 +1054,54 @@ export const startShotgunApplication = async (
       throw new Error('Choose one fixed Surfer execution configuration.');
     if (options.surferMeaning && options.surferMeaningAccount)
       throw new Error('Choose one fixed meaning review execution configuration.');
+    const createNativeSurferAccount = (account: SurferAccountApplicationOptions) =>
+      createSurferAccountRuntime(pool, account, {
+        workloadDatabaseUrl: databaseUrl,
+        // Surfer owns its codec and response checkpoint, including malformed JSON.
+        resolver: sourceExecutionResolver(
+          new AIProviderRouter(
+            aiProviderRegistry,
+            new StaticAIProviderConnectivityRegistry([
+              new DeepSeekConnectivityAdapter({
+                baseUrl: process.env.DEEPSEEK_BASE_URL,
+                structuredContentValidation: 'CALLER',
+              }),
+            ]),
+            credentialVault,
+            {},
+          ),
+        ),
+        configuration: projectAIConfiguration,
+        vault: credentialVault,
+      });
     const surferAccount =
       !recoveryHarness && options.surferAccount
-        ? createSurferAccountRuntime(pool, options.surferAccount, {
-            workloadDatabaseUrl: databaseUrl,
-            // Surfer owns its codec/checkpoint, including malformed JSON receipts.
-            // Keep the existing Stage4/Ask/Discovery ADAPTER validation unchanged.
-            resolver: sourceExecutionResolver(
-              new AIProviderRouter(
-                aiProviderRegistry,
-                new StaticAIProviderConnectivityRegistry([
-                  new DeepSeekConnectivityAdapter({
-                    baseUrl: process.env.DEEPSEEK_BASE_URL,
-                    structuredContentValidation: 'CALLER',
-                  }),
-                ]),
-                credentialVault,
-                {},
-              ),
-            ),
-            configuration: projectAIConfiguration,
-            vault: credentialVault,
-          })
+        ? createNativeSurferAccount(options.surferAccount)
         : undefined;
     if (surferAccount) cleanupStack.add('Surfer account binding', () => surferAccount.close());
     const meaningAccountOptions = meaningLaunch?.options ?? options.surferMeaningAccount;
     const meaningAccount =
       !recoveryHarness && meaningAccountOptions
-        ? createSurferAccountRuntime(pool, meaningAccountOptions, {
-            workloadDatabaseUrl: databaseUrl,
-            resolver: sourceExecutionResolver(
-              new AIProviderRouter(
-                aiProviderRegistry,
-                new StaticAIProviderConnectivityRegistry([
-                  new DeepSeekConnectivityAdapter({
-                    baseUrl: process.env.DEEPSEEK_BASE_URL,
-                    structuredContentValidation: 'CALLER',
-                  }),
-                ]),
-                credentialVault,
-                {},
-              ),
-            ),
-            configuration: projectAIConfiguration,
-            vault: credentialVault,
-          })
+        ? createNativeSurferAccount(meaningAccountOptions)
         : undefined;
     if (meaningAccount)
       cleanupStack.add('Surfer meaning account binding', () => meaningAccount.close());
+    const inspectionOptions = options.surferInspectionActivation;
+    const inspectionAccountConfig = inspectionLaunch?.account ?? inspectionOptions?.account;
+    let inspectionAccount: ReturnType<typeof createNativeSurferAccount> | undefined;
+    if (!recoveryHarness && inspectionOptions?.account) {
+      const { account, registration } = inspectionOptions;
+      if (
+        account.runId !== registration.runId ||
+        account.projectId !== registration.context.spaceId ||
+        registration.model
+      ) throw new Error('The inspection provider account must match its approved run and project.');
+    }
+    if (!recoveryHarness && inspectionAccountConfig) {
+      inspectionAccount = createNativeSurferAccount(inspectionAccountConfig);
+      const current = inspectionAccount;
+      cleanupStack.add('Surfer inspection account binding', () => current.close());
+    }
     const meaningOptions = meaningAccount ?? options.surferMeaning;
     const surferIntakeOptions = surferAccount ?? options.surferIntake;
     const surferRuntime = createSurferApplicationRuntime(
@@ -1184,7 +1185,13 @@ export const startShotgunApplication = async (
               inspectionRuntime.close();
             });
           }
-          const inspection = inspectionRuntime?.options ?? options.surferInspectionActivation;
+          const approvedInspection = inspectionRuntime?.options ?? inspectionOptions;
+          const inspection = approvedInspection && inspectionAccount
+            ? {
+                ...approvedInspection,
+                registration: { ...approvedInspection.registration, model: inspectionAccount.execution },
+              }
+            : approvedInspection;
           if (inspection && !recoveryHarness) {
             const work = startSurferIntakeScheduler(
               surferRuntime.createInspectionActivation(inspection.registration),

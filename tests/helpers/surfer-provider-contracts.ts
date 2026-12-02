@@ -169,6 +169,20 @@ export function providerFixture(store: SurferExecutionStorePort) {
 
 export function surferProviderContracts(label: string, make: () => SurferExecutionStorePort) {
   describe(label, () => {
+    it('reads only the settled proposal for the exact sealed request', async () => {
+      const f = providerFixture(make());
+      const interpreter = f.interpreter();
+      const actor = { projectId: f.basis.authority.projectId, sessionToken: 'fixture-only' };
+      const completed = await interpreter.interpret(actor, f.task);
+      expect(completed.status).toBe('CANDIDATE_NOT_SEMANTICALLY_VALIDATED');
+      const settled = await interpreter.readSettled(f.view, f.task);
+      expect(settled.candidate).toEqual(completed.frame);
+      expect(settled.execution.state).toBe('SETTLED');
+      await expect(interpreter.readSettled(f.view, { ...f.task, stepId: 'different-cohort' }))
+        .rejects.toThrow('matching the current inputs');
+      expect(f.control.sends).toBe(1);
+      expect(f.control.settles).toBe(1);
+    });
     it('binds a generated candidate to actual anchors and server-owned execution metadata', async () => {
       const f = providerFixture(make()),
         out = await f.interpreter().interpret('allow', f.task);

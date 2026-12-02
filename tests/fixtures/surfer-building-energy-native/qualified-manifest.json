@@ -1,0 +1,40 @@
+{
+  "source": "https://data.cityofnewyork.us/Business/DOB-Sustainability-Compliance-Map-Local-Law-33/355w-xvp2/data",
+  "snapshotSha256": "0338faabaf77afcbc753e76fc187537984e367444453cb52590286bbed90e701",
+  "excludedPriorBuildings": 128,
+  "counts": [
+    32,
+    16
+  ],
+  "scoreStrata": {
+    "A": [
+      85,
+      86,
+      87,
+      91,
+      92,
+      94,
+      95,
+      96
+    ],
+    "B": [
+      84,
+      83,
+      82,
+      81,
+      80,
+      78,
+      77,
+      76
+    ]
+  },
+  "selection": "Unique buildings, evaluation restricted to explicitly observed training scores by predeclared support policy.",
+  "predeclared": [
+    16,
+    0
+  ],
+  "hashes": {
+    "development": "f21367a8a6773edebd19d2961ea601b7a2dcdf044d033cec2e5ff1cb3fe4ca50",
+    "locked": "45f4619658d5660f4625bf52d9abc8bd63dde86ee19041ece4a0709cd72318bf"
+  }
+}

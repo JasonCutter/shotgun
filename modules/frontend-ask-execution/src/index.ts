@@ -716,6 +716,7 @@ export class AskAnswerExecutionService {
   private readonly inFlight = new Map<string, Promise<AskAnswerRunSnapshot>>();
   private readonly workerId = `ask-worker-${process.pid}-${randomUUID()}`;
   private readonly maxConcurrency: number;
+  private wakeWorker?: (reason: 'enqueue' | 'capacity') => void;
 
   constructor(
     private readonly repository: AskAnswerExecutionRepositoryPort,
@@ -743,6 +744,7 @@ export class AskAnswerExecutionService {
   async enqueue(input: AskExecutionScope & { readonly answerRunId: string }): Promise<void> {
     // HTTP enqueue is only a wake hint. The durable worker owns claim and execution.
     void input;
+    this.wakeWorker?.('enqueue');
   }
 
   async execute(scope: AskExecutionScope, answerRunId: string): Promise<AskAnswerRunSnapshot> {
@@ -981,41 +983,71 @@ export class AskAnswerExecutionService {
   async startWorker(intervalMs = 1000): Promise<() => Promise<void>> {
     let activeTick: Promise<void> | undefined;
     let stopRequested = false;
-    const tick = (): Promise<void> => {
+    let scanRequested = false;
+    let recoveryRequested = false;
+    let waitingForCapacity = false;
+    const logTickError = (error: unknown) => {
+      console.error('[ask-answer-worker] tick failed', error);
+    };
+    const tick = (recover = false): Promise<void> => {
       if (stopRequested) return Promise.resolve();
+      scanRequested = true;
+      recoveryRequested ||= recover;
       if (activeTick) return activeTick;
       activeTick = (async () => {
-        await this.repository.recoverInterrupted();
-        if (stopRequested) return;
-        const capacity = this.maxConcurrency - this.inFlight.size;
-        if (capacity <= 0) return;
-        const claimed = await this.repository.claimQueuedForWorker(
-          this.workerId,
-          capacity,
-          this.executionIdentityResolver
-            ? ({ scope: queuedScope, answerRunId: queuedAnswerRunId }) =>
-                this.resolveExecutionIdentityForClaim(queuedScope, queuedAnswerRunId)
-            : undefined,
-        );
-        for (const { scope, claimed: execution } of claimed) {
-          if (this.inFlight.size >= this.maxConcurrency) break;
-          void this.runClaimed(scope, execution);
+        while (scanRequested && !stopRequested) {
+          scanRequested = false;
+          if (recoveryRequested) {
+            recoveryRequested = false;
+            await this.repository.recoverInterrupted();
+          }
+          if (stopRequested) return;
+          const capacity = this.maxConcurrency - this.inFlight.size;
+          if (capacity <= 0) {
+            waitingForCapacity = true;
+            continue;
+          }
+          waitingForCapacity = false;
+          const claimed = await this.repository.claimQueuedForWorker(
+            this.workerId,
+            capacity,
+            this.executionIdentityResolver
+              ? ({ scope: queuedScope, answerRunId: queuedAnswerRunId }) =>
+                  this.resolveExecutionIdentityForClaim(queuedScope, queuedAnswerRunId)
+              : undefined,
+          );
+          // A full batch may leave additional durable work queued.
+          waitingForCapacity ||= claimed.length === capacity;
+          for (const { scope, claimed: execution } of claimed) {
+            if (this.inFlight.size >= this.maxConcurrency) break;
+            void this.runClaimed(scope, execution);
+          }
         }
       })().finally(() => {
         activeTick = undefined;
+        if (scanRequested && !stopRequested) void tick().catch(logTickError);
       });
       return activeTick;
     };
-    await tick();
+    const wake: NonNullable<AskAnswerExecutionService['wakeWorker']> = (reason) => {
+      if (reason === 'enqueue' || waitingForCapacity) void tick().catch(logTickError);
+    };
+    this.wakeWorker = wake;
+    try {
+      await tick(true);
+    } catch (error) {
+      stopRequested = true;
+      if (this.wakeWorker === wake) this.wakeWorker = undefined;
+      throw error;
+    }
+    // Polling is still required for interrupted attempts and work queued by other processes.
     const timer = setInterval(() => {
-      void tick().catch((error: unknown) => {
-        // A worker tick failure must remain observable; the next tick retries the durable scan.
-        console.error('[ask-answer-worker] tick failed', error);
-      });
+      void tick(true).catch(logTickError);
     }, intervalMs);
     return async () => {
       stopRequested = true;
       clearInterval(timer);
+      if (this.wakeWorker === wake) this.wakeWorker = undefined;
       while (activeTick || this.inFlight.size > 0) {
         const tickInFlight = activeTick;
         if (tickInFlight) await Promise.allSettled([tickInFlight]);
@@ -1039,7 +1071,10 @@ export class AskAnswerExecutionService {
         console.error('[ask-answer-worker] execution failed', error);
       })
       .finally(() => {
-        if (this.inFlight.get(key) === execution) this.inFlight.delete(key);
+        if (this.inFlight.get(key) === execution) {
+          this.inFlight.delete(key);
+          this.wakeWorker?.('capacity');
+        }
       });
     return execution;
   }

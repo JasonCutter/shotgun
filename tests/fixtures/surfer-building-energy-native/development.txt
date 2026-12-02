@@ -1,0 +1,63 @@
+Building energy assessment for BBL 1003030027. Property class O5. The ENERGY STAR score was 84 points. The published energy grade was B.
+
+Building energy assessment for BBL 1008570038. The published energy grade was B. Property class O4. The ENERGY STAR score was 71 points.
+
+Building energy assessment for BBL 1003970029. Property class D1. The ENERGY STAR score was 100 points. The published energy grade was A.
+
+Building energy assessment for BBL 1004740030. The published energy grade was B. Property class O5. The ENERGY STAR score was 75 points.
+
+Building energy assessment for BBL 1003080016. Property class O5. The ENERGY STAR score was 92 points. The published energy grade was A.
+
+Building energy assessment for BBL 1001710005. The published energy grade was A. Property class C7. The ENERGY STAR score was 100 points.
+
+Building energy assessment for BBL 1008710039. Property class D4. The ENERGY STAR score was 71 points. The published energy grade was B.
+
+Building energy assessment for BBL 1000690032. The published energy grade was B. Property class D7. The ENERGY STAR score was 78 points.
+
+Building energy assessment for BBL 1002450007. Property class W1. The ENERGY STAR score was 95 points. The published energy grade was A.
+
+Building energy assessment for BBL 1000110021. The published energy grade was B. Property class O4. The ENERGY STAR score was 72 points.
+
+Building energy assessment for BBL 1008110031. Property class O4. The ENERGY STAR score was 85 points. The published energy grade was A.
+
+Building energy assessment for BBL 1000130001. The published energy grade was A. Property class O6. The ENERGY STAR score was 98 points.
+
+Building energy assessment for BBL 1003947507. Property class R0. The ENERGY STAR score was 99 points. The published energy grade was A.
+
+Building energy assessment for BBL 1008030021. The published energy grade was A. Property class O6. The ENERGY STAR score was 92 points.
+
+Building energy assessment for BBL 1007540078. Property class O6. The ENERGY STAR score was 91 points. The published energy grade was A.
+
+Building energy assessment for BBL 1000707501. The published energy grade was B. Property class R0. The ENERGY STAR score was 75 points.
+
+Building energy assessment for BBL 1000717501. Property class R0. The ENERGY STAR score was 70 points. The published energy grade was B.
+
+Building energy assessment for BBL 1002127501. The published energy grade was B. Property class R0. The ENERGY STAR score was 81 points.
+
+Building energy assessment for BBL 1000747501. Property class R0. The ENERGY STAR score was 77 points. The published energy grade was B.
+
+Building energy assessment for BBL 1008317502. The published energy grade was B. Property class R0. The ENERGY STAR score was 73 points.
+
+Building energy assessment for BBL 1000430002. Property class O4. The ENERGY STAR score was 81 points. The published energy grade was B.
+
+Building energy assessment for BBL 1007610020. The published energy grade was A. Property class D5. The ENERGY STAR score was 100 points.
+
+Building energy assessment for BBL 1001530001. Property class O6. The ENERGY STAR score was 81 points. The published energy grade was B.
+
+Building energy assessment for BBL 1001950030. The published energy grade was A. Property class K4. The ENERGY STAR score was 96 points.
+
+Building energy assessment for BBL 1002330004. Property class O5. The ENERGY STAR score was 76 points. The published energy grade was B.
+
+Building energy assessment for BBL 1006980061. The published energy grade was B. Property class O5. The ENERGY STAR score was 74 points.
+
+Building energy assessment for BBL 1005760056. Property class D4. The ENERGY STAR score was 99 points. The published energy grade was A.
+
+Building energy assessment for BBL 1002120018. The published energy grade was A. Property class O6. The ENERGY STAR score was 99 points.
+
+Building energy assessment for BBL 1000930034. Property class D9. The ENERGY STAR score was 100 points. The published energy grade was A.
+
+Building energy assessment for BBL 1008580022. The published energy grade was A. Property class O6. The ENERGY STAR score was 94 points.
+
+Building energy assessment for BBL 1008760001. Property class O6. The ENERGY STAR score was 99 points. The published energy grade was A.
+
+Building energy assessment for BBL 1000557501. The published energy grade was B. Property class R0. The ENERGY STAR score was 73 points.

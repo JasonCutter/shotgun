@@ -67,10 +67,14 @@ export function validateSurferScopedRuleProof(
         (p.empirical ? 'empirical,' : '') +
         (p.evaluationSource ? 'evaluationSource,' : '') +
         'executionRequestDigest,' +
+        (p.modelProfileDigest ? 'modelProfileDigest,' : '') +
         (p.policySource ? 'policySource,' : '') +
         'proofId,proposalDigest,receipt,selections' ||
     p.contract !== 'surfer.scoped-rule-proof.v1' ||
-    [p.proofId, p.proposalDigest, p.executionRequestDigest].some(
+    [
+      p.proofId, p.proposalDigest, p.executionRequestDigest,
+      ...(p.modelProfileDigest ? [p.modelProfileDigest] : []),
+    ].some(
       (v) => typeof v !== 'string' || !/^sha256:[a-f0-9]{64}$/.test(v),
     )
   )
@@ -140,7 +144,11 @@ export function validateSurferScopedRuleProof(
     surferDigest(view.basis) !== surferDigest(p.basis) ||
     !surferScopedRuleSourceMatches(p.development, view) ||
     surferDigest(scope) !== surferDigest(p.candidate.scope) ||
-    p.candidate.proposer.provider !== 'local-symbolic' ||
+    (p.modelProfileDigest
+      ? p.candidate.proposer.provider !== 'deepseek' ||
+        !p.evaluationSource || !!p.empirical || !!p.policySource ||
+        r?.validatorRevision !== SURFER_GUARDED_RULE_VALIDATOR || r.correct !== r.total
+      : p.candidate.proposer.provider !== 'local-symbolic') ||
     invalidReceipt(r) ||
     (!!p.policySource && r.correct !== r.total) ||
     (p.empirical

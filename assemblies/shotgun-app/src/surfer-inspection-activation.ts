@@ -1,3 +1,4 @@
+import type { SurferProviderRuleExecution } from '../../../adapters/surfer-document-memory/src/provider-rule-activation.js';
 import type { SurferBoundedActivationRegistration } from '../../../adapters/surfer-document-memory/src/bounded-rule-activation.js';
 import type {
   SurferCognitiveSourcePort,
@@ -34,6 +35,7 @@ export type SurferInspectionActivationOptions = Pick<
 > & {
   readonly runId: string;
   readonly requireGuardedEvaluation?: true;
+  readonly model?: SurferProviderRuleExecution;
 } & (
     | {
         readonly resolveSources: () => Promise<{
@@ -143,7 +145,7 @@ export function createSurferInspectionActivation(
   source: SurferCognitiveSourcePort,
   readMaterial: (actor: unknown, sourceId: string) => Promise<SurferSourceMaterial>,
   assertOwner: (actor: unknown) => Promise<SurferSourceSnapshot>,
-  activate: (registration: SurferBoundedActivationRegistration) => {
+  activate: (registration: SurferBoundedActivationRegistration, model?: SurferProviderRuleExecution) => {
     cycle(actor: unknown): Promise<{ status: 'EMPTY' | 'BLOCKED' | 'COMPLETED' }>;
   },
 ) {
@@ -382,7 +384,7 @@ export function createSurferInspectionActivation(
             );
           },
         },
-      });
+      }, options.model);
       return execute(request);
     },
   };

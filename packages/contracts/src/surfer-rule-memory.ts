@@ -86,6 +86,7 @@ export type SurferScopedRuleProof = {
   candidate: SurferRuleCandidate;
   receipt: SurferExperimentReceipt;
   proposalDigest: string;
+  modelProfileDigest?: string;
   executionRequestDigest: string;
   policySource?: SurferRulePolicySource;
   evaluationSource?: SurferRuleEvaluationSource;

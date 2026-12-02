@@ -4,3 +4,4 @@
 *.pptx binary
 *.xlsx binary
 tests/fixtures/surfer-building-energy/* text eol=lf
+tests/fixtures/surfer-building-energy-native/* text eol=lf

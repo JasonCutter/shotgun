@@ -7,7 +7,15 @@ import { PostgresSurferExperimentStore } from '../../../adapters/surfer-experime
 import { SurferBoundedLocalProposer } from '../../../adapters/surfer-symbolic-proposer/src/index.js';
 import { SurferWorkerThreads } from '../../../adapters/surfer-worker-threads/src/index.js';
 import { SurferExecutionLedger } from '../../../modules/surfer-execution/src/index.js';
-import { zeroSurferUsage } from '../../../packages/contracts/src/surfer-execution.js';
+import {
+  decodeSurferExecutionPolicy,
+  zeroSurferUsage,
+  type SurferExecutionPolicy,
+} from '../../../packages/contracts/src/surfer-execution.js';
+import { decodeSurferAccountAuthorityConfigV2 } from '../../../packages/contracts/src/surfer-account-authority-v2.js';
+import { SurferDeepSeekContextBound, type SurferDeepSeekMetadata } from '../../../adapters/ai-provider-deepseek/src/surfer-budget.js';
+import { SURFER_APPROVED_INDUCTION_REVISION } from '../../../adapters/surfer-structure-extraction/src/induction.js';
+import type { SurferAccountApplicationOptions } from './surfer-account-runtime.js';
 import { surferDigest } from '../../../packages/contracts/src/surfer-learning.js';
 import type { SurferInspectionActivationOptions } from './surfer-inspection-activation.js';
 import type { SurferIntakeScheduleOptions } from './surfer-intake-scheduler.js';
@@ -21,6 +29,11 @@ type Profile = {
   expectedActiveSnapshotId: string | null;
   developmentSourceIds: string[];
   evaluationSourceIds: string[];
+  provider?: {
+    accountConfig: unknown;
+    policy: SurferExecutionPolicy;
+    metadata: SurferDeepSeekMetadata;
+  };
 };
 
 export type SurferInspectionBrowserSession = {
@@ -62,7 +75,8 @@ async function readProfile(file: string): Promise<Profile> {
     if (
       !value ||
       Object.keys(value).sort().join(',') !==
-        'developmentSourceIds,evaluationSourceIds,expectedActiveSnapshotId,expiresAtMs,principalId,projectId,runId,schemaVersion'
+        ('developmentSourceIds,evaluationSourceIds,expectedActiveSnapshotId,expiresAtMs,principalId,projectId,' +
+          (Object.hasOwn(value, 'provider') ? 'provider,' : '') + 'runId,schemaVersion')
     )
       throw invalid();
     const {
@@ -74,6 +88,7 @@ async function readProfile(file: string): Promise<Profile> {
       projectId,
       runId,
       schemaVersion,
+      provider,
     } = value;
     if (
       schemaVersion !== '1.0.0' ||
@@ -89,6 +104,28 @@ async function readProfile(file: string): Promise<Profile> {
       !isSourceList(evaluationSourceIds)
     )
       throw invalid();
+    let model: Profile['provider'];
+    if (Object.hasOwn(value, 'provider')) {
+      if (!provider || typeof provider !== 'object' || Array.isArray(provider) ||
+          Object.keys(provider).sort().join(',') !== 'accountConfig,metadata,policy')
+        throw invalid();
+      const fields = provider as Record<string, unknown>;
+      const policy = decodeSurferExecutionPolicy(fields.policy);
+      const accountConfig = decodeSurferAccountAuthorityConfigV2(fields.accountConfig);
+      const metadata = fields.metadata as SurferDeepSeekMetadata;
+      const input = new SurferDeepSeekContextBound(metadata);
+      if (
+        accountConfig.profile.promptRevision !== SURFER_APPROVED_INDUCTION_REVISION ||
+        accountConfig.profile.mode !== 'LIVE' ||
+        accountConfig.profile.identity.providerId !== 'deepseek' ||
+        accountConfig.profile.identity.modelId !== 'deepseek-flash' ||
+        accountConfig.profile.inputBoundRevision !== input.revision ||
+        accountConfig.profile.maximum.outputTokens !== 4096 ||
+        accountConfig.profile.maximum.inputTokens < metadata.contextWindow ||
+        policy.deadlineAtMs > Math.min(expiresAtMs, metadata.observedAtMs + 3_600_000)
+      ) throw invalid();
+      model = { accountConfig, policy, metadata };
+    }
     const sources = [...developmentSourceIds, ...evaluationSourceIds];
     if (new Set(sources).size !== sources.length) throw invalid();
     return {
@@ -100,6 +137,7 @@ async function readProfile(file: string): Promise<Profile> {
       expectedActiveSnapshotId,
       developmentSourceIds,
       evaluationSourceIds,
+      ...(model ? { provider: model } : {}),
     };
   } catch {
     throw invalid();
@@ -135,7 +173,21 @@ export async function loadSurferInspectionLaunch(environment: NodeJS.ProcessEnv)
       : null;
   };
   let session: SurferInspectionBrowserSession | undefined;
+  let account: SurferAccountApplicationOptions | undefined;
+  if (profile.provider) {
+    const authorityDatabaseUrl = environment.VP_GLOBAL_RELATION_BUDGET_DATABASE_URL;
+    const { accountConfig, policy, metadata } = profile.provider;
+    if (!authorityDatabaseUrl?.trim() || metadata.observedAtMs > Date.now() || policy.deadlineAtMs <= Date.now())
+      throw new Error('Invalid fixed Surfer inspection provider profile.');
+    const input = new SurferDeepSeekContextBound(metadata);
+    account = {
+      accountConfig, policy, projectId, runId, authorityDatabaseUrl,
+      inputBound: { revision: input.revision, upperBound: (request) => input.upperBound(request) },
+      resolveActor: async () => session ? { projectId, sessionToken: session.sessionToken } : null,
+    };
+  }
   return {
+    account,
     accept(current: SurferInspectionBrowserSession) {
       if (
         current.projectId === projectId &&

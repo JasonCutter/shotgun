@@ -6,9 +6,9 @@ import {
 } from '../../../packages/contracts/src/frontend-ask-image-observation.js';
 import { stableJson } from '../../../packages/contracts/src/document-evidence.js';
 import type { VPImageObservationLedgerPort } from '../../../modules/vp-knowledge-ledger/src/image-observations.js';
-
 import {
   ASK_SCHEMA_VERSION,
+  ASK_WORKSPACE_CONVERSATION_LIMIT,
   ShotgunError,
   decodeAskAnswerRunSnapshot,
   decodeAskConversationView,
@@ -546,10 +546,10 @@ export class PostgresAskWorkspaceProjection implements AskWorkspaceProjectionPor
          ON turn.conversation_id = conversation.conversation_id
        LEFT JOIN frontend_ask.answer_runs AS run
          ON run.turn_id = turn.turn_id
-       WHERE conversation.project_id = $1
+       WHERE conversation.project_id = $1 AND conversation.conversation_id IN (${workspaceConversationIds})
        GROUP BY conversation.conversation_id
        ORDER BY conversation.updated_at DESC, conversation.conversation_id`,
-      [projectId],
+      [projectId, ASK_WORKSPACE_CONVERSATION_LIMIT, input.conversationId ?? null],
     );
 
     const selectedConversation = input.conversationId
@@ -1075,3 +1075,19 @@ export class PostgresAskWorkspaceProjection implements AskWorkspaceProjectionPor
     });
   }
 }
+
+// Limit the project feed before aggregating turns and reserve a place for an explicitly opened conversation.
+const workspaceConversationIds = `
+  SELECT recent.conversation_id
+  FROM (
+    SELECT conversation_id
+    FROM frontend_ask.conversations
+    WHERE project_id = $1 AND conversation_id IS DISTINCT FROM $3::text
+    ORDER BY updated_at DESC, conversation_id
+    LIMIT ($2::integer - CASE WHEN $3::text IS NULL THEN 0 ELSE 1 END)
+  ) AS recent
+  UNION ALL
+  SELECT conversation_id
+  FROM frontend_ask.conversations
+  WHERE project_id = $1 AND conversation_id = $3::text
+`;

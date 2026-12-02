@@ -5586,6 +5586,51 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
     notebookSoakOutput ? 8_400_000 : 130_000,
   );
 
+  it('submits an Ask when the project has 500 previous conversations', async () => {
+    const app = await setup();
+    const prefix = 'history-' + randomUUID();
+    await pool.query(
+      `WITH seeded AS (
+        INSERT INTO frontend_ask.conversations
+          (conversation_id, project_id, title, active_branch_id, conversation_revision, created_at, updated_at)
+        SELECT $2 || '-' || n, $1, 'Existing conversation', $2 || '-branch-' || n,
+          'revision-1', timestamptz '2020-01-01' + n * interval '1 second',
+          timestamptz '2020-01-01' + n * interval '1 second'
+        FROM generate_series(1, 500) AS n
+        RETURNING conversation_id, active_branch_id, created_at, updated_at
+      )
+      INSERT INTO frontend_ask.branches
+        (branch_id, conversation_id, label, branch_revision, created_at, updated_at)
+      SELECT active_branch_id, conversation_id, 'Main', 'revision-1', created_at, updated_at
+      FROM seeded`,
+      [app.actual.projectId, prefix],
+    );
+
+    await app.start('default');
+    const submitted = await app.post('/product-api/frontend/ask/questions', {
+      schemaVersion: '1.0.0',
+      clientRequestId: randomUUID(),
+      idempotencyKey: randomUUID(),
+      mode: 'AUTO_PROJECT_KNOWLEDGE',
+      question: 'Can I start a conversation in this project?',
+      sourceSelections: [],
+    });
+    expect(submitted.code, JSON.stringify(submitted.body)).toBe(200);
+    const { workspace } = submitted.body.submission;
+    expect(workspace.conversations).toHaveLength(500);
+    expect(workspace.conversations[0].conversationId).toBe(workspace.selectedConversation.conversationId);
+
+    const older = prefix + '-1';
+    const response = await network(app.httpBase() + '/product-api/frontend/ask?conversationId=' + older, {
+      headers: { cookie: 'shotgun_session=' + app.actual.session.sessionToken },
+    });
+    expect(response.status).toBe(200);
+    const selected = (await response.json()).workspace;
+    expect(selected.selectedConversation.conversationId).toBe(older);
+    expect(selected.conversations).toHaveLength(500);
+    expect(selected.conversations).toContainEqual(expect.objectContaining({ conversationId: older }));
+  });
+
   it.skipIf(!process.env.SURFER_U3_MODEL_INDUCTION_EVIDENCE)(
     'publishes only a verified native model proposal from approved document uploads',
     async () => {

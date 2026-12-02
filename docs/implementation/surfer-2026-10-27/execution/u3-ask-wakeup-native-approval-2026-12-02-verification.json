@@ -1,0 +1,332 @@
+{
+  "verificationDateLocal": "2026-12-02",
+  "status": "U3_ACCEPTANCE_HELD",
+  "report": "execution/u3-ask-wakeup-native-approval-2026-12-02.md",
+  "priorReport": "execution/u3-windows-recovery-noaa-2026-12-01.md",
+  "candidate": {
+    "branch": "codex/surfer-u3-latency-native-learning",
+    "implementationCommit": "bd4a525723ca9fb31657bd141801d3ecd5fa6e95"
+  },
+  "ts6": {
+    "strictFailures": 0
+  },
+  "askWakeup": {
+    "before": {
+      "answerP95Ms": 1073.3902999999991,
+      "samples": 48,
+      "enqueueToFirstScanMedianMs": 506.5,
+      "enqueueToFirstScanP95Ms": 572,
+      "acceptHttpP95Ms": 185.05170000000362,
+      "claimBatchP95Ms": 333.8076000000001,
+      "enqueueToClaimP95Ms": 813,
+      "claimToCompleteP95Ms": 225
+    },
+    "after": {
+      "answerP95Ms": 677.3625000000029,
+      "samples": 48,
+      "enqueueToFirstScanMedianMs": 48.0,
+      "enqueueToFirstScanP95Ms": 129,
+      "acceptHttpP95Ms": 206.07860000000073,
+      "claimBatchP95Ms": 367.39400000000023,
+      "enqueueToClaimP95Ms": 380,
+      "claimToCompleteP95Ms": 340
+    },
+    "mainReference": {
+      "answerP95Ms": 1120.708200000001,
+      "samples": 48,
+      "enqueueToFirstScanMedianMs": 503.0,
+      "enqueueToFirstScanP95Ms": 602,
+      "acceptHttpP95Ms": 190.36089999999967,
+      "claimBatchP95Ms": 333.5253999999986,
+      "enqueueToClaimP95Ms": 840,
+      "claimToCompleteP95Ms": 222
+    },
+    "providerTransport": "STUB",
+    "periodicRecoveryRetained": true,
+    "p95ChangeFromMainPct": -39.55942322899018
+  },
+  "learningTrial": {
+    "mode": "APPROVED_PROVIDER_ACTIVATION",
+    "source": "https://data.cityofnewyork.us/Business/DOB-Sustainability-Compliance-Map-Local-Law-33/355w-xvp2/data",
+    "initialLockedCorrect": 15,
+    "initialUnknown": 1,
+    "initialTransport": "STUB",
+    "initialActivated": false,
+    "revisedHoldoutCorrect": 16,
+    "revisedUnknown": 0,
+    "newBuildings": 48,
+    "excludedPriorBuildings": 128,
+    "standardApplicationActivation": true,
+    "standardApplicationGeneralAsk": true,
+    "actualModelCalls": 2,
+    "ordinaryAskUsesExternalModelForQualifiedAnswer": false,
+    "liveAccepted": {
+      "inputDigest": "d6eb733b90f4f68f9c1cbe34675b555d4db2f1b8ad64b93acd777b0ad5b32c54",
+      "live": true,
+      "lost": false,
+      "reject": false,
+      "dispatches": [
+        {
+          "status": 200,
+          "promptHash": "528243c67b1d971b60e05ff48443ca19e58c78299b71a36a192af5c31f59916b"
+        }
+      ],
+      "outcome": "SUCCEEDED",
+      "state": "SETTLED",
+      "observedUsage": {
+        "calls": 1,
+        "elapsedMs": 1269,
+        "inputTokens": 3473,
+        "moneyMicros": 3607,
+        "outputTokens": 134
+      },
+      "scores": {
+        "correct": 16,
+        "unknown": 0,
+        "total": 16
+      },
+      "published": true,
+      "repeatedSpread": [
+        {
+          "score": 84,
+          "expected": "FALSE",
+          "localModel": "surfer-building-energy",
+          "citations": 16
+        },
+        {
+          "score": 85,
+          "expected": "TRUE",
+          "localModel": "surfer-building-energy",
+          "citations": 16
+        },
+        {
+          "score": 85,
+          "expected": null,
+          "localModel": "deepseek-flash",
+          "citations": 1
+        }
+      ]
+    },
+    "defaultLaunchProfileQualification": {
+      "inputDigest": "d6eb733b90f4f68f9c1cbe34675b555d4db2f1b8ad64b93acd777b0ad5b32c54",
+      "live": false,
+      "lost": false,
+      "reject": false,
+      "throughFile": true,
+      "dispatches": [
+        {
+          "status": 200,
+          "promptHash": "408c6a2be32c78e36e35234f14d37c69132a5f4feb01956f0d396eb7c97f5c0b"
+        }
+      ],
+      "outcome": "SUCCEEDED",
+      "state": "SETTLED",
+      "observedUsage": {
+        "calls": 1,
+        "elapsedMs": 26,
+        "inputTokens": 20,
+        "moneyMicros": 30,
+        "outputTokens": 10
+      },
+      "scores": {
+        "correct": 16,
+        "unknown": 0,
+        "total": 16
+      },
+      "published": true,
+      "repeatedSpread": [
+        {
+          "score": 84,
+          "expected": "FALSE",
+          "localModel": "surfer-building-energy",
+          "citations": 16
+        },
+        {
+          "score": 85,
+          "expected": "TRUE",
+          "localModel": "surfer-building-energy",
+          "citations": 16
+        },
+        {
+          "score": 85,
+          "expected": null,
+          "localModel": "deepseek-flash",
+          "citations": 1
+        }
+      ]
+    },
+    "defaultLaunchProfileRejection": {
+      "inputDigest": "df371ace060931a103323e39208dfefaab4359df969e980cf48fec13c06a1e1f",
+      "live": false,
+      "lost": false,
+      "reject": true,
+      "throughFile": true,
+      "dispatches": [
+        {
+          "status": 200,
+          "promptHash": "ca16f8f0a840513c2b99e2e8b8b96f267273b260447ade6c2a78369daf145d76"
+        }
+      ],
+      "outcome": "SUCCEEDED",
+      "state": "SETTLED",
+      "observedUsage": {
+        "calls": 1,
+        "elapsedMs": 31,
+        "inputTokens": 20,
+        "moneyMicros": 30,
+        "outputTokens": 10
+      },
+      "scores": {
+        "correct": 15,
+        "unknown": 1,
+        "total": 16
+      },
+      "published": false,
+      "repeatedSpread": []
+    },
+    "unknownReplay": {
+      "inputDigest": "d6eb733b90f4f68f9c1cbe34675b555d4db2f1b8ad64b93acd777b0ad5b32c54",
+      "live": true,
+      "lost": true,
+      "reject": false,
+      "dispatches": [
+        {
+          "status": 200,
+          "promptHash": "5639ee2f7823e08c7eed497a275c2bc554c6ea04eb03b5e27180ca4a79f1927b"
+        }
+      ],
+      "outcome": null,
+      "state": "OUTCOME_UNKNOWN",
+      "observedUsage": null,
+      "scores": null,
+      "published": false,
+      "repeatedSpread": []
+    },
+    "noaaAudit": {
+      "source": "https://www.cpc.ncep.noaa.gov/products/expert_assessment/ENSO_DD_archive.php",
+      "weeklySource": "https://www.cpc.ncep.noaa.gov/data/indices/wksst9120.for",
+      "snapshotSha256": "e56c9adfbad12c648ba8355fd386f0fe182da3cac49b67314db71e8a1b7b05ea",
+      "priorExcluded": 78,
+      "newPairs": 57,
+      "weekDatesBeforeReportMonth": true,
+      "historicalPublishedDataVersionVerified": false,
+      "coverageByWindow": {
+        "2009-2012": {
+          "OTHER": 15
+        },
+        "2015-2018": {
+          "EL_NINO": 7,
+          "OTHER": 10
+        },
+        "2019-2022": {
+          "OTHER": 25
+        }
+      },
+      "newCandidates": 0,
+      "newScores": 0,
+      "auditSha256": "791715f9c9a8a0c67ebb239ee4ebf84a65a765057cb36400f08173410dbbedd3"
+    },
+    "unstructuredSourceAutomaticQualification": false
+  },
+  "notebook": {
+    "baselineP95Ms": 1120.708200000001,
+    "candidateP95Ms": 677.3625000000029,
+    "p95ChangePct": -39.55942322899018,
+    "p95LimitPct": 10,
+    "p95TargetMet": true,
+    "standaloneIdle": {
+      "secondsObserved": 30,
+      "sampleCount": 3,
+      "samples": [
+        {
+          "nodeMiB": 132.71484375,
+          "sharedWslMiB": 2399.83984375,
+          "chromiumMiB": 244.671875,
+          "totalIncludingSharedWslMiB": 2777.2265625
+        },
+        {
+          "nodeMiB": 134.26953125,
+          "sharedWslMiB": 2400.27734375,
+          "chromiumMiB": 244.6796875,
+          "totalIncludingSharedWslMiB": 2779.2265625
+        },
+        {
+          "nodeMiB": 135.57421875,
+          "sharedWslMiB": 2403.27734375,
+          "chromiumMiB": 244.66015625,
+          "totalIncludingSharedWslMiB": 2783.51171875
+        }
+      ],
+      "maximumIncludingSharedWslMiB": 2783.51171875
+    },
+    "idleTargetMiB": 2560,
+    "sharedWslIdleTargetMet": false,
+    "activeTargetMiB": 4096,
+    "activeIncludingWslMiB": 2998.37109375,
+    "activeTargetMet": true,
+    "activeTrials": {
+      "type": "complete",
+      "seconds": 124.32,
+      "cycles": 3,
+      "asks": 12,
+      "intakeCount": 1,
+      "browserErrors": 0,
+      "askP95Ms": 7240.39469999999,
+      "uiP95Ms": 1,
+      "idlePeakMiB": 805.459375,
+      "activePeakMiB": 908.20859375
+    },
+    "physicalSuspend": "PASSED"
+  },
+  "physicalSuspendEvidence": {
+    "witness": {
+      "sleep": {
+        "provider": "Microsoft-Windows-Kernel-Power",
+        "when": "2026-12-02T04:51:20.0810450Z",
+        "id": 42,
+        "recordId": 69781
+      },
+      "resumed": {
+        "provider": "Microsoft-Windows-Kernel-Power",
+        "when": "2026-12-02T04:51:41.2296434Z",
+        "id": 107,
+        "recordId": 69782
+      }
+    },
+    "secondsBetweenSystemEvents": 21.148,
+    "maximumObservedTimerGapMs": 27340,
+    "eventQueryRetries": 0,
+    "beforeHttp": [
+      200,
+      200
+    ],
+    "afterHttp": [
+      200,
+      200
+    ],
+    "sameData": true,
+    "transitions": [
+      "starting",
+      "ready"
+    ],
+    "childCount": 1,
+    "exitsBeforeCleanup": [],
+    "libuvAssertion": false,
+    "counts": {
+      "experiments": 2,
+      "answers": 4,
+      "citations": 34
+    }
+  },
+  "regression": {
+    "targetedPassed": 67,
+    "failed": 0,
+    "typecheck": "PASSED",
+    "architecture": "PASSED",
+    "secretScan": "PASSED"
+  },
+  "fullU3Acceptance": false,
+  "U4Started": false,
+  "operationsDatabaseWrites": 0,
+  "operationsDeployments": 0
+}

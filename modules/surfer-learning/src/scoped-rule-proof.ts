@@ -26,6 +26,8 @@ import { SURFER_GUARDED_RULE_VALIDATOR } from '../../../packages/contracts/src/s
 import { surferTemporalSpecs } from './empirical-temporal-evaluation.js';
 import { assertSurferRulePolicySource } from './rule-policy-source.js';
 import { assertSurferInspectionEvaluationSource } from './inspection-evaluation-source.js';
+import { isSurferFullNhcAdvisorySource } from './nhc-advisory-records.js';
+import { SURFER_NHC_ADVISORY_DOMAIN } from '../../../packages/contracts/src/surfer-nhc-advisory.js';
 
 /** Structural/content checks supplement the trusted execution/experiment owner, never replace it. */
 export function surferScopedRuleSourceMatches(
@@ -87,7 +89,7 @@ export function validateSurferScopedRuleProof(
   p.development = decodeSurferInductionDevelopment(p.development);
   p.candidate = decodeSurferRuleCandidate(p.candidate);
   if (p.evaluationSource) {
-    assertSurferInspectionEvaluationSource(p.evaluationSource);
+    assertSurferInspectionEvaluationSource(p.evaluationSource, p.development.cases[0]!.domain);
     if (p.empirical || p.policySource ||
         surferDigest(p.evaluationSource.basis.authority) !== surferDigest(p.basis.authority) ||
         p.basis.sources.some(({ sourceId }) => sourceId === p.evaluationSource!.basis.sources[0]!.sourceId))
@@ -138,9 +140,11 @@ export function validateSurferScopedRuleProof(
     ) ||
     r.caseResults.filter((c) => c.correct).length !== r.correct;
   const assessment = assessSurferInductionDevelopment(p.development, p.candidate);
+  const fullArchive = p.development.cases[0]?.domain === SURFER_NHC_ADVISORY_DOMAIN &&
+    isSurferFullNhcAdvisorySource(view.anchors[0]?.rawLiteral);
   if (
     !p.selections.length ||
-    p.selections.length > 16 ||
+    (p.selections.length > 16 && !fullArchive) ||
     surferDigest(view.basis) !== surferDigest(p.basis) ||
     !surferScopedRuleSourceMatches(p.development, view) ||
     surferDigest(scope) !== surferDigest(p.candidate.scope) ||

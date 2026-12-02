@@ -23,7 +23,10 @@ import {
   readSurferInspectionLocked,
 } from '../../../modules/surfer-learning/src/inspection-development.js';
 import { isSurferBuildingEnergySource } from '../../../modules/surfer-learning/src/building-energy-records.js';
-import { isSurferNhcAdvisorySource } from '../../../modules/surfer-learning/src/nhc-advisory-records.js';
+import {
+  isSurferFullNhcAdvisorySource,
+  isSurferNhcAdvisorySource,
+} from '../../../modules/surfer-learning/src/nhc-advisory-records.js';
 
 type DocumentPin = { sourceId: string; sourceVersionId: string };
 type ApprovedInspectionSources = {
@@ -74,14 +77,25 @@ function independentInspectionCohorts(
 
 function completePassages(material: SurferSourceMaterial) {
   const root = material.evidence.find((span) => span.evidenceId === material.rootEvidenceId);
+  const fullAdvisories = isSurferFullNhcAdvisorySource(root?.quote.exact);
   if (
     material.documentIR.mediaType !== 'text/plain' ||
     !root ||
     root.pointer !== '' ||
-    root.quote.exact.length > 24_000 ||
+    root.quote.exact.length > (fullAdvisories ? 131_072 : 24_000) ||
     sha256Text(root.quote.exact) !== material.sourceContentHash
   )
     throw surferFailure('Inspection learning requires a complete indexed text document.');
+  if (fullAdvisories) {
+    const count = unicodeLength(root.quote.exact);
+    return Array.from({ length: Math.ceil(count / 2048) }, (_, index) => ({
+      sourceId: material.sourceId,
+      evidenceId: root.evidenceId,
+      start: index * 2048,
+      end: Math.min((index + 1) * 2048, count),
+      targetUnit: null,
+    }));
+  }
   const paragraphRecords =
     isSurferRecordedInspectionSource(root.quote.exact) ||
     isSurferBuildingEnergySource(root.quote.exact) ||

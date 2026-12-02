@@ -1,0 +1,57 @@
+ZCZC MIATCPEP1 ALL
+TTAA00 KNHC DDHHMM
+
+BULLETIN
+Tropical Storm Alvin Advisory Number  11
+NWS National Hurricane Center Miami FL       EP012019
+200 AM PDT Fri Jun 28 2019
+
+...ALVIN BEGINNING TO WEAKEN...
+
+
+SUMMARY OF 200 AM PDT...0900 UTC...INFORMATION
+----------------------------------------------
+LOCATION...18.0N 116.3W
+ABOUT 535 MI...860 KM SW OF THE SOUTHERN TIP OF BAJA CALIFORNIA
+MAXIMUM SUSTAINED WINDS...70 MPH...110 KM/H
+PRESENT MOVEMENT...NW OR 305 DEGREES AT 15 MPH...24 KM/H
+MINIMUM CENTRAL PRESSURE...994 MB...29.36 INCHES
+
+
+WATCHES AND WARNINGS
+--------------------
+There are no coastal watches or warnings in effect.
+
+
+DISCUSSION AND OUTLOOK
+----------------------
+At 200 AM PDT (0900 UTC), the center of Tropical Storm Alvin was
+located near latitude 18.0 North, longitude 116.3 West. Alvin is
+moving toward the northwest near 15 mph (24 km/h), and a gradual
+turn toward the west-northwest with a decrease in forward speed
+is expected over the next couple of days.
+
+Maximum sustained winds are near 70 mph (110 km/h) with higher
+gusts.  Weakening is expected over the next day or two, and Alvin
+is forecast to become a remnant low on Saturday and should dissipate
+soon thereafter.
+
+Tropical-storm-force winds extend outward up to 45 miles (75 km)
+from the center.
+
+The estimated minimum central pressure is 994 mb (29.36 inches).
+
+
+HAZARDS AFFECTING LAND
+----------------------
+None.
+
+
+NEXT ADVISORY
+-------------
+Next complete advisory at 800 AM PDT.
+
+$$
+Forecaster Brown
+
+NNNN

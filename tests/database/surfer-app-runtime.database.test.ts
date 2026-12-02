@@ -5594,11 +5594,16 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
       const throughFile = process.env.SURFER_U3_MODEL_INDUCTION_FILE === '1';
       const lost = process.env.SURFER_U3_MODEL_INDUCTION_LOST === '1';
       const reject = process.env.SURFER_U3_MODEL_INDUCTION_REJECT === '1';
-      const nhc = process.env.SURFER_U3_MODEL_INDUCTION_CORPUS === 'nhc-archive';
+      const selection = process.env.SURFER_U3_MODEL_INDUCTION_CORPUS;
+      const futureNhc = selection === 'nhc-discussion';
+      const fullNhc = selection === 'nhc-full' || futureNhc;
+      const nhc = fullNhc || selection === 'nhc-archive';
       const corpus = nhc ? {
         dir: 'tests/fixtures/surfer-nhc-advisory',
-        prefix: '',
-        manifestDigest: 'a0a072a82b898a05b0edc0ad03a52f6d33e3c745c615a14e7957d1e66f9c89fd',
+        prefix: fullNhc ? 'full-' : '',
+        manifestDigest: futureNhc ? '5c122a7352eaaa5a0925e26ee2c7ce07ecb82f7e4cef545de999b55f617d28c0'
+          : fullNhc ? '776e2ce163987569a83a05204ebda24d79b27f0c87d15ac6d920133604a48813'
+            : 'a0a072a82b898a05b0edc0ad03a52f6d33e3c745c615a14e7957d1e66f9c89fd',
         field: 'maximumSustainedWind',
         unit: 'mph',
         lower: 70,
@@ -5622,11 +5627,12 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
       };
       expect(nhc && reject).toBe(false);
       const hash = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
-      const manifest = await readFile(corpus.dir + '/' + corpus.prefix + 'manifest.json');
+      const manifest = await readFile(corpus.dir + '/' + corpus.prefix + (futureNhc ? 'future-' : '') + 'manifest.json');
       expect(hash(manifest)).toBe(corpus.manifestDigest);
-      const { hashes, cohorts } = JSON.parse(manifest.toString('utf8')) as {
+      const { hashes, cohorts, developmentRevision } = JSON.parse(manifest.toString('utf8')) as {
         hashes: Record<string, string>;
         cohorts?: Record<'development' | 'locked', { storm: string }[]>;
+        developmentRevision?: { index: number };
       };
       const developmentStorms = cohorts?.development.map(({ storm }) => storm).sort();
       if (nhc) {
@@ -5706,8 +5712,19 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
         }) } }], usage: { prompt_tokens: 20, completion_tokens: 10, total_tokens: 30 } });
       });
 
-      const upload = async (name: 'development' | 'locked', revisionOf?: string) => {
-        const bytes = await readFile(corpus.dir + '/' + corpus.prefix + name + '.txt');
+      const upload = async (name: 'development' | 'locked' | 'prior-development', revisionOf?: string) => {
+        const stem = futureNhc && name === 'locked' ? 'future-locked'
+          : name === 'prior-development' ? 'development' : name;
+        let bytes = await readFile(corpus.dir + '/' + corpus.prefix + stem + '.txt');
+        if (futureNhc && name === 'development') {
+          expect(hash(bytes)).toBe(hashes['prior-development']);
+          const replacement = await readFile(corpus.dir + '/full-correction-advisory.txt');
+          expect(hash(replacement)).toBe(hashes.replacement);
+          const records = bytes.toString('utf8').split(/\n\n(?=ZCZC )/u);
+          expect(records).toHaveLength(32);
+          records[developmentRevision!.index] = replacement.toString('utf8');
+          bytes = Buffer.from(records.join('\n\n'));
+        }
         expect(hash(bytes)).toBe(hashes[name]);
         const submission = await app.submit({ fileName: name + '.txt', mediaType: 'text/plain', bytes,
           requestedClassification: 'public', requestedSourceId: revisionOf });
@@ -5725,7 +5742,12 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
         return { ...source, submissionId: id } as { sourceId: string, sourceVersionId: string, submissionId: string };
       };
       await app.start('default', true);
-      const training = await upload('development');
+      const initialTraining = futureNhc ? await upload('prior-development') : undefined;
+      const training = await upload('development', initialTraining?.sourceId);
+      if (initialTraining) {
+        expect(training.sourceId).toEqual(initialTraining.sourceId);
+        expect(training.sourceVersionId).not.toEqual(initialTraining.sourceVersionId);
+      }
       const evaluation = await upload('locked');
       await app.stop();
       const runId = randomUUID();
@@ -5787,11 +5809,17 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
           else await independent;
           const [receipt] = await evaluations();
           if (receipt?.correct === 16 && receipt.unknown === 0) {
-            await expect.poll(publish).not.toBeNull();
+            await expect.poll(publish, { timeout: 15_000 }).not.toBeNull();
           }
         }
         const completedReceipt = (await evaluations())[0] ?? null;
         const published = Boolean(await publish());
+        if (fullNhc) {
+          await writeFile(output + '.registration.json', JSON.stringify({
+            inputDigest: hash(manifest), live, dispatches, published,
+            scores: completedReceipt && { correct: completedReceipt.correct, unknown: completedReceipt.unknown, total: completedReceipt.total },
+          }, null, 2) + '\n', { flag: 'wx' });
+        }
         const askLocal = async (pin: { sourceId: string, sourceVersionId: string }, value: number, expected: 'TRUE' | 'FALSE' | null, question = corpus.question(value)) => {
           const sessions = new PostgresSurferSourceSession(pool);
           const { material } = await sessions.withSnapshotV2(app.actual.request, (session) => session.readMaterialV2(pin.sourceId));
@@ -5807,8 +5835,10 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
           const snapshot = async () => (await (await network(app.httpBase() + '/product-api/frontend/ask/answer-runs/' + run, {
             headers: { cookie: 'shotgun_session=' + app.actual.session.sessionToken },
           })).json()).answerRun as AskAnswerRunSnapshot;
-          await expect.poll(async () => (await snapshot()).state, { timeout: 24_000 }).toBe('SUCCEEDED');
+          await expect.poll(async () => ['SUCCEEDED', 'FAILED'].includes((await snapshot()).state),
+            { timeout: 24_000 }).toBe(true);
           const answer = await snapshot();
+          expect(answer.state, JSON.stringify(answer.failure)).toBe('SUCCEEDED');
           if (expected) {
             expect(answer.provider?.model).toBe(corpus.model);
             expect(answer.statements.flatMap((statement) => statement.citations)).toContainEqual(
@@ -5855,6 +5885,7 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
           reuse.push(await askLocal(changed, corpus.upper, null));
         }
         await writeFile(output, JSON.stringify({ inputDigest: hash(manifest), live, lost, reject, throughFile, dispatches,
+          ...(fullNhc ? { fullOriginal: true, revisedBeforeLearning: Boolean(initialTraining) } : {}),
           outcome: record.outcome, state: record.state, observedUsage: record.usage,
           scores: completedReceipt && { correct: completedReceipt.correct, unknown: completedReceipt.unknown, total: completedReceipt.total },
           published, repeatedSpread: reuse }, null, 2) + '\n', { flag: 'wx' });

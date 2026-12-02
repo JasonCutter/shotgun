@@ -1,0 +1,206 @@
+{
+  "publisher": "NOAA National Hurricane Center",
+  "representation": "Complete publisher bulletin text as an LF text collection",
+  "cohorts": {
+    "development": [
+      {
+        "storm": "AL132019",
+        "advisory": "https://www.nhc.noaa.gov/archive/2019/al13/al132019.public.034.shtml"
+      },
+      {
+        "storm": "AL182019",
+        "advisory": "https://www.nhc.noaa.gov/archive/2019/al18/al182019.public.008.shtml"
+      },
+      {
+        "storm": "AL202019",
+        "advisory": "https://www.nhc.noaa.gov/archive/2019/al20/al202019.public.016.shtml"
+      },
+      {
+        "storm": "EP012019",
+        "advisory": "https://www.nhc.noaa.gov/archive/2019/ep01/ep012019.public.009.shtml"
+      },
+      {
+        "storm": "EP022019",
+        "advisory": "https://www.nhc.noaa.gov/archive/2019/ep02/ep022019.public.017.shtml"
+      },
+      {
+        "storm": "EP062019",
+        "advisory": "https://www.nhc.noaa.gov/archive/2019/ep06/ep062019.public.007.shtml"
+      },
+      {
+        "storm": "EP072019",
+        "advisory": "https://www.nhc.noaa.gov/archive/2019/ep07/ep072019.public.018.shtml"
+      },
+      {
+        "storm": "EP102019",
+        "advisory": "https://www.nhc.noaa.gov/archive/2019/ep10/ep102019.public.010.shtml"
+      },
+      {
+        "storm": "EP112019",
+        "advisory": "https://www.nhc.noaa.gov/archive/2019/ep11/ep112019.public.010.shtml"
+      },
+      {
+        "storm": "EP132019",
+        "advisory": "https://www.nhc.noaa.gov/archive/2019/ep13/ep132019.public.034.shtml"
+      },
+      {
+        "storm": "EP142019",
+        "advisory": "https://www.nhc.noaa.gov/archive/2019/ep14/ep142019.public.009.shtml"
+      },
+      {
+        "storm": "EP152019",
+        "advisory": "https://www.nhc.noaa.gov/archive/2019/ep15/ep152019.public.008.shtml"
+      },
+      {
+        "storm": "AL172020",
+        "advisory": "https://www.nhc.noaa.gov/archive/2020/al17/al172020.public.008.shtml"
+      },
+      {
+        "storm": "AL202020",
+        "advisory": "https://www.nhc.noaa.gov/archive/2020/al20/al202020.public.024.shtml"
+      },
+      {
+        "storm": "AL232020",
+        "advisory": "https://www.nhc.noaa.gov/archive/2020/al23/al232020.public.003.shtml"
+      },
+      {
+        "storm": "AL272020",
+        "advisory": "https://www.nhc.noaa.gov/archive/2020/al27/al272020.public.024.shtml"
+      },
+      {
+        "storm": "AL302020",
+        "advisory": "https://www.nhc.noaa.gov/archive/2020/al30/al302020.public.012.shtml"
+      },
+      {
+        "storm": "AL312020",
+        "advisory": "https://www.nhc.noaa.gov/archive/2020/al31/al312020.public.014.shtml"
+      },
+      {
+        "storm": "EP052020",
+        "advisory": "https://www.nhc.noaa.gov/archive/2020/ep05/ep052020.public.018.shtml"
+      },
+      {
+        "storm": "EP082020",
+        "advisory": "https://www.nhc.noaa.gov/archive/2020/ep08/ep082020.public.007.shtml"
+      },
+      {
+        "storm": "EP122020",
+        "advisory": "https://www.nhc.noaa.gov/archive/2020/ep12/ep122020.public.005.shtml"
+      },
+      {
+        "storm": "EP182020",
+        "advisory": "https://www.nhc.noaa.gov/archive/2020/ep18/ep182020.public.022.shtml"
+      },
+      {
+        "storm": "EP192020",
+        "advisory": "https://www.nhc.noaa.gov/archive/2020/ep19/ep192020.public.005.shtml"
+      },
+      {
+        "storm": "AL012021",
+        "advisory": "https://www.nhc.noaa.gov/archive/2021/al01/al012021.public.005.shtml"
+      },
+      {
+        "storm": "AL082021",
+        "advisory": "https://www.nhc.noaa.gov/archive/2021/al08/al082021.public.012.shtml"
+      },
+      {
+        "storm": "AL122021",
+        "advisory": "https://www.nhc.noaa.gov/archive/2021/al12/al122021.public.008.shtml"
+      },
+      {
+        "storm": "AL182021",
+        "advisory": "https://www.nhc.noaa.gov/archive/2021/al18/al182021.public.009.shtml"
+      },
+      {
+        "storm": "EP042021",
+        "advisory": "https://www.nhc.noaa.gov/archive/2021/ep04/ep042021.public.006.shtml"
+      },
+      {
+        "storm": "EP062021",
+        "advisory": "https://www.nhc.noaa.gov/archive/2021/ep06/ep062021.public.019.shtml"
+      },
+      {
+        "storm": "EP082021",
+        "advisory": "https://www.nhc.noaa.gov/archive/2021/ep08/ep082021.public.010.shtml"
+      },
+      {
+        "storm": "EP122021",
+        "advisory": "https://www.nhc.noaa.gov/archive/2021/ep12/ep122021.public.035.shtml"
+      },
+      {
+        "storm": "EP162021",
+        "advisory": "https://www.nhc.noaa.gov/archive/2021/ep16/ep162021.public.013.shtml"
+      }
+    ],
+    "locked": [
+      {
+        "storm": "AL162022",
+        "advisory": "https://www.nhc.noaa.gov/archive/2022/al16/al162022.public.005.shtml"
+      },
+      {
+        "storm": "EP022022",
+        "advisory": "https://www.nhc.noaa.gov/archive/2022/ep02/ep022022.public.022.shtml"
+      },
+      {
+        "storm": "EP092022",
+        "advisory": "https://www.nhc.noaa.gov/archive/2022/ep09/ep092022.public.010.shtml"
+      },
+      {
+        "storm": "EP152022",
+        "advisory": "https://www.nhc.noaa.gov/archive/2022/ep15/ep152022.public.006.shtml"
+      },
+      {
+        "storm": "EP162022",
+        "advisory": "https://www.nhc.noaa.gov/archive/2022/ep16/ep162022.public.019.shtml"
+      },
+      {
+        "storm": "AL052023",
+        "advisory": "https://www.nhc.noaa.gov/archive/2023/al05/al052023.public.035.shtml"
+      },
+      {
+        "storm": "AL142023",
+        "advisory": "https://www.nhc.noaa.gov/archive/2023/al14/al142023.public.014.shtml"
+      },
+      {
+        "storm": "AL152023",
+        "advisory": "https://www.nhc.noaa.gov/archive/2023/al15/al152023.public.015.shtml"
+      },
+      {
+        "storm": "AL192023",
+        "advisory": "https://www.nhc.noaa.gov/archive/2023/al19/al192023.public.008.shtml"
+      },
+      {
+        "storm": "AL202023",
+        "advisory": "https://www.nhc.noaa.gov/archive/2023/al20/al202023.public.033.shtml"
+      },
+      {
+        "storm": "EP012023",
+        "advisory": "https://www.nhc.noaa.gov/archive/2023/ep01/ep012023.public.004.shtml"
+      },
+      {
+        "storm": "EP062023",
+        "advisory": "https://www.nhc.noaa.gov/archive/2023/ep06/ep062023.public.005.shtml"
+      },
+      {
+        "storm": "EP072023",
+        "advisory": "https://www.nhc.noaa.gov/archive/2023/ep07/ep072023.public.014.shtml"
+      },
+      {
+        "storm": "EP112023",
+        "advisory": "https://www.nhc.noaa.gov/archive/2023/ep11/ep112023.public.005.shtml"
+      },
+      {
+        "storm": "EP132023",
+        "advisory": "https://www.nhc.noaa.gov/archive/2023/ep13/ep132023.public.005.shtml"
+      },
+      {
+        "storm": "EP182023",
+        "advisory": "https://www.nhc.noaa.gov/archive/2023/ep18/ep182023.public.010.shtml"
+      }
+    ]
+  },
+  "hashes": {
+    "development": "509e6bf983638115b77b8094f5032db334521500510521091681e70cc3c491fc",
+    "locked": "c407fbe45fd5eac6d18ef60dc33c243d0d299568ccbeaec5c33258bf87eb8641"
+  }
+}

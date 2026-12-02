@@ -8,9 +8,13 @@ import type {
 } from '../../../packages/contracts/src/surfer-rule-memory.js';
 import { assertSurferSourceBasisV2 } from '../../../packages/contracts/src/surfer-source-binding-v2.js';
 import { surferDigest, surferFailure } from '../../../packages/contracts/src/surfer-learning.js';
+import { SURFER_NHC_ADVISORY_DOMAIN } from '../../../packages/contracts/src/surfer-nhc-advisory.js';
 import { readSurferInspectionLocked } from './inspection-development.js';
 
-export function assertSurferInspectionEvaluationSource(pin: SurferRuleEvaluationSource) {
+export function assertSurferInspectionEvaluationSource(
+  pin: SurferRuleEvaluationSource,
+  developmentDomain: string,
+) {
   if (
     !pin ||
     Object.keys(pin).sort().join(',') !== 'basis,selections,viewDigest' ||
@@ -23,11 +27,14 @@ export function assertSurferInspectionEvaluationSource(pin: SurferRuleEvaluation
     schemaVersion: '1.0.0',
     selections: pin.selections,
   });
+  const fullArchive =
+    developmentDomain === SURFER_NHC_ADVISORY_DOMAIN &&
+    selections.every(({ start }, index) => start === (selections[index - 1]?.end ?? 0));
   if (
     pin.basis.sources.length !== 1 ||
     pin.basis.queries.length ||
     pin.basis.dependencies.length ||
-    selections.length !== 16 ||
+    (selections.length !== 16 && !fullArchive) ||
     selections.some(
       (selection) =>
         selection.targetUnit !== null ||
@@ -45,7 +52,7 @@ export async function verifySurferInspectionEvaluationSource(
 ) {
   const pin = proof.evaluationSource;
   if (!pin) return;
-  assertSurferInspectionEvaluationSource(pin);
+  assertSurferInspectionEvaluationSource(pin, proof.development.cases[0]!.domain);
   await source.withCurrent(actor, pin.basis, pin.selections, (view) => {
     const cases = readSurferInspectionLocked(proof.development.datasetId, view);
     if (view.viewDigest !== pin.viewDigest || surferDigest(cases) !== proof.receipt.datasetDigest)

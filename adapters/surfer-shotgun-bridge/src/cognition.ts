@@ -7,7 +7,7 @@ import {
 } from '../../../packages/contracts/src/surfer-cognition.js';
 import type { SurferSourceBasisV2 } from '../../../packages/contracts/src/surfer-source-binding-v2.js';
 import {
-  buildSurferObservationAnchor,
+  prepareSurferObservationAnchor,
   cognitiveViewDigest,
   cognitiveFailure,
 } from '../../../modules/surfer-core/src/cognition.js';
@@ -32,6 +32,37 @@ type CognitiveBridge = {
   ): Promise<T>;
 };
 
+function buildAnchors(
+  materials: readonly SurferSourceMaterial[],
+  basis: SurferSourceBasisV2,
+  selections: SurferObservationSelection[],
+) {
+  const prepared = new Map<string, ReturnType<typeof prepareSurferObservationAnchor>>();
+  return selections.map((selection) => {
+    let build = prepared.get(selection.sourceId);
+    if (!build) {
+      const material = materials.find(({ sourceId }) => sourceId === selection.sourceId);
+      if (!material) throw cognitiveFailure('Selection is not in the validated Source basis.');
+      const root = material.evidence.find(
+        ({ evidenceId }) => evidenceId === material.rootEvidenceId,
+      );
+      const indexedText =
+        material.documentIR.mediaType === 'text/plain' &&
+        root?.pointer === '' &&
+        root.quote.exact.length > 24_000 &&
+        root.quote.exact.length <= 131_072;
+      build = prepareSurferObservationAnchor(
+        material,
+        basis,
+        undefined,
+        indexedText ? 'INDEXED_TEXT_OBSERVATION' : 'DEFAULT',
+      );
+      prepared.set(selection.sourceId, build);
+    }
+    return build(selection);
+  });
+}
+
 /** Builds observations from the current Source owner, never from model-supplied material/authority JSON. */
 export class ShotgunSurferCognitiveSource implements SurferCognitiveSourcePort {
   constructor(private readonly bridge: CognitiveBridge) {}
@@ -43,16 +74,7 @@ export class ShotgunSurferCognitiveSource implements SurferCognitiveSourcePort {
       artifacts: [],
       queries: [],
     });
-    const anchors = selections.map((s) =>
-      buildSurferObservationAnchor(
-        captured.materials.find((m) => m.sourceId === s.sourceId) ??
-          (() => {
-            throw cognitiveFailure('Selection is not in the validated Source basis.');
-          })(),
-        captured.basis,
-        s,
-      ),
-    );
+    const anchors = buildAnchors(captured.materials, captured.basis, selections);
     return {
       schemaVersion: '1.0.0',
       basis: captured.basis,
@@ -72,16 +94,7 @@ export class ShotgunSurferCognitiveSource implements SurferCognitiveSourcePort {
       selections: selectionsInput,
     });
     return this.bridge.withCurrentBasis(sourceRequest, basis, (current) => {
-      const anchors = selections.map((s) =>
-        buildSurferObservationAnchor(
-          current.materials.find((m) => m.sourceId === s.sourceId) ??
-            (() => {
-              throw cognitiveFailure('Selection is not in the validated Source basis.');
-            })(),
-          current.basis,
-          s,
-        ),
-      );
+      const anchors = buildAnchors(current.materials, current.basis, selections);
       const view: SurferCognitiveView = {
         schemaVersion: '1.0.0',
         basis: current.basis,

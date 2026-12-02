@@ -27,7 +27,7 @@ import { SurferDirectiveMemoryService } from '../../../modules/surfer-core/src/d
 import { SurferScopedRuleMemoryService } from '../../../modules/surfer-learning/src/rule-memory.js';
 import { SurferGuidedRuleMemoryService } from '../../../modules/surfer-learning/src/guided-rule-memory.js';
 import { readSurferAskRulePremises } from '../../../modules/surfer-learning/src/ask-rule-premises.js';
-import { groundSurferAskRulePremises } from '../../surfer-memory-query/src/ask-rule-grounding.js';
+import { groundSurferAskRulePremises, compactSurferNhcArchiveCitations } from '../../surfer-memory-query/src/ask-rule-grounding.js';
 import { applyDatedPolicyCalculation, calculateDatedPolicy, datedPolicyEdition, groundSurferDatedPolicy } from '../../surfer-memory-query/src/ask-dated-policy.js';
 import { recoverDatedPolicyRule } from './dated-policy-history.js';
 import {
@@ -592,7 +592,7 @@ async function packetFor(
             ...(parsed.grounding ? { grounding: parsed.grounding } : {}),
             ...(sourced ? { sourceObservation: sourced.observation } : {}),
             citations: [
-              ...visibleRuleCitations.filter(({ evidenceId }) =>
+              ...compactSurferNhcArchiveCitations(item.domain, visibleRuleCitations, premises.features).filter(({ evidenceId }) =>
                 !selectedObservations.some((source) =>
                   source.evidenceId === evidenceId ||
                   source.measurement?.evidenceId === evidenceId ||

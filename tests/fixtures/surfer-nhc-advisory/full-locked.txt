@@ -1,0 +1,1080 @@
+ZCZC MIATCPAT1 ALL
+TTAA00 KNHC DDHHMM
+ 
+BULLETIN
+Hurricane Martin Advisory Number   5
+NWS National Hurricane Center Miami FL       AL162022
+1100 AM AST Wed Nov 02 2022
+ 
+...MARTIN BECOMES THE SEVENTH HURRICANE OF THE 2022 ATLANTIC
+SEASON...
+ 
+ 
+SUMMARY OF 1100 AM AST...1500 UTC...INFORMATION
+-----------------------------------------------
+LOCATION...35.5N 50.0W
+ABOUT 1280 MI...2060 KM W OF THE AZORES
+ABOUT 790 MI...1270 KM SSE OF CAPE RACE NEWFOUNDLAND
+MAXIMUM SUSTAINED WINDS...75 MPH...120 KM/H
+PRESENT MOVEMENT...ENE OR 60 DEGREES AT 26 MPH...43 KM/H
+MINIMUM CENTRAL PRESSURE...983 MB...29.03 INCHES
+ 
+ 
+WATCHES AND WARNINGS
+--------------------
+There are no coastal watches or warnings in effect.
+ 
+ 
+DISCUSSION AND OUTLOOK
+----------------------
+At 1100 AM AST (1500 UTC), the center of Hurricane Martin was
+located by satellite imagery near latitude 35.5 North, longitude 
+50.0 West. Martin is moving toward the east-northeast near 26 mph 
+(43 km/h). A turn to the northeast and a rapid increase in forward 
+speed are expected during the next couple of days, taking Martin 
+over the far North Atlantic.
+ 
+Maximum sustained winds have increased to near 75 mph (120 km/h) 
+with higher gusts.  Martin should get larger and stronger through 
+tomorrow, gradually lose strength from Thursday through the 
+weekend, but remain a very large cyclone.
+ 
+Hurricane-force winds extend outward up to 35 miles (55 km) from the
+center and tropical-storm-force winds extend outward up to 140 miles
+(220 km).
+ 
+The estimated minimum central pressure is 983 mb (29.03 inches).
+ 
+ 
+HAZARDS AFFECTING LAND
+----------------------
+None
+ 
+ 
+NEXT ADVISORY
+-------------
+Next complete advisory at 500 PM AST.
+ 
+$$
+Forecaster Blake
+ 
+NNNN
+
+ZCZC MIATCPEP2 ALL
+TTAA00 KNHC DDHHMM
+ 
+BULLETIN
+Tropical Storm Blas Advisory Number  22
+NWS National Hurricane Center Miami FL       EP022022
+900 AM MDT Sun Jun 19 2022
+ 
+...BLAS EXPECTED TO BECOME A REMNANT LOW ON MONDAY...
+ 
+ 
+SUMMARY OF 900 AM MDT...1500 UTC...INFORMATION
+----------------------------------------------
+LOCATION...19.0N 113.0W
+ABOUT 335 MI...540 KM SW OF THE SOUTHERN TIP OF BAJA CALIFORNIA
+MAXIMUM SUSTAINED WINDS...45 MPH...75 KM/H
+PRESENT MOVEMENT...WNW OR 285 DEGREES AT 7 MPH...11 KM/H
+MINIMUM CENTRAL PRESSURE...1001 MB...29.56 INCHES
+ 
+ 
+WATCHES AND WARNINGS
+--------------------
+There are no coastal watches or warnings in effect.
+ 
+ 
+DISCUSSION AND OUTLOOK
+----------------------
+At 900 AM MDT (1500 UTC), the center of Tropical Storm Blas was
+located near latitude 19.0 North, longitude 113.0 West. Blas is
+moving toward the west-northwest near 7 mph (11 km/h). A slow
+westward motion is expected during the next few days.
+ 
+Maximum sustained winds are near 45 mph (75 km/h) with higher gusts.
+Slow weakening is anticipated, and Blas is forecast to become a
+remnant low on Monday.
+ 
+Tropical-storm-force winds extend outward up to 70 miles (110 km)
+from the center.
+ 
+The estimated minimum central pressure is 1001 mb (29.56 inches).
+ 
+ 
+HAZARDS AFFECTING LAND
+----------------------
+None.
+ 
+ 
+NEXT ADVISORY
+-------------
+Next complete advisory at 300 PM MDT.
+ 
+$$
+Forecaster Cangialosi
+ 
+NNNN
+
+ZCZC MIATCPEP4 ALL
+TTAA00 KNHC DDHHMM
+ 
+BULLETIN
+Hurricane Howard Advisory Number  10
+NWS National Hurricane Center Miami FL       EP092022
+300 PM MDT Mon Aug 08 2022
+ 
+...HOWARD RAPIDLY INTENSIFIES INTO THE SEVENTH HURRICANE OF THE
+EASTERN NORTH PACIFIC SEASON...
+ 
+ 
+SUMMARY OF 300 PM MDT...2100 UTC...INFORMATION
+----------------------------------------------
+LOCATION...20.6N 114.4W
+ABOUT 330 MI...530 KM WSW OF THE SOUTHERN TIP OF BAJA CALIFORNIA
+MAXIMUM SUSTAINED WINDS...80 MPH...130 KM/H
+PRESENT MOVEMENT...NW OR 315 DEGREES AT 13 MPH...20 KM/H
+MINIMUM CENTRAL PRESSURE...987 MB...29.15 INCHES
+ 
+ 
+WATCHES AND WARNINGS
+--------------------
+There are no coastal watches or warnings in effect.
+ 
+ 
+DISCUSSION AND OUTLOOK
+----------------------
+At 300 PM MDT (2100 UTC), the center of Hurricane Howard was located
+near latitude 20.6 North, longitude 114.4 West. Howard is moving
+toward the northwest near 13 mph (20 km/h), and this motion is
+expected to continue through tonight followed by a turn to the
+west-northwest tomorrow.
+ 
+Maximum sustained winds are near 80 mph (130 km/h) with higher
+gusts.  Some additional intensification is possible through tonight. 
+Weakening is anticipated to begin tomorrow.
+ 
+Hurricane-force winds extend outward up to 15 miles (30 km) from the
+center and tropical-storm-force winds extend outward up to 60 miles
+(95 km).
+ 
+The estimated minimum central pressure is 987 mb (29.15 inches).
+ 
+ 
+HAZARDS AFFECTING LAND
+----------------------
+None.
+ 
+ 
+NEXT ADVISORY
+-------------
+Next complete advisory at 900 PM MDT.
+ 
+$$
+Forecaster Hagen/Papin/Pasch
+ 
+NNNN
+
+ZCZC MIATCPEP5 ALL
+TTAA00 KNHC DDHHMM
+ 
+BULLETIN
+Tropical Storm Newton Advisory Number   6
+NWS National Hurricane Center Miami FL       EP152022
+900 PM MDT Thu Sep 22 2022
+ 
+...NEWTON CONTINUES MOVING TOWARDS SOCORRO ISLAND...
+ 
+ 
+SUMMARY OF 900 PM MDT...0300 UTC...INFORMATION
+----------------------------------------------
+LOCATION...17.9N 109.8W
+ABOUT 345 MI...555 KM S OF THE SOUTHERN TIP OF BAJA CALIFORNIA
+MAXIMUM SUSTAINED WINDS...60 MPH...95 KM/H
+PRESENT MOVEMENT...W OR 280 DEGREES AT 7 MPH...11 KM/H
+MINIMUM CENTRAL PRESSURE...996 MB...29.42 INCHES
+ 
+ 
+WATCHES AND WARNINGS
+--------------------
+There are no coastal watches or warnings in effect.
+ 
+ 
+DISCUSSION AND OUTLOOK
+----------------------
+At 900 PM MDT (0300 UTC), the center of Tropical Storm Newton was
+located near latitude 17.9 North, longitude 109.8 West. Newton is
+moving toward the west near 7 mph (11 km/h). A turn toward the 
+west-northwest is expected later tonight, with this general 
+motion continuing for the next couple days.
+ 
+Maximum sustained winds are near 60 mph (95 km/h) with higher gusts.
+Some slow weakening is forecast during the next couple of days.
+ 
+Tropical-storm-force winds extend outward up to 45 miles (75 km)
+from the center.
+ 
+The estimated minimum central pressure is 996 mb (29.42 inches).
+ 
+ 
+HAZARDS AFFECTING LAND
+----------------------
+None.
+ 
+ 
+NEXT ADVISORY
+-------------
+Next complete advisory at 300 AM MDT.
+ 
+$$
+Forecaster Berg/Jelsema
+ 
+NNNN
+
+ZCZC MIATCPEP1 ALL
+TTAA00 KNHC DDHHMM
+ 
+BULLETIN
+Hurricane Orlene Advisory Number  19
+NWS National Hurricane Center Miami FL       EP162022
+300 AM MDT Mon Oct 03 2022
+ 
+...ORLENE EXPECTED TO BRING STRONG WINDS AND A DANGEROUS STORM
+SURGE TO PORTIONS OF WESTERN MAINLAND MEXICO LATER TODAY...
+ 
+ 
+SUMMARY OF 300 AM MDT...0900 UTC...INFORMATION
+----------------------------------------------
+LOCATION...22.1N 106.4W
+ABOUT 75 MI...120 KM S OF MAZATLAN MEXICO
+MAXIMUM SUSTAINED WINDS...100 MPH...155 KM/H
+PRESENT MOVEMENT...N OR 10 DEGREES AT 9 MPH...15 KM/H
+MINIMUM CENTRAL PRESSURE...976 MB...28.82 INCHES
+ 
+ 
+WATCHES AND WARNINGS
+--------------------
+CHANGES WITH THIS ADVISORY:
+ 
+None.
+ 
+SUMMARY OF WATCHES AND WARNINGS IN EFFECT:
+ 
+A Hurricane Warning is in effect for...
+* Las Islas Marias
+* The coast of mainland Mexico from San Blas to Mazatlan
+ 
+A Tropical Storm Warning is in effect for...
+* The coast of mainland Mexico from Playa Perula to San Blas
+* The coast of mainland Mexico from north of Mazatlan to Bahia
+Tempehuaya
+ 
+A Hurricane Watch is in effect for...
+* The coast of mainland Mexico from Playa Perula to San Blas
+* The coast of mainland Mexico from Mazatlan to Bahia Tempehuaya
+ 
+A Hurricane Warning means that hurricane conditions are expected
+somewhere within the warning area.  Preparations to protect life
+and property should be rushed to completion.
+ 
+A Tropical Storm Warning means that tropical storm conditions are
+expected somewhere within the warning area, generally within 36
+hours.
+ 
+A Hurricane Watch means that hurricane conditions are possible
+within the watch area.
+ 
+Interests elsewhere along the coast of western and northwestern
+Mexico should monitor the progress of Orlene.
+ 
+For storm information specific to your area, please monitor
+products issued by your national meteorological service.
+ 
+ 
+DISCUSSION AND OUTLOOK
+----------------------
+At 300 AM MDT (0900 UTC), the center of Hurricane Orlene was located
+near latitude 22.1 North, longitude 106.4 West. Orlene is moving
+toward the north near 9 mph (15 km/h), and a general northward to
+north-northeastward motion is expected to continue over the next day
+or so.  On the forecast track, the center of Orlene will continue to 
+move away from Las Islas Marias this morning, and reach the coast of
+mainland Mexico within the warning area later today or tonight.
+ 
+Maximum sustained winds have decreased to near 100 mph (155 km/h) 
+with higher gusts.  Weakening is expected during the next day or 
+so, but Orlene is forecast to remain as hurricane when it reaches 
+southwestern Mexico.  Rapid weakening is forecast after Orlene moves 
+onshore, and the system should dissipate on Tuesday.
+ 
+Hurricane-force winds extend outward up to 15 miles (30 km) from the
+center and tropical-storm-force winds extend outward up to 90 miles
+(150 km).
+ 
+The estimated minimum central pressure is 976 mb (28.82 inches).
+ 
+ 
+HAZARDS AFFECTING LAND
+----------------------
+WIND:  Hurricane conditions are expected in the warning area along
+the coast of mainland Mexico today, with tropical storm conditions
+beginning this morning.
+ 
+Tropical storm conditions are expected to spread northward in the
+tropical storm warning area through early today.  Hurricane
+conditions are possible along the coast of mainland Mexico within
+the hurricane watch area early today.
+ 
+RAINFALL: Orlene is expected to produce the following rainfall
+across portions of southwestern Mexico through Tuesday:
+ 
+* Islas Marias: 6 to 10 inches, with local amounts of 14 inches.
+* Nayarit and southern Sinaloa: 3 to 6 inches with local amounts of
+10 inches.
+* Jalisco, Colima, and southwest Durango: 1 to 3 inches with local
+amounts of 5 inches.
+ 
+These rainfall amounts are likely to lead to flash flooding, as
+well as possible landslides in areas of rugged terrain.
+ 
+STORM SURGE: A dangerous storm surge is likely to cause coastal
+flooding in the Islas Marias and along the coast of mainland Mexico
+in the warning area in regions of onshore winds.
+ 
+SURF:  Large swells generated by Orlene are affecting the west coast
+of Mexico and will spread northward to the southern portion of the
+Baja California peninsula and the Gulf of California over the next
+day or so. These swells are likely to cause life-threatening surf
+and rip current conditions.  Please consult products from your local
+weather office.
+ 
+ 
+NEXT ADVISORY
+-------------
+Next intermediate advisory at 600 AM MDT.
+Next complete advisory at 900 AM MDT.
+ 
+$$
+Forecaster Pasch
+ 
+NNNN
+
+ZCZC MIATCPAT5 ALL
+TTAA00 KNHC DDHHMM
+ 
+BULLETIN
+Hurricane Don Advisory Number  35
+NWS National Hurricane Center Miami FL       AL052023
+500 PM AST Sat Jul 22 2023
+ 
+...DON BECOMES A HURRICANE JUST BEFORE REACHING COOLER WATERS...
+ 
+ 
+SUMMARY OF 500 PM AST...2100 UTC...INFORMATION
+----------------------------------------------
+LOCATION...40.1N 50.0W
+ABOUT 480 MI...775 KM SSE OF CAPE RACE NEWFOUNDLAND
+MAXIMUM SUSTAINED WINDS...75 MPH...120 KM/H
+PRESENT MOVEMENT...N OR 5 DEGREES AT 12 MPH...19 KM/H
+MINIMUM CENTRAL PRESSURE...988 MB...29.18 INCHES
+ 
+ 
+WATCHES AND WARNINGS
+--------------------
+There are no coastal watches or warnings in effect.
+ 
+ 
+DISCUSSION AND OUTLOOK
+----------------------
+At 500 PM AST (2100 UTC), the center of Hurricane Don was located 
+near latitude 40.1 North, longitude 50.0 West.  Don is moving toward 
+the north near 12 mph (19 km/h).  A northeastward turn is expected 
+later tonight or early Sunday, and a northeastward to 
+east-northeastward motion should continue until the system 
+dissipates Monday night or early Tuesday.
+ 
+Maximum sustained winds have increased to near 75 mph (120 km/h) 
+with higher gusts.  Steady weakening should begin later tonight or 
+early Sunday, and Don is forecast to become a post-tropical cyclone 
+Sunday night.
+ 
+Hurricane-force winds extend outward up to 15 miles (30 km) from the
+center and tropical-storm-force winds extend outward up to 70 miles
+(110 km).
+ 
+The estimated minimum central pressure is 988 mb (29.18 inches).
+ 
+ 
+HAZARDS AFFECTING LAND
+----------------------
+None
+ 
+ 
+NEXT ADVISORY
+-------------
+Next complete advisory at 1100 PM AST.
+ 
+$$
+Forecaster Brown
+ 
+NNNN
+
+ZCZC MIATCPAT4 ALL
+TTAA00 KNHC DDHHMM
+ 
+BULLETIN
+Tropical Storm Margot Advisory Number  14
+NWS National Hurricane Center Miami FL       AL142023
+500 PM AST Sun Sep 10 2023
+ 
+...MARGOT STRONGER AND BETTER ORGANIZED...
+ 
+ 
+SUMMARY OF 500 PM AST...2100 UTC...INFORMATION
+----------------------------------------------
+LOCATION...23.9N 40.1W
+ABOUT 1175 MI...1895 KM WNW OF THE CABO VERDE ISLANDS
+MAXIMUM SUSTAINED WINDS...65 MPH...100 KM/H
+PRESENT MOVEMENT...N OR 355 DEGREES AT 9 MPH...15 KM/H
+MINIMUM CENTRAL PRESSURE...996 MB...29.42 INCHES
+ 
+ 
+WATCHES AND WARNINGS
+--------------------
+There are no coastal watches or warnings in effect.
+ 
+ 
+DISCUSSION AND OUTLOOK
+----------------------
+At 500 PM AST (2100 UTC), the center of Tropical Storm Margot was
+located near latitude 23.9 North, longitude 40.1 West. Margot is
+moving toward the north near 9 mph (15 km/h) and this motion is
+expected to continue the during the next several days.
+ 
+Maximum sustained winds have increased to near 65 mph (100 km/h) 
+with higher gusts. Additional strengthening is forecast, and Margot 
+is likely to become a hurricane on Monday.
+ 
+Tropical-storm-force winds extend outward up to 80 miles (130 km)
+from the center.
+ 
+The estimated minimum central pressure is 996 mb (29.42 inches).
+ 
+ 
+HAZARDS AFFECTING LAND
+----------------------
+None
+ 
+ 
+NEXT ADVISORY
+-------------
+Next complete advisory at 1100 PM AST.
+ 
+$$
+Forecaster Kelly
+ 
+NNNN
+
+ZCZC MIATCPAT5 ALL
+TTAA00 KNHC DDHHMM
+ 
+BULLETIN
+Hurricane Nigel Advisory Number  15
+NWS National Hurricane Center Miami FL       AL152023
+1100 PM AST Mon Sep 18 2023
+ 
+...NIGEL A LITTLE STRONGER...
+ 
+ 
+SUMMARY OF 1100 PM AST...0300 UTC...INFORMATION
+-----------------------------------------------
+LOCATION...28.6N 52.7W
+ABOUT 765 MI...1230 KM ESE OF BERMUDA
+MAXIMUM SUSTAINED WINDS...85 MPH...140 KM/H
+PRESENT MOVEMENT...NW OR 320 DEGREES AT 12 MPH...19 KM/H
+MINIMUM CENTRAL PRESSURE...979 MB...28.91 INCHES
+ 
+ 
+WATCHES AND WARNINGS
+--------------------
+There are no coastal watches or warnings in effect.
+ 
+ 
+DISCUSSION AND OUTLOOK
+----------------------
+At 1100 PM AST (0300 UTC), the center of Hurricane Nigel was located
+near latitude 28.6 North, longitude 52.7 West. Nigel is moving
+toward the northwest near 12 mph (19 km/h), and this general motion
+is expected to continue through Tuesday. Nigel is forecast to turn
+northward late Tuesday, and then accelerate northeastward through
+the rest of the week.
+ 
+Maximum sustained winds have increased to near 85 mph (140 km/h) 
+with higher gusts.  Additional strengthening is forecast during the 
+next day or so. Gradual weakening is expected to begin by late
+Wednesday. 
+ 
+Hurricane-force winds extend outward up to 30 miles (45 km) from the
+center and tropical-storm-force winds extend outward up to 160 miles
+(260 km).
+ 
+The estimated minimum central pressure is 979 mb (28.91 inches).
+ 
+ 
+HAZARDS AFFECTING LAND
+----------------------
+SURF:  Swells generated by Nigel are expected to reach Bermuda on
+Tuesday.  These swells are likely to cause life-threatening surf and
+rip current conditions.  Please consult products from your local
+weather office.
+ 
+ 
+NEXT ADVISORY
+-------------
+Next complete advisory at 500 AM AST.
+ 
+$$
+Forecaster Brown
+ 
+NNNN
+
+ZCZC MIATCPAT4 ALL
+TTAA00 KNHC DDHHMM
+ 
+BULLETIN
+Tropical Storm Sean Advisory Number   8
+NWS National Hurricane Center Miami FL       AL192023
+500 PM AST Thu Oct 12 2023
+ 
+...SEAN MOVING NORTHWESTWARD...
+ 
+ 
+SUMMARY OF 500 PM AST...2100 UTC...INFORMATION
+----------------------------------------------
+LOCATION...13.8N 38.2W
+ABOUT 960 MI...1545 KM W OF THE CABO VERDE ISLANDS
+MAXIMUM SUSTAINED WINDS...40 MPH...65 KM/H
+PRESENT MOVEMENT...NW OR 310 DEGREES AT 12 MPH...19 KM/H
+MINIMUM CENTRAL PRESSURE...1006 MB...29.71 INCHES
+ 
+ 
+WATCHES AND WARNINGS
+--------------------
+There are no coastal watches or warnings in effect.
+ 
+ 
+DISCUSSION AND OUTLOOK
+----------------------
+At 500 PM AST (2100 UTC), the center of Tropical Storm Sean was
+located near latitude 13.8 North, longitude 38.2 West. Sean is
+moving toward the northwest near 12 mph (19 km/h). A northwest or
+west-northwestward motion is expected during the next few days.
+ 
+Maximum sustained winds are near 40 mph (65 km/h) with higher gusts.
+Little change in strength is forecast during the next few days.
+ 
+Tropical-storm-force winds extend outward up to 105 miles (165 km)
+from the center.
+ 
+The estimated minimum central pressure is 1006 mb (29.71 inches).
+ 
+ 
+HAZARDS AFFECTING LAND
+----------------------
+None
+ 
+ 
+NEXT ADVISORY
+-------------
+Next complete advisory at 1100 PM AST.
+ 
+$$
+Forecaster Kelly
+ 
+NNNN
+
+ZCZC MIATCPAT5 ALL
+TTAA00 KNHC DDHHMM
+ 
+BULLETIN
+Tropical Storm Tammy Advisory Number  33
+NWS National Hurricane Center Miami FL       AL202023
+1100 AM AST Fri Oct 27 2023
+ 
+...TAMMY REDEVELOPS INTO A TROPICAL STORM...
+ 
+ 
+SUMMARY OF 1100 AM AST...1500 UTC...INFORMATION
+-----------------------------------------------
+LOCATION...32.2N 61.1W
+ABOUT 215 MI...350 KM E OF BERMUDA
+MAXIMUM SUSTAINED WINDS...65 MPH...100 KM/H
+PRESENT MOVEMENT...NW OR 320 DEGREES AT 3 MPH...6 KM/H
+MINIMUM CENTRAL PRESSURE...988 MB...29.18 INCHES
+ 
+ 
+WATCHES AND WARNINGS
+--------------------
+A gale warning is in effect for Bermuda.  Interests in Bermuda
+should monitor the progress of Tammy.
+ 
+ 
+DISCUSSION AND OUTLOOK
+----------------------
+At 1100 AM AST (1500 UTC), the center of Tropical Storm Tammy was
+located near latitude 32.2 North, longitude 61.1 West.  Tammy is
+moving toward the northwest near 3 mph (6 km/h).  A turn to the
+north is expected tonight followed by a turn to the east over the
+next couple of days.  On the forecast track, Tammy will begin to 
+move away from Bermuda Saturday morning.
+ 
+Maximum sustained winds are near 65 mph (100 km/h) with higher
+gusts.  Little change in strength is expected during the next day
+or so.
+ 
+Tropical-storm-force winds extend outward up to 205 miles (335 km)
+from the center.
+ 
+The estimated minimum central pressure is 988 mb (29.18 inches).
+  
+ 
+HAZARDS AFFECTING LAND
+----------------------
+WIND:  Gusty winds to near gale force are expected in Bermuda
+through tonight.
+ 
+ 
+NEXT ADVISORY
+-------------
+Next complete advisory at 500 PM AST.
+ 
+$$
+Forecaster Pasch
+ 
+NNNN
+
+ZCZC MIATCPEP1 ALL
+TTAA00 KNHC DDHHMM
+ 
+BULLETIN
+Hurricane Adrian Advisory Number   4
+NWS National Hurricane Center Miami FL       EP012023
+900 AM MDT Wed Jun 28 2023
+ 
+...ADRIAN RAPIDLY INTENSIFIES INTO A HURRICANE...
+ 
+ 
+SUMMARY OF 900 AM MDT...1500 UTC...INFORMATION
+----------------------------------------------
+LOCATION...15.2N 108.0W
+ABOUT 360 MI...575 KM SW OF MANZANILLO MEXICO
+MAXIMUM SUSTAINED WINDS...75 MPH...120 KM/H
+PRESENT MOVEMENT...W OR 270 DEGREES AT 8 MPH...13 KM/H
+MINIMUM CENTRAL PRESSURE...989 MB...29.21 INCHES
+ 
+ 
+WATCHES AND WARNINGS
+--------------------
+There are no coastal watches or warnings in effect.
+ 
+ 
+DISCUSSION AND OUTLOOK
+----------------------
+At 900 AM MDT (1500 UTC), the center of Hurricane Adrian was located
+near latitude 15.2 North, longitude 108.0 West.  Adrian is moving
+toward the west near 8 mph (13 km/h), and this general motion is
+expected to continue through Thursday.  A turn toward the
+west-northwest with a decrease in forward speed is forecast on
+Friday.
+ 
+Maximum sustained winds have increased to near 75 mph (120 km/h)
+with higher gusts.  Additional strengthening is forecast during the
+next couple of days.  Weakening is expected to begin by late Friday.
+ 
+Hurricane-force winds extend outward up to 10 miles (20 km) from the
+center, and tropical-storm-force winds extend outward up to 60 miles
+(95 km).
+ 
+The estimated minimum central pressure is 989 mb (29.21 inches).
+ 
+ 
+HAZARDS AFFECTING LAND
+----------------------
+None
+ 
+ 
+NEXT ADVISORY
+-------------
+Next complete advisory at 300 PM MDT.
+ 
+$$
+Forecaster Berg
+ 
+NNNN
+
+ZCZC MIATCPEP1 ALL
+TTAA00 KNHC DDHHMM
+ 
+BULLETIN
+Tropical Storm Eugene Advisory Number   5
+NWS National Hurricane Center Miami FL       EP062023
+900 AM MDT Sun Aug 06 2023
+ 
+...EUGENE NEAR HURRICANE STRENGTH...
+...GUSTY WINDS LIKELY ACROSS SOUTHERN BAJA CALIFORNIA PENINSULA
+TODAY...
+ 
+ 
+SUMMARY OF 900 AM MDT...1500 UTC...INFORMATION
+----------------------------------------------
+LOCATION...21.8N 111.5W
+ABOUT 125 MI...205 KM SW OF THE SOUTHERN TIP OF BAJA CALIFORNIA
+MAXIMUM SUSTAINED WINDS...70 MPH...110 KM/H
+PRESENT MOVEMENT...WNW OR 300 DEGREES AT 18 MPH...30 KM/H
+MINIMUM CENTRAL PRESSURE...992 MB...29.30 INCHES
+ 
+ 
+WATCHES AND WARNINGS
+--------------------
+There are no coastal watches or warnings in effect.
+ 
+Interests in the southern portion of the Baja California peninsula
+should monitor the progress of this system.
+ 
+ 
+DISCUSSION AND OUTLOOK
+----------------------
+At 900 AM MDT (1500 UTC), the center of Tropical Storm Eugene was
+located near latitude 21.8 North, longitude 111.5 West. Eugene is
+moving toward the west-northwest near 18 mph (30 km/h), and this 
+motion should continue through Tuesday. On the forecast track, 
+Eugene should pass to the south of the southern portion of the Baja 
+California Sur today.
+ 
+Maximum sustained winds have increased to near 70 mph (110 km/h) 
+with higher gusts. Eugene could become a hurricane later today 
+before weakening starts on Monday.
+ 
+Tropical-storm-force winds extend outward up to 80 miles (130 km)
+from the center.
+ 
+The estimated minimum central pressure is 992 mb (29.30 inches).
+ 
+ 
+HAZARDS AFFECTING LAND
+----------------------
+RAINFALL: The outer edges of the rainfall from Eugene may produce
+storm total amounts of 1 to 2 inches across the southern portion of
+Baja California Sur.
+ 
+SURF: Swells generated by Eugene will affect portions of the coasts
+of west-central Mexico and Baja California Sur during the next day
+or so. These swells are likely to cause life-threatening surf and
+rip current conditions. Please consult products from your local
+weather office.
+ 
+WIND: Gusty winds are likely across the southern portion of Baja
+California Sur today.
+ 
+ 
+NEXT ADVISORY
+-------------
+Next complete advisory at 300 PM MDT.
+ 
+$$
+Forecaster Blake
+ 
+NNNN
+
+ZCZC MIATCPEP2 ALL
+TTAA00 KNHC DDHHMM
+ 
+BULLETIN
+Hurricane Fernanda Advisory Number  14
+NWS National Hurricane Center Miami FL       EP072023
+500 PM HST Tue Aug 15 2023
+ 
+...FERNANDA CONTINUES WEAKENING AS IT MOVES OVER THE OPEN PACIFIC
+WATERS...
+ 
+ 
+SUMMARY OF 500 PM HST...0300 UTC...INFORMATION
+----------------------------------------------
+LOCATION...17.3N 124.1W
+ABOUT 1000 MI...1605 KM WSW OF THE SOUTHERN TIP OF BAJA CALIFORNIA
+MAXIMUM SUSTAINED WINDS...90 MPH...150 KM/H
+PRESENT MOVEMENT...W OR 280 DEGREES AT 14 MPH...22 KM/H
+MINIMUM CENTRAL PRESSURE...975 MB...28.80 INCHES
+ 
+ 
+WATCHES AND WARNINGS
+--------------------
+There are no coastal watches or warnings in effect.
+ 
+ 
+DISCUSSION AND OUTLOOK
+----------------------
+At 500 PM HST (0300 UTC), the center of Hurricane Fernanda was
+located near latitude 17.3 North, longitude 124.1 West. Fernanda is
+moving toward the west near 14 mph (22 km/h) and a general westward
+motion is expected to continue for the next few days.
+ 
+Maximum sustained winds have decreased to near 90 mph (150 km/h)
+with higher gusts.  Rapid weakening is forecast during the next 48
+hours and Fernanda is likely to become a post-tropical remnant low
+on Thursday.
+ 
+Hurricane-force winds extend outward up to 35 miles (55 km) from the
+center and tropical-storm-force winds extend outward up to 90 miles
+(150 km).
+ 
+The estimated minimum central pressure is 975 mb (28.80 inches).
+ 
+ 
+HAZARDS AFFECTING LAND
+----------------------
+None
+ 
+ 
+NEXT ADVISORY
+-------------
+Next complete advisory at 1100 PM HST.
+ 
+$$
+Forecaster Papin
+ 
+NNNN
+
+ZCZC MIATCPEP1 ALL
+TTAA00 KNHC DDHHMM
+ 
+BULLETIN
+Tropical Storm Jova Advisory Number   5
+NWS National Hurricane Center Miami FL       EP112023
+300 PM MDT Tue Sep 05 2023
+ 
+...JOVA STRENGTHENS SOME MORE...
+...FORECAST TO RAPIDLY INTENSIFY INTO A MAJOR HURRICANE...
+ 
+ 
+SUMMARY OF 300 PM MDT...2100 UTC...INFORMATION
+----------------------------------------------
+LOCATION...12.9N 108.3W
+ABOUT 700 MI...1125 KM S OF THE SOUTHERN TIP OF BAJA CALIFORNIA
+MAXIMUM SUSTAINED WINDS...65 MPH...100 KM/H
+PRESENT MOVEMENT...WNW OR 290 DEGREES AT 9 MPH...15 KM/H
+MINIMUM CENTRAL PRESSURE...998 MB...29.47 INCHES
+ 
+ 
+WATCHES AND WARNINGS
+--------------------
+There are no coastal watches or warnings in effect.
+ 
+ 
+DISCUSSION AND OUTLOOK
+----------------------
+At 300 PM MDT (2100 UTC), the center of Tropical Storm Jova was
+located near latitude 12.9 North, longitude 108.3 West. Jova is
+moving toward the west-northwest near 9 mph (15 km/h). A general
+west-northwestward motion is expected during the next several days.
+The system is forecast to pass well south and west of Mexico.
+ 
+Maximum sustained winds have increased to near 65 mph (100 km/h)
+with higher gusts.  Jova is forecast to rapidly intensify and is
+expected to become a hurricane on Wednesday.
+ 
+Tropical-storm-force winds extend outward up to 60 miles (95 km)
+from the center.
+ 
+The estimated minimum central pressure is 998 mb (29.47 inches).
+ 
+ 
+HAZARDS AFFECTING LAND
+----------------------
+None
+ 
+ 
+NEXT ADVISORY
+-------------
+Next complete advisory at 900 PM MDT.
+ 
+$$
+Forecaster Kelly/Blake
+ 
+NNNN
+
+ZCZC MIATCPEP3 ALL
+TTAA00 KNHC DDHHMM
+ 
+BULLETIN
+Tropical Storm Kenneth Advisory Number   5
+NWS National Hurricane Center Miami FL       EP132023
+800 AM PDT Wed Sep 20 2023
+ 
+...KENNETH A LITTLE STRONGER THIS MORNING...
+ 
+ 
+SUMMARY OF 800 AM PDT...1500 UTC...INFORMATION
+----------------------------------------------
+LOCATION...15.2N 123.4W
+ABOUT 1030 MI...1655 KM WSW OF THE SOUTHERN TIP OF BAJA CALIFORNIA
+MAXIMUM SUSTAINED WINDS...50 MPH...85 KM/H
+PRESENT MOVEMENT...WNW OR 290 DEGREES AT 10 MPH...17 KM/H
+MINIMUM CENTRAL PRESSURE...1000 MB...29.53 INCHES
+ 
+ 
+WATCHES AND WARNINGS
+--------------------
+There are no coastal watches or warnings in effect.
+ 
+ 
+DISCUSSION AND OUTLOOK
+----------------------
+At 800 AM PDT (1500 UTC), the center of Tropical Storm Kenneth was
+located near latitude 15.2 North, longitude 123.4 West. Kenneth is
+moving toward the west-northwest near 10 mph (17 km/h).  A turn 
+toward the northwest and north-northwest is anticipated Thursday 
+and Thursday night.
+ 
+Maximum sustained winds have increased to near 50 mph (85 km/h) 
+with higher gusts.  Weakening is expected to commence on Thursday.
+ 
+Tropical-storm-force winds extend outward up to 80 miles (130 km)
+from the center.
+ 
+The estimated minimum central pressure is 1000 mb (29.53 inches).
+ 
+ 
+HAZARDS AFFECTING LAND
+----------------------
+None
+ 
+ 
+NEXT ADVISORY
+-------------
+Next complete advisory at 200 PM PDT.
+ 
+$$
+Forecaster Roberts
+ 
+NNNN
+
+ZCZC MIATCPEP3 ALL
+TTAA00 KNHC DDHHMM
+ 
+BULLETIN
+Hurricane Otis Advisory Number  10
+NWS National Hurricane Center Miami FL       EP182023
+400 PM CDT Tue Oct 24 2023
+ 
+...OTIS RAPIDLY STRENGTHENS INTO A MAJOR HURRICANE...
+...NOW EXPECTED TO BE AT CATEGORY 4 INTENSITY AT LANDFALL...
+ 
+ 
+SUMMARY OF 400 PM CDT...2100 UTC...INFORMATION
+----------------------------------------------
+LOCATION...15.3N 99.5W
+ABOUT 115 MI...185 KM SSE OF ACAPULCO MEXICO
+MAXIMUM SUSTAINED WINDS...125 MPH...205 KM/H
+PRESENT MOVEMENT...NNW OR 330 DEGREES AT 8 MPH...13 KM/H
+MINIMUM CENTRAL PRESSURE...960 MB...28.35 INCHES
+ 
+ 
+WATCHES AND WARNINGS
+--------------------
+CHANGES WITH THIS ADVISORY:
+ 
+None.
+ 
+SUMMARY OF WATCHES AND WARNINGS IN EFFECT:
+ 
+A Hurricane Warning is in effect for...
+* Punta Maldonado westward to Zihuatanejo
+ 
+A Hurricane Watch is in effect for...
+* Lagunas de Chacahua to Punta Maldonado
+ 
+A Tropical Storm Warning is in effect for...
+* Lagunas de Chacahua to Punta Maldonado
+ 
+A Hurricane Warning means that hurricane conditions are expected
+somewhere within the warning area, in this case within the next 24
+hours.  Preparations to protect life and property should be rushed
+to completion.
+ 
+A Hurricane Watch means that hurricane conditions are possible
+within the watch area, in this case within the next 24 hours.
+ 
+A Tropical Storm Warning means that tropical storm conditions are
+expected somewhere within the warning area.
+ 
+Interests elsewhere in southern and southwestern Mexico should
+monitor the progress of Otis.
+ 
+For storm information specific to your area, please monitor
+products issued by your national meteorological service.
+ 
+ 
+DISCUSSION AND OUTLOOK
+----------------------
+At 400 PM CDT (2100 UTC), the center of Hurricane Otis was located
+near latitude 15.3 North, longitude 99.5 West. Otis is moving 
+toward the north- northwest near 8 mph (13 km/h), and a north- 
+northwestward to northwestward motion is expected during the
+next couple of days.  On the forecast track, Otis is expected to
+reach the coast of southern Mexico by early Wednesday.
+
+Maximum sustained winds have increased to near 125 mph (205 km/h) 
+with higher gusts.  Otis is a category 3 hurricane on the 
+Saffir-Simpson Hurricane Wind Scale.  Additional strengthening is 
+forecast, and Otis is expected to be an extremely dangerous 
+category 4 hurricane when the center reaches the coast.  Rapid 
+weakening will occur after landfall.
+
+Hurricane-force winds extend outward up to 30 miles (45 km) from the
+center and tropical-storm-force winds extend outward up to 70 miles
+(110 km).
+ 
+The minimum central pressure estimated from Air Force Hurricane 
+Hunter observations is 960 mb (28.35 inches).
+ 
+ 
+HAZARDS AFFECTING LAND
+----------------------
+Key messages for Otis can be found in the Tropical Cyclone
+Discussion under AWIPS header MIATCDEP3 and WMO header WTPZ43 KNHC
+and on the web at hurricanes.gov/text/MIATCDEP3.shtml
+ 
+RAINFALL:  Otis is expected to produce rainfall totals of 5 to 10
+inches with maximum amounts of 15 inches through Friday across
+Guerrero and the western coastal sections of Oaxaca.  This rainfall
+will produce flash and urban flooding, along with mudslides in areas
+of higher terrain.
+ 
+WIND:  Hurricane conditions are expected within portions of the
+hurricane warning area by late tonight and Wednesday, with
+extremely destructive winds near the core.  Tropical storm
+conditions are expected to first reach the coast within the
+warning areas later today or this evening, and then spread
+northwestward within the warning areas through Wednesday.
+ 
+STORM SURGE:  A dangerous, life-threatening storm surge is expected
+to produce significant coastal flooding near and to the east of
+where the center makes landfall.  Near the coast, the surge will be
+accompanied by large and destructive waves.
+ 
+SURF: Swells generated by Otis will affect portions of the southern
+coast of Mexico during the next couple of days. These swells are
+likely to cause life-threatening surf and rip current conditions.
+Please consult products from your local weather office.
+ 
+ 
+NEXT ADVISORY
+-------------
+Next intermediate advisory at 700 PM CDT.
+Next complete advisory at 1000 PM CDT.
+ 
+$$
+Forecaster Pasch
+ 
+NNNN

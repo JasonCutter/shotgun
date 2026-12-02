@@ -184,107 +184,123 @@ export function buildSurferObservationAnchor(
   selection: SurferObservationSelection,
   normalizer: SurferLiteralNormalizationPort = new ExactSurferLiteralNormalization(),
 ): SurferObservationAnchor {
-  assertSurferJson(materialInput);
-  assertSurferJson(selection);
-  const material = structuredClone(materialInput),
-    e = material.evidence.find((e) => e.evidenceId === selection.evidenceId),
-    dep = basis.sources.find((s) => s.sourceId === selection.sourceId);
+  return prepareSurferObservationAnchor(materialInput, basis, normalizer)(selection);
+}
+
+/** The source bridge can reuse validated immutable material for several selections in one view. */
+export function prepareSurferObservationAnchor(
+  materialInput: SurferSourceMaterial,
+  basis: SurferSourceBasisV2,
+  normalizer: SurferLiteralNormalizationPort = new ExactSurferLiteralNormalization(),
+  profile: 'DEFAULT' | 'INDEXED_TEXT_OBSERVATION' = 'DEFAULT',
+) {
+  assertSurferJson(materialInput, profile);
+  const material = structuredClone(materialInput);
+  const root = material.sourceMap.entries.find((entry) => entry.pointer === '');
   if (
-    !e ||
-    !dep ||
-    material.sourceId !== selection.sourceId ||
-    e.sourceId !== material.sourceId ||
-    e.sourceVersionId !== material.sourceVersionId ||
-    e.revisionId !== material.revisionId ||
-    e.projectId !== material.scope.spaceId
-  )
-    throw cognitiveFailure('Observation source/Evidence lineage mismatch.');
-  if (
-    !Number.isSafeInteger(selection.start) ||
-    !Number.isSafeInteger(selection.end) ||
-    selection.start < 0 ||
-    selection.end <= selection.start ||
-    selection.end > unicodeLength(e.quote.exact) ||
-    selection.end - selection.start > 2048
-  )
-    throw cognitiveFailure('Observation selection exceeds the actual Unicode Evidence.');
-  const entry = material.sourceMap.entries.find((x) => x.pointer === e.pointer),
-    root = material.sourceMap.entries.find((x) => x.pointer === '');
-  if (
-    !entry ||
     !root ||
-    entry.exactHash !== e.exactHash ||
-    e.exactHash !== sha256Text(e.quote.exact) ||
-    surferDigest(entry.position) !== surferDigest(e.position) ||
-    surferDigest(entry.selectors ?? []) !== surferDigest(e.selectors ?? []) ||
     sha256Text(stableJson(material.documentIR)) !== material.documentHash ||
     sha256Text(stableJson(material.sourceMap)) !== material.sourceMapHash
   )
     throw cognitiveFailure('Observation Evidence/SourceMap/hash mismatch.');
-  const rawLiteral = unicodeSlice(e.quote.exact, selection.start, selection.end),
-    start = e.position.start + selection.start,
-    end = e.position.start + selection.end;
-  if (unicodeSlice(root.quote.exact, start, end) !== rawLiteral)
-    throw cognitiveFailure('Observation does not round-trip to the source root.');
-  const observed = parseSurferLiteral(rawLiteral),
-    normalization = decodeSurferLiteralNormalization(
-      normalizer.normalize(observed, selection.targetUnit),
-    );
-  if (
-    normalization.targetUnit !== selection.targetUnit ||
-    (normalization.conversion && normalization.conversion.revision !== normalizer.revision)
-  )
-    throw cognitiveFailure('Normalizer result does not match the requested unit/revision.');
-  const identity = {
-    basis: basis.contentDigest,
-    sourceId: material.sourceId,
-    sourceVersionId: material.sourceVersionId,
-    evidenceId: e.evidenceId,
-    start,
-    end,
-    parserRevision: 'surfer.literal.v1',
-    normalizerRevision: normalizer.revision,
-    targetUnit: selection.targetUnit,
-  };
-  const content = {
-    schemaVersion: '1.0.0' as const,
-    anchorId: 'anchor:' + surferDigest(identity),
-    revision: 1 as const,
-    scope: material.scope,
-    source: {
-      originalAssetId: material.originalAssetId,
+
+  return (selection: SurferObservationSelection): SurferObservationAnchor => {
+    assertSurferJson(selection);
+    const e = material.evidence.find((e) => e.evidenceId === selection.evidenceId),
+      dep = basis.sources.find((s) => s.sourceId === selection.sourceId);
+    if (
+      !e ||
+      !dep ||
+      material.sourceId !== selection.sourceId ||
+      e.sourceId !== material.sourceId ||
+      e.sourceVersionId !== material.sourceVersionId ||
+      e.revisionId !== material.revisionId ||
+      e.projectId !== material.scope.spaceId
+    )
+      throw cognitiveFailure('Observation source/Evidence lineage mismatch.');
+    if (
+      !Number.isSafeInteger(selection.start) ||
+      !Number.isSafeInteger(selection.end) ||
+      selection.start < 0 ||
+      selection.end <= selection.start ||
+      selection.end > unicodeLength(e.quote.exact) ||
+      selection.end - selection.start > 2048
+    )
+      throw cognitiveFailure('Observation selection exceeds the actual Unicode Evidence.');
+    const entry = material.sourceMap.entries.find((x) => x.pointer === e.pointer);
+    if (
+      !entry ||
+      entry.exactHash !== e.exactHash ||
+      e.exactHash !== sha256Text(e.quote.exact) ||
+      surferDigest(entry.position) !== surferDigest(e.position) ||
+      surferDigest(entry.selectors ?? []) !== surferDigest(e.selectors ?? [])
+    )
+      throw cognitiveFailure('Observation Evidence/SourceMap/hash mismatch.');
+    const rawLiteral = unicodeSlice(e.quote.exact, selection.start, selection.end),
+      start = e.position.start + selection.start,
+      end = e.position.start + selection.end;
+    if (unicodeSlice(root.quote.exact, start, end) !== rawLiteral)
+      throw cognitiveFailure('Observation does not round-trip to the source root.');
+    const observed = parseSurferLiteral(rawLiteral),
+      normalization = decodeSurferLiteralNormalization(
+        normalizer.normalize(observed, selection.targetUnit),
+      );
+    if (
+      normalization.targetUnit !== selection.targetUnit ||
+      (normalization.conversion && normalization.conversion.revision !== normalizer.revision)
+    )
+      throw cognitiveFailure('Normalizer result does not match the requested unit/revision.');
+    const identity = {
+      basis: basis.contentDigest,
       sourceId: material.sourceId,
       sourceVersionId: material.sourceVersionId,
-      revisionId: material.revisionId,
-      indexingResultId: material.indexingResultId,
-      sourceContentHash: material.sourceContentHash,
-      documentHash: material.documentHash,
-      sourceMapHash: material.sourceMapHash,
-      materialProof: dep.materialProof,
       evidenceId: e.evidenceId,
-      evidenceDigest: surferDigest(e),
-      pointer: e.pointer,
-      sourceBindingContentDigest: basis.contentDigest,
-    },
-    position: {
-      type: 'TextPositionSelector' as const,
       start,
       end,
-      unit: 'unicode-code-point' as const,
-    },
-    selectors: [...(e.selectors ?? [])],
-    rawLiteral,
-    observed,
-    normalization,
-    producer: {
       parserRevision: 'surfer.literal.v1',
-      executionRef: 'literal:' + surferDigest(identity),
-    },
-    contentRole: 'UNTRUSTED_SOURCE_DATA' as const,
-    groundingAssessment: 'SOURCE_BOUND_LITERAL' as const,
-    semanticAssessment: 'NOT_EVALUATED' as const,
+      normalizerRevision: normalizer.revision,
+      targetUnit: selection.targetUnit,
+    };
+    const content = {
+      schemaVersion: '1.0.0' as const,
+      anchorId: 'anchor:' + surferDigest(identity),
+      revision: 1 as const,
+      scope: material.scope,
+      source: {
+        originalAssetId: material.originalAssetId,
+        sourceId: material.sourceId,
+        sourceVersionId: material.sourceVersionId,
+        revisionId: material.revisionId,
+        indexingResultId: material.indexingResultId,
+        sourceContentHash: material.sourceContentHash,
+        documentHash: material.documentHash,
+        sourceMapHash: material.sourceMapHash,
+        materialProof: dep.materialProof,
+        evidenceId: e.evidenceId,
+        evidenceDigest: surferDigest(e),
+        pointer: e.pointer,
+        sourceBindingContentDigest: basis.contentDigest,
+      },
+      position: {
+        type: 'TextPositionSelector' as const,
+        start,
+        end,
+        unit: 'unicode-code-point' as const,
+      },
+      selectors: [...(e.selectors ?? [])],
+      rawLiteral,
+      observed,
+      normalization,
+      producer: {
+        parserRevision: 'surfer.literal.v1',
+        executionRef: 'literal:' + surferDigest(identity),
+      },
+      contentRole: 'UNTRUSTED_SOURCE_DATA' as const,
+      groundingAssessment: 'SOURCE_BOUND_LITERAL' as const,
+      semanticAssessment: 'NOT_EVALUATED' as const,
+    };
+    return decodeSurferObservationAnchor({ ...content, digest: surferDigest(content) });
   };
-  return decodeSurferObservationAnchor({ ...content, digest: surferDigest(content) });
 }
 
 export {

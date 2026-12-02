@@ -3,7 +3,10 @@ import type { SurferObservation } from '../../../packages/contracts/src/surfer-l
 import { surferDigest, surferFailure } from '../../../packages/contracts/src/surfer-learning.js';
 import { unicodeLength } from '../../../packages/contracts/src/document-evidence.js';
 import { SURFER_BUILDING_ENERGY_SCORE } from '../../../packages/contracts/src/surfer-building-energy.js';
-import { SURFER_NHC_SUSTAINED_WIND } from '../../../packages/contracts/src/surfer-nhc-advisory.js';
+import {
+  SURFER_NHC_ADVISORY_DOMAIN,
+  SURFER_NHC_SUSTAINED_WIND,
+} from '../../../packages/contracts/src/surfer-nhc-advisory.js';
 import {
   assertSurferAskPremiseQuestion,
   type SurferAskPremiseGrounding,
@@ -18,6 +21,28 @@ export const canonicalDecimal = (v: string) => {
   const f = fraction.replace(/0+$/, '');
   return /^-?0$/.test(whole!) && !f ? '0' : whole + (f ? '.' + f : '');
 };
+/** The archive proof has already validated every span. One exact quote identifies its Source in Ask. */
+export function compactSurferNhcArchiveCitations<T extends { evidenceId: string; quote: string }>(
+  domain: string,
+  citations: T[],
+  features: Record<string, SurferObservation>,
+): T[] {
+  const [first] = citations;
+  if (
+    domain !== SURFER_NHC_ADVISORY_DOMAIN ||
+    citations.length <= 16 ||
+    !first ||
+    !citations.every(({ evidenceId }) => evidenceId === first.evidenceId)
+  )
+    return citations;
+  const wind = features[SURFER_NHC_SUSTAINED_WIND]?.value;
+  const matching = citations.find(({ quote }) =>
+    Array.from(quote.matchAll(/^MAXIMUM SUSTAINED WINDS\.\.\.([0-9]+) MPH/gmu))
+      .some((match) => Number(match[1]) === wind),
+  );
+  return [matching ?? first];
+}
+
 /** Closed declared-field clauses; not a general language or semantic binding model. */
 export function groundSurferAskRulePremises(
   question: string,

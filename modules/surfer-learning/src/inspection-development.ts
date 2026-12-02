@@ -14,7 +14,11 @@ import {
 import { sha256Text } from '../../../packages/contracts/src/document-evidence.js';
 import { isSurferSteelFaultSource, readSurferSteelFaultRows } from './steel-fault-records.js';
 import { isSurferBuildingEnergySource, readSurferBuildingEnergyCases } from './building-energy-records.js';
-import { isSurferNhcAdvisorySource, readSurferNhcAdvisoryCases } from './nhc-advisory-records.js';
+import {
+  isSurferFullNhcAdvisorySource,
+  isSurferNhcAdvisorySource,
+  readSurferNhcAdvisoryCases,
+} from './nhc-advisory-records.js';
 
 // The profile recognizes complete inspection records and individual measured roles.
 // Unsupported conditions fail before rows reach the proposer.
@@ -189,7 +193,7 @@ export function readSurferInspectionLocked(datasetId: string, view: SurferCognit
     return readSurferBuildingEnergyCases(datasetId, view, 'locked');
   }
   if (isSurferNhcAdvisorySource(first)) {
-    assertCompleteInspectionSource(view, '\n\n');
+    if (!isSurferFullNhcAdvisorySource(first)) assertCompleteInspectionSource(view, '\n\n');
     return readSurferNhcAdvisoryCases(datasetId, view, 'locked');
   }
   assertCompleteInspectionSource(view, '\n');
@@ -284,7 +288,8 @@ export function readSurferInspectionDevelopment(
     });
   }
   if (isSurferNhcAdvisorySource(view.anchors[0]?.rawLiteral)) {
-    assertCompleteInspectionSource(view, '\n\n');
+    if (!isSurferFullNhcAdvisorySource(view.anchors[0]?.rawLiteral))
+      assertCompleteInspectionSource(view, '\n\n');
     return decodeSurferInductionDevelopment({
       contract: 'surfer.induction-development.v1',
       datasetId,

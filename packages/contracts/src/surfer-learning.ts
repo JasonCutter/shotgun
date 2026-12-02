@@ -196,10 +196,11 @@ export const surferFailure = (message: string, operation = 'validate-contract'):
 /** Bound before recursive AJV validation/hash; reject getters, cycles and non-JSON values. */
 export function assertSurferJson(
   value: unknown,
-  profile: 'DEFAULT' | 'INDEXED_PDF_REVISION' = 'DEFAULT',
+  profile: 'DEFAULT' | 'INDEXED_PDF_REVISION' | 'INDEXED_TEXT_OBSERVATION' = 'DEFAULT',
 ): void {
-  const maximumEntries = profile === 'INDEXED_PDF_REVISION' ? 240_000 : 50_000;
-  const maximumCharacters = profile === 'INDEXED_PDF_REVISION' ? 6_000_000 : 2_000_000;
+  const indexed = profile === 'INDEXED_PDF_REVISION' || profile === 'INDEXED_TEXT_OBSERVATION';
+  const maximumEntries = indexed ? 240_000 : 50_000;
+  const maximumCharacters = indexed ? 6_000_000 : 2_000_000;
   const active = new WeakSet<object>();
   let entries = 0;
   let characters = 0;

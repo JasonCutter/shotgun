@@ -6,3 +6,4 @@
 tests/fixtures/surfer-building-energy/* text eol=lf
 tests/fixtures/surfer-building-energy-native/* text eol=lf
 tests/fixtures/surfer-nhc-advisory/* text eol=lf
+tests/fixtures/surfer-nhc-advisory/full-*.txt whitespace=-blank-at-eol

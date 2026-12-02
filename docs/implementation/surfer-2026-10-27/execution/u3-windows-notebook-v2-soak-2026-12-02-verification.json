@@ -1,0 +1,100 @@
+{
+  "schemaVersion": "1.0.0",
+  "verificationDateLocal": "2026-12-02",
+  "candidateCommit": "0a4b0bfdf2c3ed9a1614cbe77e0839ecbb792546",
+  "criteria": {
+    "profileId": "surfer-u3-windows-docker-wsl-v2",
+    "effectiveDateLocal": "2026-12-02",
+    "idleMaxMiB": 3072,
+    "activeMaxMiB": 4096,
+    "minimumSoakSeconds": 7200
+  },
+  "status": "INCOMPLETE",
+  "workload": {
+    "mode": "WINDOWS_INSTALLED_RUNTIME_AND_CHROMIUM",
+    "containerLimitMiB": 512,
+    "postgresBufferSettings": "IMAGE_DEFAULT",
+    "askConcurrency": 4,
+    "activeRuleSeeded": true,
+    "documentsUploadedDuringMeasure": true,
+    "actualModelRequests": 0,
+    "operationsDatabaseWrites": 0
+  },
+  "windowsContinuity": {
+    "continuous": true,
+    "intervalEnd": "2026-12-02T12:29:42.7400000+00:00",
+    "queried": true,
+    "events": [],
+    "bootAt": "2026-12-02T13:54:35.0342450+09:00",
+    "intervalStart": "2026-12-02T10:44:45.3830000+00:00"
+  },
+  "measurement": {
+    "state": "instrumentation-error",
+    "startedAt": "2026-12-02T10:44:45.383Z",
+    "lastEventAt": "2026-12-02T12:29:42.740Z",
+    "elapsedSeconds": 6297.357,
+    "durationTarget": 7200,
+    "idlePeak": {
+      "at": "2026-12-02T12:27:59.236Z",
+      "type": "memory",
+      "phase": "idle",
+      "round": 123,
+      "nodeMiB": 315.78515625,
+      "browserMiB": 217.22265625,
+      "vmMiB": 2307.81640625,
+      "totalMiB": 2840.82421875,
+      "nodeMemory": {
+        "rss": 331124736,
+        "heapTotal": 223895552,
+        "heapUsed": 137575128,
+        "external": 17974384,
+        "arrayBuffers": 12514472
+      }
+    },
+    "activePeak": {
+      "at": "2026-12-02T12:28:00.652Z",
+      "type": "memory",
+      "phase": "active",
+      "round": 123,
+      "nodeMiB": 314.1640625,
+      "browserMiB": 217.22265625,
+      "vmMiB": 2307.82421875,
+      "totalMiB": 2839.2109375,
+      "nodeMemory": {
+        "rss": 329965568,
+        "heapTotal": 223633408,
+        "heapUsed": 88981152,
+        "external": 11525631,
+        "arrayBuffers": 6065559
+      }
+    },
+    "idleSamples": 125,
+    "activeSamples": 124,
+    "intakes": 25,
+    "asks": 496,
+    "answerModels": [
+      "surfer-building-energy"
+    ],
+    "browserErrors": 0,
+    "idleOver": 0,
+    "activeOver": 0,
+    "maxIdleGapSeconds": 51.826,
+    "phaseThresholdsMet": true,
+    "trial": {
+      "at": "2026-12-02T12:29:42.740Z",
+      "type": "instrumentation-error",
+      "message": "/product-api/frontend/ask/questions\n\n500 !== 200\n"
+    },
+    "eventStreamSha256": "799ed20103a39a42d6dc361e26737e8669ade80c51ea0ba9a6031b07f52ff0f0"
+  },
+  "U3Complete": false,
+  "U4Started": false,
+  "afterRunBoundaryRepair": {
+    "trigger": "An Ask submission made a project history exceed the workspace contract limit",
+    "limit": 500,
+    "beforeFixHttpStatus": 500,
+    "afterFixHttpStatus": 200,
+    "selectedOlderConversationRemainsReadable": true,
+    "fullSoakAfterRepair": "PENDING"
+  }
+}

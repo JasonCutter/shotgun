@@ -2716,7 +2716,7 @@
             "bindingPort": "AskAnswerExecutionRepositoryPort",
             "bindingVia": "field repository of AskAnswerExecutionService declared as AskAnswerExecutionRepositoryPort",
             "receiverType": "AskAnswerExecutionRepositoryPort",
-            "line": 856,
+            "line": 860,
             "evidenceGrade": "PORT_INFERRED"
           }
         ]
@@ -8092,7 +8092,7 @@
         "primitive": "withSafePostgresTransaction"
       },
       "sourceEvidence": {
-        "declarationNeedle": "async prepare(scope: AskExecutionScope, claimed: AskClaimedExecution) {",
+        "declarationNeedle": "async prepare(scope: AskExecutionScope, claimed: AskClaimedExecution, options?: { validateBeforeDispatch: true }) {",
         "transactionNeedle": "withSafePostgresTransaction"
       },
       "productionReachability": {
@@ -8104,14 +8104,14 @@
             "callExpression": "this.memoryContext.prepare(...)",
             "callNeedle": "this.memoryContext.prepare(",
             "bindingEvidence": [
-              "async prepare(scope: AskExecutionScope, claimed: AskClaimedExecution) {"
+              "async prepare(scope: AskExecutionScope, claimed: AskClaimedExecution, options?: { validateBeforeDispatch: true }) {"
             ],
             "regressionEvidenceIds": [],
             "bindingKind": "SOLE",
             "bindingPort": "AskMemoryContextPort",
             "bindingVia": "field memoryContext of AskAnswerExecutionService declared as AskMemoryContextPort",
             "receiverType": "AskMemoryContextPort",
-            "line": 1147,
+            "line": 1151,
             "evidenceGrade": "PORT_INFERRED"
           }
         ]

@@ -97,6 +97,9 @@ import type {
 import { createDefaultLaunchDeps } from '../../scripts/launch-default-deps.js';
 import { Pool } from 'pg';
 import { PostgresSurferSourceSession } from '../../adapters/surfer-shotgun-source-postgres/src/index.js';
+import { PostgresAskAnswerExecutionRepository } from '../../adapters/frontend-ask-execution-postgres/src/index.js';
+import { SurferDirectiveMemoryService } from '../../modules/surfer-core/src/directive-memory.js';
+import { SurferDirectiveScenarioEvaluatorV2 } from '../../adapters/surfer-memory-query/src/index.js';
 import { PostgresSurferAskMemory } from '../../adapters/surfer-ask-memory-postgres/src/index.js';
 import { beforeAll, afterAll, beforeEach, afterEach, describe, it, expect, vi } from 'vitest';
 import {
@@ -5642,9 +5645,11 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
       const csvInitial = selection === 'building-csv-initial';
       const steelDirtiness = selection === 'steel-dirtiness';
       const mixedAskProbe = selection === 'building-csv-mixed-ask';
+      const mixedLive = selection === 'building-csv-mixed-live';
+      const mixedQuestion = 'ENERGY STAR score is 85 points.\nUsing the three selected sources, give the NYC label issue date, the grade for this score, and the action in the saved J72 instruction at 38 °C. Cite each source.';
       const csvInterval = selection === 'building-csv-interval';
       const csvFuture = csvInterval || selection === 'building-csv-future';
-      const csvCorrected = csvFuture || mixedAskProbe || selection === 'building-csv-corrected';
+      const csvCorrected = csvFuture || mixedAskProbe || mixedLive || selection === 'building-csv-corrected';
       const csv = csvInitial || csvCorrected;
       const reject = csvInitial || process.env.SURFER_U3_MODEL_INDUCTION_REJECT === '1';
       const futureNhc = selection === 'nhc-discussion';
@@ -5728,7 +5733,7 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
         expect(new Set(all).size).toBe(64);
         expect(csvCohorts['corrected-development']!.filter((bbl) => !all.includes(bbl))).toHaveLength(1);
       }
-      const app = await setup(false, false, false, false, undefined, undefined, live);
+      const app = await setup(false, false, false, false, undefined, undefined, live || mixedLive);
       const { SURFER_APPROVED_INDUCTION_REVISION } = await import('../../adapters/surfer-structure-extraction/src/induction.js');
       const { SurferDeepSeekContextBound } = await import('../../adapters/ai-provider-deepseek/src/surfer-budget.js');
       const metadata = throughFile ? readSurferDeepSeekMetadata({
@@ -5757,13 +5762,42 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
       const priorTransport = globalThis.fetch;
       const dispatches: { status: number | null, promptHash: string }[] = [];
       let steelCandidate: unknown;
+      let mixedAllowed: Map<string, string> | undefined;
+      const mixedTransport: { status: number | null; allowedSources: number; recalledItems: number; learnedRules: number }[] = [];
       vi.stubGlobal('fetch', async (input: string | URL | Request, init?: RequestInit) => {
         const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
         const body = JSON.parse(String(init?.body ?? '{}'));
         const proposal = body.messages?.map((message: { content: string }) => {
           try { return JSON.parse(message.content); } catch { return null; }
         }).find((item: { contract?: string } | null) => item?.contract === 'surfer.induction-development.v1');
-        if (!proposal) return priorTransport(input, init);
+        if (!proposal) {
+          const ask = body.messages?.map((message: { content: string }) => {
+            try { return JSON.parse(message.content); } catch { return null; }
+          }).find((item: { task?: string } | null) => item?.task === 'shotgun-ask-answer-v1');
+          if (!mixedLive || ask?.question !== mixedQuestion) return priorTransport(input, init);
+          expect(url).toBe('https://api.deepseek.com/chat/completions');
+          expect(mixedTransport).toHaveLength(0);
+          expect(body.model).toBe('deepseek-flash');
+          expect(mixedAllowed?.size).toBe(3);
+          expect(ask.context).toHaveLength(3);
+          for (const item of ask.context) {
+            expect(item.kind).toBe('EVIDENCE');
+            expect(item.exactQuote).toBe(mixedAllowed!.get(item.sourceId));
+          }
+          const projectedItems = ask.interpretationMemory?.items ?? [];
+          const projectedRules = ask.interpretationMemory?.learnedRules ?? [];
+          expect(projectedItems).toHaveLength(1);
+          expect(projectedRules).toHaveLength(1);
+          expect(projectedRules[0].outcome).toBe('TRUE');
+          expect(projectedRules[0].conclusion).toContain('Grade A range');
+          expect(Buffer.byteLength(String(init?.body), 'utf8')).toBeLessThan(24_576);
+          const attempt = { status: null as number | null, allowedSources: 3, recalledItems: 1, learnedRules: 1 };
+          mixedTransport.push(attempt);
+          const response = await network(input, { ...init, redirect: 'error',
+            body: JSON.stringify({ ...body, max_tokens: Math.min(body.max_tokens ?? 512, 512) }) });
+          attempt.status = response.status;
+          return response;
+        }
         expect(url).toBe('https://api.deepseek.com/chat/completions');
         expect(dispatches).toHaveLength(0);
         expect(body.model).toBe('deepseek-flash');
@@ -5849,6 +5883,79 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
         expect(training.sourceVersionId).not.toEqual(initialTraining.sourceVersionId);
       }
       const evaluation = await upload('locked');
+      const mixedInputs = mixedLive ? await (async () => {
+        const text = app.f.item.text;
+        const reading = await app.actual.source(text, { sensitivity: 'public' });
+        const schedule = await app.actual.source(
+          'New York City issues building energy efficiency rating labels annually on October 1.',
+          { sensitivity: 'public' },
+        );
+        const project = app.actual.request;
+        const database = new PostgresSurferSourceSession(pool);
+        const materials = await database.withSnapshotV2(project, (session) =>
+          Promise.all([schedule, reading, training].map(async ({ sourceId, sourceVersionId }) => {
+            const { material } = await session.readMaterialV2(sourceId);
+            const root = material.evidence.find(({ evidenceId }) => evidenceId === material.rootEvidenceId)!;
+            expect(material.scope.sensitivity).toBe('public');
+            return { sourceId, sourceVersionId, evidenceId: root.evidenceId, exactQuote: root.quote.exact };
+          })));
+        mixedAllowed = new Map(materials.map(({ sourceId, exactQuote }) => [sourceId, exactQuote]));
+        const sourceSelections = materials.map(({ sourceId, sourceVersionId, evidenceId }) =>
+          ({ sourceId, sourceVersionId, evidenceIds: [evidenceId] }));
+        const selections = [{ sourceId: reading.sourceId, evidenceId: materials[1]!.evidenceId,
+          start: 0, end: unicodeLength(text), targetUnit: null }];
+        const sessions = createSurferApplicationRuntime(pool).sessions;
+        const view = await sessions.withSession(project, (session) =>
+          session.source.observe(project, { schemaVersion: '1.0.0', selections }));
+        const packet = app.f.codec.decode(app.f.response, view, 'AUTHORED_CONTRACT', app.f.p.profile);
+        expect(packet).toBeDefined();
+        const saved = await new SurferDirectiveMemoryService(sessions, new SurferDirectiveScenarioEvaluatorV2()).remember(project, {
+          schemaVersion: '1.0.0', contract: 'surfer.directive-memory.v1', memoryId: 'mixed-ask-j72',
+          operationId: 'mixed-ask-directive:' + randomUUID(), expectedRevision: null,
+          expectedActiveSnapshotId: null, basis: view.basis, selections, packet,
+        });
+        return { sourceSelections, snapshotId: saved.snapshotId };
+      })() : undefined;
+      const expectedActiveSnapshotId = mixedInputs?.snapshotId ?? null;
+      const phases = new Map<string, Record<string, number[]>>();
+      const timed = async <T>(run: string, phase: string, apply: () => Promise<T>) => {
+        const start = performance.now();
+        try {
+          return await apply();
+        } finally {
+          const timings = phases.get(run) ?? {};
+          (timings[phase] ??= []).push(Math.round(performance.now() - start));
+          phases.set(run, timings);
+        }
+      };
+      const restorers: { mockRestore(): void }[] = [];
+      if (mixedAskProbe) {
+        const repository = PostgresAskAnswerExecutionRepository.prototype;
+        const privateProjection = repository as unknown as {
+          resolveContext(scope: unknown, snapshot: AskAnswerRunSnapshot, executor?: unknown): Promise<unknown>;
+        };
+        const { resolveContext } = privateProjection;
+        const { complete } = repository;
+        const memory = PostgresSurferAskMemory.prototype;
+        const { prepare, validate, assertPublication } = memory;
+        restorers.push(
+          vi.spyOn(privateProjection, 'resolveContext').mockImplementation(function (this: typeof privateProjection, scope, snapshot, executor) {
+            return timed(snapshot.answerRunId, 'sourceProjection', () => resolveContext.call(this, scope, snapshot, executor));
+          }),
+          vi.spyOn(memory, 'prepare').mockImplementation(function (this: PostgresSurferAskMemory, scope, claim, options) {
+            return timed(claim.context.snapshot.answerRunId, 'memoryPrepare', () => prepare.call(this, scope, claim, options));
+          }),
+          vi.spyOn(memory, 'validate').mockImplementation(function (this: PostgresSurferAskMemory, scope, claim, context) {
+            return timed(claim.context.snapshot.answerRunId, 'memoryValidate', () => validate.call(this, scope, claim, context));
+          }),
+          vi.spyOn(memory, 'assertPublication').mockImplementation(function (this: PostgresSurferAskMemory, client, input) {
+            return timed(input.answerRunId, 'memoryPublishGuard', () => assertPublication.call(this, client, input));
+          }),
+          vi.spyOn(repository, 'complete').mockImplementation(function (this: PostgresAskAnswerExecutionRepository, input) {
+            return timed(input.answerRunId, 'answerWrite', () => complete.call(this, input));
+          }),
+        );
+      }
       const mixedAsk = mixedAskProbe ? await (async () => {
         const reference = await app.actual.source('Inspection docket ATLAS-047 identifies the facility as the Elm Workshop.');
         const database = new PostgresSurferSourceSession(pool);
@@ -5895,13 +6002,17 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
             ]) })]
             : []);
           const attempts = await pool.query(
-            'SELECT count(*)::int AS count FROM frontend_ask.answer_run_attempts WHERE answer_run_id=$1', [id],
+            `SELECT count(*)::int AS count,
+                extract(epoch from min(a.started_at) - min(r.created_at)) * 1000 AS "enqueueToClaimMs"
+              FROM frontend_ask.answer_run_attempts a JOIN frontend_ask.answer_runs r USING(answer_run_id)
+              WHERE answer_run_id=$1`, [id],
           );
           expect(attempts.rows[0].count).toBe(1);
           expect(answer.statements[0]?.text).toContain('Elm Workshop');
           if (expectedRule) expect(answer.statements[0]?.text).toContain('in the Grade A range');
           return { blocked: false as const, elapsedMs, citations: new Set(citations.map((row) => row.evidenceId)).size,
-            attempts: attempts.rows[0].count, storedRule: expectedRule };
+            attempts: attempts.rows[0].count, storedRule: expectedRule,
+            enqueueToClaimMs: Number(attempts.rows[0].enqueueToClaimMs), phases: phases.get(id) ?? {} };
         };
         const measure = async (rule: boolean) => {
           app.control.askAnswer = rule
@@ -5933,7 +6044,7 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
         },
         registration: {
           context: { spaceId: app.actual.projectId, accessScope: ['owner'], clearance: 'private' as const },
-          runId, expectedActiveSnapshotId: null, requireGuardedEvaluation: true as const,
+          runId, expectedActiveSnapshotId, requireGuardedEvaluation: true as const,
           resolveApprovedSources: async () => ({ developmentSourceIds: [training.sourceId], evaluationSourceIds: [evaluation.sourceId] }),
           experiments: new PostgresSurferExperimentStore(pool, app.actual.projectId),
           ledger: { read: async () => { throw new Error('Unexpected local ledger read in the model path.'); } },
@@ -5952,7 +6063,7 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
       const file = metadata ? path.resolve(root, 'native-inspection-' + runId + '.json') : undefined;
       if (file) await writeFile(file, JSON.stringify({
         schemaVersion: '1.0.0', projectId: app.actual.projectId, principalId,
-        expiresAtMs: policy.deadlineAtMs, expectedActiveSnapshotId: null, runId,
+        expiresAtMs: policy.deadlineAtMs, expectedActiveSnapshotId, runId,
         developmentSourceIds: [training.sourceId], evaluationSourceIds: [evaluation.sourceId],
         provider: { accountConfig, metadata, policy },
         ...(csvInterval ? { certifyIntegerBrackets: true } : {}),
@@ -6027,6 +6138,7 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
         const reuse = [];
         const laterAnswers = [];
         let reviewResult: string | undefined;
+        let liveCombination: unknown;
         let mixedResults: Awaited<ReturnType<NonNullable<typeof mixedAsk>['measure']>> | undefined;
         if (lost) {
           expect(record.state).toBe('OUTCOME_UNKNOWN');
@@ -6043,6 +6155,37 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
           await openApprovedInspection();
           reuse.push(await askLocal(training, corpus.lower, 'FALSE'), await askLocal(training, corpus.upper, 'TRUE'));
           if (mixedAsk) mixedResults = await mixedAsk.measure(true);
+          if (mixedInputs) {
+            const execution = await app.post('/product-api/frontend/ask/questions', {
+              schemaVersion: '1.0.0', mode: 'SOURCE_EXPLORATION', question: mixedQuestion,
+              sourceSelections: mixedInputs.sourceSelections, clientRequestId: randomUUID(), idempotencyKey: randomUUID(),
+            });
+            expect(execution.code).toBe(200);
+            const id = execution.body.submission.answerRun.answerRunId;
+            const read = async () => (await (await network(app.httpBase() + '/product-api/frontend/ask/answer-runs/' + id, {
+              headers: { cookie: 'shotgun_session=' + app.actual.session.sessionToken },
+            })).json()).answerRun as AskAnswerRunSnapshot;
+            await expect.poll(async () => ['SUCCEEDED', 'FAILED'].includes((await read()).state), { timeout: 45_000 }).toBe(true);
+            const answer = await read();
+            const { context } = (await pool.query('SELECT context FROM frontend_ask.surfer_memory_context WHERE answer_run_id=$1', [id])).rows[0];
+            const citations = new Set(answer.statements.flatMap((row) => row.citations).map((c) => c.evidenceId));
+            const answerText = answer.statements.map(({ text }) => text).join('\n');
+            liveCombination = { state: answer.state, answer: answerText, failure: answer.failure, provider: answer.provider,
+              citations: mixedInputs.sourceSelections.map(({ evidenceIds }) => citations.has(evidenceIds[0]!)),
+              rules: context?.packet?.rules?.map(({ outcome }: { outcome: string }) => outcome) ?? [],
+              recalled: context?.packet?.items?.length ?? 0, transport: mixedTransport };
+            await writeFile(output + '.combination.json', JSON.stringify(liveCombination, null, 2) + '\n', { flag: 'wx' });
+            expect(answer.state, JSON.stringify(answer.failure)).toBe('SUCCEEDED');
+            expect(mixedTransport.map(({ status }) => status)).toEqual([200]);
+            expect(citations.size).toBe(3);
+            expect(mixedInputs.sourceSelections.every(({ evidenceIds }) => citations.has(evidenceIds[0]!))).toBe(true);
+            expect(answerText).toMatch(/October\s+1|10월\s*1일/iu);
+            expect(answerText).toMatch(/Grade\s*A|grade[^.!?]{0,90}\bis\s+A\b|A\s*등급/iu);
+            expect(answerText).toMatch(/(?:learned|validated)[^.!?]{0,40}rule[^.!?]{0,160}Grade A|Grade A[^.!?]{0,160}(?:learned|validated)[^.!?]{0,40}rule/iu);
+            expect(answerText).toMatch(/(?:saved|recalled)[^.!?]{0,30}(?:interpretation|instruction)|interpretation memory/iu);
+            expect(answerText).toMatch(/J72/iu);
+            expect(answerText).toMatch(/(?:stop|halt|cease|suspend)[^.!?]{0,35}(?:discharg|emission)|배출.*중단/iu);
+          }
           if (csvFuture) for (const [fileName, digest] of [
             ['later-ordinary-ask.json', 'dd7c3e4a19bd7cc7861a91d4f9c1f950c27c513cb71c5390dcab5541d5dcf74a'],
             ...(intervalManifest ? [['interval-later-ordinary-ask.json', intervalManifest.futureSha256]] : []),
@@ -6142,6 +6285,7 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
           scores: completedReceipt && { correct: completedReceipt.correct, unknown: completedReceipt.unknown, total: completedReceipt.total },
           published, repeatedSpread: reuse, ...(csvFuture ? { laterAnswers } : {}),
           ...(steelDirtiness ? { steelCandidate, lockedCases: completedReceipt?.caseResults ?? [] } : {}),
+          ...(mixedLive ? { liveCombination } : {}),
           ...(mixedAsk ? { mixedAsk: { rawOnly: mixedAsk.rawOnly, combined: mixedResults, anonymous: mixedAsk.anonymous } } : {}),
           ...(csvInterval ? {
             intervalManifestDigest: hash(intervalManifestFile!),
@@ -6155,7 +6299,10 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
           expect(completedReceipt).toMatchObject({ total: 16, correct: 15, unknown: 1 });
           expect(published).toBe(false);
         } else if (!live || csvInterval) expect(published).toBe(true);
-      } finally { await app.stop(); }
+      } finally {
+        await app.stop();
+        restorers.forEach((spy) => spy.mockRestore());
+      }
     },
     235_000,
   );

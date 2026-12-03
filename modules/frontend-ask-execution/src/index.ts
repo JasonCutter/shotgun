@@ -277,7 +277,11 @@ export type AskClaimedExecution = {
   readonly context: AskExecutionRunContext;
 };
 export type AskMemoryContextPort = {
-  prepare(scope: AskExecutionScope, claimed: AskClaimedExecution): Promise<SurferAskMemoryContext>;
+  prepare(
+    scope: AskExecutionScope,
+    claimed: AskClaimedExecution,
+    options?: { validateBeforeDispatch: true },
+  ): Promise<SurferAskMemoryContext>;
   validate(
     scope: AskExecutionScope,
     claimed: AskClaimedExecution,
@@ -1144,7 +1148,7 @@ export class AskAnswerExecutionService {
         !comparison &&
         this.memoryContext &&
         (supportedContext || readSurferPumpReviewQuestion(context.snapshot.question))
-          ? await this.memoryContext.prepare(scope, claimed)
+          ? await this.memoryContext.prepare(scope, claimed, { validateBeforeDispatch: true })
           : undefined;
       if (memory) await this.memoryContext!.validate(scope, claimed, memory);
       const attachedEvidence = memory ? readSurferAttachedPolicyEvidence(memory) : null;

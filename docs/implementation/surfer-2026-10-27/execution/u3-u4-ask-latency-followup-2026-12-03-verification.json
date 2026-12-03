@@ -1,0 +1,1247 @@
+{
+  "dateLocal": "2026-12-03",
+  "baseCommit": "c6b96865",
+  "fullU3Acceptance": false,
+  "formalU4Transition": false,
+  "mixedAsk": {
+    "targetP95Ms": 2900,
+    "nPerMode": 12,
+    "concurrency": 4,
+    "transport": "STUBBED_PROVIDER",
+    "baseline": {
+      "rawOnlyP95Ms": 832,
+      "combinedP95Ms": 5375,
+      "elapsedMs": {
+        "rawOnly": [
+          825,
+          771,
+          832,
+          756,
+          666,
+          667,
+          742,
+          749,
+          683,
+          678,
+          763,
+          677
+        ],
+        "combined": [
+          5375,
+          5277,
+          5278,
+          5273,
+          5233,
+          5231,
+          5222,
+          5226,
+          5098,
+          5090,
+          5092,
+          5102
+        ]
+      },
+      "combinedClaimP95Ms": 375,
+      "combinedPhaseP50Ms": {
+        "sourceProjection": 8,
+        "memoryValidate": 879,
+        "memoryPrepare": 1841,
+        "memoryPublishGuard": 897,
+        "answerWrite": 984
+      },
+      "combinedPhaseCallsPerAnswer": {
+        "sourceProjection": [
+          5
+        ],
+        "memoryValidate": [
+          3
+        ],
+        "memoryPrepare": [
+          1
+        ],
+        "memoryPublishGuard": [
+          1
+        ],
+        "answerWrite": [
+          1
+        ]
+      },
+      "combinedCitations": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "combinedRuleRuns": 12,
+      "rawOnlyRuleRuns": 0,
+      "anonymousHttpStatus": 401,
+      "attemptCounts": [
+        1
+      ],
+      "sha256": "c15322eac81d9daad595e12de8429e43a2e5fb86a0f01fb6c2a6f366c4dc449b"
+    },
+    "snapshotReuse": {
+      "rawOnlyP95Ms": 908,
+      "combinedP95Ms": 3980,
+      "elapsedMs": {
+        "rawOnly": [
+          836,
+          895,
+          908,
+          906,
+          879,
+          878,
+          874,
+          880,
+          679,
+          680,
+          671,
+          676
+        ],
+        "combined": [
+          3702,
+          3620,
+          3624,
+          3624,
+          3534,
+          3626,
+          3562,
+          3558,
+          3971,
+          3980,
+          3975,
+          3972
+        ]
+      },
+      "combinedClaimP95Ms": 350,
+      "combinedPhaseP50Ms": {
+        "sourceProjection": 7,
+        "memoryValidate": 570,
+        "memoryPrepare": 1223,
+        "memoryPublishGuard": 608,
+        "answerWrite": 708
+      },
+      "combinedPhaseCallsPerAnswer": {
+        "sourceProjection": [
+          5
+        ],
+        "memoryValidate": [
+          3
+        ],
+        "memoryPrepare": [
+          1
+        ],
+        "memoryPublishGuard": [
+          1
+        ],
+        "answerWrite": [
+          1
+        ]
+      },
+      "combinedCitations": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "combinedRuleRuns": 12,
+      "rawOnlyRuleRuns": 0,
+      "anonymousHttpStatus": 401,
+      "attemptCounts": [
+        1
+      ],
+      "sha256": "d375ff59e2163d25044b3baf26abb1b33aca84126927c46de51274c9b6ea761c"
+    },
+    "observationReuse": {
+      "rawOnlyP95Ms": 839,
+      "combinedP95Ms": 3263,
+      "elapsedMs": {
+        "rawOnly": [
+          829,
+          839,
+          774,
+          784,
+          694,
+          700,
+          701,
+          721,
+          688,
+          691,
+          685,
+          690
+        ],
+        "combined": [
+          3122,
+          3074,
+          3063,
+          3078,
+          3011,
+          3019,
+          3013,
+          3024,
+          3263,
+          3125,
+          3140,
+          3250
+        ]
+      },
+      "combinedClaimP95Ms": 430,
+      "combinedPhaseP50Ms": {
+        "sourceProjection": 7,
+        "memoryValidate": 440,
+        "memoryPrepare": 964,
+        "memoryPublishGuard": 471,
+        "answerWrite": 698
+      },
+      "combinedPhaseCallsPerAnswer": {
+        "sourceProjection": [
+          5
+        ],
+        "memoryValidate": [
+          3
+        ],
+        "memoryPrepare": [
+          1
+        ],
+        "memoryPublishGuard": [
+          1
+        ],
+        "answerWrite": [
+          1
+        ]
+      },
+      "combinedCitations": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "combinedRuleRuns": 12,
+      "rawOnlyRuleRuns": 0,
+      "anonymousHttpStatus": 401,
+      "attemptCounts": [
+        1
+      ],
+      "sha256": "0c2e3f5b89b5a7486cc6128e906c64ea2b82d554f539dd2a14680616eadec6eb"
+    },
+    "initialTargetRun": {
+      "rawOnlyP95Ms": 802,
+      "combinedP95Ms": 2773,
+      "elapsedMs": {
+        "rawOnly": [
+          802,
+          734,
+          795,
+          759,
+          714,
+          719,
+          723,
+          722,
+          663,
+          662,
+          668,
+          666
+        ],
+        "combined": [
+          2462,
+          2530,
+          2458,
+          2517,
+          2664,
+          2573,
+          2570,
+          2575,
+          2700,
+          2716,
+          2773,
+          2708
+        ]
+      },
+      "combinedClaimP95Ms": 557,
+      "combinedPhaseP50Ms": {
+        "sourceProjection": 7,
+        "memoryPrepare": 541,
+        "memoryValidate": 429,
+        "memoryPublishGuard": 448,
+        "answerWrite": 609
+      },
+      "combinedPhaseCallsPerAnswer": {
+        "sourceProjection": [
+          5
+        ],
+        "memoryPrepare": [
+          1
+        ],
+        "memoryValidate": [
+          2
+        ],
+        "memoryPublishGuard": [
+          1
+        ],
+        "answerWrite": [
+          1
+        ]
+      },
+      "combinedCitations": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "combinedRuleRuns": 12,
+      "rawOnlyRuleRuns": 0,
+      "anonymousHttpStatus": 401,
+      "attemptCounts": [
+        1
+      ],
+      "sha256": "21c1fb09adb240c4ae58bae059502ea8bc1977448b093d0777a6dc2237c843dd"
+    },
+    "repeatedTargetRun": {
+      "rawOnlyP95Ms": 1241,
+      "combinedP95Ms": 2850,
+      "elapsedMs": {
+        "rawOnly": [
+          1193,
+          1239,
+          1221,
+          1241,
+          970,
+          969,
+          973,
+          953,
+          939,
+          936,
+          930,
+          931
+        ],
+        "combined": [
+          2832,
+          2823,
+          2838,
+          2841,
+          2843,
+          2850,
+          2841,
+          2850,
+          2788,
+          2782,
+          2789,
+          2782
+        ]
+      },
+      "combinedClaimP95Ms": 387,
+      "combinedPhaseP50Ms": {
+        "sourceProjection": 7,
+        "memoryPrepare": 598,
+        "memoryValidate": 501,
+        "memoryPublishGuard": 528,
+        "answerWrite": 610
+      },
+      "combinedPhaseCallsPerAnswer": {
+        "sourceProjection": [
+          5
+        ],
+        "memoryPrepare": [
+          1
+        ],
+        "memoryValidate": [
+          2
+        ],
+        "memoryPublishGuard": [
+          1
+        ],
+        "answerWrite": [
+          1
+        ]
+      },
+      "combinedCitations": [
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2,
+        2
+      ],
+      "combinedRuleRuns": 12,
+      "rawOnlyRuleRuns": 0,
+      "anonymousHttpStatus": 401,
+      "attemptCounts": [
+        1
+      ],
+      "sha256": "452e6250be8a5e149dc7f716fd8da6e7e964d954f3561c8507512ed0439dbfd8"
+    },
+    "improvementPct": 47,
+    "bothRunsUnderTarget": true
+  },
+  "hydraulic": {
+    "source": "https://archive.ics.uci.edu/dataset/447/condition%2Bmonitoring%2Bof%2Bhydraulic%2Bsystems",
+    "archiveSha256": "24128aad2ee45eea7e6b63ebbd9992cdf25d0483a2cebefbfc13bc69079af1f2",
+    "profileSha256": "867987ca884b2f0fd607ad3918329eba887d095af2befa21122cea518eaa584a",
+    "cohortSha256": "c4e33cff1dbedc0ebc20edadf1a5774e801eeb0fe47eeba4a4fcd58dfb5e752f",
+    "eligibleBlocks": 96,
+    "classDefinition": "Compare severe pump leakage (2) to no leakage (0), omit weak leakage (1).",
+    "groupDefinition": "Whole contiguous constant settings blocks, one representative stable cycle (middle in file order). Chronological cohorts fixed before loading signals.",
+    "chronologicalWithinOneRig": true,
+    "independentSite": false,
+    "groups": {
+      "development": {
+        "count": 32,
+        "span": [
+          212,
+          732
+        ],
+        "cycles": [
+          217,
+          227,
+          237,
+          247,
+          299,
+          309,
+          319,
+          329,
+          350,
+          360,
+          370,
+          380,
+          432,
+          442,
+          452,
+          462,
+          483,
+          493,
+          503,
+          513,
+          565,
+          575,
+          585,
+          595,
+          616,
+          626,
+          636,
+          646,
+          698,
+          708,
+          718,
+          728
+        ],
+        "blockRanges": [
+          [
+            212,
+            221
+          ],
+          [
+            222,
+            231
+          ],
+          [
+            232,
+            241
+          ],
+          [
+            242,
+            251
+          ],
+          [
+            294,
+            303
+          ],
+          [
+            304,
+            313
+          ],
+          [
+            314,
+            323
+          ],
+          [
+            324,
+            333
+          ],
+          [
+            345,
+            354
+          ],
+          [
+            355,
+            364
+          ],
+          [
+            365,
+            374
+          ],
+          [
+            375,
+            384
+          ],
+          [
+            427,
+            436
+          ],
+          [
+            437,
+            446
+          ],
+          [
+            447,
+            456
+          ],
+          [
+            457,
+            466
+          ],
+          [
+            478,
+            487
+          ],
+          [
+            488,
+            497
+          ],
+          [
+            498,
+            507
+          ],
+          [
+            508,
+            517
+          ],
+          [
+            560,
+            569
+          ],
+          [
+            570,
+            579
+          ],
+          [
+            580,
+            589
+          ],
+          [
+            590,
+            599
+          ],
+          [
+            611,
+            620
+          ],
+          [
+            621,
+            630
+          ],
+          [
+            631,
+            640
+          ],
+          [
+            641,
+            650
+          ],
+          [
+            693,
+            702
+          ],
+          [
+            703,
+            712
+          ],
+          [
+            713,
+            722
+          ],
+          [
+            723,
+            732
+          ]
+        ]
+      },
+      "locked": {
+        "count": 16,
+        "span": [
+          944,
+          1198
+        ],
+        "cycles": [
+          949,
+          959,
+          969,
+          979,
+          1031,
+          1041,
+          1051,
+          1061,
+          1082,
+          1092,
+          1102,
+          1112,
+          1164,
+          1174,
+          1184,
+          1194
+        ],
+        "blockRanges": [
+          [
+            944,
+            953
+          ],
+          [
+            954,
+            963
+          ],
+          [
+            964,
+            973
+          ],
+          [
+            974,
+            983
+          ],
+          [
+            1026,
+            1035
+          ],
+          [
+            1036,
+            1045
+          ],
+          [
+            1046,
+            1055
+          ],
+          [
+            1056,
+            1065
+          ],
+          [
+            1077,
+            1086
+          ],
+          [
+            1087,
+            1096
+          ],
+          [
+            1097,
+            1106
+          ],
+          [
+            1107,
+            1116
+          ],
+          [
+            1159,
+            1168
+          ],
+          [
+            1169,
+            1178
+          ],
+          [
+            1179,
+            1188
+          ],
+          [
+            1189,
+            1198
+          ]
+        ]
+      },
+      "counterexample": {
+        "count": 8,
+        "span": [
+          1210,
+          1331
+        ],
+        "cycles": [
+          1215,
+          1225,
+          1235,
+          1245,
+          1297,
+          1307,
+          1317,
+          1327
+        ],
+        "blockRanges": [
+          [
+            1210,
+            1219
+          ],
+          [
+            1220,
+            1229
+          ],
+          [
+            1230,
+            1239
+          ],
+          [
+            1240,
+            1249
+          ],
+          [
+            1292,
+            1301
+          ],
+          [
+            1302,
+            1311
+          ],
+          [
+            1312,
+            1321
+          ],
+          [
+            1322,
+            1331
+          ]
+        ]
+      },
+      "correction-locked": {
+        "count": 16,
+        "span": [
+          1343,
+          1797
+        ],
+        "cycles": [
+          1348,
+          1358,
+          1368,
+          1378,
+          1430,
+          1440,
+          1450,
+          1460,
+          1681,
+          1691,
+          1701,
+          1711,
+          1763,
+          1773,
+          1783,
+          1793
+        ],
+        "blockRanges": [
+          [
+            1343,
+            1352
+          ],
+          [
+            1353,
+            1362
+          ],
+          [
+            1363,
+            1372
+          ],
+          [
+            1373,
+            1382
+          ],
+          [
+            1425,
+            1434
+          ],
+          [
+            1435,
+            1444
+          ],
+          [
+            1445,
+            1454
+          ],
+          [
+            1455,
+            1464
+          ],
+          [
+            1676,
+            1685
+          ],
+          [
+            1686,
+            1695
+          ],
+          [
+            1696,
+            1705
+          ],
+          [
+            1706,
+            1715
+          ],
+          [
+            1758,
+            1767
+          ],
+          [
+            1768,
+            1777
+          ],
+          [
+            1778,
+            1787
+          ],
+          [
+            1788,
+            1797
+          ]
+        ]
+      },
+      "future": {
+        "count": 16,
+        "span": [
+          1809,
+          2063
+        ],
+        "cycles": [
+          1814,
+          1824,
+          1834,
+          1844,
+          1896,
+          1906,
+          1916,
+          1926,
+          1947,
+          1957,
+          1967,
+          1977,
+          2029,
+          2039,
+          2049,
+          2059
+        ],
+        "blockRanges": [
+          [
+            1809,
+            1818
+          ],
+          [
+            1819,
+            1828
+          ],
+          [
+            1829,
+            1838
+          ],
+          [
+            1839,
+            1848
+          ],
+          [
+            1891,
+            1900
+          ],
+          [
+            1901,
+            1910
+          ],
+          [
+            1911,
+            1920
+          ],
+          [
+            1921,
+            1930
+          ],
+          [
+            1942,
+            1951
+          ],
+          [
+            1952,
+            1961
+          ],
+          [
+            1962,
+            1971
+          ],
+          [
+            1972,
+            1981
+          ],
+          [
+            2024,
+            2033
+          ],
+          [
+            2034,
+            2043
+          ],
+          [
+            2044,
+            2053
+          ],
+          [
+            2054,
+            2063
+          ]
+        ]
+      }
+    },
+    "initial": {
+      "features": {
+        "workingFlowBand": "floor(mean FS1 litres_per_minute)",
+        "coolingFlowBand": "floor(mean FS2 litres_per_minute)",
+        "coolerOutletBand": "floor(mean TS3 Celsius / 5)"
+      },
+      "strictState": "CONTRADICTORY_DATA",
+      "rawDevelopmentCorrect": 26,
+      "total": 32,
+      "lockedScored": false,
+      "sourceDigests": {
+        "FS1": "7ff09b17047f776befc136b7902bc7bd4419f96dc107a7ae94d8c412effe0375",
+        "FS2": "5ee983f88e15ee054846b183224ebcab568b07e3bbe70a4f7f838e603cf1177f",
+        "TS3": "cc271852b4caad39a3b8f5c36d948b57f6cab761dad8b4c7bdd7cb7e99c0b980"
+      }
+    },
+    "revised": {
+      "features": {
+        "workingFlowQuarter": "floor(mean FS1 litres_per_minute * 4)",
+        "pumpPower50": "floor(mean EPS1 watts / 50)",
+        "pumpPressure10": "floor(mean PS1 bar / 10)"
+      },
+      "expression": {
+        "op": "all",
+        "args": [
+          {
+            "op": "gte",
+            "left": {
+              "op": "field",
+              "name": "pumpPower50"
+            },
+            "right": {
+              "op": "literal",
+              "value": 48
+            }
+          },
+          {
+            "op": "ne",
+            "left": {
+              "op": "field",
+              "name": "pumpPower50"
+            },
+            "right": {
+              "op": "literal",
+              "value": 51
+            }
+          }
+        ]
+      },
+      "developmentCorrect": 32,
+      "developmentTotal": 32,
+      "rawCorrect": 8,
+      "scopeCorrect": 0,
+      "scopeUnknown": 16,
+      "total": 16,
+      "rows": [
+        {
+          "caseId": "uci447:cycle:949",
+          "eventGroup": "uci447:block:944:953",
+          "raw": "TRUE",
+          "applied": "UNKNOWN",
+          "truth": "TRUE"
+        },
+        {
+          "caseId": "uci447:cycle:959",
+          "eventGroup": "uci447:block:954:963",
+          "raw": "TRUE",
+          "applied": "UNKNOWN",
+          "truth": "TRUE"
+        },
+        {
+          "caseId": "uci447:cycle:969",
+          "eventGroup": "uci447:block:964:973",
+          "raw": "TRUE",
+          "applied": "UNKNOWN",
+          "truth": "TRUE"
+        },
+        {
+          "caseId": "uci447:cycle:979",
+          "eventGroup": "uci447:block:974:983",
+          "raw": "TRUE",
+          "applied": "UNKNOWN",
+          "truth": "TRUE"
+        },
+        {
+          "caseId": "uci447:cycle:1031",
+          "eventGroup": "uci447:block:1026:1035",
+          "raw": "TRUE",
+          "applied": "UNKNOWN",
+          "truth": "FALSE"
+        },
+        {
+          "caseId": "uci447:cycle:1041",
+          "eventGroup": "uci447:block:1036:1045",
+          "raw": "TRUE",
+          "applied": "UNKNOWN",
+          "truth": "FALSE"
+        },
+        {
+          "caseId": "uci447:cycle:1051",
+          "eventGroup": "uci447:block:1046:1055",
+          "raw": "TRUE",
+          "applied": "UNKNOWN",
+          "truth": "FALSE"
+        },
+        {
+          "caseId": "uci447:cycle:1061",
+          "eventGroup": "uci447:block:1056:1065",
+          "raw": "TRUE",
+          "applied": "UNKNOWN",
+          "truth": "FALSE"
+        },
+        {
+          "caseId": "uci447:cycle:1082",
+          "eventGroup": "uci447:block:1077:1086",
+          "raw": "TRUE",
+          "applied": "UNKNOWN",
+          "truth": "TRUE"
+        },
+        {
+          "caseId": "uci447:cycle:1092",
+          "eventGroup": "uci447:block:1087:1096",
+          "raw": "TRUE",
+          "applied": "UNKNOWN",
+          "truth": "TRUE"
+        },
+        {
+          "caseId": "uci447:cycle:1102",
+          "eventGroup": "uci447:block:1097:1106",
+          "raw": "TRUE",
+          "applied": "UNKNOWN",
+          "truth": "TRUE"
+        },
+        {
+          "caseId": "uci447:cycle:1112",
+          "eventGroup": "uci447:block:1107:1116",
+          "raw": "TRUE",
+          "applied": "UNKNOWN",
+          "truth": "TRUE"
+        },
+        {
+          "caseId": "uci447:cycle:1164",
+          "eventGroup": "uci447:block:1159:1168",
+          "raw": "TRUE",
+          "applied": "UNKNOWN",
+          "truth": "FALSE"
+        },
+        {
+          "caseId": "uci447:cycle:1174",
+          "eventGroup": "uci447:block:1169:1178",
+          "raw": "TRUE",
+          "applied": "UNKNOWN",
+          "truth": "FALSE"
+        },
+        {
+          "caseId": "uci447:cycle:1184",
+          "eventGroup": "uci447:block:1179:1188",
+          "raw": "TRUE",
+          "applied": "UNKNOWN",
+          "truth": "FALSE"
+        },
+        {
+          "caseId": "uci447:cycle:1194",
+          "eventGroup": "uci447:block:1189:1198",
+          "raw": "TRUE",
+          "applied": "UNKNOWN",
+          "truth": "FALSE"
+        }
+      ],
+      "sourceDigests": {
+        "FS1": "7ff09b17047f776befc136b7902bc7bd4419f96dc107a7ae94d8c412effe0375",
+        "EPS1": "2a8d13ca793bb36c0ec4afd27b0103b97b3c1b5a176677be5e7a2ae98c277ab9",
+        "PS1": "168e2e663bb511043a15a9c978b93a6e0280b27b113133d0a26f738170af39c0"
+      },
+      "challengeScored": false,
+      "correctedHoldoutScored": false,
+      "futureScored": false
+    },
+    "activated": false,
+    "activeCounterexampleLifecycleComplete": false,
+    "steelUnusedHoldoutsOpened": false
+  },
+  "liveAsk": {
+    "calls": 3,
+    "first": {
+      "testPassed": false,
+      "state": "SUCCEEDED",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "citedSources": 3,
+      "recalledItems": 1,
+      "rules": [
+        "TRUE"
+      ],
+      "transport": [
+        {
+          "status": 200,
+          "allowedSources": 3,
+          "recalledItems": 1,
+          "learnedRules": 1
+        }
+      ],
+      "answer": "The three sources support the following: (1) NYC label issue date — New York City issues building energy efficiency rating labels annually on October 1 (E1). (2) Grade for an ENERGY STAR score of 85 points — the supplied table shows a building with energy_star_score 85 mapped to letterscore A (bbl 1005110008), so the grade for 85 points is A (E3). This is an observation from the table, not a stated grading rule. (3) J72 instruction at 38 °C — the saved instruction states that if the temperature is 38 °C or above, chiller J72 must stop emissions (E2).",
+      "sha256": "ea40d0ca7e038601c77482928db9bbaee16a0fd87503a86f7f4d881ee782a1e9"
+    },
+    "attribution": {
+      "testPassed": true,
+      "state": "SUCCEEDED",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "citedSources": 3,
+      "recalledItems": 1,
+      "rules": [
+        "TRUE"
+      ],
+      "transport": [
+        {
+          "status": 200,
+          "allowedSources": 3,
+          "recalledItems": 1,
+          "learnedRules": 1
+        }
+      ],
+      "answer": "Part 1 — NYC label issue date: The supplied source states that New York City issues building energy efficiency rating labels annually on October 1 (E1).\n\nPart 2 — Grade for ENERGY STAR score of 85 points: In the caller-supplied bounded scenario (energyStarScore = 85 points), the active learned rule for the NYC building-energy-score domain returns TRUE as a scoped empirical assessment, not an independently verified fact. The raw observations in E3 include a row with energy_star_score 85 and letterscore A (bbl 1005110008), which supports the observation but does not itself establish a universal rule. So the scoped assessment is TRUE for the listed scenario; the grade shown in the matching raw row is A.\n\nPart 3 — J72 action at 38 °C: The supplied source states the operating rule that if the temperature is 38 °C or above, chiller J72 must stop emissions (E2). This is a source statement, not a learned-rule conclusion.\n\nCitations: E1 for the issue date; E3 for the raw score/grade observations supporting the scoped learned-rule assessment; E2 for the J72 instruction.",
+      "sha256": "62b0adf1efdc0909fd6446e29a903920a71f892be56fdd4ed0fa484fb4caeaba"
+    },
+    "explicit": {
+      "testPassed": true,
+      "state": "SUCCEEDED",
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "citedSources": 3,
+      "recalledItems": 1,
+      "rules": [
+        "TRUE"
+      ],
+      "transport": [
+        {
+          "status": 200,
+          "allowedSources": 3,
+          "recalledItems": 1,
+          "learnedRules": 1
+        }
+      ],
+      "answer": "NYC label issue date: New York City issues building energy efficiency rating labels annually on October 1 (E1).\n\nGrade for ENERGY STAR score of 85 points: In the caller-supplied scenario (ENERGY STAR score is 85 points), the active learned rule’s scoped assessment is TRUE — the stated score falls inside the Grade A range for that learned scope. This is a scoped empirical advisory computation, not an independently verified fact. The raw observations include a row with energy_star_score 85 and letterscore A (E3), consistent with that scoped result.\n\nJ72 instruction at 38 °C: The saved interpretation is a recalled, unverified interpretation (declared mode REQUIRED) of E2, not a learned law or direct source quote. It records the subject as J72 and the operation as “배출을 중단” (stop emissions) under the condition “온도가 38 °C 이상이면” (if temperature is 38 °C or above). The linked original wording is: “운전 규정: 온도가 38 °C 이상이면 냉각기 J72는 배출을 중단해야 한다.” (E2).",
+      "sha256": "2225354dc3487d1b59206b743f12e3041e481098ad2c5371e9f6bae46fc8a02a"
+    },
+    "finalPassed": true,
+    "trainingEvaluationSent": false,
+    "sourceRoles": [
+      "Public NYC notice paraphrase",
+      "J72 authored public instruction with stored interpretation",
+      "Approved NYC original CSV grouped training excerpt"
+    ]
+  },
+  "storageCutover": {
+    "passed": 12,
+    "total": 12,
+    "skipped": 0,
+    "sha256": "5f30fa3ba724d59582311efffde1b3830dea37f6b5a07ad40dfee08907250df1",
+    "roundtrip": {
+      "allStageRecordsExact": true,
+      "recordKinds": [
+        "INPUT",
+        "ARTIFACT",
+        "EPOCH",
+        "SNAPSHOT",
+        "COMMAND",
+        "BINDING",
+        "CAPTURE",
+        "WATERMARK"
+      ],
+      "records": 12,
+      "originalBothAggregatesUnchanged": true,
+      "archiveSource": true,
+      "v2ActiveSelected": true,
+      "v1PointerRetained": true,
+      "legacyDetachedReplay": true,
+      "legacyReadFenced": true
+    },
+    "suspension": {
+      "postCutoverHistoryRevisions": 1000,
+      "allArtifactDigestsExact": true,
+      "allBindingsExact": true,
+      "allCommandReceiptsExact": true,
+      "hypotheticalLegacyGuardOwner": "KNOWLEDGE_WITH_ALL_ARTIFACTS_AND_COMMANDS",
+      "legacyAggregatesUnchanged": true,
+      "rowCountsUnchanged": true,
+      "readCurrentAfterSuspension": true,
+      "oldReaderWriterFenced": true,
+      "rowWriterStopped": true,
+      "v1AggregateGuardWouldReject": true,
+      "destructiveDownConversion": false,
+      "logical1000ClaimsAccepted": false
+    },
+    "testExitCode": 0,
+    "cleanupExitCode": 0,
+    "legacyEngineRetired": false,
+    "formalRehearsal": false
+  },
+  "verification": {
+    "routing": {
+      "passed": 8,
+      "total": 8,
+      "skipped": 96,
+      "sha256": "56eb335d1af1c068136f6279ea6b99a45ab002ee5409dadbd1727fea7134a589"
+    },
+    "publicationRaces": {
+      "passed": 5,
+      "total": 5,
+      "skipped": 99,
+      "sha256": "1eabc2acb1b06c9823b34143bec99b6f0f97355aa5eb855be7b35a2e9c53eafa"
+    },
+    "relevantContracts": {
+      "passed": 101,
+      "total": 101
+    },
+    "typecheck": true,
+    "architecture": true,
+    "ts6C2": true
+  },
+  "operations": {
+    "productionDatabaseRead": false,
+    "productionWrites": 0,
+    "deployments": 0
+  }
+}

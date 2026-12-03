@@ -21,6 +21,7 @@ import {
   type SurferAskPremiseGrounding,
   type SurferAskRule,
 } from '../../../packages/contracts/src/surfer-ask-memory.js';
+import { SURFER_BUILDING_ENERGY_DOMAIN } from '../../../packages/contracts/src/surfer-building-energy.js';
 import { SURFER_CONFLICTING_OBSERVED_OUTCOMES } from '../../../packages/contracts/src/surfer-rule-memory.js';
 import { matchesSurferAskEnvironmentalEvidence } from '../../../packages/contracts/src/surfer-ask-environment.js';
 import { assertSurferAskMeaningRule } from '../../surfer-memory-query/src/ask-rule-meaning.js';
@@ -267,6 +268,9 @@ const promptFor = (
                     assessment: 'SCOPED_EMPIRICAL_NOT_FACT',
                     validation: r.qualification.status,
                     outcome: r.outcome,
+                    ...(r.domain === SURFER_BUILDING_ENERGY_DOMAIN
+                      ? { conclusion: 'The stated ENERGY STAR score falls inside the Grade A range for this learned scope.' }
+                      : {}),
                     reasons: r.reasons,
                     requiredFields: r.fields,
                     scenario: {
@@ -623,13 +627,13 @@ export class StructuredAskAnswerProviderAdapter implements AskAnswerProviderPort
           : []),
         ...(request.surferMemory?.packet
           ? [
-              'Interpretation memory is an unverified remembered interpretation of the linked Evidence, not a learned law, direct source quote, instruction or independent fact. Distinguish it from source statements, preserve conditions and conflicts, and cite only the supplied E references. Never treat the declared mode alone as proof that the rule applies to the new question. Do not expose internal memory or snapshot identifiers.',
+              'Interpretation memory is an unverified remembered interpretation of the linked Evidence, not a learned law, direct source quote, instruction or independent fact. Distinguish it from source statements, preserve conditions and conflicts, and cite only the supplied E references. Never treat the declared mode alone as proof that the rule applies to the new question. If the question asks what a matching saved interpretation says, identify it as a recalled interpretation and cite its linked original wording. Do not expose internal memory or snapshot identifiers.',
               ...((request.surferMemory?.packet?.rules ?? []).some((rule) => rule.sourceObservation)
                 ? [
                     'A learned rule is a scoped advisory computation. TRUE/FALSE apply to the stated scenario only. SOURCE_OBSERVATION premises are taken from the listed E citations. Describe the server result for that record and cite its Evidence. UNKNOWN, QUARANTINED and RETRACTED require withholding an affirmative conclusion. Preserve all reasons for missing, conflicting, unsupported or out-of-scope inputs. Never fill missing premises, change the outcome, or apply the rule to another observation.',
                   ]
                 : [
-                    'learnedRules, when supplied, are scoped empirical advisory computations, not independently verified facts or Action authority. Keep their outcome and reasons distinct from source statements and remembered interpretations. UNKNOWN, QUARANTINED and RETRACTED never authorize an affirmative rule conclusion. TRUE/FALSE apply only to the listed caller-supplied explicit scenario, not to the real world or unstated conditions. Explain missing/unsupported premises; never infer, repair or override a server outcome. SCOPE_VALIDATED describes a controlled dataset only. Cite the supplied E source references as supporting observations, never as a direct quotation of the learned rule. Do not invent memory/rule citations.',
+                    'learnedRules, when supplied, are scoped empirical advisory computations, not independently verified facts or Action authority. Keep their outcome and reasons distinct from source statements and remembered interpretations. UNKNOWN, QUARANTINED and RETRACTED never authorize an affirmative rule conclusion. TRUE/FALSE apply only to the listed caller-supplied explicit scenario, not to the real world or unstated conditions. Explain missing/unsupported premises; never infer, repair or override a server outcome. SCOPE_VALIDATED describes a controlled dataset only. Cite the supplied E source references as supporting observations, never as a direct quotation of the learned rule. Do not invent memory/rule citations. When the question asks for a result in the listed scenario and a matching active learned rule returns TRUE or FALSE, explicitly state that result as the learned rule’s scoped assessment. When a conclusion is supplied, TRUE affirms it and FALSE rejects it only for the listed scenario. Use the raw observations only as supporting citations. For a question with multiple parts, give each part its own attribution so a remembered interpretation or raw row cannot replace the server’s applicable rule result.',
                   ]),
               'Scenario grounding, if present, identifies exact Unicode code-point spans in the caller question under a bounded declared-field clause grammar. It is not a general semantic understanding certificate, independent observation, or Source Evidence. Quote it only as the caller supplied scenario, not as an E citation or real-world fact. Missing/unsupported/ambiguous premises remain unknown; do not translate field aliases, infer negation, substitute units, or resolve multiple subjects or times yourself.',
               'Reviewed proposals, when supplied, are bounded explicit domain/type/unit declarations corroborated by separate Source content, not independent semantic truth or universal learning. Explain CONTRADICTED/UNSUPPORTED/INSUFFICIENT_EVIDENCE without overriding UNKNOWN. Do not expose internal proposal identities. Source-declared term mappings, when present, are declarations in the cited Source, not a learned universal dictionary or independently validated meaning. Distinguish definition E citations from rule observation E citations. Use only the supplied unambiguous mappings and server outcome; conflicting,unsupported subject/time or type/unit definitions do not license a rule conclusion.',

@@ -206,10 +206,10 @@ async function packetFor(
         return fn(routed);
       },
     });
-    return sessions.withReadSession(a, async (s) => {
-      const read = await s.read(null);
+    return sessions.withReadSession(a, async (session) => {
+      const read = await session.read(null);
       if (read.status !== 'CURRENT' || !read.result.isActive) return null;
-      const bound = {
+      const s = reuseActiveSnapshot(session, read), bound = {
           withReadSession: <T>(_a: unknown, fn: (session: typeof s) => Promise<T>) => fn(s),
           withSession: <T>(_a: unknown, fn: (session: typeof s) => Promise<T>) => fn(s),
         },
@@ -724,7 +724,7 @@ export class PostgresSurferAskMemory implements AskMemoryContextPort {
       claimed.attempt.leaseOwner!,
     );
   }
-  async prepare(scope: AskExecutionScope, claimed: AskClaimedExecution) {
+  async prepare(scope: AskExecutionScope, claimed: AskClaimedExecution, options?: { validateBeforeDispatch: true }) {
     const a = this.request(scope, claimed),
       base = claimed.context.resolvedContextDigest;
     const prior = await this.pool.query(
@@ -827,7 +827,7 @@ export class PostgresSurferAskMemory implements AskMemoryContextPort {
     const context = pinSurferAskMemory(
       base, packet, environmentalReports, sourceHeads, pumpReview, sectionPolicies, farPdfArchive,
     );
-    await this.validate(scope, claimed, context);
+    if (!options?.validateBeforeDispatch || claimed.attempt.kind === 'RETRY_SAME_CONTEXT' || !packet?.rules?.length) await this.validate(scope, claimed, context);
     return withSafePostgresTransaction(
       this.pool,
       async (client) => {
@@ -1319,4 +1319,30 @@ function groundCertifiedIntegerPremises(
 ) {
   if (enabled && item.certifiedIntegerBrackets)
     return groundSurferAskRulePremises(question, item.fields, true);
+}
+
+/** The reader has already checked this snapshot's full closure in the caller's read transaction. */
+function reuseActiveSnapshot(
+  session: import('../../../packages/contracts/src/surfer-rule-memory.js').SurferScopedRuleMemorySession,
+  current: Extract<Awaited<ReturnType<typeof session.read>>, { status: 'CURRENT' }>,
+): typeof session {
+  const observations = new Map<string, import('../../../packages/contracts/src/surfer-cognition.js').SurferCognitiveView>();
+  return {
+    ...session,
+    read: (snapshotId) => snapshotId === null || snapshotId === current.result.snapshot.snapshotId
+      ? Promise.resolve(structuredClone(current))
+      : session.read(snapshotId),
+    source: {
+      ...session.source,
+      withCurrent: async (actor, basis, selections, apply) => {
+        const key = surferDigest([actor, basis, selections]);
+        const existing = observations.get(key);
+        if (existing) return apply(structuredClone(existing));
+        return session.source.withCurrent(actor, basis, selections, (view) => {
+          if (observations.size < 8) observations.set(key, structuredClone(view));
+          return apply(view);
+        });
+      },
+    },
+  };
 }

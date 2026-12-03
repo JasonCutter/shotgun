@@ -3,6 +3,7 @@ import {
   type SurferRuleUseState,
   type SurferRuleReviewAction,
 } from '../../../packages/contracts/src/surfer-rule-review.js';
+import { SURFER_BRACKETED_RULE_VALIDATOR } from '../../../packages/contracts/src/surfer-experiment.js';
 import type { SurferScopedRuleProof } from '../../../packages/contracts/src/surfer-rule-memory.js';
 import {
   surferDigest,
@@ -10,6 +11,7 @@ import {
   type SurferRuleCandidate,
   type SurferLearningCase,
 } from '../../../packages/contracts/src/surfer-learning.js';
+import { applySurferProofRuleForQuestion } from './bracketed-rule-application.js';
 import { applySurferObservedRule } from './scoped-rule-application.js';
 import { evaluateSurferRule } from './rule-interpreter.js';
 /** A declared empirical observation is not a certified fact or a universal/normative rule refutation. */
@@ -27,6 +29,7 @@ export function diagnoseSurferRuleObservation(
     action,
     previousState,
     proof.empirical?.timeline ? proof.empirical.scenario : undefined,
+    proof.receipt.validatorRevision === SURFER_BRACKETED_RULE_VALIDATOR ? proof : undefined,
   );
 }
 export function diagnoseSurferEmpiricalRule(
@@ -37,6 +40,7 @@ export function diagnoseSurferEmpiricalRule(
   action: SurferRuleReviewAction,
   previousState: SurferRuleUseState,
   scenario?: string,
+  proof?: SurferScopedRuleProof,
 ) {
   const o = decodeSurferRuleObservation(input);
   if (
@@ -56,7 +60,9 @@ export function diagnoseSurferEmpiricalRule(
     declared = scoped
       ? unknownNames.length
         ? { outcome: 'UNKNOWN' as const, reasons: ['UNMODELED_FEATURES:' + unknownNames.join(',')] }
-        : applySurferObservedRule(candidate, cases, o.features)
+        : proof
+          ? applySurferProofRuleForQuestion(proof, o.features)
+          : applySurferObservedRule(candidate, cases, o.features)
       : null,
     original = cases.find((c) => c.caseId === o.eventId || c.eventGroup === o.eventGroup),
     duplicate =

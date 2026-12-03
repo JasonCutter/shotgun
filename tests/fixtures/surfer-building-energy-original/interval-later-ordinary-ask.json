@@ -1,0 +1,106 @@
+{
+  "source": "https://www.nyc.gov/assets/buildings/pdf/ll33_Data_Disclosure_2024-CBL.pdf",
+  "downloadSource": "https://home4.nyc.gov/assets/buildings/pdf/ll33_Data_Disclosure_2024-CBL.pdf",
+  "pdfSha256": "c3558b627541aa488ed6c5273c81114bb6a511276c9ad1ea8f5fe0450d38db22",
+  "reportingYear": 2024,
+  "publicationSeries": 2025,
+  "selection": "First distinct eligible building per fixed score in PDF order. All previous trial buildings and new lock excluded. Grade recorded as printed.",
+  "rows": [
+    {
+      "bbl": "1000157502",
+      "page": 1,
+      "score": 52,
+      "grade": "D"
+    },
+    {
+      "bbl": "1000840036",
+      "page": 8,
+      "score": 68,
+      "grade": "C"
+    },
+    {
+      "bbl": "1000160220",
+      "page": 2,
+      "score": 71,
+      "grade": "B"
+    },
+    {
+      "bbl": "1000880001",
+      "page": 8,
+      "score": 73,
+      "grade": "B"
+    },
+    {
+      "bbl": "1000167501",
+      "page": 2,
+      "score": 75,
+      "grade": "B"
+    },
+    {
+      "bbl": "1000230050",
+      "page": 3,
+      "score": 79,
+      "grade": "B"
+    },
+    {
+      "bbl": "1002247504",
+      "page": 15,
+      "score": 81,
+      "grade": "B"
+    },
+    {
+      "bbl": "1000780004",
+      "page": 7,
+      "score": 83,
+      "grade": "B"
+    },
+    {
+      "bbl": "1000500001",
+      "page": 5,
+      "score": 84,
+      "grade": "B"
+    },
+    {
+      "bbl": "1000130027",
+      "page": 1,
+      "score": 85,
+      "grade": "A"
+    },
+    {
+      "bbl": "1003430062",
+      "page": 19,
+      "score": 87,
+      "grade": "A"
+    },
+    {
+      "bbl": "1000160020",
+      "page": 1,
+      "score": 88,
+      "grade": "A"
+    },
+    {
+      "bbl": "1000200009",
+      "page": 3,
+      "score": 89,
+      "grade": "A"
+    },
+    {
+      "bbl": "1000280012",
+      "page": 3,
+      "score": 91,
+      "grade": "A"
+    },
+    {
+      "bbl": "1000920032",
+      "page": 8,
+      "score": 93,
+      "grade": "A"
+    },
+    {
+      "bbl": "1002880015",
+      "page": 18,
+      "score": 95,
+      "grade": "A"
+    }
+  ]
+}

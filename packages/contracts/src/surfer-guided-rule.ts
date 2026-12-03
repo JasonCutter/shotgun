@@ -11,6 +11,7 @@ export type SurferGuidedRuleCatalog = {
     domain: string;
     state: 'ACTIVE' | 'QUARANTINED' | 'RETRACTED';
     applySupported: boolean;
+    certifiedIntegerBrackets?: true;
     fields: {
       name: string;
       type: 'NUMBER' | 'BOOLEAN' | 'TEXT';

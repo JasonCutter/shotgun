@@ -5,6 +5,7 @@ import type { SurferObservation } from '../../../packages/contracts/src/surfer-l
 export function readSurferAskRulePremises(
   question: string,
   fields: SurferGuidedRuleCatalog['items'][number]['fields'],
+  acceptUnobservedInteger = false,
 ) {
   const features: Record<string, SurferObservation> = {},
     reasons: string[] = [];
@@ -62,7 +63,8 @@ export function readSurferAskRulePremises(
       reasons.push('TYPE_OR_UNIT_MISMATCH:' + field.name);
       continue;
     }
-    if (!field.values.some((v) => v === value)) {
+    if (!(acceptUnobservedInteger && typeof value === 'number' && Number.isSafeInteger(value)) &&
+        !field.values.some((v) => v === value)) {
       reasons.push('UNOBSERVED_VALUE:' + field.name);
       continue;
     }

@@ -43,6 +43,7 @@ export type SurferBoundedActivationRegistration = {
   readonly lockEvaluationBeforeProposal?: true;
   readonly assertApprovalCurrent?: () => Promise<void>;
   readonly guardedEvaluationIdentity?: string;
+  readonly certifyIntegerBrackets?: true;
   readonly temporal?: {
     readonly scenario: string;
     readonly clock: 'TIMESTAMP' | 'CYCLE_INDEX';

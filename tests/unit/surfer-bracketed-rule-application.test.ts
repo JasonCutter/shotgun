@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { applySurferBracketedRule } from '../../modules/surfer-learning/src/bracketed-rule-application.js';
+import {
+  applySurferBracketedRule,
+  applySurferProofRuleForQuestion,
+} from '../../modules/surfer-learning/src/bracketed-rule-application.js';
+import {
+  SURFER_BRACKETED_RULE_VALIDATOR,
+  SURFER_GUARDED_RULE_VALIDATOR,
+} from '../../packages/contracts/src/surfer-experiment.js';
 import { applySurferObservedRule } from '../../modules/surfer-learning/src/scoped-rule-application.js';
 import {
   decodeSurferLearningCase,
@@ -202,4 +209,38 @@ describe('Independent numeric bracketing diagnostics', () => {
       bracket: { lower: { witnesses: agreed[0]!.witnesses } },
     });
   });
+});
+
+it('only uses the nearest pair witnessed in an independent receipt', () => {
+  const observations = [80, 90, 100].map((value) => ({
+    ...measurement(value, true),
+    features: { level: { value, unit: 'mm' } },
+  }));
+  const proof: Parameters<typeof applySurferProofRuleForQuestion>[0] = {
+    candidate: comparison,
+    development: { cases: observations },
+    receipt: {
+      validatorRevision: SURFER_BRACKETED_RULE_VALIDATOR,
+      caseResults: [
+        {
+          correct: true,
+          caseId: 'separate-evaluation',
+          reasons: [],
+          prediction: 'TRUE' as const,
+          verifiedBracket: { lowerCaseId: '80', upperCaseId: '90' },
+        },
+      ],
+    },
+  };
+  const query = (value: number) => ({ level: { value, unit: 'mm' } });
+  expect(applySurferProofRuleForQuestion(proof, query(85)).outcome).toBe('TRUE');
+  expect(applySurferProofRuleForQuestion(proof, query(95)).outcome).toBe('UNKNOWN');
+  expect(applySurferProofRuleForQuestion(proof, query(85.5)).outcome).toBe('UNKNOWN');
+  expect(applySurferProofRuleForQuestion(proof, query(101)).outcome).toBe('UNKNOWN');
+  expect(
+    applySurferProofRuleForQuestion(
+      { ...proof, receipt: { ...proof.receipt, validatorRevision: SURFER_GUARDED_RULE_VALIDATOR } },
+      query(85),
+    ).outcome,
+  ).toBe('UNKNOWN');
 });

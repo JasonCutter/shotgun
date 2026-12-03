@@ -27,6 +27,7 @@ type Profile = {
   runId: string;
   expiresAtMs: number;
   expectedActiveSnapshotId: string | null;
+  certifyIntegerBrackets?: true;
   developmentSourceIds: string[];
   evaluationSourceIds: string[];
   provider?: {
@@ -75,11 +76,12 @@ async function readProfile(file: string): Promise<Profile> {
     if (
       !value ||
       Object.keys(value).sort().join(',') !==
-        ('developmentSourceIds,evaluationSourceIds,expectedActiveSnapshotId,expiresAtMs,principalId,projectId,' +
+        ((Object.hasOwn(value, 'certifyIntegerBrackets') ? 'certifyIntegerBrackets,' : '') + 'developmentSourceIds,evaluationSourceIds,expectedActiveSnapshotId,expiresAtMs,principalId,projectId,' +
           (Object.hasOwn(value, 'provider') ? 'provider,' : '') + 'runId,schemaVersion')
     )
       throw invalid();
     const {
+      certifyIntegerBrackets,
       developmentSourceIds,
       evaluationSourceIds,
       expectedActiveSnapshotId,
@@ -101,7 +103,8 @@ async function readProfile(file: string): Promise<Profile> {
       expiresAtMs < 1 ||
       (expectedActiveSnapshotId !== null && !isId(expectedActiveSnapshotId)) ||
       !isSourceList(developmentSourceIds) ||
-      !isSourceList(evaluationSourceIds)
+      !isSourceList(evaluationSourceIds) ||
+      (Object.hasOwn(value, 'certifyIntegerBrackets') && (certifyIntegerBrackets !== true || !provider))
     )
       throw invalid();
     let model: Profile['provider'];
@@ -138,6 +141,7 @@ async function readProfile(file: string): Promise<Profile> {
       developmentSourceIds,
       evaluationSourceIds,
       ...(model ? { provider: model } : {}),
+      ...(certifyIntegerBrackets === true ? { certifyIntegerBrackets } : {}),
     };
   } catch {
     throw invalid();
@@ -237,6 +241,7 @@ export async function loadSurferInspectionLaunch(environment: NodeJS.ProcessEnv)
           runId,
           expectedActiveSnapshotId,
           requireGuardedEvaluation: true,
+          ...(profile.certifyIntegerBrackets ? { certifyIntegerBrackets: true as const } : {}),
           experiments: new PostgresSurferExperimentStore(pool, projectId),
           ledger,
           proposer,

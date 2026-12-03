@@ -32,7 +32,16 @@ export interface SurferExperimentDatasetPort {
   ): Promise<SurferEvaluationData>;
 }
 export const SURFER_GUARDED_RULE_VALIDATOR = 'surfer-guarded-rule-validator-v1';
-type RuleValidator = 'surfer-typed-rule-validator-v1' | typeof SURFER_GUARDED_RULE_VALIDATOR;
+export const SURFER_BRACKETED_RULE_VALIDATOR = 'surfer-bracketed-integer-rule-validator-v1';
+export type SurferGuardedRuleValidator =
+  | typeof SURFER_GUARDED_RULE_VALIDATOR
+  | typeof SURFER_BRACKETED_RULE_VALIDATOR;
+type RuleValidator = 'surfer-typed-rule-validator-v1' | SurferGuardedRuleValidator;
+
+export type SurferVerifiedBracket = {
+  readonly lowerCaseId: string;
+  readonly upperCaseId: string;
+};
 
 export type SurferExperimentSpec = {
   readonly schemaVersion: '1.0.0';
@@ -69,6 +78,7 @@ export type SurferExperimentReceipt = {
     readonly prediction: 'TRUE' | 'FALSE' | 'UNKNOWN';
     readonly correct: boolean;
     readonly reasons: readonly string[];
+    readonly verifiedBracket?: SurferVerifiedBracket;
   }[];
 };
 export type SurferExperimentReservation = {
@@ -128,7 +138,7 @@ registry.register({
       datasetRevision: { type: 'integer', minimum: 1 },
       partition: { enum: ['locked', 'future'] },
       selectedCandidateDigest: { type: 'string', pattern: '^sha256:[a-f0-9]{64}$' },
-      validatorRevision: { enum: ['surfer-typed-rule-validator-v1', SURFER_GUARDED_RULE_VALIDATOR] },
+      validatorRevision: { enum: ['surfer-typed-rule-validator-v1', SURFER_GUARDED_RULE_VALIDATOR, SURFER_BRACKETED_RULE_VALIDATOR] },
       policy: {
         type: 'object',
         additionalProperties: false,

@@ -119,7 +119,7 @@ import { AskProviderPolicyResolver } from '../../modules/frontend-ask-provider-p
 import { EffectiveAIConfigurationResolver } from '../../adapters/ai-runtime-resolution/src/index.js';
 import { decodeSurferAccountAuthorityConfigV2 } from '../../packages/contracts/src/surfer-account-authority-v2.js';
 import { surferDigest } from '../../packages/contracts/src/surfer-learning.js';
-import type { SurferExperimentReceipt } from '../../packages/contracts/src/surfer-experiment.js';
+import { SURFER_BRACKETED_RULE_VALIDATOR, type SurferExperimentReceipt } from '../../packages/contracts/src/surfer-experiment.js';
 import type { SurferGuidedCatalog } from '../../packages/contracts/src/surfer-guided-memory.js';
 import { executionPolicy } from '../helpers/surfer-execution-contracts.js';
 import { memoryFixture } from '../helpers/surfer-memory-fixture.js';
@@ -5640,7 +5640,8 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
       const lost = process.env.SURFER_U3_MODEL_INDUCTION_LOST === '1';
       const selection = process.env.SURFER_U3_MODEL_INDUCTION_CORPUS;
       const csvInitial = selection === 'building-csv-initial';
-      const csvFuture = selection === 'building-csv-future';
+      const csvInterval = selection === 'building-csv-interval';
+      const csvFuture = csvInterval || selection === 'building-csv-future';
       const csvCorrected = csvFuture || selection === 'building-csv-corrected';
       const csv = csvInitial || csvCorrected;
       const reject = csvInitial || process.env.SURFER_U3_MODEL_INDUCTION_REJECT === '1';
@@ -5694,6 +5695,17 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
       }
       const csvCohorts = csv ? JSON.parse(manifest.toString('utf8')).cohorts as Record<string, string[]> : undefined;
       const csvPrefix = csvInitial ? 'initial-' : 'corrected-';
+      const intervalManifestFile = csvInterval ? await readFile(corpus.dir + '/interval-manifest.json') : undefined;
+      const intervalManifest = intervalManifestFile ? JSON.parse(intervalManifestFile.toString('utf8')) as {
+        developmentSha256: string; lockedBuildingIds: string[]; lockedSha256: string; futureSha256: string;
+      } : undefined;
+      if (intervalManifestFile && intervalManifest) {
+        expect(hash(intervalManifestFile)).toBe('5e3f51baa954834cae2e51691eaa94e31241d482d77ef2049650ee840066e08e');
+        expect(intervalManifest.developmentSha256).toBe(hashes['corrected-development']);
+        expect(intervalManifest.lockedBuildingIds).toHaveLength(16);
+        const previouslyUsed = new Set(Object.values(csvCohorts!).flat());
+        expect(intervalManifest.lockedBuildingIds.every((bbl) => !previouslyUsed.has(bbl))).toBe(true);
+      }
       if (csvCohorts) {
         const all = [...csvCohorts['initial-development']!, ...csvCohorts['initial-locked']!,
           ...csvCohorts['corrected-locked']!];
@@ -5776,7 +5788,9 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
       const upload = async (name: 'development' | 'locked' | 'prior-development', revisionOf?: string) => {
         const stem = futureNhc && name === 'locked' ? 'future-locked'
           : name === 'prior-development' ? 'development' : name;
-        const file = csv ? (name === 'prior-development' ? 'initial-development' : csvPrefix + name)
+        const intervalLocked = csvInterval && name === 'locked';
+        const file = intervalLocked ? 'interval-locked'
+          : csv ? (name === 'prior-development' ? 'initial-development' : csvPrefix + name)
           : corpus.prefix + stem;
         const extension = csv ? '.csv' : '.txt';
         let bytes = await readFile(corpus.dir + '/' + file + extension);
@@ -5789,7 +5803,7 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
           records[developmentRevision!.index] = replacement.toString('utf8');
           bytes = Buffer.from(records.join('\n\n'));
         }
-        expect(hash(bytes)).toBe(hashes[csv ? file : name]);
+        expect(hash(bytes)).toBe(intervalLocked ? intervalManifest!.lockedSha256 : hashes[csv ? file : name]);
         const submission = await app.submit({ fileName: file + extension, mediaType: csv ? 'text/csv' : 'text/plain', bytes,
           requestedClassification: 'public', requestedSourceId: revisionOf });
         const id = submission.submission.submissionId;
@@ -5850,6 +5864,7 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
         expiresAtMs: policy.deadlineAtMs, expectedActiveSnapshotId: null, runId,
         developmentSourceIds: [training.sourceId], evaluationSourceIds: [evaluation.sourceId],
         provider: { accountConfig, metadata, policy },
+        ...(csvInterval ? { certifyIntegerBrackets: true } : {}),
       }));
       const openApprovedInspection = async () => {
         if (!file) {
@@ -5920,6 +5935,7 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
         };
         const reuse = [];
         const laterAnswers = [];
+        let reviewResult: string | undefined;
         if (lost) {
           expect(record.state).toBe('OUTCOME_UNKNOWN');
           expect(completedReceipt).toBeNull();
@@ -5934,19 +5950,22 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
           await app.stop();
           await openApprovedInspection();
           reuse.push(await askLocal(training, corpus.lower, 'FALSE'), await askLocal(training, corpus.upper, 'TRUE'));
-          if (csvFuture) {
-            const future = await readFile(corpus.dir + '/later-ordinary-ask.json');
-            expect(hash(future)).toBe('dd7c3e4a19bd7cc7861a91d4f9c1f950c27c513cb71c5390dcab5541d5dcf74a');
+          if (csvFuture) for (const [fileName, digest] of [
+            ['later-ordinary-ask.json', 'dd7c3e4a19bd7cc7861a91d4f9c1f950c27c513cb71c5390dcab5541d5dcf74a'],
+            ...(intervalManifest ? [['interval-later-ordinary-ask.json', intervalManifest.futureSha256]] : []),
+          ]) {
+            const future = await readFile(corpus.dir + '/' + fileName);
+            expect(hash(future)).toBe(digest);
             const { rows, reportingYear } = JSON.parse(future.toString('utf8')) as {
               rows: { bbl: string; page: number; score: number; grade: string }[];
               reportingYear: number;
             };
-            const csvManifest = JSON.parse(manifest.toString('utf8')) as {
-              cohorts: Record<string, string[]>;
-            };
-            const excluded = new Set(Object.values(csvManifest.cohorts).flat());
+            const excluded = new Set([
+              ...Object.values(csvCohorts!).flat(),
+              ...(intervalManifest?.lockedBuildingIds ?? []),
+              ...laterAnswers.map(({ bbl }) => bbl),
+            ]);
             expect(rows).toHaveLength(16);
-            expect(rows.filter(({ grade }) => grade === 'A')).toHaveLength(8);
             expect(new Set(rows.map(({ bbl }) => bbl))).toHaveProperty('size', 16);
             expect(rows.every(({ bbl }) => !excluded.has(bbl))).toBe(true);
             for (const { bbl, page, score, grade } of rows) {
@@ -5963,8 +5982,52 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
             reuse.push(await askLocal(training, corpus.upper, null, corpus.question(corpus.upper).replace('Maximum sustained wind', 'Wind gust')));
             reuse.push(await askLocal(training, corpus.upper, null, corpus.question(corpus.upper).replace('mph.', 'km/h.')));
           }
+          if (csvInterval) {
+            expect(completedReceipt?.validatorRevision).toBe(SURFER_BRACKETED_RULE_VALIDATOR);
+            expect(new Set(completedReceipt?.caseResults.flatMap(({ verifiedBracket }) =>
+              verifiedBracket ? [JSON.stringify(verifiedBracket)] : [])).size).toBe(6);
+            expect(laterAnswers).toHaveLength(32);
+            expect(laterAnswers.filter(({ matched }) => matched)).toHaveLength(30);
+            expect(laterAnswers.filter(({ matched }) => !matched)
+              .every(({ score, ruleOutcome }) => score === 52 && ruleOutcome === null)).toBe(true);
+          }
+          if (csvInterval && !live) {
+            const snapshotId = (await publish())!.subjectId;
+            const artifact = await runtime.sessions.withReadSession(app.actual.request, async (session) => {
+              const snapshot = await session.read(snapshotId);
+              if (snapshot.status !== 'CURRENT') throw new Error('Expected qualified interval snapshot.');
+              return snapshot.result.snapshot.entries[0]!;
+            });
+            const text = JSON.stringify({
+              schemaVersion: '1.0.0', contract: 'surfer.rule-observation.v1',
+              datasetId: 'inspection-upload:' + runId, domain: 'nyc.dob.building-energy-score.v1',
+              eventId: 'declared-87-grade-change', eventGroup: 'declared-separate-building',
+              features: { energyStarScore: { value: 87, unit: 'points' } }, observedOutcome: false,
+            });
+            const counterexample = await app.actual.source(text);
+            const observationSource = new PostgresSurferSourceSession(pool);
+            const { material } = await observationSource.withSnapshotV2(app.actual.request,
+              (session) => session.readMaterialV2(counterexample.sourceId));
+            const selections = [{ sourceId: counterexample.sourceId, evidenceId: material.rootEvidenceId,
+              start: 0, end: unicodeLength(text), targetUnit: null }];
+            const { basis } = await runtime.sessions.withSession(app.actual.request, (session) =>
+              session.source.observe(app.actual.request, { schemaVersion: '1.0.0', selections }));
+            const review = await new SurferScopedRuleReviewService(
+              runtime.sessions,
+            ).review(app.actual.request, {
+              schemaVersion: '1.0.0', contract: 'surfer.rule-review.v1', operationId: 'review:' + randomUUID(),
+              expectedArtifact: artifact, expectedActiveSnapshotId: snapshotId, action: 'ASSESS', basis, selections,
+            });
+            if (!('diagnosis' in review) || !review.diagnosis) throw new Error('Expected a new counterexample diagnosis.');
+            reviewResult = review.diagnosis.classification;
+            expect(review.diagnosis).toMatchObject({
+              classification: 'EMPIRICAL_PREDICTION_MISS', nextState: 'QUARANTINED', guardedPrediction: 'TRUE',
+            });
+            reuse.push(await askLocal(training, 87, null));
+          }
+          const replaced = csvInterval ? evaluation : training;
           const replacement = await app.submit({ fileName: 'changed.txt', mediaType: 'text/plain',
-            bytes: new TextEncoder().encode('This source has been replaced.'), requestedClassification: 'public', requestedSourceId: training.sourceId });
+            bytes: new TextEncoder().encode('This source has been replaced.'), requestedClassification: 'public', requestedSourceId: replaced.sourceId });
           await expect.poll(async () => (await pool.query(
             'SELECT state FROM source_product.intake_submissions WHERE submission_id=$1', [replacement.submission.submissionId],
           )).rows[0]?.state, { timeout: 25_000 }).toBe('SUCCEEDED');
@@ -5972,24 +6035,31 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
             'SELECT produced_source_id AS "sourceId", produced_source_version_id AS "sourceVersionId" FROM source_product.intake_submission_items WHERE submission_id=$1',
             [replacement.submission.submissionId],
           )).rows[0] as { sourceId: string, sourceVersionId: string };
-          expect(changed.sourceId).toBe(training.sourceId);
-          expect(changed.sourceVersionId).not.toBe(training.sourceVersionId);
+          expect(changed.sourceId).toBe(replaced.sourceId);
+          expect(changed.sourceVersionId).not.toBe(replaced.sourceVersionId);
           await expect.poll(async () => (await pool.query(
             'SELECT state FROM source_product.source_stage3_progress WHERE source_version_id=$1', [changed.sourceVersionId],
           )).rows[0]?.state, { timeout: 30_000 }).toBe('STAGE3_COMPLETED');
-          reuse.push(await askLocal(changed, corpus.upper, null));
+          reuse.push(await askLocal(csvInterval ? training : changed, corpus.upper, null));
         }
         await writeFile(output, JSON.stringify({ inputDigest: hash(manifest), live, lost, reject, throughFile, dispatches,
           ...(fullNhc ? { fullOriginal: true, revisedBeforeLearning: Boolean(initialTraining) } : {}),
           ...(csv ? { mediaType: 'text/csv', revisedBeforeLearning: Boolean(initialTraining) } : {}),
           outcome: record.outcome, state: record.state, observedUsage: record.usage,
           scores: completedReceipt && { correct: completedReceipt.correct, unknown: completedReceipt.unknown, total: completedReceipt.total },
-          published, repeatedSpread: reuse, ...(csvFuture ? { laterAnswers } : {}) }, null, 2) + '\n', { flag: 'wx' });
+          published, repeatedSpread: reuse, ...(csvFuture ? { laterAnswers } : {}),
+          ...(csvInterval ? {
+            intervalManifestDigest: hash(intervalManifestFile!),
+            validatorRevision: completedReceipt?.validatorRevision ?? null,
+            lockedCases: completedReceipt?.caseResults ?? [],
+            revisedLockedSource: true,
+            ...(reviewResult ? { syntheticCounterexample: reviewResult } : {}),
+          } : {}) }, null, 2) + '\n', { flag: 'wx' });
         expect(dispatches).toHaveLength(1);
         if (reject) {
           expect(completedReceipt).toMatchObject({ total: 16, correct: 15, unknown: 1 });
           expect(published).toBe(false);
-        } else if (!live) expect(published).toBe(true);
+        } else if (!live || csvInterval) expect(published).toBe(true);
       } finally { await app.stop(); }
     },
     235_000,

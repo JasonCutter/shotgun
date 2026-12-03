@@ -19,6 +19,7 @@ import {
 } from '../../../packages/contracts/src/surfer-learning.js';
 import { ShotgunError } from '../../../packages/contracts/src/errors.js';
 import { SurferScopedRuleMemoryService } from './rule-memory.js';
+import { SURFER_BRACKETED_RULE_VALIDATOR } from '../../../packages/contracts/src/surfer-experiment.js';
 import { readSurferChainState } from './rule-chain-state.js';
 import { validateSurferReplacementMemory } from './replacement-proof.js';
 import type { SurferAnyRuleMemoryPayload } from './rule-memory-state.js';
@@ -137,6 +138,9 @@ export class SurferGuidedRuleMemoryService {
         domain: a.candidate.domain,
         state: a.state,
         applySupported: supported && a.state === 'ACTIVE',
+        ...(a.state === 'ACTIVE' && a.validation.validatorRevision === SURFER_BRACKETED_RULE_VALIDATOR
+          ? { certifiedIntegerBrackets: true as const }
+          : {}),
         fields,
       });
     }

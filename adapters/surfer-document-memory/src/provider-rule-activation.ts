@@ -1,3 +1,4 @@
+import { SURFER_BRACKETED_RULE_VALIDATOR, SURFER_GUARDED_RULE_VALIDATOR } from '../../../packages/contracts/src/surfer-experiment.js';
 import type { SurferCognitiveSourcePort } from '../../../packages/contracts/src/surfer-cognition.js';
 import type {
   SurferProviderGatewayPort,
@@ -66,6 +67,9 @@ export function createSurferProviderRuleActivation(
     );
   }
 
+  const validator = registration.certifyIntegerBrackets
+    ? SURFER_BRACKETED_RULE_VALIDATOR
+    : SURFER_GUARDED_RULE_VALIDATOR;
   const profile = structuredClone(execution.profile);
   const profileDigest = surferDigest(profile);
   const task = {
@@ -75,7 +79,10 @@ export function createSurferProviderRuleActivation(
     // request and is rejected by the ledger, even after a process restart.
     stepId:
       'propose:' +
-      surferDigest({ evaluationSource, descriptor, guardedEvaluationIdentity }).slice(7),
+      surferDigest({
+        evaluationSource, descriptor, guardedEvaluationIdentity,
+        ...(registration.certifyIntegerBrackets ? { validator } : {}),
+      }).slice(7),
   };
   const interpreter = new SurferProviderExecutor(
     source,
@@ -87,6 +94,7 @@ export function createSurferProviderRuleActivation(
   const evaluator = new SurferExperimentService(dataset, experiments, {
     development: development.cases,
     cohortIdentity: guardedEvaluationIdentity,
+    revision: validator,
   });
   const operationId = `model-activation:${prepared.runId}`;
   const proofId = surferDigest({ task, descriptor, profileDigest });
@@ -104,7 +112,7 @@ export function createSurferProviderRuleActivation(
         task.operationId,
         descriptor.revision,
         candidate,
-        true,
+        validator,
       );
       const receipt = await experiments.readCompleted(spec.experimentId);
       if (
@@ -164,7 +172,7 @@ export function createSurferProviderRuleActivation(
         task.operationId,
         descriptor.revision,
         candidate,
-        true,
+        validator,
       );
       const { receipt } = await evaluator.evaluate(candidate, spec, context);
       if (

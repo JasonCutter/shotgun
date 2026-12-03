@@ -16,6 +16,7 @@ import {
 import type { SurferArtifactRef } from '../../../packages/contracts/src/surfer-knowledge.js';
 import { type SurferSourceBasisV2 } from '../../../packages/contracts/src/surfer-source-binding-v2.js';
 import { validateSurferScopedRuleProof } from './scoped-rule-proof.js';
+import { applySurferProofRuleForQuestion } from './bracketed-rule-application.js';
 import { applySurferRuleForQuestion } from './scoped-rule-application.js';
 import {
   validateSurferReplacementMemory,
@@ -618,9 +619,8 @@ export class SurferScopedRuleMemoryService {
                 ? { outcome: 'UNKNOWN', reasons: ['RULE_' + state] }
                 : q.kind === 'RECALL'
                   ? { outcome: 'RECALLED', reasons: [] }
-                  : applySurferRuleForQuestion(
-                      p.candidate,
-                      p.development.cases,
+                  : applySurferProofRuleForQuestion(
+                      p,
                       q.features,
                       reviewed.flatMap((entry, index) =>
                         diagnoses[index]?.diagnosis.classification === 'COMPATIBLE_OBSERVATION'

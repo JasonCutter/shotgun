@@ -196,3 +196,19 @@ describe('Declared-field clause premises with exact question provenance', () => 
     },
   );
 });
+
+it('lets the certified integer consumer handle a newly grounded value without relaxing unit checks', () => {
+  const [numeric] = fields;
+  expect(groundSurferAskRulePremises('temperature is 20 Cel.', [numeric!]).features).toEqual({});
+  for (const question of ['temperature is 20 Cel.', 'temperature = 20 Cel']) {
+    const parsed = groundSurferAskRulePremises(question, [numeric!], true);
+    expect(parsed.features).toEqual({ temperature: { value: 20, unit: 'Cel' } });
+    expect(parsed.grounding.bindings).toHaveLength(1);
+  }
+  for (const question of [
+    'temperature is 20.5 Cel.',
+    'temperature is 20 K.',
+    'temperature is not 20 Cel.',
+  ])
+    expect(groundSurferAskRulePremises(question, [numeric!], true).features).toEqual({});
+});

@@ -47,6 +47,7 @@ export function compactSurferNhcArchiveCitations<T extends { evidenceId: string;
 export function groundSurferAskRulePremises(
   question: string,
   fields: SurferGuidedRuleCatalog['items'][number]['fields'],
+  acceptUnobservedInteger = false,
 ) {
   const features: Record<string, SurferObservation> = {},
     reasons: string[] = [];
@@ -55,7 +56,7 @@ export function groundSurferAskRulePremises(
     questionDigest: surferDigest(question),
     bindings: [],
   };
-  const legacy = readSurferAskRulePremises(question, fields);
+  const legacy = readSurferAskRulePremises(question, fields, acceptUnobservedInteger);
   const unsupportedScope =
     /(?:\b(?:not|nor|either|whether|said|yesterday|previously|according)\b|아니|않|또는|어제|과거|예시|인용|라고|다른 장치)/iu.test(
       question,
@@ -153,7 +154,8 @@ export function groundSurferAskRulePremises(
               canonicalDecimal(String(scalar)) !== canonicalDecimal(parsed.decimal)))
         )
           continue;
-        if (!field.values.some((v) => v === scalar)) continue;
+        if (!(acceptUnobservedInteger && typeof scalar === 'number' && Number.isSafeInteger(scalar)) &&
+            !field.values.some((v) => v === scalar)) continue;
         value = { value: scalar as string | number | boolean, ...(unit === null ? {} : { unit }) };
         literal = rawLiteral;
         break;

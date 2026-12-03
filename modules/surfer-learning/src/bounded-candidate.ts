@@ -1,5 +1,5 @@
 import type { SurferInductionDevelopment } from '../../../packages/contracts/src/surfer-induction.js';
-import { SURFER_GUARDED_RULE_VALIDATOR, type SurferExperimentSpec } from '../../../packages/contracts/src/surfer-experiment.js';
+import { SURFER_GUARDED_RULE_VALIDATOR, type SurferExperimentSpec, type SurferGuardedRuleValidator } from '../../../packages/contracts/src/surfer-experiment.js';
 import type {
   SurferCognitiveView,
   SurferObservationSelection,
@@ -62,7 +62,7 @@ export function surferBoundedExperimentSpec(
   operationId: string,
   revision: number,
   candidate: SurferRuleCandidate,
-  guarded = false,
+  guarded: boolean | SurferGuardedRuleValidator = false,
 ): SurferExperimentSpec {
   return {
     schemaVersion: '1.0.0',
@@ -72,7 +72,7 @@ export function surferBoundedExperimentSpec(
     datasetRevision: revision,
     partition: 'locked',
     selectedCandidateDigest: surferDigest(candidate),
-    validatorRevision: guarded ? SURFER_GUARDED_RULE_VALIDATOR : 'surfer-typed-rule-validator-v1',
+    validatorRevision: typeof guarded === 'string' ? guarded : guarded ? SURFER_GUARDED_RULE_VALIDATOR : 'surfer-typed-rule-validator-v1',
     policy: { minimumCorrect: guarded ? 16 : 14, minimumCoverage: 1, maxOperationsPerCase: 512 },
   };
 }

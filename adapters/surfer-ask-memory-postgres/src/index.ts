@@ -432,7 +432,7 @@ async function packetFor(
             }
           }
           reviewBudget -= reviews.length;
-          const parsed = scenario ?? (reviews.length
+          const parsed = scenario ?? groundCertifiedIntegerPremises(question, item, groundedPremises) ?? (reviews.length
             ? groundSurferAskReviewedMeanings(
                 question,
                 item.fields,
@@ -1309,4 +1309,14 @@ export class PostgresSurferAskMemory implements AskMemoryContextPort {
         throw stale();
     }
   }
+}
+
+/** Capture the typed value. The rule consumer checks the receipt for its applicability. */
+function groundCertifiedIntegerPremises(
+  question: string,
+  item: { certifiedIntegerBrackets?: true; fields: Parameters<typeof groundSurferAskRulePremises>[1] },
+  enabled: boolean,
+) {
+  if (enabled && item.certifiedIntegerBrackets)
+    return groundSurferAskRulePremises(question, item.fields, true);
 }

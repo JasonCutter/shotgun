@@ -4,6 +4,10 @@
 
 ## 0. 현재 개발 전략 — ADR-173
 
+[2026-12-03 Surfer U3 수치 구간 학습과 일반 Ask 검증](docs/implementation/surfer-2026-10-27/execution/u3-certified-numeric-brackets-2026-12-03.md) · [검증](docs/implementation/surfer-2026-10-27/execution/u3-certified-numeric-brackets-2026-12-03-verification.json)
+
+승인된 건물 에너지 CSV의 독립 평가 16/16으로 수치 구간 6개를 등록했다. 2023년도 공시 재시험은 9/16에서 15/16으로 개선됐고, 새 2024년도 공시는 15/16이었다. 평가 원문 개정과 작성 반례 격리로 기존 규칙 적용이 중단됐다. U3 전체 인수와 U4 정식 전환은 대기 중이다.
+
 [2026-12-03 Surfer U3 신규 CSV 원문 인수와 U4 저장소 리허설](docs/implementation/surfer-2026-10-27/execution/u3-cross-domain-original-csv-2026-12-03.md) · [검증](docs/implementation/surfer-2026-10-27/execution/u3-cross-domain-original-csv-2026-12-03-verification.json)
 
 뉴욕시 건물 에너지 CSV 원본의 독립 평가 15/16은 등록이 차단됐다. 85점 사례를 보강한 별도 16/16은 자동 등록됐고, 재시작 후 일반 Ask와 개정 뒤 적용 중단을 확인했다. 후속 연도 공시의 규칙 적용은 9/16이었다. 격리 저장소 전환·복구 12/12를 확인했으며 U3 전체 인수와 U4 정식 전환은 보류했다.

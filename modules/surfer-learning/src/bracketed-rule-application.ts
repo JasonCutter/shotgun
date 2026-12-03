@@ -2,11 +2,13 @@ import {
   surferDigest,
   type SurferExpression,
   type SurferLearningCase,
+  type SurferObservation,
   type SurferRuleCandidate,
   type SurferWitness,
 } from '../../../packages/contracts/src/surfer-learning.js';
 import { evaluateSurferRule } from './rule-interpreter.js';
-import { applySurferObservedRule } from './scoped-rule-application.js';
+import { SURFER_BRACKETED_RULE_VALIDATOR, type SurferExperimentReceipt } from '../../../packages/contracts/src/surfer-experiment.js';
+import { applySurferObservedRule, applySurferRuleForQuestion } from './scoped-rule-application.js';
 
 function usesFeature(expression: SurferExpression, feature: string): boolean {
   switch (expression.op) {
@@ -93,7 +95,19 @@ export function applySurferBracketedRule(
   const sameSource = observed.filter((row) => inScope(row) && row.witnesses.some(fromSource));
   if (!sameSource.length) return unknown('NO_SUPPORT_IN_OBSERVATION_SOURCE');
 
-  const { features } = observation;
+  return applyBetweenObservedPoints(candidate, sameSource, observation.features, {
+    numericFeature,
+    source,
+  });
+}
+
+function applyBetweenObservedPoints(
+  candidate: SurferRuleCandidate,
+  sameSource: readonly SurferLearningCase[],
+  features: Readonly<Record<string, SurferObservation>>,
+  { numericFeature, source }: BracketingPolicy,
+) {
+  const { sourceId, sourceVersionId } = source;
   const baseline = applySurferObservedRule(candidate, sameSource, features);
   const withheld = { ...baseline, bracket: null };
   if (
@@ -158,7 +172,9 @@ export function applySurferBracketedRule(
     caseId: row.caseId,
     eventGroup: row.eventGroup,
     value,
-    witnesses: row.witnesses.filter(fromSource).map((witness) => ({ ...witness })),
+    witnesses: row.witnesses
+      .filter((w) => w.sourceId === sourceId && w.sourceVersionId === sourceVersionId)
+      .map((witness) => ({ ...witness })),
   });
   return {
     ...result,
@@ -168,4 +184,72 @@ export function applySurferBracketedRule(
       upper: reference(high),
     },
   };
+}
+
+/** Product interpolation is restricted to one integer premise and development pinned to one Source. */
+export function applySurferIntegerBracket(
+  candidate: SurferRuleCandidate,
+  development: readonly SurferLearningCase[],
+  features: Record<string, SurferObservation>,
+) {
+  const [first] = development;
+  const [numericFeature, extraFeature] = Object.keys(first?.features ?? {});
+  const source = first?.witnesses[0];
+  const scope = surferDigest(candidate.scope);
+  if (
+    !numericFeature ||
+    extraFeature ||
+    !source ||
+    !Number.isSafeInteger(features[numericFeature]?.value) ||
+    development.some(
+      (row) =>
+        row.domain !== candidate.domain ||
+        surferDigest(row.scope) !== scope ||
+        Object.keys(row.features).length !== 1 ||
+        !Number.isSafeInteger(row.features[numericFeature]?.value) ||
+        !row.witnesses.some(
+          (w) => w.sourceId === source.sourceId && w.sourceVersionId === source.sourceVersionId,
+        ),
+    )
+  ) {
+    return {
+      outcome: 'UNKNOWN' as const,
+      reasons: ['UNSUPPORTED_INTEGER_BRACKET'],
+      usedFeatures: [],
+      operations: 0,
+      bracket: null,
+    };
+  }
+  return applyBetweenObservedPoints(candidate, development, features, { numericFeature, source });
+}
+
+export function applySurferProofRuleForQuestion(
+  proof: {
+    candidate: SurferRuleCandidate;
+    development: { cases: readonly SurferLearningCase[] };
+    receipt: Pick<SurferExperimentReceipt, 'validatorRevision' | 'caseResults'>;
+  },
+  features: Record<string, SurferObservation>,
+  reviewed?: Parameters<typeof applySurferRuleForQuestion>[3],
+) {
+  const { candidate, development, receipt } = proof;
+  const baseline = applySurferRuleForQuestion(candidate, development.cases, features, reviewed);
+  if (
+    receipt.validatorRevision !== SURFER_BRACKETED_RULE_VALIDATOR ||
+    baseline.outcome !== 'UNKNOWN' ||
+    baseline.reasons.length !== 1 ||
+    !baseline.reasons[0]?.startsWith('UNOBSERVED_VALUE:')
+  )
+    return baseline;
+  const { bracket, ...result } = applySurferIntegerBracket(candidate, development.cases, features);
+  return bracket &&
+    receipt.caseResults.some(
+      ({ correct, prediction, verifiedBracket }) =>
+        correct &&
+        prediction === result.outcome &&
+        verifiedBracket?.lowerCaseId === bracket.lower.caseId &&
+        verifiedBracket.upperCaseId === bracket.upper.caseId,
+    )
+    ? result
+    : baseline;
 }

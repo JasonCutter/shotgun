@@ -39,6 +39,7 @@ export type SurferInspectionActivationOptions = Pick<
 > & {
   readonly runId: string;
   readonly requireGuardedEvaluation?: true;
+  readonly certifyIntegerBrackets?: true;
   readonly model?: SurferProviderRuleExecution;
 } & (
     | {
@@ -358,6 +359,12 @@ export function createSurferInspectionActivation(
           })),
         };
       };
+      if (options.certifyIntegerBrackets &&
+          (!options.model || !options.requireGuardedEvaluation || !resolveApprovedSources ||
+            !isSurferBuildingEnergyCsv(a.view.anchors[0]?.rawLiteral) ||
+            !isSurferBuildingEnergyCsv(b.view.anchors[0]?.rawLiteral))) {
+        throw surferFailure('Numeric bracket certification requires approved original building-energy CSV sources.');
+      }
       worker = activate({
         task: {
           schemaVersion: '1.0.0',
@@ -383,6 +390,7 @@ export function createSurferInspectionActivation(
               : row.eventGroup).sort(),
           }),
         } : {}),
+        ...(options.certifyIntegerBrackets ? { certifyIntegerBrackets: true as const } : {}),
         expectedActiveSnapshotId,
         context,
         ledger,

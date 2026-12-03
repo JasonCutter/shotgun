@@ -9,6 +9,8 @@ import type {
 import { assertSurferSourceBasisV2 } from '../../../packages/contracts/src/surfer-source-binding-v2.js';
 import { surferDigest, surferFailure } from '../../../packages/contracts/src/surfer-learning.js';
 import { SURFER_NHC_ADVISORY_DOMAIN } from '../../../packages/contracts/src/surfer-nhc-advisory.js';
+import { SURFER_BRACKETED_RULE_VALIDATOR } from '../../../packages/contracts/src/surfer-experiment.js';
+import { applySurferIntegerBracket } from './bracketed-rule-application.js';
 import { readSurferInspectionLocked } from './inspection-development.js';
 
 export function assertSurferInspectionEvaluationSource(
@@ -57,5 +59,27 @@ export async function verifySurferInspectionEvaluationSource(
     const cases = readSurferInspectionLocked(proof.development.datasetId, view);
     if (view.viewDigest !== pin.viewDigest || surferDigest(cases) !== proof.receipt.datasetDigest)
       throw surferFailure('Inspection evaluation evidence differs from the completed experiment.');
+    if (proof.receipt.validatorRevision === SURFER_BRACKETED_RULE_VALIDATOR) {
+      const outcomes = new Map(proof.receipt.caseResults.map((result) => [result.caseId, result]));
+      for (const row of cases) {
+        const saved = outcomes.get(row.caseId);
+        const result = applySurferIntegerBracket(
+          proof.candidate,
+          proof.development.cases,
+          row.features,
+        );
+        const bracket = result.bracket && {
+          lowerCaseId: result.bracket.lower.caseId,
+          upperCaseId: result.bracket.upper.caseId,
+        };
+        if (
+          !saved?.correct ||
+          result.outcome !== (row.observedOutcome ? 'TRUE' : 'FALSE') ||
+          saved.prediction !== result.outcome ||
+          surferDigest(saved.verifiedBracket ?? null) !== surferDigest(bracket)
+        )
+          throw surferFailure('Verified numeric bracket differs from its locked Source.');
+      }
+    }
   });
 }

@@ -1,0 +1,550 @@
+{
+  "schema": "surfer-u3-certified-integer-brackets-v1",
+  "dateLocal": "2026-12-03",
+  "priorCommit": "70d11f01",
+  "approvedCsvOnly": true,
+  "intervalManifestSha256": "5e3f51baa954834cae2e51691eaa94e31241d482d77ef2049650ee840066e08e",
+  "validatorRevision": "surfer-bracketed-integer-rule-validator-v1",
+  "developmentCount": 32,
+  "locked": {
+    "correct": 16,
+    "unknown": 0,
+    "total": 16,
+    "published": true,
+    "distinctIntervals": 6,
+    "novelCases": 9,
+    "ranges": [
+      [
+        68,
+        75
+      ],
+      [
+        75,
+        82
+      ],
+      [
+        82,
+        84
+      ],
+      [
+        86,
+        88
+      ],
+      [
+        88,
+        91
+      ],
+      [
+        91,
+        95
+      ]
+    ],
+    "caseResults": [
+      {
+        "caseId": "inspection-upload:f322c39f-fcdb-4be2-a277-503a8d26dbf8:locked:energy-1000090001",
+        "correct": true,
+        "reasons": [],
+        "prediction": "FALSE",
+        "verifiedBracket": {
+          "lowerCaseId": "inspection-upload:f322c39f-fcdb-4be2-a277-503a8d26dbf8:development:energy-1000210006",
+          "upperCaseId": "inspection-upload:f322c39f-fcdb-4be2-a277-503a8d26dbf8:development:energy-1000050010"
+        }
+      },
+      {
+        "caseId": "inspection-upload:f322c39f-fcdb-4be2-a277-503a8d26dbf8:locked:energy-1000167507",
+        "correct": true,
+        "reasons": [],
+        "prediction": "FALSE",
+        "verifiedBracket": {
+          "lowerCaseId": "inspection-upload:f322c39f-fcdb-4be2-a277-503a8d26dbf8:development:energy-1000050010",
+          "upperCaseId": "inspection-upload:f322c39f-fcdb-4be2-a277-503a8d26dbf8:development:energy-1000790010"
+        }
+      },
+      {
+        "caseId": "inspection-upload:f322c39f-fcdb-4be2-a277-503a8d26dbf8:locked:energy-1000750021",
+        "correct": true,
+        "reasons": [],
+        "prediction": "FALSE",
+        "verifiedBracket": {
+          "lowerCaseId": "inspection-upload:f322c39f-fcdb-4be2-a277-503a8d26dbf8:development:energy-1000210006",
+          "upperCaseId": "inspection-upload:f322c39f-fcdb-4be2-a277-503a8d26dbf8:development:energy-1000050010"
+        }
+      },
+      {
+        "caseId": "inspection-upload:f322c39f-fcdb-4be2-a277-503a8d26dbf8:locked:energy-1000890001",
+        "correct": true,
+        "reasons": [],
+        "prediction": "FALSE",
+        "verifiedBracket": {
+          "lowerCaseId": "inspection-upload:f322c39f-fcdb-4be2-a277-503a8d26dbf8:development:energy-1000050010",
+          "upperCaseId": "inspection-upload:f322c39f-fcdb-4be2-a277-503a8d26dbf8:development:energy-1000790010"
+        }
+      },
+      {
+        "caseId": "inspection-upload:f322c39f-fcdb-4be2-a277-503a8d26dbf8:locked:energy-1001710031",
+        "correct": true,
+        "reasons": [],
+        "prediction": "FALSE",
+        "verifiedBracket": {
+          "lowerCaseId": "inspection-upload:f322c39f-fcdb-4be2-a277-503a8d26dbf8:development:energy-1000790010",
+          "upperCaseId": "inspection-upload:f322c39f-fcdb-4be2-a277-503a8d26dbf8:development:energy-1003740020"
+        }
+      },
+      {
+        "caseId": "inspection-upload:f322c39f-fcdb-4be2-a277-503a8d26dbf8:locked:energy-1002690041",
+        "correct": true,
+        "reasons": [],
+        "prediction": "TRUE",
+        "verifiedBracket": {
+          "lowerCaseId": "inspection-upload:f322c39f-fcdb-4be2-a277-503a8d26dbf8:development:energy-1004720019",
+          "upperCaseId": "inspection-upload:f322c39f-fcdb-4be2-a277-503a8d26dbf8:development:energy-1000700032"
+        }
+      },
+      {
+        "caseId": "inspection-upload:f322c39f-fcdb-4be2-a277-503a8d26dbf8:locked:energy-1003310001",
+        "correct": true,
+        "reasons": [],
+        "prediction": "TRUE",
+        "verifiedBracket": {
+          "lowerCaseId": "inspection-upload:f322c39f-fcdb-4be2-a277-503a8d26dbf8:development:energy-1005087502",
+          "upperCaseId": "inspection-upload:f322c39f-fcdb-4be2-a277-503a8d26dbf8:development:energy-1004720019"
+        }
+      },
+      {
+        "caseId": "inspection-upload:f322c39f-fcdb-4be2-a277-503a8d26dbf8:locked:energy-1003560100",
+        "correct": true,
+        "reasons": [],
+        "prediction": "TRUE",
+        "verifiedBracket": {
+          "lowerCaseId": "inspection-upload:f322c39f-fcdb-4be2-a277-503a8d26dbf8:development:energy-1004830001",
+          "upperCaseId": "inspection-upload:f322c39f-fcdb-4be2-a277-503a8d26dbf8:development:energy-1005087502"
+        }
+      },
+      {
+        "caseId": "inspection-upload:f322c39f-fcdb-4be2-a277-503a8d26dbf8:locked:energy-1004820016",
+        "correct": true,
+        "reasons": [],
+        "prediction": "TRUE",
+        "verifiedBracket": {
+          "lowerCaseId": "inspection-upload:f322c39f-fcdb-4be2-a277-503a8d26dbf8:development:energy-1004720019",
+          "upperCaseId": "inspection-upload:f322c39f-fcdb-4be2-a277-503a8d26dbf8:development:energy-1000700032"
+        }
+      },
+      {
+        "caseId": "inspection-upload:f322c39f-fcdb-4be2-a277-503a8d26dbf8:locked:energy-1005250029",
+        "correct": true,
+        "reasons": [],
+        "prediction": "FALSE"
+      },
+      {
+        "caseId": "inspection-upload:f322c39f-fcdb-4be2-a277-503a8d26dbf8:locked:energy-1007320025",
+        "correct": true,
+        "reasons": [],
+        "prediction": "FALSE"
+      },
+      {
+        "caseId": "inspection-upload:f322c39f-fcdb-4be2-a277-503a8d26dbf8:locked:energy-1007580082",
+        "correct": true,
+        "reasons": [],
+        "prediction": "TRUE"
+      },
+      {
+        "caseId": "inspection-upload:f322c39f-fcdb-4be2-a277-503a8d26dbf8:locked:energy-1007850067",
+        "correct": true,
+        "reasons": [],
+        "prediction": "TRUE"
+      },
+      {
+        "caseId": "inspection-upload:f322c39f-fcdb-4be2-a277-503a8d26dbf8:locked:energy-1008000065",
+        "correct": true,
+        "reasons": [],
+        "prediction": "FALSE"
+      },
+      {
+        "caseId": "inspection-upload:f322c39f-fcdb-4be2-a277-503a8d26dbf8:locked:energy-1008040071",
+        "correct": true,
+        "reasons": [],
+        "prediction": "TRUE"
+      },
+      {
+        "caseId": "inspection-upload:f322c39f-fcdb-4be2-a277-503a8d26dbf8:locked:energy-1008260063",
+        "correct": true,
+        "reasons": [],
+        "prediction": "TRUE"
+      }
+    ]
+  },
+  "ordinaryAsk": {
+    "2023": {
+      "total": 16,
+      "matched": 15,
+      "withheld": 1,
+      "wrongApplied": 0,
+      "rows": [
+        {
+          "bbl": "1000090029",
+          "page": 1,
+          "score": 52,
+          "grade": "D",
+          "reportingYear": 2023,
+          "matched": false,
+          "ruleOutcome": null,
+          "ruleCitations": 0
+        },
+        {
+          "bbl": "1000167504",
+          "page": 2,
+          "score": 68,
+          "grade": "C",
+          "reportingYear": 2023,
+          "matched": true,
+          "ruleOutcome": "FALSE",
+          "ruleCitations": 16
+        },
+        {
+          "bbl": "1000197501",
+          "page": 3,
+          "score": 71,
+          "grade": "B",
+          "reportingYear": 2023,
+          "matched": true,
+          "ruleOutcome": "FALSE",
+          "ruleCitations": 16
+        },
+        {
+          "bbl": "1000257501",
+          "page": 3,
+          "score": 75,
+          "grade": "B",
+          "reportingYear": 2023,
+          "matched": true,
+          "ruleOutcome": "FALSE",
+          "ruleCitations": 16
+        },
+        {
+          "bbl": "1000100014",
+          "page": 1,
+          "score": 79,
+          "grade": "B",
+          "reportingYear": 2023,
+          "matched": true,
+          "ruleOutcome": "FALSE",
+          "ruleCitations": 16
+        },
+        {
+          "bbl": "1000657502",
+          "page": 6,
+          "score": 82,
+          "grade": "B",
+          "reportingYear": 2023,
+          "matched": true,
+          "ruleOutcome": "FALSE",
+          "ruleCitations": 16
+        },
+        {
+          "bbl": "1001247502",
+          "page": 9,
+          "score": 83,
+          "grade": "B",
+          "reportingYear": 2023,
+          "matched": true,
+          "ruleOutcome": "FALSE",
+          "ruleCitations": 16
+        },
+        {
+          "bbl": "1000220024",
+          "page": 3,
+          "score": 84,
+          "grade": "B",
+          "reportingYear": 2023,
+          "matched": true,
+          "ruleOutcome": "FALSE",
+          "ruleCitations": 16
+        },
+        {
+          "bbl": "1000100033",
+          "page": 1,
+          "score": 85,
+          "grade": "A",
+          "reportingYear": 2023,
+          "matched": true,
+          "ruleOutcome": "TRUE",
+          "ruleCitations": 16
+        },
+        {
+          "bbl": "1000167506",
+          "page": 2,
+          "score": 86,
+          "grade": "A",
+          "reportingYear": 2023,
+          "matched": true,
+          "ruleOutcome": "TRUE",
+          "ruleCitations": 16
+        },
+        {
+          "bbl": "1001400005",
+          "page": 10,
+          "score": 87,
+          "grade": "A",
+          "reportingYear": 2023,
+          "matched": true,
+          "ruleOutcome": "TRUE",
+          "ruleCitations": 16
+        },
+        {
+          "bbl": "1000520021",
+          "page": 5,
+          "score": 88,
+          "grade": "A",
+          "reportingYear": 2023,
+          "matched": true,
+          "ruleOutcome": "TRUE",
+          "ruleCitations": 16
+        },
+        {
+          "bbl": "1000200004",
+          "page": 3,
+          "score": 89,
+          "grade": "A",
+          "reportingYear": 2023,
+          "matched": true,
+          "ruleOutcome": "TRUE",
+          "ruleCitations": 16
+        },
+        {
+          "bbl": "1000167503",
+          "page": 2,
+          "score": 91,
+          "grade": "A",
+          "reportingYear": 2023,
+          "matched": true,
+          "ruleOutcome": "TRUE",
+          "ruleCitations": 16
+        },
+        {
+          "bbl": "1001357510",
+          "page": 10,
+          "score": 93,
+          "grade": "A",
+          "reportingYear": 2023,
+          "matched": true,
+          "ruleOutcome": "TRUE",
+          "ruleCitations": 16
+        },
+        {
+          "bbl": "1001890030",
+          "page": 13,
+          "score": 95,
+          "grade": "A",
+          "reportingYear": 2023,
+          "matched": true,
+          "ruleOutcome": "TRUE",
+          "ruleCitations": 16
+        }
+      ],
+      "baselineMatched": 9
+    },
+    "2024": {
+      "total": 16,
+      "matched": 15,
+      "withheld": 1,
+      "wrongApplied": 0,
+      "rows": [
+        {
+          "bbl": "1000157502",
+          "page": 1,
+          "score": 52,
+          "grade": "D",
+          "reportingYear": 2024,
+          "matched": false,
+          "ruleOutcome": null,
+          "ruleCitations": 0
+        },
+        {
+          "bbl": "1000840036",
+          "page": 8,
+          "score": 68,
+          "grade": "C",
+          "reportingYear": 2024,
+          "matched": true,
+          "ruleOutcome": "FALSE",
+          "ruleCitations": 16
+        },
+        {
+          "bbl": "1000160220",
+          "page": 2,
+          "score": 71,
+          "grade": "B",
+          "reportingYear": 2024,
+          "matched": true,
+          "ruleOutcome": "FALSE",
+          "ruleCitations": 16
+        },
+        {
+          "bbl": "1000880001",
+          "page": 8,
+          "score": 73,
+          "grade": "B",
+          "reportingYear": 2024,
+          "matched": true,
+          "ruleOutcome": "FALSE",
+          "ruleCitations": 16
+        },
+        {
+          "bbl": "1000167501",
+          "page": 2,
+          "score": 75,
+          "grade": "B",
+          "reportingYear": 2024,
+          "matched": true,
+          "ruleOutcome": "FALSE",
+          "ruleCitations": 16
+        },
+        {
+          "bbl": "1000230050",
+          "page": 3,
+          "score": 79,
+          "grade": "B",
+          "reportingYear": 2024,
+          "matched": true,
+          "ruleOutcome": "FALSE",
+          "ruleCitations": 16
+        },
+        {
+          "bbl": "1002247504",
+          "page": 15,
+          "score": 81,
+          "grade": "B",
+          "reportingYear": 2024,
+          "matched": true,
+          "ruleOutcome": "FALSE",
+          "ruleCitations": 16
+        },
+        {
+          "bbl": "1000780004",
+          "page": 7,
+          "score": 83,
+          "grade": "B",
+          "reportingYear": 2024,
+          "matched": true,
+          "ruleOutcome": "FALSE",
+          "ruleCitations": 16
+        },
+        {
+          "bbl": "1000500001",
+          "page": 5,
+          "score": 84,
+          "grade": "B",
+          "reportingYear": 2024,
+          "matched": true,
+          "ruleOutcome": "FALSE",
+          "ruleCitations": 16
+        },
+        {
+          "bbl": "1000130027",
+          "page": 1,
+          "score": 85,
+          "grade": "A",
+          "reportingYear": 2024,
+          "matched": true,
+          "ruleOutcome": "TRUE",
+          "ruleCitations": 16
+        },
+        {
+          "bbl": "1003430062",
+          "page": 19,
+          "score": 87,
+          "grade": "A",
+          "reportingYear": 2024,
+          "matched": true,
+          "ruleOutcome": "TRUE",
+          "ruleCitations": 16
+        },
+        {
+          "bbl": "1000160020",
+          "page": 1,
+          "score": 88,
+          "grade": "A",
+          "reportingYear": 2024,
+          "matched": true,
+          "ruleOutcome": "TRUE",
+          "ruleCitations": 16
+        },
+        {
+          "bbl": "1000200009",
+          "page": 3,
+          "score": 89,
+          "grade": "A",
+          "reportingYear": 2024,
+          "matched": true,
+          "ruleOutcome": "TRUE",
+          "ruleCitations": 16
+        },
+        {
+          "bbl": "1000280012",
+          "page": 3,
+          "score": 91,
+          "grade": "A",
+          "reportingYear": 2024,
+          "matched": true,
+          "ruleOutcome": "TRUE",
+          "ruleCitations": 16
+        },
+        {
+          "bbl": "1000920032",
+          "page": 8,
+          "score": 93,
+          "grade": "A",
+          "reportingYear": 2024,
+          "matched": true,
+          "ruleOutcome": "TRUE",
+          "ruleCitations": 16
+        },
+        {
+          "bbl": "1002880015",
+          "page": 18,
+          "score": 95,
+          "grade": "A",
+          "reportingYear": 2024,
+          "matched": true,
+          "ruleOutcome": "TRUE",
+          "ruleCitations": 16
+        }
+      ]
+    }
+  },
+  "applicationRestarted": true,
+  "evaluationSourceChanged": true,
+  "ruleWithheldAfterEvaluationSourceChanged": true,
+  "syntheticCounterexample": {
+    "score": 87,
+    "verdict": "QUARANTINED",
+    "classification": "EMPIRICAL_PREDICTION_MISS",
+    "appliedAfterReview": false
+  },
+  "actualModelCalls": 1,
+  "approvedEgress": [
+    {
+      "status": 200,
+      "promptHash": "dc265b1ba64130569d73a61d6f57805f586e07b5629dface793f64998511313c"
+    }
+  ],
+  "providerUsage": {
+    "calls": 1,
+    "elapsedMs": 2440,
+    "inputTokens": 3538,
+    "moneyMicros": 3701,
+    "outputTokens": 163
+  },
+  "heldOutYear2024": "https://www.nyc.gov/assets/buildings/pdf/ll33_Data_Disclosure_2024-CBL.pdf",
+  "heldOutYear2024PdfSha256": "c3558b627541aa488ed6c5273c81114bb6a511276c9ad1ea8f5fe0450d38db22",
+  "regression": {
+    "focusedTests": 79,
+    "architecture": true,
+    "ts6C2ReleaseVerification": true
+  },
+  "productionWrites": 0,
+  "deployments": 0,
+  "fullU3Acceptance": false,
+  "formalU4Transition": false
+}

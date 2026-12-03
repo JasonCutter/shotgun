@@ -22,10 +22,11 @@ import {
   qualifiesSurferEmpiricalHoldout,
 } from './empirical-policy.js';
 import type { SurferExperimentReceipt } from '../../../packages/contracts/src/surfer-experiment.js';
-import { SURFER_GUARDED_RULE_VALIDATOR } from '../../../packages/contracts/src/surfer-experiment.js';
+import { SURFER_BRACKETED_RULE_VALIDATOR, SURFER_GUARDED_RULE_VALIDATOR } from '../../../packages/contracts/src/surfer-experiment.js';
 import { surferTemporalSpecs } from './empirical-temporal-evaluation.js';
 import { assertSurferRulePolicySource } from './rule-policy-source.js';
 import { assertSurferInspectionEvaluationSource } from './inspection-evaluation-source.js';
+import { isSurferBuildingEnergyCsv } from './building-energy-records.js';
 import { isSurferFullNhcAdvisorySource } from './nhc-advisory-records.js';
 import { SURFER_NHC_ADVISORY_DOMAIN } from '../../../packages/contracts/src/surfer-nhc-advisory.js';
 
@@ -131,7 +132,9 @@ export function validateSurferScopedRuleProof(
     r.coverage !== 1 ||
     r.evidenceLevel !== 'CONTROLLED_DATASET_ONLY' ||
     r.semanticAssessment !== 'NOT_EVALUATED' ||
-    (r.validatorRevision !== 'surfer-typed-rule-validator-v1' && r.validatorRevision !== SURFER_GUARDED_RULE_VALIDATOR) ||
+    (r.validatorRevision !== 'surfer-typed-rule-validator-v1' &&
+      r.validatorRevision !== SURFER_GUARDED_RULE_VALIDATOR &&
+      r.validatorRevision !== SURFER_BRACKETED_RULE_VALIDATOR) ||
     !Array.isArray(r.caseResults) ||
     r.caseResults.length !== 16 ||
     new Set(r.caseResults.map((c) => c.caseId)).size !== 16 ||
@@ -139,6 +142,16 @@ export function validateSurferScopedRuleProof(
       (c) => !['TRUE', 'FALSE'].includes(c.prediction) || typeof c.correct !== 'boolean',
     ) ||
     r.caseResults.filter((c) => c.correct).length !== r.correct;
+  const bracketed = r?.validatorRevision === SURFER_BRACKETED_RULE_VALIDATOR;
+  const developmentIds = new Set(p.development.cases.map(({ caseId }) => caseId));
+  const validBrackets = () => {
+    const checked = r.caseResults.filter(({ verifiedBracket }) => verifiedBracket !== undefined);
+    return new Set(checked.map(({ prediction }) => prediction)).size === 2 &&
+      checked.every(({ verifiedBracket: bracket, correct }) => bracket &&
+        correct && bracket.lowerCaseId !== bracket.upperCaseId &&
+        developmentIds.has(bracket.lowerCaseId) && developmentIds.has(bracket.upperCaseId)
+      );
+  };
   const assessment = assessSurferInductionDevelopment(p.development, p.candidate);
   const fullArchive = p.development.cases[0]?.domain === SURFER_NHC_ADVISORY_DOMAIN &&
     isSurferFullNhcAdvisorySource(view.anchors[0]?.rawLiteral);
@@ -151,9 +164,12 @@ export function validateSurferScopedRuleProof(
     (p.modelProfileDigest
       ? p.candidate.proposer.provider !== 'deepseek' ||
         !p.evaluationSource || !!p.empirical || !!p.policySource ||
-        r?.validatorRevision !== SURFER_GUARDED_RULE_VALIDATOR || r.correct !== r.total
+        (r?.validatorRevision !== SURFER_GUARDED_RULE_VALIDATOR && !bracketed) || r.correct !== r.total
       : p.candidate.proposer.provider !== 'local-symbolic') ||
     invalidReceipt(r) ||
+    (bracketed
+      ? !p.modelProfileDigest || !isSurferBuildingEnergyCsv(view.anchors[0]?.rawLiteral) || !validBrackets()
+      : r.caseResults.some(({ verifiedBracket }) => verifiedBracket !== undefined)) ||
     (!!p.policySource && r.correct !== r.total) ||
     (p.empirical
       ? Object.keys(p.empirical).sort().join(',') !==

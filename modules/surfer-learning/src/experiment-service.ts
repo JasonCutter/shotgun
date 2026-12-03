@@ -12,11 +12,14 @@ import {
   decodeSurferAccessContext,
   decodeSurferExperimentSpec,
   SURFER_GUARDED_RULE_VALIDATOR,
+  SURFER_BRACKETED_RULE_VALIDATOR,
+  type SurferGuardedRuleValidator,
   type SurferAccessContext,
   type SurferExperimentDatasetPort,
   type SurferExperimentReceipt,
   type SurferExperimentStorePort,
 } from '../../../packages/contracts/src/surfer-experiment.js';
+import { applySurferIntegerBracket } from './bracketed-rule-application.js';
 import { evaluateSurferRule } from './rule-interpreter.js';
 import { applySurferRuleForQuestion } from './scoped-rule-application.js';
 
@@ -48,6 +51,7 @@ export class SurferExperimentService {
     private readonly guarded?: {
       development: readonly SurferLearningCase[];
       cohortIdentity: string;
+      revision?: SurferGuardedRuleValidator;
     },
   ) {}
 
@@ -77,7 +81,9 @@ export class SurferExperimentService {
     if (
       spec.selectedCandidateDigest !== candidateDigest ||
       candidate.developmentCaseIds.some((id) => !descriptor.developmentCaseIds.includes(id)) ||
-      Boolean(guarded) !== (spec.validatorRevision === SURFER_GUARDED_RULE_VALIDATOR) ||
+      spec.validatorRevision !== (guarded
+        ? guarded.revision ?? SURFER_GUARDED_RULE_VALIDATOR
+        : 'surfer-typed-rule-validator-v1') ||
       (guarded && (
         spec.policy.minimumCorrect !== 16 || spec.policy.minimumCoverage !== 1 || spec.policy.maxOperationsPerCase !== 512 ||
         surferDigest(guarded.development.map((row) => row.caseId)) !== surferDigest(candidate.developmentCaseIds)
@@ -85,7 +91,10 @@ export class SurferExperimentService {
     ) {
       throw surferFailure('Candidate is not bound to the selected development data.');
     }
+    const certifyBrackets = guarded?.revision === SURFER_BRACKETED_RULE_VALIDATOR;
     const partition = descriptor.partitions[spec.partition];
+    if (certifyBrackets && (spec.partition !== 'locked' || partition.count !== 16))
+      throw surferFailure('Numeric brackets require 16 separate locked cases.');
     const reservation = {
       experimentId: spec.experimentId,
       selectionKey: guarded ? surferDigest({ cohort: guarded.cohortIdentity, scopeDigest: scopeDigest(descriptor.scope) }) : surferDigest({
@@ -149,26 +158,36 @@ export class SurferExperimentService {
         throw surferFailure('Evaluation dataset digest changed.');
       let totalOperations = 0;
       const caseResults = cases.map((row) => {
-        const result = guarded
+        const bracketed = certifyBrackets
+          ? applySurferIntegerBracket(candidate, guarded!.development, row.features)
+          : undefined;
+        const result = bracketed ?? (guarded
           ? applySurferRuleForQuestion(candidate, guarded.development, row.features)
           : evaluateSurferRule(candidate.expression, row.features, {
               maxOperations: spec.policy.maxOperationsPerCase,
-            });
+            }));
         totalOperations += result.operations;
+        const correct = result.outcome !== 'UNKNOWN' && (result.outcome === 'TRUE') === row.observedOutcome;
         return {
           caseId: row.caseId,
           prediction: result.outcome,
-          correct:
-            result.outcome !== 'UNKNOWN' && (result.outcome === 'TRUE') === row.observedOutcome,
+          correct,
           reasons: result.reasons,
+          ...(correct && bracketed?.bracket ? {
+            verifiedBracket: {
+              lowerCaseId: bracketed.bracket.lower.caseId,
+              upperCaseId: bracketed.bracket.upper.caseId,
+            },
+          } : {}),
         };
       });
       const total = cases.length,
         unknown = caseResults.filter((row) => row.prediction === 'UNKNOWN').length;
       const correct = caseResults.filter((row) => row.correct).length;
       const coverage = total ? (total - unknown) / total : null;
+      const bracketOutcomes = new Set(caseResults.filter((r) => r.verifiedBracket).map((r) => r.prediction));
       const status =
-        !total || !coverage || coverage < spec.policy.minimumCoverage
+        (certifyBrackets && bracketOutcomes.size !== 2) || !total || !coverage || coverage < spec.policy.minimumCoverage
           ? 'INSUFFICIENT'
           : correct >= spec.policy.minimumCorrect
             ? 'SCOPE_VALIDATED'

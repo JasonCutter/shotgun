@@ -13,7 +13,7 @@ import {
 } from '../../../packages/contracts/src/surfer-learning.js';
 import { sha256Text } from '../../../packages/contracts/src/document-evidence.js';
 import { isSurferSteelFaultSource, readSurferSteelFaultRows } from './steel-fault-records.js';
-import { isSurferBuildingEnergySource, readSurferBuildingEnergyCases } from './building-energy-records.js';
+import { isSurferBuildingEnergyCsv, isSurferBuildingEnergySource, readSurferBuildingEnergyCases } from './building-energy-records.js';
 import {
   isSurferFullNhcAdvisorySource,
   isSurferNhcAdvisorySource,
@@ -189,7 +189,7 @@ export function readSurferInspectionLocked(datasetId: string, view: SurferCognit
   if (first && isSurferRecordedInspectionSource(first))
     return readRecordedInspectionCases(datasetId, view, 'locked');
   if (isSurferBuildingEnergySource(first)) {
-    assertCompleteInspectionSource(view, '\n\n');
+    if (!isSurferBuildingEnergyCsv(first)) assertCompleteInspectionSource(view, '\n\n');
     return readSurferBuildingEnergyCases(datasetId, view, 'locked');
   }
   if (isSurferNhcAdvisorySource(first)) {
@@ -280,7 +280,8 @@ export function readSurferInspectionDevelopment(
     });
   }
   if (isSurferBuildingEnergySource(view.anchors[0]?.rawLiteral)) {
-    assertCompleteInspectionSource(view, '\n\n');
+    if (!isSurferBuildingEnergyCsv(view.anchors[0]?.rawLiteral))
+      assertCompleteInspectionSource(view, '\n\n');
     return decodeSurferInductionDevelopment({
       contract: 'surfer.induction-development.v1',
       datasetId,

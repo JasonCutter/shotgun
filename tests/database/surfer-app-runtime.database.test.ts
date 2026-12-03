@@ -914,7 +914,7 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
     };
     const submit = async (file?: {
       fileName: string;
-      mediaType: 'application/pdf' | 'text/plain';
+      mediaType: 'application/pdf' | 'text/plain' | 'text/csv';
       bytes: Uint8Array<ArrayBuffer>;
       requestedClassification?: 'public' | 'private';
       requestedSourceId?: string;
@@ -5638,8 +5638,12 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
       const live = process.env.SURFER_U3_MODEL_INDUCTION_LIVE === '1';
       const throughFile = process.env.SURFER_U3_MODEL_INDUCTION_FILE === '1';
       const lost = process.env.SURFER_U3_MODEL_INDUCTION_LOST === '1';
-      const reject = process.env.SURFER_U3_MODEL_INDUCTION_REJECT === '1';
       const selection = process.env.SURFER_U3_MODEL_INDUCTION_CORPUS;
+      const csvInitial = selection === 'building-csv-initial';
+      const csvFuture = selection === 'building-csv-future';
+      const csvCorrected = csvFuture || selection === 'building-csv-corrected';
+      const csv = csvInitial || csvCorrected;
+      const reject = csvInitial || process.env.SURFER_U3_MODEL_INDUCTION_REJECT === '1';
       const futureNhc = selection === 'nhc-discussion';
       const fullNhc = selection === 'nhc-full' || futureNhc;
       const nhc = fullNhc || selection === 'nhc-archive';
@@ -5657,9 +5661,9 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
         question: (value: number) => 'Maximum sustained wind is ' + value + ' mph.\nDoes the learned NHC archive rule classify this as a Hurricane advisory?',
         answer: (qualifies: boolean) => qualifies ? 'as a Hurricane advisory' : 'as a Tropical Storm advisory',
       } : {
-        dir: 'tests/fixtures/surfer-building-energy-native',
-        prefix: reject ? '' : 'qualified-',
-        manifestDigest: reject
+        dir: csv ? 'tests/fixtures/surfer-building-energy-original' : 'tests/fixtures/surfer-building-energy-native',
+        prefix: csv ? '' : reject ? '' : 'qualified-',
+        manifestDigest: csv ? '96855e4e5ff1654c101e06af7f7bf9de888149ab091e3f575ac9e477437931a5' : reject
           ? 'df371ace060931a103323e39208dfefaab4359df969e980cf48fec13c06a1e1f'
           : 'd6eb733b90f4f68f9c1cbe34675b555d4db2f1b8ad64b93acd777b0ad5b32c54',
         field: 'energyStarScore',
@@ -5679,7 +5683,7 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
         cohorts?: Record<'development' | 'locked', { storm: string }[]>;
         developmentRevision?: { index: number };
       };
-      const developmentStorms = cohorts?.development.map(({ storm }) => storm).sort();
+      const developmentStorms = nhc ? cohorts?.development.map(({ storm }) => storm).sort() : undefined;
       if (nhc) {
         const evaluationStorms = cohorts?.locked.map(({ storm }) => storm) ?? [];
         expect(developmentStorms).toHaveLength(32);
@@ -5687,6 +5691,14 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
         expect(new Set([...developmentStorms!, ...evaluationStorms]).size).toBe(48);
         expect(Math.max(...developmentStorms!.map((id) => Number(id.slice(-4)))))
           .toBeLessThan(Math.min(...evaluationStorms.map((id) => Number(id.slice(-4)))));
+      }
+      const csvCohorts = csv ? JSON.parse(manifest.toString('utf8')).cohorts as Record<string, string[]> : undefined;
+      const csvPrefix = csvInitial ? 'initial-' : 'corrected-';
+      if (csvCohorts) {
+        const all = [...csvCohorts['initial-development']!, ...csvCohorts['initial-locked']!,
+          ...csvCohorts['corrected-locked']!];
+        expect(new Set(all).size).toBe(64);
+        expect(csvCohorts['corrected-development']!.filter((bbl) => !all.includes(bbl))).toHaveLength(1);
       }
       const app = await setup(false, false, false, false, undefined, undefined, live);
       const { SURFER_APPROVED_INDUCTION_REVISION } = await import('../../adapters/surfer-structure-extraction/src/induction.js');
@@ -5735,6 +5747,10 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
           expect(proposal.cases.map(({ caseId }: { caseId: string }) => caseId.split(':').at(-1)).sort())
             .toEqual(developmentStorms);
         }
+        if (csvCohorts) {
+          expect(proposal.cases.map(({ caseId }: { caseId: string }) => caseId.split(':').at(-1)).sort())
+            .toEqual(csvCohorts[csvPrefix + 'development']!.map((bbl) => 'energy-' + bbl));
+        }
         expect(Object.keys(proposal).sort()).toEqual(['cases','contentRole','contract','datasetId']);
         expect(JSON.stringify(proposal)).not.toContain(':locked:');
         const dispatch = { status: null as number | null, promptHash: hash(Buffer.from(JSON.stringify(proposal))) };
@@ -5760,7 +5776,10 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
       const upload = async (name: 'development' | 'locked' | 'prior-development', revisionOf?: string) => {
         const stem = futureNhc && name === 'locked' ? 'future-locked'
           : name === 'prior-development' ? 'development' : name;
-        let bytes = await readFile(corpus.dir + '/' + corpus.prefix + stem + '.txt');
+        const file = csv ? (name === 'prior-development' ? 'initial-development' : csvPrefix + name)
+          : corpus.prefix + stem;
+        const extension = csv ? '.csv' : '.txt';
+        let bytes = await readFile(corpus.dir + '/' + file + extension);
         if (futureNhc && name === 'development') {
           expect(hash(bytes)).toBe(hashes['prior-development']);
           const replacement = await readFile(corpus.dir + '/full-correction-advisory.txt');
@@ -5770,8 +5789,8 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
           records[developmentRevision!.index] = replacement.toString('utf8');
           bytes = Buffer.from(records.join('\n\n'));
         }
-        expect(hash(bytes)).toBe(hashes[name]);
-        const submission = await app.submit({ fileName: name + '.txt', mediaType: 'text/plain', bytes,
+        expect(hash(bytes)).toBe(hashes[csv ? file : name]);
+        const submission = await app.submit({ fileName: file + extension, mediaType: csv ? 'text/csv' : 'text/plain', bytes,
           requestedClassification: 'public', requestedSourceId: revisionOf });
         const id = submission.submission.submissionId;
         await expect.poll(async () => (await pool.query(
@@ -5787,7 +5806,7 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
         return { ...source, submissionId: id } as { sourceId: string, sourceVersionId: string, submissionId: string };
       };
       await app.start('default', true);
-      const initialTraining = futureNhc ? await upload('prior-development') : undefined;
+      const initialTraining = futureNhc || csvCorrected ? await upload('prior-development') : undefined;
       const training = await upload('development', initialTraining?.sourceId);
       if (initialTraining) {
         expect(training.sourceId).toEqual(initialTraining.sourceId);
@@ -5865,7 +5884,7 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
             scores: completedReceipt && { correct: completedReceipt.correct, unknown: completedReceipt.unknown, total: completedReceipt.total },
           }, null, 2) + '\n', { flag: 'wx' });
         }
-        const askLocal = async (pin: { sourceId: string, sourceVersionId: string }, value: number, expected: 'TRUE' | 'FALSE' | null, question = corpus.question(value)) => {
+        const askLocal = async (pin: { sourceId: string, sourceVersionId: string }, value: number, expected: 'TRUE' | 'FALSE' | null | undefined, question = corpus.question(value)) => {
           const sessions = new PostgresSurferSourceSession(pool);
           const { material } = await sessions.withSnapshotV2(app.actual.request, (session) => session.readMaterialV2(pin.sourceId));
           const id = material.rootEvidenceId;
@@ -5884,17 +5903,23 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
             { timeout: 24_000 }).toBe(true);
           const answer = await snapshot();
           expect(answer.state, JSON.stringify(answer.failure)).toBe('SUCCEEDED');
-          if (expected) {
-            expect(answer.provider?.model).toBe(corpus.model);
-            expect(answer.statements.flatMap((statement) => statement.citations)).toContainEqual(
+          const citations = answer.statements.flatMap((statement) => statement.citations);
+          let ruleOutcome: 'TRUE' | 'FALSE' | null = null;
+          if (answer.provider?.model === corpus.model) {
+            expect(citations).toContainEqual(
               expect.objectContaining({ sourceId: pin.sourceId, sourceVersionId: pin.sourceVersionId, evidenceId: id }),
             );
-            expect(answer.statements[0]?.text).toContain(corpus.answer(expected === 'TRUE'));
-          } else expect(answer.provider?.model).not.toBe(corpus.model);
+            const text = answer.statements[0]?.text;
+            if (text?.includes(corpus.answer(true))) ruleOutcome = 'TRUE';
+            if (text?.includes(corpus.answer(false))) ruleOutcome = 'FALSE';
+            expect(ruleOutcome).not.toBeNull();
+          }
+          if (expected !== undefined) expect(ruleOutcome).toBe(expected);
           return { ...(nhc ? { windMph: value } : { score: value }), expected,
-            localModel: answer.provider?.model, citations: answer.statements.flatMap((statement) => statement.citations).length };
+            localModel: answer.provider?.model, citations: citations.length, ruleOutcome };
         };
         const reuse = [];
+        const laterAnswers = [];
         if (lost) {
           expect(record.state).toBe('OUTCOME_UNKNOWN');
           expect(completedReceipt).toBeNull();
@@ -5909,6 +5934,31 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
           await app.stop();
           await openApprovedInspection();
           reuse.push(await askLocal(training, corpus.lower, 'FALSE'), await askLocal(training, corpus.upper, 'TRUE'));
+          if (csvFuture) {
+            const future = await readFile(corpus.dir + '/later-ordinary-ask.json');
+            expect(hash(future)).toBe('dd7c3e4a19bd7cc7861a91d4f9c1f950c27c513cb71c5390dcab5541d5dcf74a');
+            const { rows, reportingYear } = JSON.parse(future.toString('utf8')) as {
+              rows: { bbl: string; page: number; score: number; grade: string }[];
+              reportingYear: number;
+            };
+            const csvManifest = JSON.parse(manifest.toString('utf8')) as {
+              cohorts: Record<string, string[]>;
+            };
+            const excluded = new Set(Object.values(csvManifest.cohorts).flat());
+            expect(rows).toHaveLength(16);
+            expect(rows.filter(({ grade }) => grade === 'A')).toHaveLength(8);
+            expect(new Set(rows.map(({ bbl }) => bbl))).toHaveProperty('size', 16);
+            expect(rows.every(({ bbl }) => !excluded.has(bbl))).toBe(true);
+            for (const { bbl, page, score, grade } of rows) {
+              const expected = grade === 'A' ? 'TRUE' : 'FALSE';
+              const answer = await askLocal(training, score, undefined);
+              laterAnswers.push({
+                bbl, page, score, grade, reportingYear, matched: answer.ruleOutcome === expected,
+                ruleOutcome: answer.ruleOutcome,
+                ruleCitations: answer.ruleOutcome === null ? 0 : answer.citations,
+              });
+            }
+          }
           if (nhc) {
             reuse.push(await askLocal(training, corpus.upper, null, corpus.question(corpus.upper).replace('Maximum sustained wind', 'Wind gust')));
             reuse.push(await askLocal(training, corpus.upper, null, corpus.question(corpus.upper).replace('mph.', 'km/h.')));
@@ -5931,9 +5981,10 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
         }
         await writeFile(output, JSON.stringify({ inputDigest: hash(manifest), live, lost, reject, throughFile, dispatches,
           ...(fullNhc ? { fullOriginal: true, revisedBeforeLearning: Boolean(initialTraining) } : {}),
+          ...(csv ? { mediaType: 'text/csv', revisedBeforeLearning: Boolean(initialTraining) } : {}),
           outcome: record.outcome, state: record.state, observedUsage: record.usage,
           scores: completedReceipt && { correct: completedReceipt.correct, unknown: completedReceipt.unknown, total: completedReceipt.total },
-          published, repeatedSpread: reuse }, null, 2) + '\n', { flag: 'wx' });
+          published, repeatedSpread: reuse, ...(csvFuture ? { laterAnswers } : {}) }, null, 2) + '\n', { flag: 'wx' });
         expect(dispatches).toHaveLength(1);
         if (reject) {
           expect(completedReceipt).toMatchObject({ total: 16, correct: 15, unknown: 1 });

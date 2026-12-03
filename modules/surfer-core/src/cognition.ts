@@ -278,6 +278,9 @@ export function prepareSurferObservationAnchor(
         materialProof: dep.materialProof,
         evidenceId: e.evidenceId,
         evidenceDigest: surferDigest(e),
+        ...(material.documentIR.mediaType === 'text/csv' && e.pointer === ''
+          ? { evidenceTextHash: e.exactHash }
+          : {}),
         pointer: e.pointer,
         sourceBindingContentDigest: basis.contentDigest,
       },

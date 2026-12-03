@@ -1,0 +1,362 @@
+{
+  "schema": "surfer-u3-cross-domain-original-csv-v1",
+  "dateLocal": "2026-12-03",
+  "timezone": "Asia/Seoul",
+  "baselineCommit": "abecd60a",
+  "source": {
+    "community": "NYC Department of Buildings",
+    "csvSnapshotSha256": "5e0bcb456a8911ab75a70d85f899c053640668493bdb308f38032af50e1b62f3",
+    "manifestSha256": "96855e4e5ff1654c101e06af7f7bf9de888149ab091e3f575ac9e477437931a5",
+    "excludedEarlierBuildings": 176,
+    "distinctBuildings": 65,
+    "developmentCount": 32,
+    "independentPerTrial": 16,
+    "officialCorrectionExampleCount": 1
+  },
+  "csvTrials": {
+    "initial": {
+      "inputDigest": "96855e4e5ff1654c101e06af7f7bf9de888149ab091e3f575ac9e477437931a5",
+      "live": true,
+      "lost": false,
+      "reject": true,
+      "throughFile": true,
+      "dispatches": [
+        {
+          "status": 200,
+          "promptHash": "f6cadb097e3d2cf4910e47a1bff66d5fa772d9c088c565115a3573249e16eeda"
+        }
+      ],
+      "mediaType": "text/csv",
+      "revisedBeforeLearning": false,
+      "outcome": "SUCCEEDED",
+      "state": "SETTLED",
+      "observedUsage": {
+        "calls": 1,
+        "elapsedMs": 2074,
+        "inputTokens": 3798,
+        "moneyMicros": 3955,
+        "outputTokens": 157
+      },
+      "scores": {
+        "correct": 15,
+        "unknown": 1,
+        "total": 16
+      },
+      "published": false,
+      "repeatedSpread": []
+    },
+    "corrected": {
+      "inputDigest": "96855e4e5ff1654c101e06af7f7bf9de888149ab091e3f575ac9e477437931a5",
+      "live": true,
+      "lost": false,
+      "reject": false,
+      "throughFile": true,
+      "dispatches": [
+        {
+          "status": 200,
+          "promptHash": "b78fc580fc1fe3f1172be1de43b1dfd045a8b99cac62d398f80a41f61669f641"
+        }
+      ],
+      "mediaType": "text/csv",
+      "revisedBeforeLearning": true,
+      "outcome": "SUCCEEDED",
+      "state": "SETTLED",
+      "observedUsage": {
+        "calls": 1,
+        "elapsedMs": 1223,
+        "inputTokens": 3733,
+        "moneyMicros": 3874,
+        "outputTokens": 141
+      },
+      "scores": {
+        "correct": 16,
+        "unknown": 0,
+        "total": 16
+      },
+      "published": true,
+      "repeatedSpread": [
+        {
+          "score": 84,
+          "expected": "FALSE",
+          "localModel": "surfer-building-energy",
+          "citations": 16
+        },
+        {
+          "score": 85,
+          "expected": "TRUE",
+          "localModel": "surfer-building-energy",
+          "citations": 16
+        },
+        {
+          "score": 85,
+          "expected": null,
+          "localModel": "deepseek-flash",
+          "citations": 1
+        }
+      ]
+    },
+    "correctedRerun": {
+      "inputDigest": "96855e4e5ff1654c101e06af7f7bf9de888149ab091e3f575ac9e477437931a5",
+      "live": true,
+      "lost": false,
+      "reject": false,
+      "throughFile": true,
+      "dispatches": [
+        {
+          "status": 200,
+          "promptHash": "bd9c8203c2d9b11609d05859bf94b76f9d866d02eb832dbec09f8a057904cfe3"
+        }
+      ],
+      "mediaType": "text/csv",
+      "revisedBeforeLearning": true,
+      "outcome": "SUCCEEDED",
+      "state": "SETTLED",
+      "observedUsage": {
+        "calls": 1,
+        "elapsedMs": 1830,
+        "inputTokens": 3993,
+        "moneyMicros": 4135,
+        "outputTokens": 142
+      },
+      "scores": {
+        "correct": 16,
+        "unknown": 0,
+        "total": 16
+      },
+      "published": true,
+      "repeatedSpread": [
+        {
+          "score": 84,
+          "expected": "FALSE",
+          "localModel": "surfer-building-energy",
+          "citations": 16
+        },
+        {
+          "score": 85,
+          "expected": "TRUE",
+          "localModel": "surfer-building-energy",
+          "citations": 16
+        },
+        {
+          "score": 85,
+          "expected": null,
+          "localModel": "deepseek-flash",
+          "citations": 1
+        }
+      ]
+    }
+  },
+  "laterOrdinaryAsk": {
+    "source": "https://www.nyc.gov/assets/buildings/pdf/ll33_Data_Disclosure_2023-CBL.pdf",
+    "reportingYear": 2023,
+    "pdfSha256": "db699c9d8d48198a42f2fc2a50dbb3af4844f64f673468c3d6468ee3e8db99f5",
+    "fixtureSha256": "dd7c3e4a19bd7cc7861a91d4f9c1f950c27c513cb71c5390dcab5541d5dcf74a",
+    "ordinaryAskUsedScoresOnly": true,
+    "publishedGradesHeldOut": true,
+    "matched": 9,
+    "total": 16,
+    "ruleNotApplied": 7,
+    "unobservedWithinRange": 6,
+    "outsideObservedRange": 1,
+    "fakeFallbackOnly": true,
+    "rows": [
+      {
+        "bbl": "1000090029",
+        "page": 1,
+        "score": 52,
+        "grade": "D",
+        "matched": false,
+        "ruleCitations": 0
+      },
+      {
+        "bbl": "1000167504",
+        "page": 2,
+        "score": 68,
+        "grade": "C",
+        "matched": true,
+        "ruleCitations": 16
+      },
+      {
+        "bbl": "1000197501",
+        "page": 3,
+        "score": 71,
+        "grade": "B",
+        "matched": false,
+        "ruleCitations": 0
+      },
+      {
+        "bbl": "1000257501",
+        "page": 3,
+        "score": 75,
+        "grade": "B",
+        "matched": true,
+        "ruleCitations": 16
+      },
+      {
+        "bbl": "1000100014",
+        "page": 1,
+        "score": 79,
+        "grade": "B",
+        "matched": false,
+        "ruleCitations": 0
+      },
+      {
+        "bbl": "1000657502",
+        "page": 6,
+        "score": 82,
+        "grade": "B",
+        "matched": true,
+        "ruleCitations": 16
+      },
+      {
+        "bbl": "1001247502",
+        "page": 9,
+        "score": 83,
+        "grade": "B",
+        "matched": false,
+        "ruleCitations": 0
+      },
+      {
+        "bbl": "1000220024",
+        "page": 3,
+        "score": 84,
+        "grade": "B",
+        "matched": true,
+        "ruleCitations": 16
+      },
+      {
+        "bbl": "1000100033",
+        "page": 1,
+        "score": 85,
+        "grade": "A",
+        "matched": true,
+        "ruleCitations": 16
+      },
+      {
+        "bbl": "1000167506",
+        "page": 2,
+        "score": 86,
+        "grade": "A",
+        "matched": true,
+        "ruleCitations": 16
+      },
+      {
+        "bbl": "1001400005",
+        "page": 10,
+        "score": 87,
+        "grade": "A",
+        "matched": false,
+        "ruleCitations": 0
+      },
+      {
+        "bbl": "1000520021",
+        "page": 5,
+        "score": 88,
+        "grade": "A",
+        "matched": true,
+        "ruleCitations": 16
+      },
+      {
+        "bbl": "1000200004",
+        "page": 3,
+        "score": 89,
+        "grade": "A",
+        "matched": false,
+        "ruleCitations": 0
+      },
+      {
+        "bbl": "1000167503",
+        "page": 2,
+        "score": 91,
+        "grade": "A",
+        "matched": true,
+        "ruleCitations": 16
+      },
+      {
+        "bbl": "1001357510",
+        "page": 10,
+        "score": 93,
+        "grade": "A",
+        "matched": false,
+        "ruleCitations": 0
+      },
+      {
+        "bbl": "1001890030",
+        "page": 13,
+        "score": 95,
+        "grade": "A",
+        "matched": true,
+        "ruleCitations": 16
+      }
+    ]
+  },
+  "temporalCounterexampleRegression": {
+    "preExistingFixtures": true,
+    "appScenariosPassed": 2
+  },
+  "storageCutoverRehearsal": {
+    "total": 12,
+    "passed": 12,
+    "failed": 0,
+    "skipped": 0,
+    "scope": "Surfer PostgreSQL aggregate v1 to row v2",
+    "isolated": true,
+    "startedAtUtc": "2026-12-03T03:45:00.212Z",
+    "finishedAtUtc": "2026-12-03T03:46:12.897Z",
+    "archivedCopy": {
+      "allStageRecordsExact": true,
+      "recordKinds": [
+        "INPUT",
+        "ARTIFACT",
+        "EPOCH",
+        "SNAPSHOT",
+        "COMMAND",
+        "BINDING",
+        "CAPTURE",
+        "WATERMARK"
+      ],
+      "records": 12,
+      "originalBothAggregatesUnchanged": true,
+      "archiveSource": true,
+      "v2ActiveSelected": true,
+      "v1PointerRetained": true,
+      "legacyDetachedReplay": true,
+      "legacyReadFenced": true
+    },
+    "suspension": {
+      "postCutoverHistoryRevisions": 1000,
+      "allArtifactDigestsExact": true,
+      "allBindingsExact": true,
+      "allCommandReceiptsExact": true,
+      "hypotheticalLegacyGuardOwner": "KNOWLEDGE_WITH_ALL_ARTIFACTS_AND_COMMANDS",
+      "legacyAggregatesUnchanged": true,
+      "rowCountsUnchanged": true,
+      "readCurrentAfterSuspension": true,
+      "oldReaderWriterFenced": true,
+      "rowWriterStopped": true,
+      "v1AggregateGuardWouldReject": true,
+      "destructiveDownConversion": false,
+      "logical1000ClaimsAccepted": false
+    },
+    "productSupportingTestsPassed": 5,
+    "ordinaryAskCombinedVPWithSurferAcrossEngineTransition": false,
+    "engineLatencyComparisonPerformed": false,
+    "legacyVPEngineWorkersRetired": false
+  },
+  "checks": {
+    "typecheck": true,
+    "architecture": true,
+    "focusedCognitionAndSourceContractsPassed": 13,
+    "focusedEngineHostAndAskContractsPassed": 14,
+    "ts6RegressionPassed": 66,
+    "ts6C2ReleaseVerification": true
+  },
+  "actualModelCalls": 3,
+  "observedProviderMoneyMicros": 11964,
+  "productionReads": 0,
+  "productionWrites": 0,
+  "deployments": 0,
+  "windowsNotebookLastAcceptance": "u3-windows-notebook-v2-retest-2026-12-02-verification.json",
+  "fullU3Acceptance": false,
+  "formalU4Transition": false
+}

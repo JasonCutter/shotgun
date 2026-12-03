@@ -4,6 +4,10 @@
 
 ## 0. 현재 개발 전략 — ADR-173
 
+[2026-12-03 Surfer U3 신규 CSV 원문 인수와 U4 저장소 리허설](docs/implementation/surfer-2026-10-27/execution/u3-cross-domain-original-csv-2026-12-03.md) · [검증](docs/implementation/surfer-2026-10-27/execution/u3-cross-domain-original-csv-2026-12-03-verification.json)
+
+뉴욕시 건물 에너지 CSV 원본의 독립 평가 15/16은 등록이 차단됐다. 85점 사례를 보강한 별도 16/16은 자동 등록됐고, 재시작 후 일반 Ask와 개정 뒤 적용 중단을 확인했다. 후속 연도 공시의 규칙 적용은 9/16이었다. 격리 저장소 전환·복구 12/12를 확인했으며 U3 전체 인수와 U4 정식 전환은 보류했다.
+
 [2026-12-02 Surfer U3 Windows·WSL 3 GiB 노트북 재시험](docs/implementation/surfer-2026-10-27/execution/u3-windows-notebook-v2-retest-2026-12-02.md) · [검증](docs/implementation/surfer-2026-10-27/execution/u3-windows-notebook-v2-retest-2026-12-02-verification.json)
 
 Ask 대화 목록의 500개 경계 오류를 수정했다. 새 프로파일에서 2시간 연속으로 일반 Ask 568건과 문서 등록 29건을 완료했다. 유휴 최고 2,801.21 MiB와 부하 최고 2,798.62 MiB로 노트북 시험을 통과했다. 원문 학습의 추가 문서 유형과 U4 전환은 대기 중이다.

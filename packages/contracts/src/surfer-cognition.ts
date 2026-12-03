@@ -65,6 +65,7 @@ export type SurferObservationAnchor = {
     materialProof: string;
     evidenceId: string;
     evidenceDigest: string;
+    evidenceTextHash?: string;
     pointer: string;
     sourceBindingContentDigest: string;
   };
@@ -393,7 +394,7 @@ const scope = object({
   accessScope: list(text, 1),
   sensitivity: { enum: ['public', 'internal', 'private', 'restricted'] },
 });
-const source = object({
+const sourceFields = {
   originalAssetId: text,
   sourceId: text,
   sourceVersionId: text,
@@ -407,7 +408,8 @@ const source = object({
   evidenceDigest: hash,
   pointer: { type: 'string', maxLength: 2048 },
   sourceBindingContentDigest: hash,
-});
+};
+const source = object({ ...sourceFields, evidenceTextHash: hash }, Object.keys(sourceFields));
 const anchor = object({
   schemaVersion: { const: '1.0.0' },
   anchorId: text,

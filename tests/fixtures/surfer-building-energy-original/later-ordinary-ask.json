@@ -1,0 +1,106 @@
+{
+  "source": "https://www.nyc.gov/assets/buildings/pdf/ll33_Data_Disclosure_2023-CBL.pdf",
+  "downloadSource": "https://home4.nyc.gov/assets/buildings/pdf/ll33_Data_Disclosure_2023-CBL.pdf",
+  "pdfSha256": "db699c9d8d48198a42f2fc2a50dbb3af4844f64f673468c3d6468ee3e8db99f5",
+  "reportingYear": 2023,
+  "publicationSeries": 2024,
+  "selection": "First eligible distinct BBL per fixed score, in ascending PDF page and row order, excluding all four CSV cohorts and previous repository building-lesson BBLs. The published grade was recorded as printed.",
+  "rows": [
+    {
+      "bbl": "1000090029",
+      "page": 1,
+      "score": 52,
+      "grade": "D"
+    },
+    {
+      "bbl": "1000167504",
+      "page": 2,
+      "score": 68,
+      "grade": "C"
+    },
+    {
+      "bbl": "1000197501",
+      "page": 3,
+      "score": 71,
+      "grade": "B"
+    },
+    {
+      "bbl": "1000257501",
+      "page": 3,
+      "score": 75,
+      "grade": "B"
+    },
+    {
+      "bbl": "1000100014",
+      "page": 1,
+      "score": 79,
+      "grade": "B"
+    },
+    {
+      "bbl": "1000657502",
+      "page": 6,
+      "score": 82,
+      "grade": "B"
+    },
+    {
+      "bbl": "1001247502",
+      "page": 9,
+      "score": 83,
+      "grade": "B"
+    },
+    {
+      "bbl": "1000220024",
+      "page": 3,
+      "score": 84,
+      "grade": "B"
+    },
+    {
+      "bbl": "1000100033",
+      "page": 1,
+      "score": 85,
+      "grade": "A"
+    },
+    {
+      "bbl": "1000167506",
+      "page": 2,
+      "score": 86,
+      "grade": "A"
+    },
+    {
+      "bbl": "1001400005",
+      "page": 10,
+      "score": 87,
+      "grade": "A"
+    },
+    {
+      "bbl": "1000520021",
+      "page": 5,
+      "score": 88,
+      "grade": "A"
+    },
+    {
+      "bbl": "1000200004",
+      "page": 3,
+      "score": 89,
+      "grade": "A"
+    },
+    {
+      "bbl": "1000167503",
+      "page": 2,
+      "score": 91,
+      "grade": "A"
+    },
+    {
+      "bbl": "1001357510",
+      "page": 10,
+      "score": 93,
+      "grade": "A"
+    },
+    {
+      "bbl": "1001890030",
+      "page": 13,
+      "score": 95,
+      "grade": "A"
+    }
+  ]
+}

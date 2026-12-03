@@ -5640,9 +5640,11 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
       const lost = process.env.SURFER_U3_MODEL_INDUCTION_LOST === '1';
       const selection = process.env.SURFER_U3_MODEL_INDUCTION_CORPUS;
       const csvInitial = selection === 'building-csv-initial';
+      const steelDirtiness = selection === 'steel-dirtiness';
+      const mixedAskProbe = selection === 'building-csv-mixed-ask';
       const csvInterval = selection === 'building-csv-interval';
       const csvFuture = csvInterval || selection === 'building-csv-future';
-      const csvCorrected = csvFuture || selection === 'building-csv-corrected';
+      const csvCorrected = csvFuture || mixedAskProbe || selection === 'building-csv-corrected';
       const csv = csvInitial || csvCorrected;
       const reject = csvInitial || process.env.SURFER_U3_MODEL_INDUCTION_REJECT === '1';
       const futureNhc = selection === 'nhc-discussion';
@@ -5661,6 +5663,13 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
         model: 'surfer-nhc-archive',
         question: (value: number) => 'Maximum sustained wind is ' + value + ' mph.\nDoes the learned NHC archive rule classify this as a Hurricane advisory?',
         answer: (qualifies: boolean) => qualifies ? 'as a Hurricane advisory' : 'as a Tropical Storm advisory',
+      } : steelDirtiness ? {
+        dir: 'tests/fixtures/surfer-steel-dirtiness', prefix: '',
+        manifestDigest: 'c063747a5ada9b89f9e2042c7880ddb6c6f62034dd7f171b402f0c80157cd4ff',
+        field: 'compactAreaBand', lower: 4, upper: 11, unit: undefined,
+        model: 'surfer-steel-dirtiness',
+        question: (value: number) => 'Classify this steel defect as K_Scatch.\ncompactAreaBand=' + value,
+        answer: (qualifies: boolean) => qualifies ? 'K_Scatch' : 'Dirtiness',
       } : {
         dir: csv ? 'tests/fixtures/surfer-building-energy-original' : 'tests/fixtures/surfer-building-energy-native',
         prefix: csv ? '' : reject ? '' : 'qualified-',
@@ -5692,6 +5701,13 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
         expect(new Set([...developmentStorms!, ...evaluationStorms]).size).toBe(48);
         expect(Math.max(...developmentStorms!.map((id) => Number(id.slice(-4)))))
           .toBeLessThan(Math.min(...evaluationStorms.map((id) => Number(id.slice(-4)))));
+      }
+      const steelPartitions = steelDirtiness ? (JSON.parse(manifest.toString('utf8')) as {
+        partitions: Record<string, { rows: number[]; sha256: string }>;
+      }).partitions : undefined;
+      if (steelPartitions) {
+        expect(Object.values(steelPartitions).map(({ rows }) => rows.length)).toEqual([32, 16, 16, 16, 16]);
+        expect(new Set(Object.values(steelPartitions).flatMap(({ rows }) => rows)).size).toBe(96);
       }
       const csvCohorts = csv ? JSON.parse(manifest.toString('utf8')).cohorts as Record<string, string[]> : undefined;
       const csvPrefix = csvInitial ? 'initial-' : 'corrected-';
@@ -5740,6 +5756,7 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
       );
       const priorTransport = globalThis.fetch;
       const dispatches: { status: number | null, promptHash: string }[] = [];
+      let steelCandidate: unknown;
       vi.stubGlobal('fetch', async (input: string | URL | Request, init?: RequestInit) => {
         const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
         const body = JSON.parse(String(init?.body ?? '{}'));
@@ -5770,6 +5787,10 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
         if (live) {
           const response = await network(input, { ...init, redirect: 'error' });
           dispatch.status = response.status;
+          if (steelDirtiness && response.ok) {
+            const content = (await response.clone().json()).choices?.[0]?.message?.content;
+            try { steelCandidate = JSON.parse(content); } catch { steelCandidate = content; }
+          }
           if (lost) {
             await response.body?.cancel();
             throw new Error('Approval test dropped the provider response at the transport boundary.');
@@ -5803,7 +5824,8 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
           records[developmentRevision!.index] = replacement.toString('utf8');
           bytes = Buffer.from(records.join('\n\n'));
         }
-        expect(hash(bytes)).toBe(intervalLocked ? intervalManifest!.lockedSha256 : hashes[csv ? file : name]);
+        expect(hash(bytes)).toBe(steelPartitions ? steelPartitions[name]!.sha256
+          : intervalLocked ? intervalManifest!.lockedSha256 : hashes[csv ? file : name]);
         const submission = await app.submit({ fileName: file + extension, mediaType: csv ? 'text/csv' : 'text/plain', bytes,
           requestedClassification: 'public', requestedSourceId: revisionOf });
         const id = submission.submission.submissionId;
@@ -5827,6 +5849,75 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
         expect(training.sourceVersionId).not.toEqual(initialTraining.sourceVersionId);
       }
       const evaluation = await upload('locked');
+      const mixedAsk = mixedAskProbe ? await (async () => {
+        const reference = await app.actual.source('Inspection docket ATLAS-047 identifies the facility as the Elm Workshop.');
+        const database = new PostgresSurferSourceSession(pool);
+        const selected = await database.withSnapshotV2(app.actual.request, async (session) =>
+          Promise.all([reference, training].map(async ({ sourceId, sourceVersionId }) => {
+            const { material } = await session.readMaterialV2(sourceId);
+            return { sourceId, sourceVersionId, evidenceIds: [material.rootEvidenceId] };
+          })));
+        app.control.askCitationCount = 2;
+        const submit = async (expectedRule: boolean, authorized = true) => {
+          const start = performance.now();
+          const prior = app.control.askPrompts.length;
+          const submitted = await app.post('/product-api/frontend/ask/questions', {
+            schemaVersion: '1.0.0', mode: 'SOURCE_EXPLORATION',
+            question: 'ENERGY STAR score is 85 points.\nName the facility identified by inspection docket ATLAS-047 and determine its Grade A status.',
+            sourceSelections: selected, clientRequestId: randomUUID(), idempotencyKey: randomUUID(),
+          }, authorized);
+          if (!authorized) {
+            expect([401, 403]).toContain(submitted.code);
+            expect(app.control.askPrompts).toHaveLength(prior);
+            return { blocked: true as const, httpStatus: submitted.code };
+          }
+          expect(submitted.code).toBe(200);
+          const id = submitted.body.submission.answerRun.answerRunId;
+          const read = async () => (await (await network(app.httpBase() +
+            '/product-api/frontend/ask/answer-runs/' + id, {
+              headers: { cookie: 'shotgun_session=' + app.actual.session.sessionToken },
+            })).json()).answerRun as AskAnswerRunSnapshot;
+          await expect.poll(async () => ['SUCCEEDED', 'FAILED'].includes((await read()).state),
+            { timeout: 22_000 }).toBe(true);
+          const answer = await read();
+          const elapsedMs = Math.round(performance.now() - start);
+          expect(answer.state, JSON.stringify(answer.failure)).toBe('SUCCEEDED');
+          const citations = answer.statements.flatMap((row) => row.citations);
+          for (const source of selected) {
+            expect(citations).toContainEqual(expect.objectContaining({
+              sourceId: source.sourceId, sourceVersionId: source.sourceVersionId, evidenceId: source.evidenceIds[0],
+            }));
+          }
+          const { context } = (await pool.query('SELECT context FROM frontend_ask.surfer_memory_context WHERE answer_run_id=$1', [id])).rows[0];
+          expect(context?.packet?.rules ?? []).toEqual(expectedRule
+            ? [expect.objectContaining({ outcome: 'TRUE', citations: expect.arrayContaining([
+              expect.objectContaining({ sourceId: training.sourceId }),
+            ]) })]
+            : []);
+          const attempts = await pool.query(
+            'SELECT count(*)::int AS count FROM frontend_ask.answer_run_attempts WHERE answer_run_id=$1', [id],
+          );
+          expect(attempts.rows[0].count).toBe(1);
+          expect(answer.statements[0]?.text).toContain('Elm Workshop');
+          if (expectedRule) expect(answer.statements[0]?.text).toContain('in the Grade A range');
+          return { blocked: false as const, elapsedMs, citations: new Set(citations.map((row) => row.evidenceId)).size,
+            attempts: attempts.rows[0].count, storedRule: expectedRule };
+        };
+        const measure = async (rule: boolean) => {
+          app.control.askAnswer = rule
+            ? 'Docket ATLAS-047 names the Elm Workshop. The score is in the Grade A range.'
+            : 'Docket ATLAS-047 names the Elm Workshop.';
+          await submit(rule); // Warm the same entry point with identical inputs.
+          const timings = [];
+          for (let batch = 0; batch < 3; batch++) {
+            timings.push(...await Promise.all(Array.from({ length: 4 }, () => submit(rule))));
+          }
+          return timings;
+        };
+        const rawOnly = await measure(false);
+        const anonymous = await submit(false, false);
+        return { rawOnly, anonymous, measure };
+      })() : undefined;
       await app.stop();
       const runId = randomUUID();
       const policy = { ...app.execution.policy, budgetId: 'inspection-native-' + runId,
@@ -5936,6 +6027,7 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
         const reuse = [];
         const laterAnswers = [];
         let reviewResult: string | undefined;
+        let mixedResults: Awaited<ReturnType<NonNullable<typeof mixedAsk>['measure']>> | undefined;
         if (lost) {
           expect(record.state).toBe('OUTCOME_UNKNOWN');
           expect(completedReceipt).toBeNull();
@@ -5946,10 +6038,11 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
           expect(await evaluations()).toEqual([]);
           expect(await publish()).toBeNull();
         }
-        if (published) {
+        if (published && !steelDirtiness) {
           await app.stop();
           await openApprovedInspection();
           reuse.push(await askLocal(training, corpus.lower, 'FALSE'), await askLocal(training, corpus.upper, 'TRUE'));
+          if (mixedAsk) mixedResults = await mixedAsk.measure(true);
           if (csvFuture) for (const [fileName, digest] of [
             ['later-ordinary-ask.json', 'dd7c3e4a19bd7cc7861a91d4f9c1f950c27c513cb71c5390dcab5541d5dcf74a'],
             ...(intervalManifest ? [['interval-later-ordinary-ask.json', intervalManifest.futureSha256]] : []),
@@ -6048,6 +6141,8 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
           outcome: record.outcome, state: record.state, observedUsage: record.usage,
           scores: completedReceipt && { correct: completedReceipt.correct, unknown: completedReceipt.unknown, total: completedReceipt.total },
           published, repeatedSpread: reuse, ...(csvFuture ? { laterAnswers } : {}),
+          ...(steelDirtiness ? { steelCandidate, lockedCases: completedReceipt?.caseResults ?? [] } : {}),
+          ...(mixedAsk ? { mixedAsk: { rawOnly: mixedAsk.rawOnly, combined: mixedResults, anonymous: mixedAsk.anonymous } } : {}),
           ...(csvInterval ? {
             intervalManifestDigest: hash(intervalManifestFile!),
             validatorRevision: completedReceipt?.validatorRevision ?? null,
@@ -8822,6 +8917,93 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
       f.proposer.close();
     }
   }, 150_000);
+
+  it.skipIf(!process.env.SHOTGUN_SURFER_STEEL_DURABILITY_EVIDENCE).each(['initial', 'reinforced'] as const)(
+    'enforces guarded publication from new labelled steel intake (%s)',
+    async (phase) => {
+      const app = await setup(false);
+      const f = await boundedSourceFixture(pool, principalId, path.join(root, 'steel-new-' + randomUUID()),
+        undefined, undefined, undefined, app.actual);
+      const runtime = createSurferApplicationRuntime(pool);
+      const sourceRoot = 'tests/fixtures/surfer-steel-dirtiness/';
+      const readPinned = async (file: string, expectedHash: string) => {
+        const content = await readFile(sourceRoot + file);
+        expect(createHash('sha256').update(content).digest('hex')).toBe(expectedHash);
+        return content;
+      };
+      const manifestBytes = await readPinned('manifest.json',
+        'c063747a5ada9b89f9e2042c7880ddb6c6f62034dd7f171b402f0c80157cd4ff');
+      const manifest = JSON.parse(manifestBytes.toString('utf8')) as {
+        partitions: Record<string, { sha256: string; rows: number[] }>;
+      };
+      const reinforcedBytes = await readPinned('reinforced-manifest.json',
+        'c4393ca73c5bf32533481f6136d2f41baa44fc6c3ceaf281de06735bda90dfac');
+      const reinforced = JSON.parse(reinforcedBytes.toString('utf8')) as {
+        developmentSha256: string; developmentRows: number[]; lockedPartition: string;
+      };
+      const dev = phase === 'initial' ? manifest.partitions.development! : {
+        rows: reinforced.developmentRows, sha256: reinforced.developmentSha256,
+      };
+      const evalName = phase === 'initial' ? 'locked' : reinforced.lockedPartition;
+      const holdout = manifest.partitions[evalName]!;
+      expect(new Set([...dev.rows, ...holdout.rows]).size).toBe(48);
+      let evaluated: SurferExperimentReceipt | undefined;
+      let developmentRead = 0;
+      let approved: { developmentSourceIds: string[]; evaluationSourceIds: string[] } | null = null;
+      try {
+        await app.start('default', true, undefined, undefined, undefined, {
+          resolveActor: async () => app.actual.request, intervalMs: 1000,
+          registration: {
+            runId: f.task.runId, ledger: f.ledger, context: f.context, expectedActiveSnapshotId: null,
+            requireGuardedEvaluation: true,
+            resolveApprovedSources: async () => approved,
+            experiments: {
+              claim: (...args) => f.experiments.claim(...args), fail: (...args) => f.experiments.fail(...args),
+              readCompleted: (...args) => f.experiments.readCompleted(...args),
+              async complete(reservation, receipt) { await f.experiments.complete(reservation, receipt); evaluated = receipt; },
+            },
+            proposer: { propose(request, signal) {
+              expect(request.development.cases).toHaveLength(32);
+              expect(request.development.cases.every(({ features }) =>
+                typeof features.minimumLuminosityBand?.value === 'number')).toBe(true);
+              developmentRead++;
+              return f.proposer.propose(request, signal);
+            } },
+          },
+        });
+        const upload = async (name: string, sha256: string) => {
+          const fileName = name + '.txt';
+          const bytes = await readPinned(fileName, sha256);
+          const { submission } =
+            await app.submit({ fileName, mediaType: 'text/plain', bytes, requestedClassification: 'public' });
+          await expect.poll(async () => (await pool.query(
+            'SELECT state FROM source_product.intake_submissions WHERE submission_id=$1', [submission.submissionId],
+          )).rows[0]?.state, { timeout: 30_000 }).toBe('SUCCEEDED');
+          const { sourceId, versionId } = (await pool.query(
+            'SELECT produced_source_id AS "sourceId", produced_source_version_id AS "versionId" FROM source_product.intake_submission_items WHERE submission_id=$1',
+            [submission.submissionId],
+          )).rows[0];
+          await expect.poll(async () => (await pool.query(
+            'SELECT state FROM source_product.source_stage3_progress WHERE source_version_id=$1', [versionId],
+          )).rows[0]?.state, { timeout: 30_000 }).toBe('STAGE3_COMPLETED');
+          return sourceId as string;
+        };
+        const training = await upload(phase === 'initial' ? 'development' : 'reinforced-development', dev.sha256);
+        const independent = await upload(evalName, holdout.sha256);
+        approved = { developmentSourceIds: [training], evaluationSourceIds: [independent] };
+        await expect.poll(() => evaluated, { timeout: 30_000 }).toBeDefined();
+        const published = await runtime.sessions.withReadSession(app.actual.request,
+          (session) => session.findCommit('bounded-activation:' + f.task.runId + ':publish'));
+        expect(published).toBeNull();
+        expect(evaluated!.status).not.toBe('SCOPE_VALIDATED');
+        expect(developmentRead).toBe(1);
+        await writeFile(process.env.SHOTGUN_SURFER_STEEL_DURABILITY_EVIDENCE! + '-' + phase + '.json',
+          JSON.stringify({ phase, published: Boolean(published), developmentRead, receipt: evaluated }, null, 2) + '\n',
+          { flag: 'wx' });
+      } finally { f.proposer.close(); await app.stop(); }
+    },
+    100_000,
+  );
 
   it.skipIf(!process.env.SHOTGUN_SURFER_STEEL_UPLOAD_EVIDENCE)(
     'selects raw steel defect uploads and applies their rule on ordinary Ask', async () => {

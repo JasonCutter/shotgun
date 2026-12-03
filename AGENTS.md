@@ -4,6 +4,10 @@
 
 ## 0. 현재 개발 전략 — ADR-173
 
+[2026-12-03 Surfer U3·U4 후속 10턴 실행](docs/implementation/surfer-2026-10-27/execution/u3-u4-ten-turn-followup-2026-12-03.md) · [검증](docs/implementation/surfer-2026-10-27/execution/u3-u4-ten-turn-followup-2026-12-03-verification.json)
+
+새 철판 원문에서 실제 모델은 개발 31/32, 로컬 후보의 독립 평가는 14/16과 보강 후 14/16이었다. 기존 실제 반례 격리, 일반 Ask의 원문·규칙 결합 12/12와 격리 저장소 전환·복귀 12/12를 확인했다. 규칙 결합 p95는 5.78초였고 U3 전체 인수와 U4 정식 전환은 보류했다.
+
 [2026-12-03 Surfer U3 수치 구간 학습과 일반 Ask 검증](docs/implementation/surfer-2026-10-27/execution/u3-certified-numeric-brackets-2026-12-03.md) · [검증](docs/implementation/surfer-2026-10-27/execution/u3-certified-numeric-brackets-2026-12-03-verification.json)
 
 승인된 건물 에너지 CSV의 독립 평가 16/16으로 수치 구간 6개를 등록했다. 2023년도 공시 재시험은 9/16에서 15/16으로 개선됐고, 새 2024년도 공시는 15/16이었다. 평가 원문 개정과 작성 반례 격리로 기존 규칙 적용이 중단됐다. U3 전체 인수와 U4 정식 전환은 대기 중이다.

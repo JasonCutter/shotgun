@@ -2944,7 +2944,7 @@ describe.skipIf(!target)('Surfer app storage dispatcher and memory operations', 
                   return (...a: unknown[]) =>
                     Reflect.apply(c.query, c, a).then(async (r: unknown) => {
                       const sql = String(a[0]);
-                      if (sql === 'SET TRANSACTION READ ONLY')
+                      if (/^(?:BEGIN|SET TRANSACTION)\b.*\bREAD ONLY$/u.test(sql))
                         readOnly =
                           (await c.query('SHOW transaction_read_only')).rows[0]!
                             .transaction_read_only === 'on';

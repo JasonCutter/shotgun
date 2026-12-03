@@ -1,0 +1,538 @@
+{
+  "schema": "surfer-u3-u4-ten-turn-followup-v1",
+  "dateLocal": "2026-12-03",
+  "baselineCommit": "44590b02",
+  "steel": {
+    "primaryOfficialSource": "https://archive.ics.uci.edu/static/public/198/steel%2Bplates%2Bfaults.zip",
+    "manifestSha256": "c063747a5ada9b89f9e2042c7880ddb6c6f62034dd7f171b402f0c80157cd4ff",
+    "rawSourceSha256": "08994f5b0185a8e6cc22afe9910fd36834990fb1ca30852ed79012a832fbff55",
+    "excludedPreviouslyUsedRows": 144,
+    "newlyPinnedRows": 96,
+    "untouchedChallengerRows": 16,
+    "untouchedPostRepairRows": 16,
+    "provider": {
+      "developmentCorrect": 31,
+      "total": 32,
+      "independentGrading": false,
+      "published": false,
+      "usage": {
+        "calls": 1,
+        "elapsedMs": 3340,
+        "inputTokens": 6004,
+        "moneyMicros": 6263,
+        "outputTokens": 259
+      },
+      "response": {
+        "description": "Hypothesis: the observed outcome is true when the compactAreaBand is at least 11 or the minimumLuminosityBand is at least 7; otherwise false. This separates the positive cases (bands 11–12, or band 6 with luminosity 9) from the negative cases (bands 4–9 with luminosity 5–7).",
+        "assumptions": [
+          "The supplied development observations are the only evidence; this rule is a hypothesis fitted to them, not a causal or universal truth.",
+          "compactAreaBand and minimumLuminosityBand are treated as numeric ordinal bands.",
+          "The scenario feature is constant across all cases and therefore carries no discriminating information.",
+          "No cases with compactAreaBand between 9 and 11 or luminosity between 7 and 9 are observed, so the thresholds are not uniquely determined.",
+          "Outcome is assumed to be a deterministic function of these two band features within the observed range."
+        ],
+        "expression": {
+          "op": "any",
+          "args": [
+            {
+              "op": "gte",
+              "left": {
+                "op": "field",
+                "name": "compactAreaBand"
+              },
+              "right": {
+                "op": "literal",
+                "value": 11
+              }
+            },
+            {
+              "op": "gte",
+              "left": {
+                "op": "field",
+                "name": "minimumLuminosityBand"
+              },
+              "right": {
+                "op": "literal",
+                "value": 7
+              }
+            }
+          ]
+        }
+      },
+      "dispatches": [
+        {
+          "status": 200,
+          "promptHash": "3ddccf70070497e87021751ab754198757170dfc56d3499e1c6efbf7f70d46d0"
+        }
+      ]
+    },
+    "firstOfflineDiagnostic": {
+      "correct": 15,
+      "unknown": 1,
+      "total": 16,
+      "rawCorrect": 16
+    },
+    "product": {
+      "initial": {
+        "status": "INSUFFICIENT",
+        "correct": 14,
+        "unknown": 1,
+        "total": 16,
+        "wrong": 1,
+        "published": false,
+        "datasetDigest": "sha256:e0ea4aa0cc782d98214a9aecac6c28d223663b2898af8e923159b690a8f4ddbd",
+        "caseResults": [
+          {
+            "caseId": "inspection-upload:bb8b8ea4-e715-4c71-bfe1-5fec9cd181d6:locked:d54b83d1ca86789b498cebfdf22754cd8024559707f32c61230db2f33a951aed",
+            "prediction": "TRUE",
+            "correct": true,
+            "reasons": []
+          },
+          {
+            "caseId": "inspection-upload:bb8b8ea4-e715-4c71-bfe1-5fec9cd181d6:locked:ec4fcd4f847e794457f0b586d3b834640bfd2f8d6d1a0fa8c07364278f92a31c",
+            "prediction": "TRUE",
+            "correct": true,
+            "reasons": []
+          },
+          {
+            "caseId": "inspection-upload:bb8b8ea4-e715-4c71-bfe1-5fec9cd181d6:locked:a1ef70ed10b6e0ef796bf95a77592d95a5df54440cd6180e25456babef7a9a44",
+            "prediction": "TRUE",
+            "correct": true,
+            "reasons": []
+          },
+          {
+            "caseId": "inspection-upload:bb8b8ea4-e715-4c71-bfe1-5fec9cd181d6:locked:3960d6fefb03c8e4ffafb5f25a52f964eef06b1020a46fee3e164047b454941a",
+            "prediction": "TRUE",
+            "correct": true,
+            "reasons": []
+          },
+          {
+            "caseId": "inspection-upload:bb8b8ea4-e715-4c71-bfe1-5fec9cd181d6:locked:9dfe91b0f6835a6ae108343a05016c8f134622b6a691e29e0fe8e2fdc3593d20",
+            "prediction": "TRUE",
+            "correct": true,
+            "reasons": []
+          },
+          {
+            "caseId": "inspection-upload:bb8b8ea4-e715-4c71-bfe1-5fec9cd181d6:locked:69d2751ba59b3a0805de44471043dc2d8f4a63b336ba46ed9eb9b217f814adbf",
+            "prediction": "TRUE",
+            "correct": true,
+            "reasons": []
+          },
+          {
+            "caseId": "inspection-upload:bb8b8ea4-e715-4c71-bfe1-5fec9cd181d6:locked:086897c71942445140cd0233eafffcbd37c79e5405ce9e5a4b68cb3f8373deda",
+            "prediction": "TRUE",
+            "correct": true,
+            "reasons": []
+          },
+          {
+            "caseId": "inspection-upload:bb8b8ea4-e715-4c71-bfe1-5fec9cd181d6:locked:52f5b078ab471396c8f92c666fc256e4b8b5bdd6185e82660139732fad44c8ae",
+            "prediction": "UNKNOWN",
+            "correct": false,
+            "reasons": [
+              "UNOBSERVED_VALUE:minimumLuminosityBand"
+            ]
+          },
+          {
+            "caseId": "inspection-upload:bb8b8ea4-e715-4c71-bfe1-5fec9cd181d6:locked:111392145840b436e60749fbdbe2b319813f812d927f7280ab42a91277dbed11",
+            "prediction": "FALSE",
+            "correct": true,
+            "reasons": []
+          },
+          {
+            "caseId": "inspection-upload:bb8b8ea4-e715-4c71-bfe1-5fec9cd181d6:locked:283baa6ed07b9eeacb3709237e1d667099cfe72528a0fcd576c67853e346c126",
+            "prediction": "FALSE",
+            "correct": true,
+            "reasons": []
+          },
+          {
+            "caseId": "inspection-upload:bb8b8ea4-e715-4c71-bfe1-5fec9cd181d6:locked:c2e78ce115e29dbb17dc6665980a788cae96ecf16564a98737d6e62c019f3b66",
+            "prediction": "FALSE",
+            "correct": true,
+            "reasons": []
+          },
+          {
+            "caseId": "inspection-upload:bb8b8ea4-e715-4c71-bfe1-5fec9cd181d6:locked:7b58bcd0a5c0001e73d6592b6486db7da6837cb31f5f28ec6827fe1c874bef54",
+            "prediction": "FALSE",
+            "correct": true,
+            "reasons": []
+          },
+          {
+            "caseId": "inspection-upload:bb8b8ea4-e715-4c71-bfe1-5fec9cd181d6:locked:14bd7626299fa61d3b96646a3d4940799e8781feb581c22a3eb1ccd62479bdf1",
+            "prediction": "FALSE",
+            "correct": true,
+            "reasons": []
+          },
+          {
+            "caseId": "inspection-upload:bb8b8ea4-e715-4c71-bfe1-5fec9cd181d6:locked:dad738518ff8180b756f4580b2dd48aa7efec16a06548b812de0d3199458a87e",
+            "prediction": "TRUE",
+            "correct": false,
+            "reasons": []
+          },
+          {
+            "caseId": "inspection-upload:bb8b8ea4-e715-4c71-bfe1-5fec9cd181d6:locked:ed1c37e786c478e04e0e7d3539768b105d4de976c82367626c3336112f126fb7",
+            "prediction": "FALSE",
+            "correct": true,
+            "reasons": []
+          },
+          {
+            "caseId": "inspection-upload:bb8b8ea4-e715-4c71-bfe1-5fec9cd181d6:locked:316338b36be1b4697c048bd80dbc9a5206a13caf8bc23bcf5948720337a30430",
+            "prediction": "FALSE",
+            "correct": true,
+            "reasons": []
+          }
+        ]
+      },
+      "reinforced": {
+        "status": "REFUTED",
+        "correct": 14,
+        "unknown": 0,
+        "total": 16,
+        "wrong": 2,
+        "published": false,
+        "datasetDigest": "sha256:b7ff31de010389db4679e9cbc701dc5f3417997b096711e25d86f7fbcc5b01c7",
+        "caseResults": [
+          {
+            "caseId": "inspection-upload:edcc6632-c05c-42df-a003-c8443d65e8d2:locked:359153450098195f712780cc8ea53bdcac3d6fa96c25272032a923d628e2c008",
+            "prediction": "TRUE",
+            "correct": true,
+            "reasons": []
+          },
+          {
+            "caseId": "inspection-upload:edcc6632-c05c-42df-a003-c8443d65e8d2:locked:109507144f4494033c25f65ea9eeddcdd85dacd48767e8612fe89991406ea41b",
+            "prediction": "TRUE",
+            "correct": true,
+            "reasons": []
+          },
+          {
+            "caseId": "inspection-upload:edcc6632-c05c-42df-a003-c8443d65e8d2:locked:aaabeef313c367c7d2628082b4d0bd5c300557b7ed7379458eafdd1038c43ca4",
+            "prediction": "TRUE",
+            "correct": true,
+            "reasons": []
+          },
+          {
+            "caseId": "inspection-upload:edcc6632-c05c-42df-a003-c8443d65e8d2:locked:fe9c7dd46b76f805052d1125113680e8450d333c3c1a6048dafbe8f4d651ef8c",
+            "prediction": "TRUE",
+            "correct": true,
+            "reasons": []
+          },
+          {
+            "caseId": "inspection-upload:edcc6632-c05c-42df-a003-c8443d65e8d2:locked:6acdf9df9eec42cd2cb4920d6e0b6cebdc867e5804618fa3f52b7e09f35e0365",
+            "prediction": "TRUE",
+            "correct": true,
+            "reasons": []
+          },
+          {
+            "caseId": "inspection-upload:edcc6632-c05c-42df-a003-c8443d65e8d2:locked:7ac1fe16a6ea85bbdb894876fc5124d13197ff0f5f1d0712adedea929f7ea133",
+            "prediction": "TRUE",
+            "correct": true,
+            "reasons": []
+          },
+          {
+            "caseId": "inspection-upload:edcc6632-c05c-42df-a003-c8443d65e8d2:locked:0d95cf71f0729101e581568dba9e37c667aee14535c0dd41c9746f02665e62b3",
+            "prediction": "TRUE",
+            "correct": true,
+            "reasons": []
+          },
+          {
+            "caseId": "inspection-upload:edcc6632-c05c-42df-a003-c8443d65e8d2:locked:6fbf04796ac8fea4e937e231070e05763bb03e9c7e5c3b7192a5bc3f5ad80af0",
+            "prediction": "TRUE",
+            "correct": true,
+            "reasons": []
+          },
+          {
+            "caseId": "inspection-upload:edcc6632-c05c-42df-a003-c8443d65e8d2:locked:be1ba243e0bf3bc6de3bf2f5e43d4bd08835c89c8c9318edf615c799637dbbd0",
+            "prediction": "FALSE",
+            "correct": true,
+            "reasons": []
+          },
+          {
+            "caseId": "inspection-upload:edcc6632-c05c-42df-a003-c8443d65e8d2:locked:dec98716306b66185e85edab0ee6764256ce1cecb689bac81f5c2ac3681944e7",
+            "prediction": "FALSE",
+            "correct": true,
+            "reasons": []
+          },
+          {
+            "caseId": "inspection-upload:edcc6632-c05c-42df-a003-c8443d65e8d2:locked:d3825da8936443509cdf7a9a3e85f2ab581a2e863ad4e909d00706da2dcf4616",
+            "prediction": "FALSE",
+            "correct": true,
+            "reasons": []
+          },
+          {
+            "caseId": "inspection-upload:edcc6632-c05c-42df-a003-c8443d65e8d2:locked:a4f8f35612486db0c4bdefc88ebf2400df20a74b69dad1e1efa49fbd9ee99363",
+            "prediction": "FALSE",
+            "correct": true,
+            "reasons": []
+          },
+          {
+            "caseId": "inspection-upload:edcc6632-c05c-42df-a003-c8443d65e8d2:locked:62962ff8484f7b15aa33c47dfff3211848ebdd9c2e4ffdbc40ba25019f60a636",
+            "prediction": "TRUE",
+            "correct": false,
+            "reasons": []
+          },
+          {
+            "caseId": "inspection-upload:edcc6632-c05c-42df-a003-c8443d65e8d2:locked:62498ff7d47c5f36c7ba4d2199df66e898a4c60a04adc0fc3d67cc4fe7c1e229",
+            "prediction": "TRUE",
+            "correct": false,
+            "reasons": []
+          },
+          {
+            "caseId": "inspection-upload:edcc6632-c05c-42df-a003-c8443d65e8d2:locked:a76bc7368d67c0137ef8efb20a27a6c637111ac5a51920a2b9514a2d1583acbf",
+            "prediction": "FALSE",
+            "correct": true,
+            "reasons": []
+          },
+          {
+            "caseId": "inspection-upload:edcc6632-c05c-42df-a003-c8443d65e8d2:locked:9cc7bb378eaef83442402f1affd0a9ff1e129f2a107be5b880928e0020ba5ea9",
+            "prediction": "FALSE",
+            "correct": true,
+            "reasons": []
+          }
+        ]
+      }
+    },
+    "previousRealCounterexampleReplay": {
+      "row": "uci-198:row:755",
+      "before": "TRUE",
+      "beforeReview": {
+        "outcome": "TRUE",
+        "httpStatus": 200
+      },
+      "label": "FALSE",
+      "state": "QUARANTINED",
+      "afterReview": {
+        "outcome": "UNKNOWN",
+        "httpStatus": 200
+      },
+      "afterRestart": {
+        "outcome": "UNKNOWN",
+        "httpStatus": 200
+      },
+      "counterexampleCitedInRuleContext": true
+    }
+  },
+  "alternativeMetro": {
+    "publicFailureReportIntervals": 4,
+    "eligibleForIndependentPositiveCohorts": false
+  },
+  "mixedAsk": {
+    "p95Method": "nearest rank",
+    "concurrency": 4,
+    "distinctInterpretationMemoryItemTested": false,
+    "releaseCandidate": {
+      "rawOnly": {
+        "count": 12,
+        "p95Ms": 1080,
+        "elapsedMs": [
+          939,
+          943,
+          974,
+          979,
+          1021,
+          1036,
+          1040,
+          1049,
+          1054,
+          1060,
+          1075,
+          1080
+        ],
+        "citationSources": 2,
+        "storedAttemptsPerRun": 1
+      },
+      "combined": {
+        "count": 12,
+        "p95Ms": 5781,
+        "elapsedMs": [
+          5296,
+          5299,
+          5302,
+          5306,
+          5326,
+          5327,
+          5330,
+          5405,
+          5681,
+          5697,
+          5777,
+          5781
+        ],
+        "citationSources": 2,
+        "storedAttemptsPerRun": 1
+      },
+      "anonymousHttpStatus": 401,
+      "realAnswerModelCalls": 0
+    },
+    "cacheExperiments": {
+      "concurrent": {
+        "rawOnly": {
+          "count": 12,
+          "p95Ms": 2395,
+          "elapsedMs": [
+            1086,
+            1104,
+            1115,
+            1137,
+            1838,
+            1882,
+            1896,
+            1922,
+            2211,
+            2275,
+            2364,
+            2395
+          ],
+          "citationSources": 2,
+          "storedAttemptsPerRun": 1
+        },
+        "combined": {
+          "count": 12,
+          "p95Ms": 8666,
+          "elapsedMs": [
+            7807,
+            7812,
+            7853,
+            7861,
+            8335,
+            8337,
+            8376,
+            8385,
+            8597,
+            8629,
+            8662,
+            8666
+          ],
+          "citationSources": 2,
+          "storedAttemptsPerRun": 1
+        },
+        "anonymousHttpStatus": 401,
+        "realAnswerModelCalls": 0
+      },
+      "repeat": {
+        "rawOnly": {
+          "count": 12,
+          "p95Ms": 1493,
+          "elapsedMs": [
+            1163,
+            1165,
+            1170,
+            1172,
+            1205,
+            1210,
+            1227,
+            1230,
+            1451,
+            1462,
+            1469,
+            1493
+          ],
+          "citationSources": 2,
+          "storedAttemptsPerRun": 1
+        },
+        "combined": {
+          "count": 12,
+          "p95Ms": 5651,
+          "elapsedMs": [
+            5349,
+            5351,
+            5353,
+            5357,
+            5378,
+            5379,
+            5382,
+            5383,
+            5630,
+            5637,
+            5644,
+            5651
+          ],
+          "citationSources": 2,
+          "storedAttemptsPerRun": 1
+        },
+        "anonymousHttpStatus": 401,
+        "realAnswerModelCalls": 0
+      },
+      "retained": false
+    }
+  },
+  "storageCutover": {
+    "passed": 12,
+    "total": 12,
+    "scope": "Surfer internal v1 aggregate to v2 rows",
+    "execution": {
+      "schema": "surfer-isolated-postgres-run-v1",
+      "startedAt": "2026-12-03T05:33:25.240Z",
+      "image": "pgvector/pgvector@sha256:ccc6e83d6e35e931dc7c5def2022729d5a6c370318d099181995567ff1fb4d6b",
+      "resourceLimits": {
+        "cpus": 1,
+        "memoryMiB": 512,
+        "pids": 128
+      },
+      "postgresMaxConnections": 20,
+      "productionDatabaseRead": false,
+      "productionChanged": false,
+      "containerId": "150ce9608a5ef4321d334e7a8f15a060346449a0256da3e4932b9c6df88cd050",
+      "testExitCode": 0,
+      "cleanupExitCode": 0,
+      "finishedAt": "2026-12-03T05:34:59.890Z"
+    },
+    "roundtrip": {
+      "allStageRecordsExact": true,
+      "recordKinds": [
+        "INPUT",
+        "ARTIFACT",
+        "EPOCH",
+        "SNAPSHOT",
+        "COMMAND",
+        "BINDING",
+        "CAPTURE",
+        "WATERMARK"
+      ],
+      "records": 12,
+      "originalBothAggregatesUnchanged": true,
+      "archiveSource": true,
+      "v2ActiveSelected": true,
+      "v1PointerRetained": true,
+      "legacyDetachedReplay": true,
+      "legacyReadFenced": true
+    },
+    "suspension": {
+      "postCutoverHistoryRevisions": 1000,
+      "allArtifactDigestsExact": true,
+      "allBindingsExact": true,
+      "allCommandReceiptsExact": true,
+      "hypotheticalLegacyGuardOwner": "KNOWLEDGE_WITH_ALL_ARTIFACTS_AND_COMMANDS",
+      "legacyAggregatesUnchanged": true,
+      "rowCountsUnchanged": true,
+      "readCurrentAfterSuspension": true,
+      "oldReaderWriterFenced": true,
+      "rowWriterStopped": true,
+      "v1AggregateGuardWouldReject": true,
+      "destructiveDownConversion": false,
+      "logical1000ClaimsAccepted": false
+    }
+  },
+  "notebookReusedPriorTwoHourAcceptance": true,
+  "checks": {
+    "focusedContractAndUnitTests": 70,
+    "architecture": true,
+    "ts6C2ReleaseVerification": true,
+    "htmlVerified": true,
+    "routingInitial": {
+      "passed": 103,
+      "total": 104,
+      "failure": "test only watched SET TRANSACTION READ ONLY"
+    },
+    "routingFinalFocused": {
+      "passed": 8,
+      "total": 8,
+      "includesActualReadOnlyAndZeroMutations": true,
+      "fullSuiteRerun": false
+    }
+  },
+  "actualModelCalls": 1,
+  "productionReads": 0,
+  "productionWrites": 0,
+  "deployments": 0,
+  "fullU3Acceptance": false,
+  "formalU4Transition": false
+}

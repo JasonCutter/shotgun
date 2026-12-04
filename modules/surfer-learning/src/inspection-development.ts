@@ -13,6 +13,7 @@ import {
 } from '../../../packages/contracts/src/surfer-learning.js';
 import { sha256Text } from '../../../packages/contracts/src/document-evidence.js';
 import { isSurferSteelFaultSource, readSurferSteelFaultRows } from './steel-fault-records.js';
+import { isSurferHydraulicPumpSource, readSurferHydraulicPumpRows } from './hydraulic-pump-records.js';
 import { isSurferBuildingEnergyCsv, isSurferBuildingEnergySource, readSurferBuildingEnergyCases } from './building-energy-records.js';
 import {
   isSurferFullNhcAdvisorySource,
@@ -48,7 +49,8 @@ export const isSurferInspectionDevelopment = (quote: string | undefined) =>
     isSurferRecordedInspectionSource(quote) ||
     isSurferBuildingEnergySource(quote) ||
     isSurferNhcAdvisorySource(quote) ||
-    isSurferSteelFaultSource(quote));
+    isSurferSteelFaultSource(quote) ||
+    isSurferHydraulicPumpSource(quote));
 
 type Readings = { temperature: number; humidity: number };
 type Part<T> = { value: T; anchor: SurferObservationAnchor };
@@ -197,6 +199,7 @@ export function readSurferInspectionLocked(datasetId: string, view: SurferCognit
     return readSurferNhcAdvisoryCases(datasetId, view, 'locked');
   }
   assertCompleteInspectionSource(view, '\n');
+  if (isSurferHydraulicPumpSource(first)) return readSurferHydraulicPumpRows(datasetId, view, 'locked');
   const rows = isSurferSteelFaultSource(first)
     ? readSurferSteelFaultRows(datasetId, view, 'locked')
     : readKoreanInspectionEvents(datasetId, view.anchors).map((row) => ({
@@ -272,6 +275,15 @@ export function readSurferInspectionDevelopment(
   datasetId: string,
   view: SurferCognitiveView,
 ): SurferInductionDevelopment {
+  const first = view.anchors[0]?.rawLiteral;
+  if (isSurferHydraulicPumpSource(first)) {
+    assertCompleteInspectionSource(view, '\n');
+    return decodeSurferInductionDevelopment({
+      contract: 'surfer.induction-development.v1',
+      datasetId,
+      cases: readSurferHydraulicPumpRows(datasetId, view, 'development'),
+    });
+  }
   if (isSurferRecordedInspectionSource(view.anchors[0]?.rawLiteral ?? '')) {
     return decodeSurferInductionDevelopment({
       contract: 'surfer.induction-development.v1',

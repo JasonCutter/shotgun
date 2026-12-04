@@ -23,6 +23,7 @@ import {
   readSurferInspectionLocked,
 } from '../../../modules/surfer-learning/src/inspection-development.js';
 import { isSurferBuildingEnergyCsv, isSurferBuildingEnergySource } from '../../../modules/surfer-learning/src/building-energy-records.js';
+import { SURFER_HYDRAULIC_PUMP_DOMAIN } from '../../../modules/surfer-learning/src/hydraulic-pump-records.js';
 import {
   isSurferFullNhcAdvisorySource,
   isSurferNhcAdvisorySource,
@@ -69,6 +70,15 @@ function independentInspectionCohorts(
     )
       return false;
     groups.add(row.eventGroup);
+  }
+  if (first.domain === SURFER_HYDRAULIC_PUMP_DOMAIN) {
+    const intervals = [...development, ...locked].map(({ eventGroup }) => {
+      const match = /^uci-447:hydraulic-block:([1-9][0-9]*):([1-9][0-9]*)$/u.exec(eventGroup);
+      if (!match) throw surferFailure('Invalid hydraulic inspection group.');
+      return { start: Number(match[1]), end: Number(match[2]) };
+    }).sort((a, b) => a.start - b.start);
+    if (intervals.some(({ start }, index) => index > 0 && start <= intervals[index - 1]!.end))
+      return false;
   }
   return (
     locked.some(({ observedOutcome }) => observedOutcome) &&

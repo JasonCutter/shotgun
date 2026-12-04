@@ -54,6 +54,10 @@ import { dotBaggageCorpus } from '../helpers/surfer-dot-baggage-fixture.js';
 import { gwrDelayCorpus, type GwrPolicyEdition } from '../helpers/surfer-gwr-policy-fixture.js';
 import { boundedSourceFixture } from '../helpers/surfer-bounded-source-fixture.js';
 import { steelFaultsFixture, steelFaultsScenario } from '../helpers/surfer-steel-faults-fixture.js';
+import {
+  SURFER_HYDRAULIC_PUMP_DOMAIN,
+  SURFER_HYDRAULIC_PUMP_SCENARIO,
+} from '../../modules/surfer-learning/src/hydraulic-pump-records.js';
 import { environmentalExposureCorpus } from '../helpers/surfer-environment-exposure-fixture.js';
 import { sha256Text as hashEnvironmentalSource } from '../../packages/contracts/src/document-evidence.js';
 import { applySurferObservedRule } from '../../modules/surfer-learning/src/scoped-rule-application.js';
@@ -5644,9 +5648,13 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
       const selection = process.env.SURFER_U3_MODEL_INDUCTION_CORPUS;
       const csvInitial = selection === 'building-csv-initial';
       const steelDirtiness = selection === 'steel-dirtiness';
+      const hydraulicPump = selection === 'hydraulic-fs1';
       const mixedAskProbe = selection === 'building-csv-mixed-ask';
       const mixedLive = selection === 'building-csv-mixed-live';
-      const mixedQuestion = 'ENERGY STAR score is 85 points.\nUsing the three selected sources, give the NYC label issue date, the grade for this score, and the action in the saved J72 instruction at 38 °C. Cite each source.';
+      const mixedCase = process.env.SURFER_U3_MIXED_ASK_CASE;
+      const mixedScore = mixedCase === 'out-of-grade' ? 84 : mixedCase === 'unobserved' ? 52 : 85;
+      const mixedOutcome = mixedScore === 84 ? 'FALSE' : mixedScore === 52 ? 'UNKNOWN' : 'TRUE';
+      const mixedQuestion = `ENERGY STAR score is ${mixedScore} points.\nUsing the three selected sources, give the NYC label issue date, the learned rule's Grade A assessment for this score, and the action in the saved J72 instruction at 38 °C. Cite the applicable sources.`;
       const csvInterval = selection === 'building-csv-interval';
       const csvFuture = csvInterval || selection === 'building-csv-future';
       const csvCorrected = csvFuture || mixedAskProbe || mixedLive || selection === 'building-csv-corrected';
@@ -5668,6 +5676,14 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
         model: 'surfer-nhc-archive',
         question: (value: number) => 'Maximum sustained wind is ' + value + ' mph.\nDoes the learned NHC archive rule classify this as a Hurricane advisory?',
         answer: (qualifies: boolean) => qualifies ? 'as a Hurricane advisory' : 'as a Tropical Storm advisory',
+      } : hydraulicPump ? {
+        dir: 'tests/fixtures/surfer-hydraulic-fs1', prefix: '',
+        manifestDigest: '4340406b2e5e47d4c2b42c275e3f3a856b150e03193a99f287a6b90b013c0009',
+        field: 'pumpWorkingFlowBand', lower: 37, upper: 38, unit: undefined,
+        model: 'surfer-hydraulic-pump',
+        question: (value: number) => 'Does this stable UCI 447 pump cycle indicate severe internal leakage?\npumpWorkingFlowBand='
+          + value + '\nscenario=' + JSON.stringify(SURFER_HYDRAULIC_PUMP_SCENARIO),
+        answer: (qualifies: boolean) => qualifies ? 'severe internal leakage' : 'no severe internal leakage',
       } : steelDirtiness ? {
         dir: 'tests/fixtures/surfer-steel-dirtiness', prefix: '',
         manifestDigest: 'c063747a5ada9b89f9e2042c7880ddb6c6f62034dd7f171b402f0c80157cd4ff',
@@ -5788,7 +5804,7 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
           const projectedRules = ask.interpretationMemory?.learnedRules ?? [];
           expect(projectedItems).toHaveLength(1);
           expect(projectedRules).toHaveLength(1);
-          expect(projectedRules[0].outcome).toBe('TRUE');
+          expect(projectedRules[0].outcome).toBe(mixedOutcome);
           expect(projectedRules[0].conclusion).toContain('Grade A range');
           expect(Buffer.byteLength(String(init?.body), 'utf8')).toBeLessThan(24_576);
           const attempt = { status: null as number | null, allowedSources: 3, recalledItems: 1, learnedRules: 1 };
@@ -5809,6 +5825,10 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
             Object.keys(features).length === 1 && features[corpus.field]?.unit === corpus.unit)).toBe(true);
           expect(proposal.cases.map(({ caseId }: { caseId: string }) => caseId.split(':').at(-1)).sort())
             .toEqual(developmentStorms);
+        }
+        if (hydraulicPump) {
+          expect(proposal.cases.every(({ features }: { features: Record<string, unknown> }) =>
+            Object.keys(features).sort().join(',') === corpus.field + ',scenario')).toBe(true);
         }
         if (csvCohorts) {
           expect(proposal.cases.map(({ caseId }: { caseId: string }) => caseId.split(':').at(-1)).sort())
@@ -5835,12 +5855,16 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
         return Response.json({ model: 'deepseek-flash', id: 'fixture-induction', choices: [{ message: { content: JSON.stringify({
           description: 'Threshold consistent with the supplied observations.',
           assumptions: ['Limited to the supplied observations.'],
-          expression: { op: 'gte', left: { op: 'field', name: corpus.field },
+          expression: { op: hydraulicPump ? 'lt' : 'gte', left: { op: 'field', name: corpus.field },
             right: { op: 'literal', unit: corpus.unit, value: corpus.upper } },
         }) } }], usage: { prompt_tokens: 20, completion_tokens: 10, total_tokens: 30 } });
       });
 
-      const upload = async (name: 'development' | 'locked' | 'prior-development', revisionOf?: string) => {
+      const upload = async (
+        name: 'development' | 'locked' | 'prior-development',
+        revisionOf?: string,
+        overlapHydraulicGroup = false,
+      ) => {
         const stem = futureNhc && name === 'locked' ? 'future-locked'
           : name === 'prior-development' ? 'development' : name;
         const intervalLocked = csvInterval && name === 'locked';
@@ -5860,6 +5884,16 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
         }
         expect(hash(bytes)).toBe(steelPartitions ? steelPartitions[name]!.sha256
           : intervalLocked ? intervalManifest!.lockedSha256 : hashes[csv ? file : name]);
+        if (overlapHydraulicGroup) {
+          const groups = (JSON.parse(manifest.toString('utf8')) as {
+            groups: { development: [number, number][] };
+          }).groups;
+          const records = bytes.toString('utf8').split('\n');
+          const first = records[1]!.split('\t');
+          first[1] = String(groups.development.at(-1)![1]);
+          records[1] = first.join('\t');
+          bytes = Buffer.from(records.join('\n'));
+        }
         const submission = await app.submit({ fileName: file + extension, mediaType: csv ? 'text/csv' : 'text/plain', bytes,
           requestedClassification: 'public', requestedSourceId: revisionOf });
         const id = submission.submission.submissionId;
@@ -5883,6 +5917,9 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
         expect(training.sourceVersionId).not.toEqual(initialTraining.sourceVersionId);
       }
       const evaluation = await upload('locked');
+      const overlappingHydraulicEvaluation = hydraulicPump
+        ? await upload('locked', undefined, true)
+        : undefined;
       const mixedInputs = mixedLive ? await (async () => {
         const text = app.f.item.text;
         const reading = await app.actual.source(text, { sensitivity: 'public' });
@@ -6051,6 +6088,17 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
           proposer: local,
         },
       };
+      if (overlappingHydraulicEvaluation) {
+        const probe = runtime.createInspectionActivation({
+          ...inspection.registration,
+          resolveApprovedSources: async () => ({
+            developmentSourceIds: [training.sourceId],
+            evaluationSourceIds: [overlappingHydraulicEvaluation.sourceId],
+          }),
+        });
+        await expect(probe.cycle(app.actual.request)).resolves.toEqual({ status: 'BLOCKED' });
+        expect(dispatches).toHaveLength(0);
+      }
       const read = () => new SurferExecutionLedger(new PostgresSurferExecutionStore(pool), policy).read(
         surferDigest(['semantic:' + runId + ':model-induction', 1]), app.actual.projectId,
       );
@@ -6101,7 +6149,7 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
             scores: completedReceipt && { correct: completedReceipt.correct, unknown: completedReceipt.unknown, total: completedReceipt.total },
           }, null, 2) + '\n', { flag: 'wx' });
         }
-        const askLocal = async (pin: { sourceId: string, sourceVersionId: string }, value: number, expected: 'TRUE' | 'FALSE' | null | undefined, question = corpus.question(value)) => {
+        const askLocal = async (pin: { sourceId: string, sourceVersionId: string }, value: number, expected: 'TRUE' | 'FALSE' | 'UNKNOWN' | null | undefined, question = corpus.question(value)) => {
           const sessions = new PostgresSurferSourceSession(pool);
           const { material } = await sessions.withSnapshotV2(app.actual.request, (session) => session.readMaterialV2(pin.sourceId));
           const id = material.rootEvidenceId;
@@ -6121,7 +6169,7 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
           const answer = await snapshot();
           expect(answer.state, JSON.stringify(answer.failure)).toBe('SUCCEEDED');
           const citations = answer.statements.flatMap((statement) => statement.citations);
-          let ruleOutcome: 'TRUE' | 'FALSE' | null = null;
+          let ruleOutcome: 'TRUE' | 'FALSE' | 'UNKNOWN' | null = null;
           if (answer.provider?.model === corpus.model) {
             expect(citations).toContainEqual(
               expect.objectContaining({ sourceId: pin.sourceId, sourceVersionId: pin.sourceVersionId, evidenceId: id }),
@@ -6130,9 +6178,19 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
             if (text?.includes(corpus.answer(true))) ruleOutcome = 'TRUE';
             if (text?.includes(corpus.answer(false))) ruleOutcome = 'FALSE';
             expect(ruleOutcome).not.toBeNull();
+          } else if (hydraulicPump) {
+            const { context } = (await pool.query(
+              'SELECT context FROM frontend_ask.surfer_memory_context WHERE answer_run_id=$1', [run],
+            )).rows[0] ?? {};
+            ruleOutcome = context?.packet?.rules?.find(({ domain }: { domain: string }) =>
+              domain === SURFER_HYDRAULIC_PUMP_DOMAIN)?.outcome ?? null;
+            if (ruleOutcome === 'TRUE' || ruleOutcome === 'FALSE')
+              expect(citations).toContainEqual(expect.objectContaining({
+                sourceId: pin.sourceId, sourceVersionId: pin.sourceVersionId, evidenceId: id,
+              }));
           }
           if (expected !== undefined) expect(ruleOutcome).toBe(expected);
-          return { ...(nhc ? { windMph: value } : { score: value }), expected,
+          return { ...(nhc ? { windMph: value } : hydraulicPump ? { pumpWorkingFlowBand: value } : { score: value }), expected,
             localModel: answer.provider?.model, citations: citations.length, ruleOutcome };
         };
         const reuse = [];
@@ -6153,7 +6211,15 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
         if (published && !steelDirtiness) {
           await app.stop();
           await openApprovedInspection();
-          reuse.push(await askLocal(training, corpus.lower, 'FALSE'), await askLocal(training, corpus.upper, 'TRUE'));
+          reuse.push(await askLocal(training, corpus.lower, hydraulicPump ? 'TRUE' : 'FALSE'),
+            await askLocal(training, corpus.upper, hydraulicPump ? 'FALSE' : 'TRUE'));
+          if (hydraulicPump) {
+            const question = corpus.question(corpus.lower);
+            reuse.push(
+              await askLocal(training, corpus.lower, 'UNKNOWN', question.replace(SURFER_HYDRAULIC_PUMP_SCENARIO, 'other-rig')),
+              await askLocal(training, corpus.lower, 'UNKNOWN', question.split('\nscenario=')[0]!),
+            );
+          }
           if (mixedAsk) mixedResults = await mixedAsk.measure(true);
           if (mixedInputs) {
             const execution = await app.post('/product-api/frontend/ask/questions', {
@@ -6170,7 +6236,8 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
             const { context } = (await pool.query('SELECT context FROM frontend_ask.surfer_memory_context WHERE answer_run_id=$1', [id])).rows[0];
             const citations = new Set(answer.statements.flatMap((row) => row.citations).map((c) => c.evidenceId));
             const answerText = answer.statements.map(({ text }) => text).join('\n');
-            liveCombination = { state: answer.state, answer: answerText, failure: answer.failure, provider: answer.provider,
+            liveCombination = { state: answer.state, score: mixedScore, expectedRuleOutcome: mixedOutcome,
+              answer: answerText, failure: answer.failure, provider: answer.provider,
               citations: mixedInputs.sourceSelections.map(({ evidenceIds }) => citations.has(evidenceIds[0]!)),
               rules: context?.packet?.rules?.map(({ outcome }: { outcome: string }) => outcome) ?? [],
               recalled: context?.packet?.items?.length ?? 0, transport: mixedTransport };
@@ -6181,7 +6248,13 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
             expect(mixedInputs.sourceSelections.every(({ evidenceIds }) => citations.has(evidenceIds[0]!))).toBe(true);
             expect(answerText).toMatch(/October\s+1|10월\s*1일/iu);
             expect(answerText).toMatch(/Grade\s*A|grade[^.!?]{0,90}\bis\s+A\b|A\s*등급/iu);
-            expect(answerText).toMatch(/(?:learned|validated)[^.!?]{0,40}rule[^.!?]{0,160}Grade A|Grade A[^.!?]{0,160}(?:learned|validated)[^.!?]{0,40}rule/iu);
+            expect(answerText).toMatch(/(?:learned|validated)[^.!?]{0,40}rule/iu);
+            if (mixedOutcome === 'FALSE')
+              expect(answerText).toMatch(/\bFALSE\b|(?:outside|does not qualify|not in|fails to meet)[^.!?]{0,80}Grade A/iu);
+            else if (mixedOutcome === 'UNKNOWN')
+              expect(answerText).toMatch(/\bUNKNOWN\b|insufficient|cannot determine|outside (?:the )?(?:learned|observed|verified)/iu);
+            else
+              expect(answerText).toMatch(/(?:learned|validated)[^.!?]{0,40}rule[^.!?]{0,160}Grade A|Grade A[^.!?]{0,160}(?:learned|validated)[^.!?]{0,40}rule/iu);
             expect(answerText).toMatch(/(?:saved|recalled)[^.!?]{0,30}(?:interpretation|instruction)|interpretation memory/iu);
             expect(answerText).toMatch(/J72/iu);
             expect(answerText).toMatch(/(?:stop|halt|cease|suspend)[^.!?]{0,35}(?:discharg|emission)|배출.*중단/iu);
@@ -6284,6 +6357,7 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
           outcome: record.outcome, state: record.state, observedUsage: record.usage,
           scores: completedReceipt && { correct: completedReceipt.correct, unknown: completedReceipt.unknown, total: completedReceipt.total },
           published, repeatedSpread: reuse, ...(csvFuture ? { laterAnswers } : {}),
+          ...(hydraulicPump ? { lockedCases: completedReceipt?.caseResults ?? [], overlappingGroupBlocked: true } : {}),
           ...(steelDirtiness ? { steelCandidate, lockedCases: completedReceipt?.caseResults ?? [] } : {}),
           ...(mixedLive ? { liveCombination } : {}),
           ...(mixedAsk ? { mixedAsk: { rawOnly: mixedAsk.rawOnly, combined: mixedResults, anonymous: mixedAsk.anonymous } } : {}),

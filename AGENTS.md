@@ -4,6 +4,10 @@
 
 ## 0. 현재 개발 전략 — ADR-173
 
+[2026-12-04 Surfer 신규 유압 실측과 후속 10턴](docs/implementation/surfer-2026-10-27/execution/u3-u4-ten-turn-hydraulic-2026-12-04.md) · [검증](docs/implementation/surfer-2026-10-27/execution/u3-u4-ten-turn-hydraulic-2026-12-04-verification.json)
+
+FS1 안정 주기 원자료의 독립 평가 16/16과 자동 등록, 일반 Ask에서 시험대 범위 확인을 검증했다. 펌프의 활성 규칙을 수정할 실제 반례는 확보하지 못했다. 공식 TTC 사례의 규칙 격리와 수정은 재현했다. 최신 Windows 단독 2시간 시험은 Ask 596건·문서 등록 30건으로 통과했다. U3 전체 인수와 U4 정식 전환은 보류했다.
+
 [2026-12-03 Surfer 혼합 Ask 최적화와 후속 5단계](docs/implementation/surfer-2026-10-27/execution/u3-u4-ask-latency-followup-2026-12-03.md) · [검증](docs/implementation/surfer-2026-10-27/execution/u3-u4-ask-latency-followup-2026-12-03-verification.json)
 
 혼합 Ask p95가 5.375초에서 2.850초로 줄었고 실제 모델로 원문·저장 해석·학습 규칙의 근거 3곳을 확인했다. 새 유압 펌프 후보는 독립 16건 전부 적용 보류로 등록하지 않았다. 격리 저장소 시험은 12/12였으며 U3 전체 인수와 U4 정식 전환은 보류했다.

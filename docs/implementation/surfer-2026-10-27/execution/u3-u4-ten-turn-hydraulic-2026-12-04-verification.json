@@ -1,0 +1,809 @@
+{
+  "dateLocal": "2026-12-04",
+  "candidate": "6a149416",
+  "fullU3Acceptance": false,
+  "formalU4Transition": false,
+  "hydraulic": {
+    "source": "https://archive.ics.uci.edu/dataset/447/condition%2Bmonitoring%2Bof%2Bhydraulic%2Bsystems",
+    "initial": {
+      "total": 16,
+      "rawCorrect": 8,
+      "unknown": 16,
+      "reason": "UNOBSERVED_VALUE:pumpPower50",
+      "rows": [
+        {
+          "caseId": "uci447:cycle:949",
+          "eventGroup": "uci447:block:944:953",
+          "raw": "TRUE",
+          "applied": "UNKNOWN",
+          "truth": "TRUE",
+          "reasons": [
+            "UNOBSERVED_VALUE:pumpPower50"
+          ],
+          "values": {
+            "workingFlowQuarter": 25,
+            "pumpPower50": 49,
+            "pumpPressure10": 15
+          }
+        },
+        {
+          "caseId": "uci447:cycle:959",
+          "eventGroup": "uci447:block:954:963",
+          "raw": "TRUE",
+          "applied": "UNKNOWN",
+          "truth": "TRUE",
+          "reasons": [
+            "UNOBSERVED_VALUE:pumpPower50"
+          ],
+          "values": {
+            "workingFlowQuarter": 25,
+            "pumpPower50": 49,
+            "pumpPressure10": 15
+          }
+        },
+        {
+          "caseId": "uci447:cycle:969",
+          "eventGroup": "uci447:block:964:973",
+          "raw": "TRUE",
+          "applied": "UNKNOWN",
+          "truth": "TRUE",
+          "reasons": [
+            "UNOBSERVED_VALUE:pumpPower50"
+          ],
+          "values": {
+            "workingFlowQuarter": 25,
+            "pumpPower50": 49,
+            "pumpPressure10": 15
+          }
+        },
+        {
+          "caseId": "uci447:cycle:979",
+          "eventGroup": "uci447:block:974:983",
+          "raw": "TRUE",
+          "applied": "UNKNOWN",
+          "truth": "TRUE",
+          "reasons": [
+            "UNOBSERVED_VALUE:pumpPower50"
+          ],
+          "values": {
+            "workingFlowQuarter": 25,
+            "pumpPower50": 49,
+            "pumpPressure10": 15
+          }
+        },
+        {
+          "caseId": "uci447:cycle:1031",
+          "eventGroup": "uci447:block:1026:1035",
+          "raw": "TRUE",
+          "applied": "UNKNOWN",
+          "truth": "FALSE",
+          "reasons": [
+            "UNOBSERVED_VALUE:pumpPower50"
+          ],
+          "values": {
+            "workingFlowQuarter": 26,
+            "pumpPower50": 49,
+            "pumpPressure10": 15
+          }
+        },
+        {
+          "caseId": "uci447:cycle:1041",
+          "eventGroup": "uci447:block:1036:1045",
+          "raw": "TRUE",
+          "applied": "UNKNOWN",
+          "truth": "FALSE",
+          "reasons": [
+            "UNOBSERVED_VALUE:pumpPower50"
+          ],
+          "values": {
+            "workingFlowQuarter": 26,
+            "pumpPower50": 49,
+            "pumpPressure10": 15
+          }
+        },
+        {
+          "caseId": "uci447:cycle:1051",
+          "eventGroup": "uci447:block:1046:1055",
+          "raw": "TRUE",
+          "applied": "UNKNOWN",
+          "truth": "FALSE",
+          "reasons": [
+            "UNOBSERVED_VALUE:pumpPower50"
+          ],
+          "values": {
+            "workingFlowQuarter": 26,
+            "pumpPower50": 49,
+            "pumpPressure10": 15
+          }
+        },
+        {
+          "caseId": "uci447:cycle:1061",
+          "eventGroup": "uci447:block:1056:1065",
+          "raw": "TRUE",
+          "applied": "UNKNOWN",
+          "truth": "FALSE",
+          "reasons": [
+            "UNOBSERVED_VALUE:pumpPower50"
+          ],
+          "values": {
+            "workingFlowQuarter": 26,
+            "pumpPower50": 49,
+            "pumpPressure10": 15
+          }
+        },
+        {
+          "caseId": "uci447:cycle:1082",
+          "eventGroup": "uci447:block:1077:1086",
+          "raw": "TRUE",
+          "applied": "UNKNOWN",
+          "truth": "TRUE",
+          "reasons": [
+            "UNOBSERVED_VALUE:pumpPower50"
+          ],
+          "values": {
+            "workingFlowQuarter": 25,
+            "pumpPower50": 49,
+            "pumpPressure10": 15
+          }
+        },
+        {
+          "caseId": "uci447:cycle:1092",
+          "eventGroup": "uci447:block:1087:1096",
+          "raw": "TRUE",
+          "applied": "UNKNOWN",
+          "truth": "TRUE",
+          "reasons": [
+            "UNOBSERVED_VALUE:pumpPower50"
+          ],
+          "values": {
+            "workingFlowQuarter": 25,
+            "pumpPower50": 49,
+            "pumpPressure10": 15
+          }
+        },
+        {
+          "caseId": "uci447:cycle:1102",
+          "eventGroup": "uci447:block:1097:1106",
+          "raw": "TRUE",
+          "applied": "UNKNOWN",
+          "truth": "TRUE",
+          "reasons": [
+            "UNOBSERVED_VALUE:pumpPower50"
+          ],
+          "values": {
+            "workingFlowQuarter": 25,
+            "pumpPower50": 49,
+            "pumpPressure10": 15
+          }
+        },
+        {
+          "caseId": "uci447:cycle:1112",
+          "eventGroup": "uci447:block:1107:1116",
+          "raw": "TRUE",
+          "applied": "UNKNOWN",
+          "truth": "TRUE",
+          "reasons": [
+            "UNOBSERVED_VALUE:pumpPower50"
+          ],
+          "values": {
+            "workingFlowQuarter": 25,
+            "pumpPower50": 49,
+            "pumpPressure10": 15
+          }
+        },
+        {
+          "caseId": "uci447:cycle:1164",
+          "eventGroup": "uci447:block:1159:1168",
+          "raw": "TRUE",
+          "applied": "UNKNOWN",
+          "truth": "FALSE",
+          "reasons": [
+            "UNOBSERVED_VALUE:pumpPower50"
+          ],
+          "values": {
+            "workingFlowQuarter": 26,
+            "pumpPower50": 49,
+            "pumpPressure10": 15
+          }
+        },
+        {
+          "caseId": "uci447:cycle:1174",
+          "eventGroup": "uci447:block:1169:1178",
+          "raw": "TRUE",
+          "applied": "UNKNOWN",
+          "truth": "FALSE",
+          "reasons": [
+            "UNOBSERVED_VALUE:pumpPower50"
+          ],
+          "values": {
+            "workingFlowQuarter": 26,
+            "pumpPower50": 49,
+            "pumpPressure10": 15
+          }
+        },
+        {
+          "caseId": "uci447:cycle:1184",
+          "eventGroup": "uci447:block:1179:1188",
+          "raw": "TRUE",
+          "applied": "UNKNOWN",
+          "truth": "FALSE",
+          "reasons": [
+            "UNOBSERVED_VALUE:pumpPower50"
+          ],
+          "values": {
+            "workingFlowQuarter": 26,
+            "pumpPower50": 49,
+            "pumpPressure10": 15
+          }
+        },
+        {
+          "caseId": "uci447:cycle:1194",
+          "eventGroup": "uci447:block:1189:1198",
+          "raw": "TRUE",
+          "applied": "UNKNOWN",
+          "truth": "FALSE",
+          "reasons": [
+            "UNOBSERVED_VALUE:pumpPower50"
+          ],
+          "values": {
+            "workingFlowQuarter": 26,
+            "pumpPower50": 49,
+            "pumpPressure10": 15
+          }
+        }
+      ]
+    },
+    "revised": {
+      "feature": "floor(mean(FS1[50s,55s)) / 0.2 L/min)",
+      "samplesPerCycle": 50,
+      "featuresScreened": 182,
+      "developmentCorrect": 32,
+      "scope": "stable, zero or severe, one UCI447 rig",
+      "modelCalls": 2,
+      "manifestSha256": "4340406b2e5e47d4c2b42c275e3f3a856b150e03193a99f287a6b90b013c0009",
+      "protocolSha256": "291633a43fa7e4d4ce2d06e5d02f552e14500a6025644ac6fd7aa9c02c3cb384",
+      "sourceHashes": {
+        "development": "d36b1ab368a39f7ad1e927f9f8aedc9d8aa1e06c6a57b4271ff3b588376a46d5",
+        "locked": "6d17e1c13385534b2d83dd65e06481e64ee28ea7371b73c0f4bf31aba528ea4f"
+      },
+      "scores": {
+        "correct": 16,
+        "unknown": 0,
+        "total": 16
+      },
+      "published": true,
+      "overlappingGroupBlocked": true,
+      "ordinaryAsk": [
+        {
+          "pumpWorkingFlowBand": 37,
+          "expected": "TRUE",
+          "localModel": "deepseek-flash",
+          "citations": 1,
+          "ruleOutcome": "TRUE"
+        },
+        {
+          "pumpWorkingFlowBand": 38,
+          "expected": "FALSE",
+          "localModel": "deepseek-flash",
+          "citations": 1,
+          "ruleOutcome": "FALSE"
+        },
+        {
+          "pumpWorkingFlowBand": 37,
+          "expected": "UNKNOWN",
+          "localModel": "deepseek-flash",
+          "citations": 1,
+          "ruleOutcome": "UNKNOWN"
+        },
+        {
+          "pumpWorkingFlowBand": 37,
+          "expected": "UNKNOWN",
+          "localModel": "deepseek-flash",
+          "citations": 1,
+          "ruleOutcome": "UNKNOWN"
+        },
+        {
+          "pumpWorkingFlowBand": 38,
+          "expected": null,
+          "localModel": "deepseek-flash",
+          "citations": 1,
+          "ruleOutcome": null
+        }
+      ],
+      "lockedResult": [
+        {
+          "caseId": "inspection-upload:60c233a8-cbdc-4ff7-8937-c35a28dc671b:locked:cycle-1348",
+          "correct": true,
+          "reasons": [],
+          "prediction": "TRUE"
+        },
+        {
+          "caseId": "inspection-upload:60c233a8-cbdc-4ff7-8937-c35a28dc671b:locked:cycle-1358",
+          "correct": true,
+          "reasons": [],
+          "prediction": "TRUE"
+        },
+        {
+          "caseId": "inspection-upload:60c233a8-cbdc-4ff7-8937-c35a28dc671b:locked:cycle-1368",
+          "correct": true,
+          "reasons": [],
+          "prediction": "TRUE"
+        },
+        {
+          "caseId": "inspection-upload:60c233a8-cbdc-4ff7-8937-c35a28dc671b:locked:cycle-1378",
+          "correct": true,
+          "reasons": [],
+          "prediction": "TRUE"
+        },
+        {
+          "caseId": "inspection-upload:60c233a8-cbdc-4ff7-8937-c35a28dc671b:locked:cycle-1430",
+          "correct": true,
+          "reasons": [],
+          "prediction": "FALSE"
+        },
+        {
+          "caseId": "inspection-upload:60c233a8-cbdc-4ff7-8937-c35a28dc671b:locked:cycle-1440",
+          "correct": true,
+          "reasons": [],
+          "prediction": "FALSE"
+        },
+        {
+          "caseId": "inspection-upload:60c233a8-cbdc-4ff7-8937-c35a28dc671b:locked:cycle-1450",
+          "correct": true,
+          "reasons": [],
+          "prediction": "FALSE"
+        },
+        {
+          "caseId": "inspection-upload:60c233a8-cbdc-4ff7-8937-c35a28dc671b:locked:cycle-1460",
+          "correct": true,
+          "reasons": [],
+          "prediction": "FALSE"
+        },
+        {
+          "caseId": "inspection-upload:60c233a8-cbdc-4ff7-8937-c35a28dc671b:locked:cycle-1681",
+          "correct": true,
+          "reasons": [],
+          "prediction": "TRUE"
+        },
+        {
+          "caseId": "inspection-upload:60c233a8-cbdc-4ff7-8937-c35a28dc671b:locked:cycle-1691",
+          "correct": true,
+          "reasons": [],
+          "prediction": "TRUE"
+        },
+        {
+          "caseId": "inspection-upload:60c233a8-cbdc-4ff7-8937-c35a28dc671b:locked:cycle-1701",
+          "correct": true,
+          "reasons": [],
+          "prediction": "TRUE"
+        },
+        {
+          "caseId": "inspection-upload:60c233a8-cbdc-4ff7-8937-c35a28dc671b:locked:cycle-1711",
+          "correct": true,
+          "reasons": [],
+          "prediction": "TRUE"
+        },
+        {
+          "caseId": "inspection-upload:60c233a8-cbdc-4ff7-8937-c35a28dc671b:locked:cycle-1763",
+          "correct": true,
+          "reasons": [],
+          "prediction": "FALSE"
+        },
+        {
+          "caseId": "inspection-upload:60c233a8-cbdc-4ff7-8937-c35a28dc671b:locked:cycle-1773",
+          "correct": true,
+          "reasons": [],
+          "prediction": "FALSE"
+        },
+        {
+          "caseId": "inspection-upload:60c233a8-cbdc-4ff7-8937-c35a28dc671b:locked:cycle-1783",
+          "correct": true,
+          "reasons": [],
+          "prediction": "FALSE"
+        },
+        {
+          "caseId": "inspection-upload:60c233a8-cbdc-4ff7-8937-c35a28dc671b:locked:cycle-1793",
+          "correct": true,
+          "reasons": [],
+          "prediction": "FALSE"
+        }
+      ]
+    },
+    "challenge": {
+      "representative": 8,
+      "additionalCycles": 89,
+      "additionalGroups": 8,
+      "counterexamples": 0,
+      "unknown": 0,
+      "untouchedFuture": 16,
+      "realReplacement": false
+    }
+  },
+  "ttc": {
+    "sources": {
+      "former": {
+        "url": "https://www.ttc.ca/news/2023/November/TTC-recommends-joining-Ontario-One-Fare-program-and-eliminating-double-fares-in-2024",
+        "extractDigest": "sha256:9e440828a104686b66dae6e1330b2b3f1a2f6cf84b2ccc329a4fd024f355061f"
+      },
+      "activation": {
+        "url": "https://news.ontario.ca/en/release/1004151/on",
+        "extractDigest": "sha256:6ef3bcd6bab23b0ab05567847c2bd9471af0e883dcd0130ad36f16d1f50f228f"
+      },
+      "transfer": {
+        "url": "https://www.ttc.ca/Fares-and-passes/Regional-travel-and-One-Fare",
+        "extractDigest": "sha256:82fbafc0843ae859e0ed979e0deacd8cd56e0a976c3c845def4f2c2067b785d0"
+      }
+    },
+    "effectiveDate": "2024-02-26",
+    "windowMinutes": 120,
+    "authoredCasesFromPublicPolicy": true,
+    "oracle": "BOUNDED_TTC_EXCERPT_PARSER",
+    "answers": [
+      {
+        "case": "before-initial",
+        "outcome": "TRUE",
+        "state": "ACTIVE",
+        "officialEvidence": 3
+      },
+      {
+        "case": "before-quarantined",
+        "outcome": "UNKNOWN",
+        "state": "QUARANTINED",
+        "officialEvidence": 3
+      },
+      {
+        "case": "before-corrected",
+        "outcome": "FALSE",
+        "state": "ACTIVE",
+        "officialEvidence": 3
+      },
+      {
+        "case": "after-eligible",
+        "outcome": "TRUE",
+        "state": "ACTIVE",
+        "officialEvidence": 3
+      },
+      {
+        "case": "after-expired",
+        "outcome": "FALSE",
+        "state": "ACTIVE",
+        "officialEvidence": 3
+      }
+    ],
+    "correction": {
+      "regression": 41,
+      "locked": 16
+    },
+    "restarted": true,
+    "providerStubCalls": 5,
+    "actualModelCalls": 0,
+    "actualRides": 0
+  },
+  "ask": {
+    "actual": [
+      {
+        "tag": "positive",
+        "score": 85,
+        "outcome": "TRUE",
+        "rules": [
+          "TRUE"
+        ],
+        "citations": 3,
+        "answer": "NYC label issue date: New York City issues building energy efficiency rating labels annually on October 1 (E1).\n\nLearned rule (Grade A assessment): For the caller-supplied scenario \"ENERGY STAR score is 85 points,\" the active learned rule returns TRUE — its scoped assessment is that the stated ENERGY STAR score falls inside the Grade A range for this learned scope. This is a scoped empirical advisory computation, not an independently verified fact; the raw observations include a row with energy_star_score 85 and letterscore A (E3).\n\nJ72 instruction at 38 °C: The saved instruction states that if the temperature is 38 °C or above, chiller J72 must stop emissions (\"배출을 중단\"). This is a recalled interpretation of the linked source wording, not a verified rule; the source clause reads \"운전 규정: 온도가 38 °C 이상이면 냉각기 J72는 배출을 중단해야 한다\" (E2).",
+        "passed": true,
+        "calls": 1,
+        "sha256": "1887614e949ee10886bedcdf58bb217bb52299f897c95dfbc0be449141fa4c57"
+      },
+      {
+        "tag": "out-of-grade",
+        "score": 84,
+        "outcome": "FALSE",
+        "rules": [
+          "FALSE"
+        ],
+        "citations": 3,
+        "answer": "NYC label issue date: New York City issues building energy efficiency rating labels annually on October 1 (E1).\n\nLearned rule (scoped empirical assessment, not a verified fact): For the caller-supplied scenario \"ENERGY STAR score is 84 points,\" the active learned rule returns FALSE — it rejects the conclusion that the stated ENERGY STAR score falls inside the Grade A range for this learned scope. This is only the rule's scoped assessment for the listed scenario, supported by raw observations in E3 (e.g., scores of 84 paired with letterscore B).\n\nSaved J72 instruction: The recalled interpretation (declared interpretation, not a verified rule) records a REQUIRED operation \"배출을 중단\" (stop emissions) for subject J72 when \"온도가 38 °C 이상이면\" (temperature is 38 °C or above), linked to the original wording in E2: \"운전 규정: 온도가 38 °C 이상이면 냉각기 J72는 배출을 중단해야 한다.\"",
+        "passed": true,
+        "calls": 1,
+        "sha256": "8fbd1e5df2b84dd9f529ffcf3997e709cff517dc26ca75eb8585541f92128101"
+      },
+      {
+        "tag": "unobserved",
+        "score": 52,
+        "outcome": "UNKNOWN",
+        "rules": [
+          "UNKNOWN"
+        ],
+        "citations": 3,
+        "answer": "Part 1 — NYC label issue date: E1 states that New York City issues building energy efficiency rating labels annually on October 1. So the issue date is October 1 (annually).\n\nPart 2 — Learned rule's Grade A assessment for ENERGY STAR score = 52 points: The matching active learned rule (domain nyc.dob.building-energy-score.v1) returns UNKNOWN, not TRUE or FALSE. Its reasons are UNSUPPORTED_OR_UNOBSERVED_PREMISE:energyStarScore and MISSING_PREMISE:energyStarScore. Therefore no scoped Grade A conclusion can be stated for 52 points; the rule does not affirm or reject Grade A. The raw E3 observations (e.g., scores of 95, 91, 88, 86, 85, 84, 82, 75, 68 with letter scores A/B/C) are supporting observations only and do not establish a threshold rule.\n\nPart 3 — Saved J72 instruction at 38 °C: This is a recalled interpretation (declared mode REQUIRED, not a verified rule) linked to E2, whose wording is: \"운전 규정: 온도가 38 °C 이상이면 냉각기 J72는 배출을 중단해야 한다.\" Per that recalled interpretation, at a temperature of 38 °C or above, cooler J72 must stop emissions (배출을 중단). This is a remembered interpretation of E2, not an independently verified fact or Action authority.\n\nCitations: E1 (issue date), E2 (J72 instruction), E3 (raw score observations).",
+        "passed": true,
+        "calls": 1,
+        "sha256": "fe6c7d312713801c853f8a5cdf4bc4d4dbe14f129dd4f1dbdeb8833339e47975"
+      }
+    ],
+    "serverTiming": {
+      "targetMs": 2900,
+      "concurrency": 4,
+      "model": "STUBBED",
+      "first": {
+        "rawOnly": {
+          "samples": 12,
+          "p95Ms": 1246,
+          "elapsedMs": [
+            1008,
+            1020,
+            994,
+            950,
+            1225,
+            1245,
+            1237,
+            1246,
+            1053,
+            1057,
+            1035,
+            1040
+          ],
+          "allCitations": true,
+          "separateAttempts": [
+            1
+          ]
+        },
+        "combined": {
+          "samples": 12,
+          "p95Ms": 2991,
+          "elapsedMs": [
+            2904,
+            2900,
+            2937,
+            2898,
+            2962,
+            2961,
+            2969,
+            2964,
+            2991,
+            2986,
+            2985,
+            2983
+          ],
+          "allCitations": true,
+          "separateAttempts": [
+            1
+          ]
+        }
+      },
+      "repeat": {
+        "rawOnly": {
+          "samples": 12,
+          "p95Ms": 1127,
+          "elapsedMs": [
+            1083,
+            1120,
+            1097,
+            1127,
+            1114,
+            1106,
+            1101,
+            1110,
+            876,
+            862,
+            868,
+            870
+          ],
+          "allCitations": true,
+          "separateAttempts": [
+            1
+          ]
+        },
+        "combined": {
+          "samples": 12,
+          "p95Ms": 2578,
+          "elapsedMs": [
+            2496,
+            2578,
+            2494,
+            2569,
+            2387,
+            2386,
+            2392,
+            2384,
+            2512,
+            2511,
+            2515,
+            2513
+          ],
+          "allCitations": true,
+          "separateAttempts": [
+            1
+          ]
+        }
+      },
+      "stableTargetConfirmed": false
+    }
+  },
+  "notebook": {
+    "criteria": {
+      "idleMaxMiB": 3072,
+      "activeMaxMiB": 4096,
+      "seconds": 7200
+    },
+    "initial": {
+      "candidate": "44802593",
+      "concurrentDockerRuns": true,
+      "result": {
+        "at": "2026-12-04T06:50:19.332Z",
+        "type": "criterion-failed",
+        "elapsedSeconds": 601.055,
+        "rounds": 13,
+        "intakes": 3,
+        "asks": 48,
+        "idlePeak": 3106.46484375,
+        "activePeak": 3093.0078125
+      }
+    },
+    "latest": {
+      "commit": "6a1494161d4694097ab2a057fb155e996b99a2af",
+      "startedAt": "2026-12-04T06:57:08.523Z",
+      "elapsedSeconds": 7200.008,
+      "idle": {
+        "samples": 149,
+        "peakMiB": 2831.9765625
+      },
+      "active": {
+        "samples": 149,
+        "peakMiB": 2830.515625
+      },
+      "asks": 596,
+      "intakes": 30,
+      "askP95Ms": 4055.277499999851,
+      "browserErrors": 0,
+      "result": "complete",
+      "continuity": {
+        "continued": true,
+        "queried": true,
+        "runtimeExitCode": 0,
+        "bootBefore": "2026-12-02T13:54:35.0342450+09:00",
+        "cleanupExitCode": 0,
+        "bootAfter": "2026-12-02T13:54:35.0342450+09:00",
+        "systemEvents": [],
+        "start": "2026-12-04T15:56:06.7128522+09:00",
+        "commit": "6a1494161d4694097ab2a057fb155e996b99a2af",
+        "end": "2026-12-04T17:57:10.5166507+09:00"
+      },
+      "backgroundContainersAtStart": [],
+      "eventLogSha256": "5163493001c441794d17131d038c378a3cae4469333e11c0c7ccf0b73f83cb55",
+      "status": "PASSED"
+    }
+  },
+  "vampire": {
+    "existingFeatures": {
+      "first": {
+        "passed": 10,
+        "failed": 1,
+        "skipped": 2,
+        "sha256": "449d7c5b25c612f01252c6a61b98b992a1a248861a96f7aaf6a0badebd1801f0",
+        "tests": [
+          {
+            "file": "vp-candidate-frontier.database.test.ts",
+            "passed": 7,
+            "status": "passed"
+          },
+          {
+            "file": "vp-candidate-policy-refresh.database.test.ts",
+            "passed": 0,
+            "status": "failed"
+          },
+          {
+            "file": "vp-direct-assertion-ledger.database.test.ts",
+            "passed": 0,
+            "status": "failed"
+          },
+          {
+            "file": "vp-full-application-acceptance.database.test.ts",
+            "passed": 3,
+            "status": "passed"
+          }
+        ]
+      },
+      "retry": {
+        "passed": 3,
+        "failed": 0,
+        "skipped": 0,
+        "sha256": "5c8984abd8098eb2e55be1e388c16888d4f1515e6a8d91e120a5da65cfc44bbf",
+        "tests": [
+          {
+            "file": "vp-candidate-policy-refresh.database.test.ts",
+            "passed": 1,
+            "status": "passed"
+          },
+          {
+            "file": "vp-direct-assertion-ledger.database.test.ts",
+            "passed": 2,
+            "status": "passed"
+          }
+        ]
+      },
+      "passed": 13,
+      "total": 13
+    },
+    "currentReaders": [
+      "PostgresVPAskEvidenceSearch",
+      "PostgresVPImageObservationLedger"
+    ],
+    "currentWorkers": [
+      "VP candidate policy refresh",
+      "VP direct assertion ledger",
+      "VP candidate discovery",
+      "VP DeepSeek relation"
+    ],
+    "independentPipelineRetired": false
+  },
+  "storage": {
+    "tests": {
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0,
+      "sha256": "ff7f5df19ed2863b62edd2c0a33a02355e7949b156d00edee766dd4a5e988903",
+      "tests": [
+        {
+          "file": "surfer-cutover.database.test.ts",
+          "passed": 12,
+          "status": "passed"
+        }
+      ]
+    },
+    "roundtrip": {
+      "allStageRecordsExact": true,
+      "recordKinds": [
+        "INPUT",
+        "ARTIFACT",
+        "EPOCH",
+        "SNAPSHOT",
+        "COMMAND",
+        "BINDING",
+        "CAPTURE",
+        "WATERMARK"
+      ],
+      "records": 12,
+      "originalBothAggregatesUnchanged": true,
+      "archiveSource": true,
+      "v2ActiveSelected": true,
+      "v1PointerRetained": true,
+      "legacyDetachedReplay": true,
+      "legacyReadFenced": true
+    },
+    "suspension": {
+      "postCutoverHistoryRevisions": 1000,
+      "allArtifactDigestsExact": true,
+      "allBindingsExact": true,
+      "allCommandReceiptsExact": true,
+      "hypotheticalLegacyGuardOwner": "KNOWLEDGE_WITH_ALL_ARTIFACTS_AND_COMMANDS",
+      "legacyAggregatesUnchanged": true,
+      "rowCountsUnchanged": true,
+      "readCurrentAfterSuspension": true,
+      "oldReaderWriterFenced": true,
+      "rowWriterStopped": true,
+      "v1AggregateGuardWouldReject": true,
+      "destructiveDownConversion": false,
+      "logical1000ClaimsAccepted": false
+    },
+    "formalEngineSwitch": false
+  },
+  "operations": {
+    "actualModelCalls": 5,
+    "productionDbRead": 0,
+    "productionWrites": 0,
+    "deployments": 0
+  },
+  "gates": {
+    "sameActiveEmpiricalRuleCounterexampleAndCorrection": "INCOMPLETE",
+    "notebook": "PASSED",
+    "askLatency": "TARGET_MISSED",
+    "formalU4": "HELD",
+    "retirement": "REMAINING"
+  },
+  "verification": {
+    "typecheck": true,
+    "architecture": true,
+    "ts6C2": true
+  }
+}

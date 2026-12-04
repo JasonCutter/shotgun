@@ -3,7 +3,7 @@ import { createSurferMeaningRuntime } from './surfer-meaning-runtime.js';
 import { PostgresSurferIntakeInbox } from '../../../adapters/surfer-intake-postgres/src/index.js';
 import { SurferIntakeWorker } from '../../../adapters/surfer-document-memory/src/intake.js';
 import { createSurferBoundedRuleActivation, type SurferBoundedActivationRegistration } from '../../../adapters/surfer-document-memory/src/bounded-rule-activation.js';
-import { createSurferInspectionActivation, type SurferInspectionActivationOptions } from './surfer-inspection-activation.js';
+import { createSurferInspectionActivation, inspectionSourceSelections, type SurferInspectionActivationOptions } from './surfer-inspection-activation.js';
 import { decodeSurferSourceRequest } from '../../../packages/contracts/src/surfer-source.js';
 import {
   decodeSurferReadiness,
@@ -29,6 +29,11 @@ import {
   type SurferRuleReplacementWorkerOptions,
 } from '../../../adapters/surfer-document-memory/src/rule-replacement.js';
 import { requalifySurferReplacement } from '../../../adapters/surfer-document-memory/src/replacement-requalification.js';
+import { createSurferReplacementEvaluationWork, type SurferReplacementEvaluationApproval } from '../../../adapters/surfer-document-memory/src/replacement-evaluation-work.js';
+import { PostgresVPAskEvidenceSearch } from '../../../adapters/vp-knowledge-postgres/src/ask-evidence-search.js';
+import { PostgresVPKnowledgeLedger } from '../../../adapters/vp-knowledge-postgres/src/index.js';
+import { VPAssertionLedgerWorker } from '../../../modules/vp-knowledge-ledger/src/index.js';
+import type { VPImageObservationLedgerPort } from '../../../modules/vp-knowledge-ledger/src/image-observations.js';
 import { readSurferEnvironmentalReport } from '../../../modules/surfer-learning/src/environmental-report.js';
 import {
   admitSurferEnvironmentalObservation,
@@ -178,6 +183,9 @@ export function createSurferApplicationRuntime(
   return {
     meaningReviews,
     sessions,
+    createAskEvidenceSearch: (images?: VPImageObservationLedgerPort) =>
+      new PostgresVPAskEvidenceSearch(pool, images),
+    startAssertionLedger: () => new VPAssertionLedgerWorker(new PostgresVPKnowledgeLedger(pool)).startWorker(),
     createBoundedRuleActivation,
     createInspectionActivation: (options: SurferInspectionActivationOptions) =>
       createSurferInspectionActivation(options, ruleSource, (actor, sourceId) =>
@@ -195,6 +203,30 @@ export function createSurferApplicationRuntime(
       input: unknown,
       experiments: Parameters<typeof requalifySurferReplacement>[1],
     ) => requalifySurferReplacement(sessions, experiments, actor, input),
+    createReplacementEvaluationWorker: (
+      approve: SurferReplacementEvaluationApproval,
+      experiments: Parameters<typeof requalifySurferReplacement>[1],
+    ) => createSurferReplacementEvaluationWork(sessions, experiments, approve, async (actor, target) => {
+      const staleEdition = () => new ShotgunError({
+        code: 'STALE_VERSION', safeMessage: 'Evaluation edition changed.',
+        module: 'surfer.learning', operation: 'observe-approved-evaluation',
+      });
+      return rawSessions.withRoutedSnapshot(decodeSurferSourceRequest(actor), 'WRITE', async (routed) => {
+        const { material } = await routed.session.readMaterialV2(target.sourceId);
+        if (material.sourceVersionId !== target.sourceVersionId) throw staleEdition();
+        const selections = inspectionSourceSelections(material);
+        const local = new ShotgunSurferRoutedMemorySession({
+          withRoutedSnapshot: async (_request, intent, apply) => {
+            if (intent !== 'WRITE') throw staleEdition();
+            return apply(routed);
+          },
+        });
+        const view = await local.withSession(actor, (s) =>
+          s.source.observe(actor, { schemaVersion: '1.0.0', selections }));
+        if (view.basis.sources[0]?.fingerprint !== target.fingerprint) throw staleEdition();
+        return { basis: view.basis, selections, viewDigest: view.viewDigest };
+      });
+    }),
     findAffectedPolicyRules: (actor: unknown) => rules.findAffectedPolicyRules(actor),
     createPolicyRequalificationWorker: (evaluator: SurferPolicyRuleEvaluator) =>
       new SurferPolicyRuleWork(sessions, evaluator),

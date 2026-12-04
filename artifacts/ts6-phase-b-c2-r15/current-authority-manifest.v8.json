@@ -291,12 +291,12 @@
       "reachabilityStatus": "PROVEN"
     },
     {
-      "candidateId": "safe:adapters/frontend-ask-execution-postgres/src/index.ts:2547",
+      "candidateId": "safe:adapters/frontend-ask-execution-postgres/src/index.ts:2554",
       "classification": "PORT_INFERRED",
       "reachabilityStatus": "PORT_INFERRED"
     },
     {
-      "candidateId": "safe:adapters/frontend-ask-execution-postgres/src/index.ts:3296",
+      "candidateId": "safe:adapters/frontend-ask-execution-postgres/src/index.ts:3303",
       "classification": "TX_BOUNDARY",
       "reachabilityStatus": "PROVEN"
     },

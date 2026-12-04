@@ -111,6 +111,7 @@ export async function requalifySurferReplacement(
   experiments: SurferExperimentStorePort & SurferCompletedExperimentPort,
   actor: unknown,
   input: unknown,
+  canPublish?: () => Promise<boolean>,
 ) {
   const r = decode(input);
   const snapshotId = 'replacement-evaluation:' + surferDigest(r).slice(7);
@@ -151,6 +152,7 @@ export async function requalifySurferReplacement(
     if (prior) return prior;
     const current = await prepare(s, actor, r);
     if (surferDigest(current.prepared) !== surferDigest(prepared)) throw stale();
+    if (canPublish && !await canPublish()) throw stale();
     const sourceIds = replacementSourceIds(prepared);
     const captured = await s.captureRule({
       schemaVersion: '2.0.0', sourceIds, artifacts: [],

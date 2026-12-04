@@ -5,6 +5,7 @@ import {
 import { createSurferApplicationRuntime } from './surfer-runtime.js';
 import { loadSurferMeaningLaunch } from './surfer-meaning-launch.js';
 import { loadSurferInspectionLaunch } from './surfer-inspection-launch.js';
+import { decodeSurferSourceRequest } from '../../../packages/contracts/src/surfer-source.js';
 import { createSurferEngineHost } from './surfer-engine-host.js';
 import { PostgresSurferAskMemory } from '../../../adapters/surfer-ask-memory-postgres/src/index.js';
 import { prepareIndexedFarPdfPolicy } from '../../../adapters/surfer-ask-memory-postgres/src/section-policy.js';
@@ -79,8 +80,6 @@ import {
 } from '../../../adapters/frontend-product-read-postgres/src/index.js';
 import { SealedSourcesStagingService } from '../../../adapters/frontend-sources-staging-sealed/src/index.js';
 import { PostgresSourcesProductService } from '../../../adapters/frontend-sources-write-postgres/src/product-service.js';
-import { PostgresVPKnowledgeLedger } from '../../../adapters/vp-knowledge-postgres/src/index.js';
-import { PostgresVPAskEvidenceSearch } from '../../../adapters/vp-knowledge-postgres/src/ask-evidence-search.js';
 import { PostgresVPImageObservationLedger } from '../../../adapters/vp-knowledge-postgres/src/image-observations.js';
 import { PostgresImageObservationExecutionRepository } from '../../../adapters/image-observation-execution-postgres/src/index.js';
 import { createImageObservationRuntime } from './image-observation-runtime.js';
@@ -101,10 +100,7 @@ import { startVPCandidatePolicyRefreshWorker } from './vp-candidate-policy-refre
 import { GeneralAIVPDecisionAdapter } from '../../../adapters/vp-decision-general-ai/src/index.js';
 import { PostgresStagingAssetLeaseRepository } from '../../../adapters/frontend-sources-staging-postgres/src/index.js';
 import { PostgresSourcesActivityRead } from '../../../adapters/frontend-sources-write-postgres/src/activity-read.js';
-import {
-  VPAssertionLedgerWorker,
-  VPRelationJobWorker,
-} from '../../../modules/vp-knowledge-ledger/src/index.js';
+import { VPRelationJobWorker } from '../../../modules/vp-knowledge-ledger/src/index.js';
 import { VPRelationDecisionRouter } from '../../../modules/vp-decision/src/index.js';
 import { PostgresAskActivityRead } from '../../../adapters/frontend-ask-execution-postgres/src/activity-read.js';
 import { createPostgresActivityReadModelStore } from '../../../adapters/frontend-activity-postgres/src/index.js';
@@ -365,6 +361,11 @@ export type StartShotgunApplicationOptions = {
   readonly surferIntake?: SurferIntakeApplicationOptions;
   readonly surferPolicyRequalification?: SurferIntakeScheduleOptions & {
     readonly evaluator: SurferPolicyRuleEvaluator;
+  };
+  readonly surferReplacementEvaluation?: SurferIntakeScheduleOptions & {
+    readonly projectId: string;
+    readonly approve: Parameters<ReturnType<typeof createSurferApplicationRuntime>['createReplacementEvaluationWorker']>[0];
+    readonly experiments: Parameters<ReturnType<typeof createSurferApplicationRuntime>['createReplacementEvaluationWorker']>[1];
   };
   readonly surferBoundedActivation?: SurferIntakeScheduleOptions & {
     readonly registration: SurferBoundedActivationRegistration;
@@ -1120,7 +1121,7 @@ export const startShotgunApplication = async (
         askWorkspaceProjection,
         new OriginalAssetAskSourceVersionContextReader(originalAssetRepository, assetStorage),
         hybridRetrievalCoordinator,
-        new PostgresVPAskEvidenceSearch(pool, imageObservationLedger),
+        surferRuntime.createAskEvidenceSearch(imageObservationLedger),
         imageObservationLedger,
         surferAskMemory
           ? (client, input) => surferAskMemory.assertPublication(client, input)
@@ -1136,6 +1137,7 @@ export const startShotgunApplication = async (
       },
     );
     const disableAskWorker = options.disableAskWorker ?? recoveryHarness;
+    let wakeReplacementEvaluation: ((projectId: string) => void) | undefined;
     const surferEngine = createSurferEngineHost({
       answers: askAnswerExecution,
       knowledge: surferRuntime,
@@ -1166,6 +1168,31 @@ export const startShotgunApplication = async (
               'surfer-policy-requalification',
             );
             learning.add('Surfer policy requalification', () => work.stop());
+            active = true;
+          }
+          const replacement = options.surferReplacementEvaluation;
+          if (replacement && !recoveryHarness) {
+            const work = startSurferIntakeScheduler(
+              surferRuntime.createReplacementEvaluationWorker(replacement.approve, replacement.experiments),
+              {
+                ...replacement,
+                resolveActor: async () => {
+                  const actor = await replacement.resolveActor();
+                  if (actor == null) return null;
+                  const request = decodeSurferSourceRequest(actor);
+                  return request.projectId === replacement.projectId && 'sessionToken' in request
+                    ? request : null;
+                },
+              },
+              'surfer-replacement-evaluation',
+            );
+            wakeReplacementEvaluation = (projectId) => {
+              if (projectId === replacement.projectId) void work.drainOnce();
+            };
+            learning.add('Surfer replacement evaluation', async () => {
+              wakeReplacementEvaluation = undefined;
+              await work.stop();
+            });
             active = true;
           }
           const activation = options.surferBoundedActivation;
@@ -1837,6 +1864,7 @@ export const startShotgunApplication = async (
         revisionId: input.revisionId,
         evidenceCount: input.evidenceCount,
       });
+      wakeReplacementEvaluation?.(input.projectId);
       const delivery = await runningApplication.kernel.connector.publishEvent({
         messageId: randomUUID(),
         messageType: 'EvidenceIndexed',
@@ -1925,12 +1953,9 @@ export const startShotgunApplication = async (
         'VP candidate policy refresh worker',
         await startVPCandidatePolicyRefreshWorker(pool, runningApplication.kernel.connector),
       );
-      const vpAssertionLedgerWorker = new VPAssertionLedgerWorker(
-        new PostgresVPKnowledgeLedger(pool),
-      );
       register(
         'VP direct assertion ledger worker',
-        await vpAssertionLedgerWorker.startWorker(),
+        await surferEngine.knowledge.startAssertionLedger(),
       );
       if (isolatedRelationPolicy) {
         const authorityPool = createPostgresPool(

@@ -108,7 +108,7 @@ export function measuredDryBeanCorpus(_seed: string, scope: SurferScope) {
 }
 
 
-export async function dryBeanOpticalReports() {
+export async function dryBeanOpticalReports(table = false) {
   const { readFile } = await import('node:fs/promises');
   const { createHash } = await import('node:crypto');
   const root = 'tests/fixtures/surfer-dry-bean/';
@@ -132,6 +132,11 @@ export async function dryBeanOpticalReports() {
     throw new Error('Frozen optical requalification measurements changed.');
   const { negativeControl, requalification } = JSON.parse(revisedBytes.toString('utf8')) as
     Record<'negativeControl' | 'requalification', typeof training>;
+  const supersededBytes = await readFile(root + 'superseded-evaluation.json');
+  if (createHash('sha256').update(supersededBytes).digest('hex') !==
+    '75d16fe8915bc61327bca33a58a61f15f22f4deeb9fb88aa0afc6408484c1012')
+    throw new Error('Frozen superseded evaluation measurements changed.');
+  const superseded = JSON.parse(supersededBytes.toString('utf8')) as typeof training;
   const heading = 'UCI 602 dry-bean sorting report';
   const scope = 'Optical collection scope: Cali, Dermason and Bombay.';
   const render = (rows: typeof training) => [
@@ -144,13 +149,25 @@ export async function dryBeanOpticalReports() {
     ...rows.map(({ row, minorAxisPixels }) =>
       'The measured minor axis of sample UCI602-' + row + ' was ' + minorAxisPixels + ' px.'),
   ].join('\n');
+  const csv = (rows: typeof training) => [
+    'sample_id,area_px2,minor_axis_px,variety',
+    ...rows.map(({ row, areaPixels, minorAxisPixels, variety }) =>
+      ['UCI602-' + row, areaPixels, minorAxisPixels, variety].join(',')),
+  ].join('\n');
+  const encode = table ? csv : render;
+  const rejected = negativeControl.map((row, index) =>
+    index === 0 ? { ...row, variety: 'DERMASON' } : row);
   return {
-    training: render(training),
-    initialHoldout: render(initialHoldout),
+    training: encode(training),
+    initialHoldout: encode(initialHoldout),
     counterexample: render(counterexamples),
-    future: render(future),
-    rejectedEdition: render(negativeControl).replace(/as CALI\./u, 'as DERMASON.'),
-    revisedEdition: render(requalification),
+    future: encode(future),
+    reissuedEdition: table
+      ? csv([...future].reverse())
+      : render(future).replace('Observed dimensions', ' Observed dimensions'),
+    rejectedEdition: encode(rejected),
+    revisedEdition: encode(requalification),
+    supersededEdition: encode(superseded),
     supplement: [
       'UCI 602 supplementary optical measurements', scope, '', 'Supplementary dimensions',
       ...[...training, ...counterexamples].map(({ row, minorAxisPixels }) =>

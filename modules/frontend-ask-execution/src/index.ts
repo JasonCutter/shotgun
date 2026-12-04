@@ -377,6 +377,7 @@ export const validateAIExecutionPin = (
 };
 
 export type AskAnswerExecutionRepositoryPort = {
+  readonly verifiesPinnedMemoryAtPublication?: boolean;
   /** VP Ask stays queued while an authorized latest SourceVersion is indexing. */
   isProjectKnowledgePending?(scope: AskExecutionScope): Promise<boolean>;
   /** A status read that does not rebuild or revalidate the answer's Evidence context. */
@@ -426,6 +427,7 @@ export type AskAnswerExecutionRepositoryPort = {
   }): Promise<void>;
   complete(input: {
     readonly meaningProposal?: SurferAskMeaningProposalReceipt;
+    readonly expectedMemoryDigest?: string;
     readonly reviewOnly?: true;
     readonly scope: AskExecutionScope;
     readonly answerRunId: string;
@@ -1266,7 +1268,12 @@ export class AskAnswerExecutionService {
         });
       }
       const citations = this.validateCitations(attachedEvidence ? [...context.evidence, attachedEvidence] : context.evidence, result.citations);
-      if (memory) await this.memoryContext!.validate(scope, claimed, memory);
+      const transactionVerifiesMemory = Boolean(
+        this.repository.verifiesPinnedMemoryAtPublication && memory?.packet?.rules?.length &&
+        !memory.pumpReview && !memory.environmentalReports && !memory.sectionPolicies &&
+        !memory.packet.discovery && !attachedEvidence,
+      );
+      if (memory && !transactionVerifiesMemory) await this.memoryContext!.validate(scope, claimed, memory);
       const generatedObservationReferences = this.validateGeneratedObservationReferences(
         context,
         result.generatedObservationReferences ?? [],
@@ -1278,6 +1285,7 @@ export class AskAnswerExecutionService {
         answer: result.answer,
         ...(review ? { reviewOnly: true as const } : {}),
         ...(result.meaningProposal ? { meaningProposal: result.meaningProposal } : {}),
+        ...(transactionVerifiesMemory && memory ? { expectedMemoryDigest: memory.digest } : {}),
         citations,
         ...(generatedObservationReferences.length ? { generatedObservationReferences } : {}),
         ...(result.answerSupportStatus ? { answerSupportStatus: result.answerSupportStatus } : {}),

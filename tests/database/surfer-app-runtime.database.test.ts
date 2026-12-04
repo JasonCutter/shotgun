@@ -845,6 +845,7 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
       inspection?: StartShotgunApplicationOptions['surferInspectionActivation'],
       inspectionProfile?: string,
       inspectionAuthority?: string,
+      replacementEvaluation?: StartShotgunApplicationOptions['surferReplacementEvaluation'],
     ) => {
       if (upgradedClone) {
         app = (await createDefaultLaunchDeps().startApplication({
@@ -904,6 +905,7 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
           ...(policy ? { surferPolicyRequalification: policy } : {}),
           ...(activation ? { surferBoundedActivation: activation } : {}),
           ...(inspection ? { surferInspectionActivation: inspection } : {}),
+          ...(replacementEvaluation ? { surferReplacementEvaluation: replacementEvaluation } : {}),
         });
       applications.push(app);
       await app.listen();
@@ -9507,7 +9509,8 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
   it.each(['legacy', 'rows'] as const)('learns and repairs the same rule from uploaded optical reports (%s)', async (storage) => {
     const app = await setup(false);
     app.control.askCitationCount = 16;
-    const reports = await dryBeanOpticalReports();
+    const table = storage === 'rows' && process.env.SURFER_OPTICAL_TABLE_CASE === '1';
+    const reports = await dryBeanOpticalReports(table);
     const runtime = createSurferApplicationRuntime(pool);
     const postgres = new PostgresSurferSourceSession(pool);
     const infra = await boundedSourceFixture(pool, principalId, root, undefined, undefined, undefined, app.actual);
@@ -9516,8 +9519,9 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
     );
     await app.start('default', true);
     const upload = async (name: string, text: string, requestedSourceId?: string) => {
+      const csv = text.startsWith('sample_id,');
       const submitted = await app.submit({
-        fileName: name + '.txt', mediaType: 'text/plain',
+        fileName: name + (csv ? '.csv' : '.txt'), mediaType: csv ? 'text/csv' : 'text/plain',
         bytes: new TextEncoder().encode(text), requestedClassification: 'public',
         ...(requestedSourceId ? { requestedSourceId } : {}),
       });
@@ -9531,13 +9535,19 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
       const { sourceId, sourceVersionId } = (await indexed())!;
       const { material } = await postgres.withSnapshotV2(app.actual.request, (s) => s.readMaterialV2(sourceId));
       const root = material.evidence.find(({ evidenceId }) => evidenceId === material.rootEvidenceId)!;
-      expect(root.quote.exact).toBe(text);
-      return { id, sourceId, sourceVersionId, evidenceIds: [root.evidenceId] };
+      if (!csv) expect(root.quote.exact).toBe(text);
+      return { id, sourceId, sourceVersionId, evidenceIds: [root.evidenceId], canonical: root.quote.exact, csv };
     };
     const observe = async (pin: Awaited<ReturnType<typeof upload>>, text: string, linesPerPart = 16) => {
       const lines = text.split('\n');
       let start = 0;
-      const selections = Array.from({ length: Math.ceil(lines.length / linesPerPart) }, (_, i) => {
+      const selections = pin.csv
+        ? Array.from({ length: 16 }, (_, i) => {
+            const size = unicodeLength(pin.canonical);
+            return { sourceId: pin.sourceId, evidenceId: pin.evidenceIds[0]!,
+              start: Math.floor(i * size / 16), end: Math.floor((i + 1) * size / 16), targetUnit: null };
+          })
+        : Array.from({ length: Math.ceil(lines.length / linesPerPart) }, (_, i) => {
         const literal = lines.slice(i * linesPerPart, (i + 1) * linesPerPart).join('\n');
         const end = start + unicodeLength(literal);
         const selection = { sourceId: pin.sourceId, evidenceId: pin.evidenceIds[0]!, start, end, targetUnit: null };
@@ -9587,14 +9597,16 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
       expect(initialCases).toHaveLength(32);
       expect(initialLocked).toHaveLength(16);
       const fields = [...readSurferDryBeanReportFields(trainingView).values()];
-      const textPoints = [...reports.training];
+      const textPoints = [...training.canonical];
       for (const row of fields) {
         for (const position of [row.area, row.minor, row.identification]) {
           expect(position).toBeDefined();
           expect(textPoints.slice(position!.start, position!.end).join('')).toBe(position!.quote);
         }
       }
-      const malformedText = reports.initialHoldout.replace(' px².', ' mm².');
+      const malformedText = table
+        ? reports.initialHoldout.replace('area_px2', 'area_mm2')
+        : reports.initialHoldout.replace(' px².', ' mm².');
       const malformed = await upload('invalid-unit-report', malformedText);
       const blocked = runtime.createInspectionActivation({
         context: infra.context, expectedActiveSnapshotId: null, runId: randomUUID(),
@@ -9703,7 +9715,7 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
       app.control.onAsk = async () => {
         app.control.onAsk = async () => {};
         const next = await upload('assessment-changed-during-answer',
-          reports.future + '\nRevised assessment edition.', correctedHoldout.sourceId);
+          reports.reissuedEdition + (table ? '\n' : '\nRevised assessment edition.'), correctedHoldout.sourceId);
         expect(next.sourceVersionId).not.toBe(correctedHoldout.sourceVersionId);
       };
       const pending = await ask(original.features, askPins, true);
@@ -9712,69 +9724,121 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
       expect(revised).toMatchObject({ state: null, outcome: null, citedSources: 3 });
       await expect(worker.run(app.actual.request, command)).rejects.toMatchObject({ code: 'STALE_VERSION' });
       await app.stop();
-      await app.start('default', true);
+      const approvals = new Set<string>();
+      let paused = false;
+      let interrupt = false;
+      let completionWrites = 0;
+      let publicationBarrier: Promise<void> | undefined;
+      let releasePublication: (() => void) | undefined;
+      let finishedObsoleteEvaluation = false;
+      const completed: SurferExperimentReceipt[] = [];
+      const startAutomatic = () => app.start('default', true,
+        undefined, undefined, undefined, undefined, undefined, undefined, {
+          projectId: app.actual.projectId,
+          resolveActor: async () => paused ? null : app.actual.request,
+          intervalMs: 1000,
+          approve: async (edition) => approvals.has(edition.sourceVersionId),
+          experiments: {
+            claim: infra.experiments.claim.bind(infra.experiments),
+            async complete(request, receipt) {
+              await infra.experiments.complete(request, receipt);
+              completionWrites++;
+            },
+            fail: infra.experiments.fail.bind(infra.experiments),
+            async readCompleted(id) {
+              const receipt = await infra.experiments.readCompleted(id);
+              if (receipt) completed.push(receipt);
+              if (interrupt) {
+                interrupt = false;
+                paused = true;
+                throw Error('Application interrupted after automatic evaluation committed.');
+              }
+              if (publicationBarrier) {
+                const barrier = publicationBarrier;
+                publicationBarrier = undefined;
+                finishedObsoleteEvaluation = true;
+                await barrier;
+              }
+              return receipt;
+            },
+          },
+        });
+      await startAutomatic();
       const reopened = await ask(original.features, askPins);
       expect(reopened).toEqual(revised);
-      const reevaluationRequest = async (name: string, text: string) => {
+      const prepareEdition = async (name: string, text: string) => {
         const edition = await upload(name, text, correctedHoldout.sourceId);
         expect(edition.sourceId).toBe(correctedHoldout.sourceId);
         expect(edition.sourceVersionId).not.toBe(correctedHoldout.sourceVersionId);
-        const pinned = await observe(edition, text);
-        return {
-          schemaVersion: '1.0.0', contract: 'surfer.replacement-reevaluation.v1',
-          expectedArtifact: repaired.artifact, expectedActiveSnapshotId: repaired.snapshotId,
-          evaluationSource: { basis: pinned.view.basis, selections: pinned.selections, viewDigest: pinned.view.viewDigest },
-        };
+        const head = await postgres.withSnapshotV2(app.actual.request, (s) =>
+          Promise.resolve(s.snapshot.heads.find(({ sourceId }) => sourceId === edition.sourceId)!));
+        const workId = 'replacement-work:' + surferDigest({
+          rule: repaired.artifact, sourceId: edition.sourceId,
+          sourceVersionId: edition.sourceVersionId, fingerprint: head.fingerprint,
+        }).slice(7);
+        return { workId, sourceVersionId: edition.sourceVersionId };
       };
-      const requalify = (input: unknown, experiments = infra.experiments) =>
-        runtime.requalifyRuleReplacement(app.actual.request, input, experiments);
-      const reused = await reevaluationRequest('reissued-same-cases', reports.future.replace(
-        'Observed dimensions', ' Observed dimensions',
-      ));
-      await expect(requalify(reused)).rejects.toThrow('independent sealed cohort');
-      const failed = await requalify(await reevaluationRequest('negative-assessment-control', reports.rejectedEdition));
-      expect(failed).toMatchObject({ status: 'FUTURE_REJECTED', receipt: { correct: 15, total: 16 } });
+      const loadCommit = (id: string) => runtime.sessions.withReadSession(app.actual.request, (s) => s.findCommit(id));
+      const waitFor = (id: string) => expect.poll(() => loadCommit(id), { timeout: 12_000 }).not.toBeNull();
+      const reused = await prepareEdition('reissued-same-cases', reports.reissuedEdition);
+      await waitFor(reused.workId);
+      expect(completionWrites).toBe(0);
+      expect(await loadCommit(reused.workId + ':reject')).toBeNull();
+      approvals.add(reused.sourceVersionId);
+      await waitFor(reused.workId + ':reject');
+      expect(completionWrites).toBe(0);
+      const failedEdition = await prepareEdition('negative-assessment-control', reports.rejectedEdition);
+      approvals.add(failedEdition.sourceVersionId);
+      await waitFor(failedEdition.workId + ':reject');
+      expect(completed[0]).toMatchObject({ status: 'REFUTED', correct: 15, total: 16 });
       const afterFailed = await ask(original.features, askPins);
       expect(afterFailed).toEqual(revised);
-      const nextEdition = await reevaluationRequest('revised-fresh-assessment', reports.revisedEdition);
-      let durableExperiment: SurferExperimentReceipt | null = null;
-      await expect(runtime.requalifyRuleReplacement(app.actual.request, nextEdition, {
-        claim: infra.experiments.claim.bind(infra.experiments),
-        complete: infra.experiments.complete.bind(infra.experiments),
-        fail: infra.experiments.fail.bind(infra.experiments),
-        async readCompleted(id) {
-          durableExperiment = await infra.experiments.readCompleted(id);
-          throw Error('Application interrupted after re-evaluation committed.');
-        },
-      })).rejects.toThrow('Application interrupted after re-evaluation committed.');
-      expect(durableExperiment).toMatchObject({ correct: 16, total: 16 });
+      const obsoleteEdition = await prepareEdition('assessment-to-be-superseded', reports.supersededEdition);
+      publicationBarrier = new Promise<void>((resolve) => { releasePublication = resolve; });
+      approvals.add(obsoleteEdition.sourceVersionId);
+      let nextEdition;
+      try {
+        await expect.poll(() => finishedObsoleteEvaluation, { timeout: 12_000 }).toBe(true);
+        expect(completed[1]).toMatchObject({ correct: 16, total: 16 });
+        nextEdition = await prepareEdition('revised-fresh-assessment', reports.revisedEdition);
+      } finally {
+        releasePublication?.();
+      }
+      expect(await ask(original.features, askPins)).toEqual(revised);
+      interrupt = true;
+      approvals.add(nextEdition.sourceVersionId);
+      await expect.poll(() => paused, { timeout: 12_000 }).toBe(true);
+      expect(completed[2]).toMatchObject({ correct: 16, total: 16 });
+      expect(await ask(original.features, askPins)).toEqual(revised);
       await app.stop();
-      await app.start('default', true);
-      const freshRuntime = createSurferApplicationRuntime(pool);
-      const passed = await freshRuntime.requalifyRuleReplacement(app.actual.request, nextEdition, infra.experiments);
-      expect(passed).toMatchObject({
-        status: 'PUBLISHED', artifact: { artifactId: repaired.artifact.artifactId, revision: 2 },
-        receipt: { correct: 16, total: 16 }, replayed: false,
+      paused = false;
+      await startAutomatic();
+      const activeEntries = () => runtime.sessions.withReadSession(app.actual.request, async (s) => {
+        const current = await s.read(null);
+        return current.status === 'CURRENT' ? current.result.snapshot.entries : [];
       });
-      expect(passed.receipt).toEqual(durableExperiment);
-      expect(passed.receipt.experimentId).not.toBe(repaired.receipt.experimentId);
-      expect(passed.receipt.datasetDigest).not.toBe(repaired.receipt.datasetDigest);
+      await expect.poll(activeEntries, { timeout: 12_000 }).toEqual(expect.arrayContaining([
+        expect.objectContaining({ artifactId: repaired.artifact.artifactId, revision: 2 }),
+      ]));
+      expect(completionWrites).toBe(3);
+      expect(completed[3]).toEqual(completed[2]);
+      expect(completed[3]!.experimentId).not.toBe(repaired.receipt.experimentId);
       const activeAgain = await ask(original.features, askPins);
       expect(activeAgain).toEqual(after);
-      await expect(requalify(nextEdition)).resolves.toMatchObject({
-        status: 'PUBLISHED', replayed: true, artifact: passed.status === 'PUBLISHED' ? passed.artifact : null,
-      });
       const output = process.env.SURFER_OPTICAL_REPORT_LIFECYCLE;
       if (output) await writeFile(output.replace(/\.json$/u, '-' + storage + '.json'), JSON.stringify({
-        storage, uploadedReports: 10, mixedRoleOrder: true, invalidUnitBlocked: true,
+        storage, inputFormat: table ? 'CSV_AND_NARRATIVE' : 'NARRATIVE',
+        uploadedReports: 11, mixedRoleOrder: true, invalidUnitBlocked: true,
         verifiedFieldPositions: fields.length * 3,
         initial: { correct: 16, total: 16 }, realCounterexample: observation.eventId,
         before, suppressed, after, next, regression: repaired.regression,
         independent: { correct: repaired.receipt.correct, total: repaired.receipt.total, unknown: repaired.receipt.unknown },
         evaluationRevision: { blockedPublication: 'STALE_VERSION', revised, reopened, rejectedReplay: true, reusedEvaluationBlocked: true },
         requalification: {
-          reusedCohortBlocked: true, rejection: failed.receipt.correct, passing: passed.receipt.correct,
-          total: passed.receipt.total, resumedFromCompletedEvaluation: true, activeAgain, replayed: true,
+          automatic: true, waitingForApproval: true, reusedCohortBlocked: true,
+          obsoletePublicationBlocked: true,
+          rejection: completed[0]!.correct, passing: completed[3]!.correct, total: completed[3]!.total,
+          resumedFromCompletedEvaluation: true, activeAgain, completionWrites,
         },
         restarted: true, actualModels: 0,
       }, null, 2) + '\n', { flag: 'wx' });

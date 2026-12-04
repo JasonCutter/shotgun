@@ -431,12 +431,17 @@ export class PostgresAskAnswerExecutionRepository implements AskAnswerExecutionR
         attemptId: string;
         workerId: string;
         resolvedContextDigest?: string;
+        expectedMemoryDigest?: string;
         meaningProposal?: SurferAskMeaningProposalReceipt;
         provider?: AskAnswerRunProvider;
         reviewOnly?: true;
       },
     ) => Promise<void>,
   ) {}
+
+  get verifiesPinnedMemoryAtPublication() {
+    return this.memoryPublicationGuard !== undefined;
+  }
 
   async isProjectKnowledgePending(
     scope: AskExecutionScope,
@@ -1774,6 +1779,7 @@ export class PostgresAskAnswerExecutionRepository implements AskAnswerExecutionR
 
   async complete(input: {
     readonly meaningProposal?: SurferAskMeaningProposalReceipt;
+    readonly expectedMemoryDigest?: string;
     readonly reviewOnly?: true;
     readonly scope: AskExecutionScope;
     readonly answerRunId: string;
@@ -1811,6 +1817,7 @@ export class PostgresAskAnswerExecutionRepository implements AskAnswerExecutionR
         attemptId,
         workerId: input.workerId,
         resolvedContextDigest: input.resolvedContextDigest,
+        expectedMemoryDigest: input.expectedMemoryDigest,
         meaningProposal: input.meaningProposal,
         provider: input.provider,
         reviewOnly: input.reviewOnly,

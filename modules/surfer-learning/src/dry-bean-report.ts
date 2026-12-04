@@ -19,13 +19,61 @@ const area = /^(?:Sample (UCI602-[1-9][0-9]{0,4}) had a measured image area of |
 const minor = /^The measured minor axis of sample (UCI602-[1-9][0-9]{0,4}) was ([1-9][0-9]{0,3}(?:\.[0-9]{1,16})?) px\.$/u;
 const outcome = /^The inspection identified sample (UCI602-[1-9][0-9]{0,4}) as (CALI|DERMASON|BOMBAY)\.$/u;
 const invalid = () => surferFailure('Invalid, incomplete or conflicting dry bean report.');
+const columns = ['sample_id', 'area_px2', 'minor_axis_px', 'variety'];
+const tablePreamble = columns.join('\n\n') + '\n\n';
 
-export const isSurferDryBeanReport = (text: string | undefined) => text?.split(/\r?\n/u, 1)[0] === report;
+export const isSurferDryBeanTable = (text: string | undefined) => text?.startsWith(tablePreamble) === true;
+export const isSurferDryBeanReport = (text: string | undefined) =>
+  text?.split(/\r?\n/u, 1)[0] === report || isSurferDryBeanTable(text);
 export const isSurferDryBeanSupplement = (text: string | undefined) => text?.split(/\r?\n/u, 1)[0] === supplementary;
 
 type ReportLine = { anchor: SurferObservationAnchor; start: number; end: number; quote: string };
 type Measurement = ReportLine & { value: number };
 type OpticalRecord = { area?: Measurement; minor?: Measurement; identification?: ReportLine & { value: boolean } };
+
+function readTable(view: SurferCognitiveView) {
+  const first = view.anchors[0];
+  if (!first || first.scope.spaceId !== view.basis.authority.projectId || first.source.pointer !== '' ||
+    view.anchors.some((anchor, index) =>
+      anchor.position.start !== (view.anchors[index - 1]?.position.end ?? 0) ||
+      surferDigest(anchor.source) !== surferDigest(first.source) ||
+      surferDigest(anchor.scope) !== surferDigest(first.scope)))
+    throw invalid();
+  const text = view.anchors.map(({ rawLiteral }) => rawLiteral).join('');
+  if (!text.startsWith(tablePreamble) || sha256Text(text) !== first.source.evidenceTextHash)
+    throw invalid();
+  const blocks = text.slice(tablePreamble.length).split('\n\n');
+  const half = blocks.length / 2;
+  const cells = blocks.slice(0, half);
+  if (half % columns.length !== 0 ||
+    blocks.slice(half).some((fact, index) => fact !== columns[index % columns.length] + ': ' + cells[index]))
+    throw invalid();
+
+  const records = new Map<string, OpticalRecord>();
+  let offset = tablePreamble.length;
+  for (let i = 0; i < cells.length; i += columns.length) {
+    const [event, area, minor, variety] = cells.slice(i, i + columns.length);
+    if (!event || !/^UCI602-[1-9][0-9]{0,4}$/u.test(event) || records.has(event) ||
+      !area || !/^[1-9][0-9]{0,6}$/u.test(area) ||
+      !minor || !/^[1-9][0-9]{0,3}(?:\.[0-9]{1,16})?$/u.test(minor) ||
+      !variety || !['CALI', 'DERMASON', 'BOMBAY'].includes(variety))
+      throw invalid();
+    const field = (quote: string) => {
+      const start = offset;
+      const end = start + unicodeLength(quote);
+      offset = end + 2;
+      // A cell may cross two selections of the same canonical evidence span.
+      return { anchor: first, start, end, quote };
+    };
+    offset += unicodeLength(event) + 2;
+    records.set(event, {
+      area: { ...field(area), value: Number(area) },
+      minor: { ...field(minor), value: Number(minor) },
+      identification: { ...field(variety), value: variety === 'CALI' },
+    });
+  }
+  return records;
+}
 
 function readReport(view: SurferCognitiveView, kind: 'report' | 'supplement') {
   const first = view.anchors[0];
@@ -81,7 +129,8 @@ const featuresFrom = (measurement: Measurement): Record<string, SurferObservatio
   scenario: { value: scenario },
 });
 
-export const readSurferDryBeanReportFields = (view: SurferCognitiveView) => readReport(view, 'report');
+export const readSurferDryBeanReportFields = (view: SurferCognitiveView) =>
+  isSurferDryBeanTable(view.anchors[0]?.rawLiteral) ? readTable(view) : readReport(view, 'report');
 
 export function readSurferDryBeanCases(
   datasetId: string,

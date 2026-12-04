@@ -24,6 +24,7 @@ import {
 } from '../../../modules/surfer-learning/src/inspection-development.js';
 import { isSurferBuildingEnergyCsv, isSurferBuildingEnergySource } from '../../../modules/surfer-learning/src/building-energy-records.js';
 import { SURFER_HYDRAULIC_PUMP_DOMAIN } from '../../../modules/surfer-learning/src/hydraulic-pump-records.js';
+import { isSurferDryBeanTable } from '../../../modules/surfer-learning/src/dry-bean-report.js';
 import {
   isSurferFullNhcAdvisorySource,
   isSurferNhcAdvisorySource,
@@ -86,10 +87,11 @@ function independentInspectionCohorts(
   );
 }
 
-function completePassages(material: SurferSourceMaterial) {
+export function inspectionSourceSelections(material: SurferSourceMaterial) {
   const root = material.evidence.find((span) => span.evidenceId === material.rootEvidenceId);
   const fullAdvisories = isSurferFullNhcAdvisorySource(root?.quote.exact);
-  const indexedCsv = material.documentIR.mediaType === 'text/csv' && isSurferBuildingEnergyCsv(root?.quote.exact);
+  const indexedCsv = material.documentIR.mediaType === 'text/csv' &&
+    (isSurferBuildingEnergyCsv(root?.quote.exact) || isSurferDryBeanTable(root?.quote.exact));
   if (
     (!indexedCsv && material.documentIR.mediaType !== 'text/plain') ||
     !root ||
@@ -221,7 +223,7 @@ export function createSurferInspectionActivation(
   const observe = async (request: unknown, pin: DocumentPin) => {
     const material = await readMaterial(request, pin.sourceId);
     if (material.sourceVersionId !== pin.sourceVersionId) throw staleInspection();
-    const selections = completePassages(material);
+    const selections = inspectionSourceSelections(material);
     const view = await source.observe(request, { schemaVersion: '1.0.0', selections });
     if (view.anchors.some((anchor) => anchor.source.sourceVersionId !== pin.sourceVersionId))
       throw staleInspection();

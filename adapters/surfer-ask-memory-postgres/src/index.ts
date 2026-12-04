@@ -63,12 +63,12 @@ import {
   type SurferAskSourceHead,
 } from '../../../packages/contracts/src/surfer-ask-memory.js';
 import type { SurferAskSourceRequest } from '../../../packages/contracts/src/surfer-source.js';
-import type {
-  SurferAskDiscoveryPin,
-  SurferAskMeaningProposalReceipt,
-} from '../../../packages/contracts/src/surfer-ask-discovery.js';
+import { decodeSurferAskMeaningProposalReceipt, type SurferAskDiscoveryPin, type SurferAskMeaningProposalReceipt } from '../../../packages/contracts/src/surfer-ask-discovery.js';
+
+import type { SurferCognitiveView } from '../../../packages/contracts/src/surfer-cognition.js';
+import type { SurferScopedRuleMemorySession } from '../../../packages/contracts/src/surfer-rule-memory.js';
+
 import { assertAskMeaningProposalReceipt } from '../../surfer-memory-query/src/ask-meaning-discovery.js';
-import { decodeSurferAskMeaningProposalReceipt } from '../../../packages/contracts/src/surfer-ask-discovery.js';
 import type { SurferAskMeaningReview } from '../../../packages/contracts/src/surfer-ask-adoption.js';
 import {
   reviewSurferMeaningProposal,
@@ -950,6 +950,7 @@ export class PostgresSurferAskMemory implements AskMemoryContextPort {
       attemptId: string;
       workerId: string;
       resolvedContextDigest?: string;
+      expectedMemoryDigest?: string;
       meaningProposal?: SurferAskMeaningProposalReceipt;
       provider?: SurferAskMeaningProposalReceipt['producer'];
       reviewOnly?: true;
@@ -962,11 +963,12 @@ export class PostgresSurferAskMemory implements AskMemoryContextPort {
       )
     ).rows[0];
     if (!row) {
-      if (input.reviewOnly) throw stale();
+      if (input.reviewOnly || input.expectedMemoryDigest) throw stale();
       return; // Historical/base-only attempts never gain a new memory pin retroactively.
     }
     const context = decodeSurferAskMemoryContext(row.context);
-    if (row.digest !== context.digest || context.baseContextDigest !== input.resolvedContextDigest)
+    if (row.digest !== context.digest || context.baseContextDigest !== input.resolvedContextDigest ||
+      (input.expectedMemoryDigest && row.digest !== input.expectedMemoryDigest))
       throw stale();
     if (
       Boolean(context.pumpReview) !== Boolean(input.reviewOnly) ||
@@ -1323,10 +1325,10 @@ function groundCertifiedIntegerPremises(
 
 /** The reader has already checked this snapshot's full closure in the caller's read transaction. */
 function reuseActiveSnapshot(
-  session: import('../../../packages/contracts/src/surfer-rule-memory.js').SurferScopedRuleMemorySession,
+  session: SurferScopedRuleMemorySession,
   current: Extract<Awaited<ReturnType<typeof session.read>>, { status: 'CURRENT' }>,
 ): typeof session {
-  const observations = new Map<string, import('../../../packages/contracts/src/surfer-cognition.js').SurferCognitiveView>();
+  const observations = new Map<string, SurferCognitiveView>();
   return {
     ...session,
     read: (snapshotId) => snapshotId === null || snapshotId === current.result.snapshot.snapshotId

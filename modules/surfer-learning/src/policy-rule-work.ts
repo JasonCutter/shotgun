@@ -67,7 +67,7 @@ function affectedWork(history: History, profileDigest: string) {
   return { work, parents, ownerScope: history.ownerScope };
 }
 
-async function readEpisode<T>(session: SurferScopedRuleMemorySession, id: string, domain: string) {
+export async function readSurferRuleWorkEpisode<T>(session: SurferScopedRuleMemorySession, id: string, domain: string) {
   const commit = await session.findCommit(id);
   if (!commit) return null;
   if (commit.subjectKind !== 'ARTIFACT' || commit.subjectId !== id || commit.revision !== 1)
@@ -82,7 +82,7 @@ async function readEpisode<T>(session: SurferScopedRuleMemorySession, id: string
   return artifact.payload as unknown as T;
 }
 
-async function writeEpisode(
+export async function writeSurferRuleWorkEpisode(
   session: SurferScopedRuleMemorySession,
   id: string,
   domain: string,
@@ -128,6 +128,9 @@ async function writeEpisode(
     },
   });
 }
+
+const readEpisode = readSurferRuleWorkEpisode;
+const writeEpisode = writeSurferRuleWorkEpisode;
 
 function decodeEvaluation(input: unknown): SurferPolicyEvaluation {
   assertSurferJson(input);

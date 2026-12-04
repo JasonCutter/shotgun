@@ -9880,7 +9880,7 @@
             "bindingPort": null,
             "bindingVia": "value of productJobs is the declared return type of a helper",
             "receiverType": "PostgresIsolatedNegativeKnowledgeJobs",
-            "line": 1956,
+            "line": 1958,
             "evidenceGrade": "DIRECT_CALLER"
           }
         ]
@@ -9943,7 +9943,7 @@
             "bindingPort": "PostgresIsolatedNegativeKnowledgeJobs",
             "bindingVia": "value of productJobs is the declared return type of a helper",
             "receiverType": "PostgresIsolatedNegativeKnowledgeJobs",
-            "line": 1959,
+            "line": 1961,
             "evidenceGrade": "PORT_INFERRED"
           },
           {
@@ -9961,7 +9961,7 @@
             "bindingPort": null,
             "bindingVia": "value of vpRelationJobs is the declared return type of a helper",
             "receiverType": "PostgresVPRelationJobs",
-            "line": 2030,
+            "line": 2032,
             "evidenceGrade": "DIRECT_CALLER"
           }
         ]

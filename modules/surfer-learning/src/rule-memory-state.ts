@@ -19,7 +19,8 @@ import {
   type SurferRuleUseState,
 } from '../../../packages/contracts/src/surfer-rule-review.js';
 import { diagnoseSurferRuleObservation } from './rule-review-diagnosis.js';
-import type { SurferCognitiveSourcePort } from '../../../packages/contracts/src/surfer-cognition.js';
+import type { SurferCognitiveSourcePort, SurferCognitiveView } from '../../../packages/contracts/src/surfer-cognition.js';
+import { isSurferDryBeanReport, readSurferDryBeanReview } from './dry-bean-report.js';
 import { assertSurferRulePolicySource } from './rule-policy-source.js';
 export const SURFER_RULE_MEMORY_DOMAIN = 'surfer.scoped-rule-memory.v1';
 export type SurferTemporalRuleLineage = {
@@ -216,6 +217,14 @@ export function surferRuleReviewDiagnoses(p: SurferAnyRuleMemoryPayload) {
       })
     : [];
 }
+export function readSurferRuleReviewObservation(view: SurferCognitiveView, datasetId: string) {
+  if (view.anchors.length !== 1) throw surferFailure('Review observation anchor differs.');
+  const raw = view.anchors[0]!.rawLiteral;
+  return isSurferDryBeanReport(raw)
+    ? readSurferDryBeanReview(view, datasetId)
+    : decodeSurferRuleObservation(JSON.parse(raw));
+}
+
 export async function readSurferRuleReviewViews(
   source: SurferCognitiveSourcePort,
   actor: unknown,
@@ -229,8 +238,7 @@ export async function readSurferRuleReviewViews(
   for (const review of reviews) {
     const view = await source.withCurrent(actor, review.basis, review.selections, (v) => v);
     if (
-      view.anchors.length !== 1 ||
-      surferDigest(decodeSurferRuleObservation(JSON.parse(view.anchors[0]!.rawLiteral))) !==
+      surferDigest(readSurferRuleReviewObservation(view, p.proof.development.datasetId)) !==
         review.observationDigest
     )
       throw surferFailure('Stored review differs from its current Source.');

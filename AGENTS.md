@@ -4,6 +4,10 @@
 
 ## 0. 현재 개발 전략 — ADR-173
 
+[2026-12-04 Surfer 표준 업로드와 Vampire 워커 통합](docs/implementation/surfer-2026-10-27/execution/u3-u4-optical-report-host-2026-12-04.md) · [검증](docs/implementation/surfer-2026-10-27/execution/u3-u4-optical-report-host-2026-12-04-verification.json)
+
+승인된 광학 검사 서술형 파일을 표준 업로드해 원문 위치 96곳, 최초 평가 16/16, 실제 반례 수정 회귀 33/33과 별도 평가 16/16을 확인했다. Surfer 호스트가 기존 Vampire 워커를 관리하며, 기능 회귀 13/13과 격리 저장소 전환·복귀 12/12를 통과했다. U3 전체 인수와 U4 정식 전환은 보류했다.
+
 [2026-12-04 Surfer 실측 반례 수정과 이관 준비](docs/implementation/surfer-2026-10-27/execution/u3-u4-measured-counterexample-2026-12-04.md) · [검증](docs/implementation/surfer-2026-10-27/execution/u3-u4-measured-counterexample-2026-12-04-verification.json)
 
 공개 선별 실측의 실제 반례에서 같은 규칙의 오판·격리·수정판 적용을 일반 Ask로 확인했다. 수정 회귀 33/33과 독립 16/16을 통과했다. 혼합 Ask 36건의 p95는 2.699초다. 정규화 관측 경로를 검증했으며 U3 전체 인수와 U4 정식 전환은 보류했다.

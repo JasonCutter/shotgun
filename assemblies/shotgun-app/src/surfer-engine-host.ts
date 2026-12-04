@@ -2,13 +2,14 @@ import { AsyncCleanupStack } from './cleanup-stack.js';
 
 type Stop = () => void | Promise<void>;
 type Start = () => Stop | undefined | Promise<Stop | undefined>;
-/** First composition step toward one Surfer engine; this does not merge answer semantics. */
+type Component = 'answers' | 'learning' | 'knowledge-workers';
+type RegisterWorker = (label: string, stop: Stop) => void;
 export function createSurferEngineHost<
   A,
   K extends { onSourceIndexed(input: unknown): Promise<unknown> },
 >(components: { answers: A; knowledge: K; startAnswers: Start; startLearning: Start }) {
   const resources = new AsyncCleanupStack(),
-    starts = new Map<'answers' | 'learning', Promise<boolean>>(),
+    starts = new Map<Component, Promise<boolean>>(),
     events = new Set<Promise<unknown>>(),
     startAnswers = components.startAnswers,
     startLearning = components.startLearning,
@@ -17,7 +18,7 @@ export function createSurferEngineHost<
   let stopping = false,
     failed = false,
     closePromise: Promise<void> | undefined;
-  const start = (name: 'answers' | 'learning', factory: Start): Promise<boolean> => {
+  const start = (name: Component, factory: Start): Promise<boolean> => {
     if (stopping || failed)
       return Promise.reject(new Error('Surfer engine is not accepting starts.'));
     const existing = starts.get(name);
@@ -45,6 +46,12 @@ export function createSurferEngineHost<
     knowledge,
     startAnswers: () => start('answers', startAnswers),
     startLearning: () => start('learning', startLearning),
+    async startKnowledgeWorkers(startWorkers: (register: RegisterWorker) => Promise<void>) {
+      await start('knowledge-workers', async () => {
+        await startWorkers((label, stop) => resources.add(label, stop));
+        return undefined;
+      });
+    },
     onSourceIndexed: (input: unknown): Promise<unknown> => {
       if (stopping || failed) return Promise.reject(new Error('Surfer engine intake is stopped.'));
       const pending = Promise.resolve().then(() => knowledge.onSourceIndexed(input));

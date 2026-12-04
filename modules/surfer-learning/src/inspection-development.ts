@@ -13,6 +13,7 @@ import {
 } from '../../../packages/contracts/src/surfer-learning.js';
 import { sha256Text } from '../../../packages/contracts/src/document-evidence.js';
 import { isSurferSteelFaultSource, readSurferSteelFaultRows } from './steel-fault-records.js';
+import { isSurferDryBeanReport, readSurferDryBeanCases } from './dry-bean-report.js';
 import { isSurferHydraulicPumpSource, readSurferHydraulicPumpRows } from './hydraulic-pump-records.js';
 import { isSurferBuildingEnergyCsv, isSurferBuildingEnergySource, readSurferBuildingEnergyCases } from './building-energy-records.js';
 import {
@@ -50,6 +51,7 @@ export const isSurferInspectionDevelopment = (quote: string | undefined) =>
     isSurferBuildingEnergySource(quote) ||
     isSurferNhcAdvisorySource(quote) ||
     isSurferSteelFaultSource(quote) ||
+    isSurferDryBeanReport(quote) ||
     isSurferHydraulicPumpSource(quote));
 
 type Readings = { temperature: number; humidity: number };
@@ -188,6 +190,7 @@ function assertCompleteInspectionSource(view: SurferCognitiveView, separator: st
 /** The complete held-out file contributes exactly sixteen distinct observed outcomes. */
 export function readSurferInspectionLocked(datasetId: string, view: SurferCognitiveView) {
   const first = view.anchors[0]?.rawLiteral;
+  if (isSurferDryBeanReport(first)) return readSurferDryBeanCases(datasetId, view, 'locked');
   if (first && isSurferRecordedInspectionSource(first))
     return readRecordedInspectionCases(datasetId, view, 'locked');
   if (isSurferBuildingEnergySource(first)) {
@@ -276,6 +279,11 @@ export function readSurferInspectionDevelopment(
   view: SurferCognitiveView,
 ): SurferInductionDevelopment {
   const first = view.anchors[0]?.rawLiteral;
+  if (isSurferDryBeanReport(first)) return decodeSurferInductionDevelopment({
+    contract: 'surfer.induction-development.v1',
+    datasetId,
+    cases: readSurferDryBeanCases(datasetId, view, 'development'),
+  });
   if (isSurferHydraulicPumpSource(first)) {
     assertCompleteInspectionSource(view, '\n');
     return decodeSurferInductionDevelopment({

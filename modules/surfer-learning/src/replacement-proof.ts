@@ -45,6 +45,7 @@ import { applySurferObservedRule } from './scoped-rule-application.js';
 import { enrichSurferRuleDevelopment } from './rule-measurement-source.js';
 import { surferTemporalPosition } from './empirical-temporal-evaluation.js';
 import { qualifiesSurferEmpiricalHoldout } from './empirical-policy.js';
+import { isSurferDryBeanReport } from './dry-bean-report.js';
 export type SurferReplacementCommand = {
   schemaVersion: '1.0.0';
   contract: 'surfer.rule-replacement.v1';
@@ -171,6 +172,7 @@ export function buildSurferRepairDevelopment(
         'Temporal replacement needs grounded reviews after the parent final holdout.',
       );
   }
+  const dryBeanReport = isSurferDryBeanReport(training.anchors[0]?.rawLiteral);
   const first = parent.proof.development.cases[0]!,
     witness = (a: SurferCognitiveView['anchors'][number]) => ({
       sourceId: a.source.sourceId,
@@ -179,7 +181,7 @@ export function buildSurferRepairDevelopment(
       materialDigest: a.source.sourceContentHash,
     }),
     original = parent.proof.development.cases.map((c, i) =>
-      decodeSurferLearningCase({
+      dryBeanReport ? c : decodeSurferLearningCase({
         ...c,
         witnesses: [witness(training.anchors[Math.floor(i / 2)]!)],
       }),

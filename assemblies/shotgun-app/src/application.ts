@@ -1919,14 +1919,16 @@ export const startShotgunApplication = async (
         sourcesStage4Continuation,
       );
       cleanupStack.add('Sources Stage 4 continuation worker', await stage4Dispatcher.startWorker());
-      cleanupStack.add(
+    }
+    if (!recoveryHarness) await surferEngine.startKnowledgeWorkers(async (register) => {
+      register(
         'VP candidate policy refresh worker',
         await startVPCandidatePolicyRefreshWorker(pool, runningApplication.kernel.connector),
       );
       const vpAssertionLedgerWorker = new VPAssertionLedgerWorker(
         new PostgresVPKnowledgeLedger(pool),
       );
-      cleanupStack.add(
+      register(
         'VP direct assertion ledger worker',
         await vpAssertionLedgerWorker.startWorker(),
       );
@@ -1934,7 +1936,7 @@ export const startShotgunApplication = async (
         const authorityPool = createPostgresPool(
           environment.VP_GLOBAL_RELATION_BUDGET_DATABASE_URL!,
         );
-        cleanupStack.add('VP isolated Fake global authority pool', () => authorityPool.end());
+        register('VP isolated Fake global authority pool', () => authorityPool.end());
         const globalBudget = new PostgresGlobalRelationBudget(authorityPool, {
           storeId: environment.VP_GLOBAL_RELATION_BUDGET_STORE_ID ?? '',
           authorityId: environment.VP_GLOBAL_RELATION_BUDGET_AUTHORITY_ID ?? '',
@@ -1957,7 +1959,7 @@ export const startShotgunApplication = async (
           expectedPreviousRevision: isolatedRelationPolicy.expectedPreviousRevision,
         });
         await productJobs.recoverExpiredExecutions();
-        cleanupStack.add(
+        register(
           'VP product Fake frontier discovery',
           startVPFrontierDiscovery(productJobs, revision, 1_000),
         );
@@ -2015,7 +2017,7 @@ export const startShotgunApplication = async (
           'shotgun-app-isolated-fake',
           productJobs,
         );
-        cleanupStack.add('VP product Fake relation worker', await dispatcher.startWorker(1_000));
+        register('VP product Fake relation worker', await dispatcher.startWorker(1_000));
       } else {
         // DeepSeek is the sole semantic decision provider until Jev can be
         // evaluated. The existing project AI resolver enforces credentials,
@@ -2028,7 +2030,7 @@ export const startShotgunApplication = async (
           true,
         );
         await vpRelationJobs.recoverExpiredExecutions();
-        cleanupStack.add(
+        register(
           'VP candidate discovery',
           startVPFrontierDiscovery(vpRelationJobs, 'vp-deepseek-relation-v6-evidence-context'),
         );
@@ -2048,7 +2050,7 @@ export const startShotgunApplication = async (
           );
         }
         if (relationBudget) {
-          cleanupStack.add('VP global relation budget pool', relationBudget.close);
+          register('VP global relation budget pool', relationBudget.close);
           const globalBudget = relationBudget.budget;
           const relationResolver = executionBoundRelationResolver(
             stage4AIExecutionResolver,
@@ -2108,10 +2110,10 @@ export const startShotgunApplication = async (
             'shotgun-app',
             vpRelationJobs,
           );
-          cleanupStack.add('VP DeepSeek relation worker', await budgetedWorker.startWorker(60_000));
+          register('VP DeepSeek relation worker', await budgetedWorker.startWorker(60_000));
         }
       }
-    }
+    });
     const { server } = application;
 
     const askWorkerStarted = await surferEngine.startAnswers();

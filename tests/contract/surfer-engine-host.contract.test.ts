@@ -171,4 +171,30 @@ describe('Single Surfer composition host foundation', () => {
     await host.stop();
     expect(log).toEqual(['answers', 'learning']);
   });
+  it('owns one knowledge-worker group and drains it before its authority pool', async () => {
+    const stops: string[] = [];
+    const f = fixture();
+    const never = vi.fn(async () => {});
+    await Promise.all([
+      f.host.startKnowledgeWorkers(async (register) => {
+        register('relation authority', () => { stops.push('authority'); });
+        register('relation worker', () => { stops.push('worker'); });
+      }),
+      f.host.startKnowledgeWorkers(never),
+    ]);
+    await f.host.stop();
+    expect(never).not.toHaveBeenCalled();
+    expect(stops).toEqual(['worker', 'authority']);
+  });
+  it('cleans up workers registered before a partially completed knowledge startup fails', async () => {
+    const f = fixture();
+    const stop = vi.fn();
+    await expect(f.host.startKnowledgeWorkers(async (register) => {
+      register('assertion worker', stop);
+      throw Error('relation startup failed');
+    })).rejects.toThrow('relation startup failed');
+    await expect(f.host.startAnswers()).rejects.toThrow('not accepting');
+    await f.host.stop();
+    expect(stop).toHaveBeenCalledTimes(1);
+  });
 });

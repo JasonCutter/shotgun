@@ -106,3 +106,47 @@ export function measuredDryBeanCorpus(_seed: string, scope: SurferScope) {
     split,
   };
 }
+
+
+export async function dryBeanOpticalReports() {
+  const { readFile } = await import('node:fs/promises');
+  const { createHash } = await import('node:crypto');
+  const root = 'tests/fixtures/surfer-dry-bean/';
+  const manifest = JSON.parse(await readFile(root + 'manifest.json', 'utf8')) as {
+    partitions: Record<string, { count: number; sha256: string }>;
+  };
+  const read = async (partition: string) => {
+    const bytes = await readFile(root + partition + '.json');
+    if (createHash('sha256').update(bytes).digest('hex') !== manifest.partitions[partition]?.sha256)
+      throw new Error('Frozen dry bean measurements changed.');
+    return JSON.parse(bytes.toString('utf8')) as {
+      row: number; variety: string; areaPixels: string; minorAxisPixels: string;
+    }[];
+  };
+  const [training, initialHoldout, counterexamples, future] = await Promise.all(
+    [read('development'), read('locked'), read('counterexample'), read('future')],
+  );
+  const heading = 'UCI 602 dry-bean sorting report';
+  const scope = 'Optical collection scope: Cali, Dermason and Bombay.';
+  const render = (rows: typeof training) => [
+    heading, scope, '', 'Recorded identifications',
+    ...rows.map(({ row, variety }) => 'The inspection identified sample UCI602-' + row + ' as ' + variety + '.'),
+    '', 'Observed dimensions',
+    ...rows.slice().reverse().map(({ row, areaPixels }) =>
+      'Sample UCI602-' + row + ' had a measured image area of ' + areaPixels + ' px².'),
+    '', 'Supplementary dimensions',
+    ...rows.map(({ row, minorAxisPixels }) =>
+      'The measured minor axis of sample UCI602-' + row + ' was ' + minorAxisPixels + ' px.'),
+  ].join('\n');
+  return {
+    training: render(training),
+    initialHoldout: render(initialHoldout),
+    counterexample: render(counterexamples),
+    future: render(future),
+    supplement: [
+      'UCI 602 supplementary optical measurements', scope, '', 'Supplementary dimensions',
+      ...[...training, ...counterexamples].map(({ row, minorAxisPixels }) =>
+        'The measured minor axis of sample UCI602-' + row + ' was ' + minorAxisPixels + ' px.'),
+    ].join('\n'),
+  };
+}

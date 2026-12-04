@@ -54,7 +54,15 @@ import { dotBaggageCorpus } from '../helpers/surfer-dot-baggage-fixture.js';
 import { gwrDelayCorpus, type GwrPolicyEdition } from '../helpers/surfer-gwr-policy-fixture.js';
 import { boundedSourceFixture } from '../helpers/surfer-bounded-source-fixture.js';
 
-import { measuredDryBeanCorpus } from '../helpers/surfer-dry-bean-fixture.js';
+import { dryBeanOpticalReports, measuredDryBeanCorpus } from '../helpers/surfer-dry-bean-fixture.js';
+
+import {
+  readSurferDryBeanCases,
+  readSurferDryBeanReportFields,
+  readSurferDryBeanReview,
+  SURFER_DRY_BEAN_DOMAIN,
+  SURFER_DRY_BEAN_MINOR_AXIS,
+} from '../../modules/surfer-learning/src/dry-bean-report.js';
 import { replacementFixture } from '../helpers/surfer-replacement-fixture.js';
 import { steelFaultsFixture, steelFaultsScenario } from '../helpers/surfer-steel-faults-fixture.js';
 import {
@@ -9492,6 +9500,213 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
       expect(app.control.surfer).toBe(0);
     } finally {
       learned.close();
+    }
+  }, 180_000);
+
+
+  it('learns and repairs the same rule from uploaded optical reports', async () => {
+    const app = await setup(false);
+    app.control.askCitationCount = 16;
+    const reports = await dryBeanOpticalReports();
+    const runtime = createSurferApplicationRuntime(pool);
+    const postgres = new PostgresSurferSourceSession(pool);
+    const infra = await boundedSourceFixture(pool, principalId, root, undefined, undefined, undefined, app.actual);
+    const replacementWorker = new SurferReplacementLocalProposer(
+      infra.ledger, new SurferWorkerThreads(replacementWorkerUrl()),
+    );
+    await app.start('default', true);
+    const upload = async (name: string, text: string) => {
+      const submitted = await app.submit({
+        fileName: name + '.txt', mediaType: 'text/plain',
+        bytes: new TextEncoder().encode(text), requestedClassification: 'public',
+      });
+      const id = submitted.submission.submissionId;
+      const indexed = async () => (await pool.query<{ sourceId: string; sourceVersionId: string; state: string }>(
+        'SELECT i.produced_source_id AS "sourceId", p.source_version_id AS "sourceVersionId", p.state ' +
+        'FROM source_product.intake_submission_items AS i JOIN source_product.source_stage3_progress AS p ' +
+        'ON p.source_version_id=i.produced_source_version_id WHERE i.submission_id=$1', [id],
+      )).rows[0];
+      await expect.poll(async () => (await indexed())?.state, { timeout: 30_000 }).toBe('STAGE3_COMPLETED');
+      const { sourceId, sourceVersionId } = (await indexed())!;
+      const { material } = await postgres.withSnapshotV2(app.actual.request, (s) => s.readMaterialV2(sourceId));
+      const root = material.evidence.find(({ evidenceId }) => evidenceId === material.rootEvidenceId)!;
+      expect(root.quote.exact).toBe(text);
+      return { id, sourceId, sourceVersionId, evidenceIds: [root.evidenceId] };
+    };
+    const observe = async (pin: Awaited<ReturnType<typeof upload>>, text: string, linesPerPart = 16) => {
+      const lines = text.split('\n');
+      let start = 0;
+      const selections = Array.from({ length: Math.ceil(lines.length / linesPerPart) }, (_, i) => {
+        const literal = lines.slice(i * linesPerPart, (i + 1) * linesPerPart).join('\n');
+        const end = start + unicodeLength(literal);
+        const selection = { sourceId: pin.sourceId, evidenceId: pin.evidenceIds[0]!, start, end, targetUnit: null };
+        start = end + 1;
+        return selection;
+      });
+      const view = await infra.source.observe(app.actual.request, { schemaVersion: '1.0.0', selections });
+      return { view, selections };
+    };
+    const ask = async (features: Record<string, { value: unknown }>, pins: Awaited<ReturnType<typeof upload>>[]) => {
+      const sourceSelections = pins.map(({ sourceId, sourceVersionId, evidenceIds }) => ({ sourceId, sourceVersionId, evidenceIds }));
+      const reply = await app.post('/product-api/frontend/ask/questions', {
+        schemaVersion: '1.0.0', mode: 'SOURCE_EXPLORATION', clientRequestId: randomUUID(), idempotencyKey: randomUUID(),
+        question: ['Do the observed measurements identify a Cali bean?',
+          ...Object.entries(features).map(([k, v]) => k + '=' + JSON.stringify(v.value)),
+        ].join('\n'),
+        sourceSelections,
+      });
+      expect(reply.code).toBe(200);
+      const id = reply.body.submission.answerRun.answerRunId;
+      const read = async () => (await (await network(app.httpBase() + '/product-api/frontend/ask/answer-runs/' + id, {
+        headers: { cookie: 'shotgun_session=' + app.actual.session.sessionToken },
+      })).json()).answerRun as AskAnswerRunSnapshot;
+      await expect.poll(async () => (await read()).state, { timeout: 24_000 }).toBe('SUCCEEDED');
+      const scope = (await pool.query('SELECT context FROM frontend_ask.surfer_memory_context WHERE answer_run_id=$1', [id])).rows[0]?.context;
+      const rule = scope?.packet?.rules?.find((r: { domain: string }) => r.domain === SURFER_DRY_BEAN_DOMAIN);
+      const citations = (await read()).statements.flatMap(({ citations }) => citations);
+      return { outcome: rule?.outcome ?? null, state: rule?.state ?? null,
+        citedSources: pins.filter((pin) => citations.some((c) => c.sourceId === pin.sourceId &&
+          c.sourceVersionId === pin.sourceVersionId && pin.evidenceIds.includes(c.evidenceId))).length };
+    };
+    try {
+      const training = await upload('sorting-report', reports.training);
+      const locked = await upload('initial-independent-report', reports.initialHoldout);
+      const trainingView = (await observe(training, reports.training)).view;
+      const lockedView = (await observe(locked, reports.initialHoldout)).view;
+      const initialCases = readSurferDryBeanCases('optical-diagnostic', trainingView, 'development');
+      const initialLocked = readSurferDryBeanCases('optical-diagnostic', lockedView, 'locked');
+      expect(initialCases).toHaveLength(32);
+      expect(initialLocked).toHaveLength(16);
+      const fields = [...readSurferDryBeanReportFields(trainingView).values()];
+      const textPoints = [...reports.training];
+      for (const row of fields) {
+        for (const position of [row.area, row.minor, row.identification]) {
+          expect(position).toBeDefined();
+          expect(textPoints.slice(position!.start, position!.end).join('')).toBe(position!.quote);
+        }
+      }
+      const malformedText = reports.initialHoldout.replace(' px².', ' mm².');
+      const malformed = await upload('invalid-unit-report', malformedText);
+      const blocked = runtime.createInspectionActivation({
+        context: infra.context, expectedActiveSnapshotId: null, runId: randomUUID(),
+        resolveApprovedSources: async () => ({ developmentSourceIds: [training.sourceId], evaluationSourceIds: [malformed.sourceId] }),
+        experiments: infra.experiments, ledger: infra.ledger,
+        proposer: { propose: async () => { throw Error('Invalid measurements must not reach induction.'); } },
+      });
+      expect(await blocked.cycle(app.actual.request)).toEqual({ status: 'BLOCKED' });
+      await app.stop();
+      const runId = randomUUID();
+      const file = path.resolve(root, 'optical-inspection-' + runId + '.json');
+      await writeFile(file, JSON.stringify({
+        schemaVersion: '1.0.0', principalId, projectId: app.actual.projectId,
+        runId, expiresAtMs: Date.now() + 220_000, expectedActiveSnapshotId: null,
+        developmentSourceIds: [training.sourceId], evaluationSourceIds: [locked.sourceId],
+      }), { flag: 'wx' });
+      await app.start('default', true, undefined, undefined, undefined, undefined, file);
+      const wake = await network(app.httpBase() + '/product-api/frontend/sources/submissions/' + locked.id, {
+        headers: { cookie: 'shotgun_session=' + app.actual.session.sessionToken },
+      });
+      expect(wake.status).toBe(200);
+      const receipt = async () => (await pool.query<{ receipt: SurferExperimentReceipt }>(
+        "SELECT receipt FROM frontend_ask.surfer_inspection_experiments WHERE project_id=$1 AND state='SUCCEEDED'",
+        [app.actual.projectId],
+      )).rows[0]?.receipt;
+      await expect.poll(receipt, { timeout: 35_000 }).toMatchObject({ correct: 16, total: 16, unknown: 0 });
+      const find = () => runtime.sessions.withReadSession(app.actual.request, (s) => s.findCommit('bounded-activation:' + runId + ':publish'));
+      await expect.poll(find, { timeout: 25_000 }).not.toBeNull();
+      const snapshot = await runtime.sessions.withReadSession(app.actual.request, (s) => s.read(null));
+      if (snapshot.status !== 'CURRENT') throw Error('The initial optical rule is unavailable.');
+      const active = snapshot.result.artifacts.find(({ kind }) => kind === 'RULE');
+      if (!active) throw Error('The active snapshot does not contain the learned optical rule.');
+      const initialArtifact = { artifactId: active.artifactId, revision: active.revision, digest: active.digest };
+      const first = snapshot.result.snapshot.snapshotId;
+
+      const challenge = await upload('recorded-counterexample', reports.counterexample);
+      const counter = await observe(challenge, reports.counterexample);
+      const observation = readSurferDryBeanReview(counter.view, 'inspection-upload:' + runId);
+      expect(observation.observedOutcome).toBe(false);
+      const before = await ask(observation.features, [training]);
+      expect(before).toMatchObject({ state: 'ACTIVE', outcome: 'TRUE', citedSources: 1 });
+      const review = await new SurferScopedRuleReviewService(runtime.sessions).review(app.actual.request, {
+        schemaVersion: '1.0.0', contract: 'surfer.rule-review.v1', operationId: 'review:' + randomUUID(),
+        expectedArtifact: initialArtifact, expectedActiveSnapshotId: first, action: 'ASSESS',
+        basis: counter.view.basis, selections: counter.selections,
+      });
+      expect(review).toMatchObject({ state: 'QUARANTINED', diagnosis: { classification: 'EMPIRICAL_PREDICTION_MISS' } });
+      const suppressed = await ask(observation.features, [training, challenge]);
+      expect(suppressed).toMatchObject({ state: 'QUARANTINED', outcome: 'UNKNOWN', citedSources: 2 });
+
+      const supplement = await upload('measured-minor-axes', reports.supplement);
+      const measurement = await observe(supplement, reports.supplement);
+      const correctedHoldout = await upload('corrected-independent-report', reports.future);
+      const held = await observe(correctedHoldout, reports.future);
+      const repairRun = randomUUID();
+      const replacement = {
+        schemaVersion: '1.0.0', contract: 'surfer.rule-replacement.v1', runId: repairRun,
+        operationId: 'semantic:' + repairRun + ':replacement', expectedArtifact: review.artifact,
+        expectedActiveSnapshotId: review.snapshotId, successorId: 'optical-repair:' + randomUUID(),
+      };
+      const datasetId = 'uci602:optical-report:future';
+      const featureVersion = SURFER_DRY_BEAN_MINOR_AXIS;
+      const prepared = await runtime.prepareRuleFeatures(app.actual.request, {
+        contract: 'surfer.rule-feature-preparation.v1', replacement, datasetId, featureVersion,
+        basis: measurement.view.basis, selections: measurement.selections,
+      });
+      const independent = readSurferDryBeanCases(datasetId, held.view, 'future');
+      const groups = new Set(prepared.development.cases.map(({ eventGroup }) => eventGroup));
+      const previousHoldout = new Set(initialLocked.map(({ eventGroup }) => eventGroup));
+      expect(independent.every(({ eventGroup }) => !groups.has(eventGroup) && !previousHoldout.has(eventGroup))).toBe(true);
+      const digest = surferDigest(independent);
+      const dataset = {
+        async describe() {
+          return { datasetId, revision: 1, domain: SURFER_DRY_BEAN_DOMAIN, scope: independent[0]!.scope,
+            developmentCaseIds: prepared.development.cases.map(({ caseId }) => caseId),
+            developmentEventGroups: [...groups],
+            partitions: { locked: { count: 0, digest: surferDigest([]) }, future: { count: 16, digest } },
+          };
+        },
+        async read(_context: unknown, partition: string) {
+          expect(partition).toBe('future');
+          return infra.source.withCurrent(app.actual.request, held.view.basis, held.selections, (current) => {
+            const observations = readSurferDryBeanCases(datasetId, current, 'future');
+            expect(surferDigest(observations)).toBe(digest);
+            return {
+              inputs: observations.map(({ observedOutcome: _outcome, ...input }) => input),
+              expected: observations.map(({ caseId, observedOutcome }) => ({ caseId, outcome: observedOutcome })),
+            };
+          });
+        },
+      };
+      const repaired = await runtime.createRuleReplacementWorker({
+        context: infra.context, execution: infra.ledger, proposer: replacementWorker,
+        experiments: infra.experiments, dataset,
+      }).run(app.actual.request, { ...replacement, featureSource: {
+        featureVersion, basis: measurement.view.basis, selections: measurement.selections,
+        preparationDigest: prepared.digest,
+      } });
+      expect(repaired).toMatchObject({ status: 'PUBLISHED', regression: { correct: 33, total: 33 },
+        receipt: { correct: 16, total: 16, unknown: 0 } });
+      if (repaired.status !== 'PUBLISHED') throw Error('The optical replacement was withheld.');
+      await app.stop();
+      await app.start('default', true);
+      const askPins = [training, challenge, supplement];
+      const original = prepared.development.cases.find(({ eventGroup }) => eventGroup === observation.eventGroup)!;
+      const after = await ask(original.features, askPins);
+      expect(after).toMatchObject({ state: 'ACTIVE', outcome: 'FALSE', citedSources: 3 });
+      const next = await ask(independent.find(({ observedOutcome }) => observedOutcome)!.features, askPins);
+      expect(next).toMatchObject({ state: 'ACTIVE', outcome: 'TRUE', citedSources: 3 });
+      const output = process.env.SURFER_OPTICAL_REPORT_LIFECYCLE;
+      if (output) await writeFile(output, JSON.stringify({ uploadedReports: 6, mixedRoleOrder: true, invalidUnitBlocked: true,
+        verifiedFieldPositions: fields.length * 3,
+        initial: { correct: 16, total: 16 }, realCounterexample: observation.eventId,
+        before, suppressed, after, next, regression: repaired.regression,
+        independent: { correct: repaired.receipt.correct, total: repaired.receipt.total, unknown: repaired.receipt.unknown },
+        restarted: true, actualModels: 0,
+      }, null, 2) + '\n', { flag: 'wx' });
+    } finally {
+      infra.proposer.close();
+      replacementWorker.close();
+      await app.stop();
     }
   }, 180_000);
 

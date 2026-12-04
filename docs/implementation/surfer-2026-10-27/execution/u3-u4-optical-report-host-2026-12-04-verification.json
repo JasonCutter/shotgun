@@ -1,0 +1,594 @@
+{
+  "dateLocal": "2026-12-04",
+  "timezone": "Asia/Seoul",
+  "baseCommit": "a0208dab",
+  "opticalInput": {
+    "format": "APPROVED_ENGLISH_REPORT_PROFILE_AUTHORED_FROM_PUBLIC_MEASUREMENTS",
+    "dataset": {
+      "sourceUrl": "https://archive.ics.uci.edu/dataset/602/dry%2Bbean%2Bdataset",
+      "dataset": "Dry Bean (Koklu and Ozkan, UCI 602, CC BY 4.0)",
+      "rawArffSha256": "b2a4a76a2aedfb8ed415adfc1bfc70b5f202cb00cb72e500766e364c14834014",
+      "protocolSha256": "a4491ac215e8973faeadb5ecb2f20e91f40cd01869b7984ac2854650de1a6b74",
+      "partitions": {
+        "development": {
+          "count": 32,
+          "sha256": "7ef2167afd3846b6ca4e404841ec18f05b75c5a18c85dd2aec49a66031f419b6"
+        },
+        "locked": {
+          "count": 16,
+          "sha256": "e2e7c8ad3b3ff2db50efd7e7fcab7a19e44622d94240f911e5fac3eca884954a"
+        },
+        "counterexample": {
+          "count": 1,
+          "sha256": "c298dda34cd47ef867880ceab28402a3643af93c13188c552b7d7180e44e5af5"
+        },
+        "future": {
+          "count": 16,
+          "sha256": "3ea517eaf92c17e5407654703ae0ccf36ea4c8b0c528f381b0e56c22c9679272"
+        }
+      }
+    },
+    "roles": [
+      "training",
+      "initial holdout",
+      "negative unit control",
+      "observed counterexample",
+      "supplementary measures",
+      "separate corrected holdout"
+    ]
+  },
+  "opticalLifecycle": {
+    "uploadedReports": 6,
+    "mixedRoleOrder": true,
+    "invalidUnitBlocked": true,
+    "verifiedFieldPositions": 96,
+    "initial": {
+      "correct": 16,
+      "total": 16
+    },
+    "realCounterexample": "inspection-upload:ad95c6d0-f314-489a-93d3-165bd2742df3:counterexample:UCI602-3574",
+    "before": {
+      "outcome": "TRUE",
+      "state": "ACTIVE",
+      "citedSources": 1
+    },
+    "suppressed": {
+      "outcome": "UNKNOWN",
+      "state": "QUARANTINED",
+      "citedSources": 2
+    },
+    "after": {
+      "outcome": "FALSE",
+      "state": "ACTIVE",
+      "citedSources": 3
+    },
+    "next": {
+      "outcome": "TRUE",
+      "state": "ACTIVE",
+      "citedSources": 3
+    },
+    "regression": {
+      "total": 33,
+      "correct": 33,
+      "unknown": 0,
+      "originalCorrect": 32,
+      "reviewCorrect": 1,
+      "eligible": true
+    },
+    "independent": {
+      "correct": 16,
+      "total": 16,
+      "unknown": 0
+    },
+    "restarted": true,
+    "actualModels": 0
+  },
+  "opticalLifecycleSha256": "a76fe9b450a64e265e4ce8de5dcf9e408b867d0077cd50054b6bdf358056b02b",
+  "uploadCompatibility": {
+    "passed": 2,
+    "total": 2,
+    "reportSha256": "f507c99392640760ea58ec25edaf676e8598508a4d1f3ac19cef913441e35f7e"
+  },
+  "vampire": {
+    "passed": 13,
+    "total": 13,
+    "reportSha256": "165aefffffadc567668f5cf1aa7558e69fdee98af4b6e26c30660f5d9137b9aa",
+    "hostLifecycleContract": 11,
+    "noSecondStartInSameHost": true,
+    "oldRepositoryContractsRetained": true
+  },
+  "routes": {
+    "passed": 8,
+    "total": 8,
+    "reportSha256": "3bc378d638a75f7505c42dad04e7f62a2f3670d7211b5ec14ef3a614050f9771"
+  },
+  "routingInitialAttempt": "7 passed, one 5-second timeout under parallel database load",
+  "storageCutover": {
+    "passed": 12,
+    "total": 12,
+    "reportSha256": "cc29f75783ae75652f8ce56dffe90b7f82ff8750a27409530b97193e5a017cf2",
+    "roundtrip": {
+      "allStageRecordsExact": true,
+      "recordKinds": [
+        "INPUT",
+        "ARTIFACT",
+        "EPOCH",
+        "SNAPSHOT",
+        "COMMAND",
+        "BINDING",
+        "CAPTURE",
+        "WATERMARK"
+      ],
+      "records": 12,
+      "originalBothAggregatesUnchanged": true,
+      "archiveSource": true,
+      "v2ActiveSelected": true,
+      "v1PointerRetained": true,
+      "legacyDetachedReplay": true,
+      "legacyReadFenced": true
+    },
+    "suspension": {
+      "postCutoverHistoryRevisions": 1000,
+      "allArtifactDigestsExact": true,
+      "allBindingsExact": true,
+      "allCommandReceiptsExact": true,
+      "hypotheticalLegacyGuardOwner": "KNOWLEDGE_WITH_ALL_ARTIFACTS_AND_COMMANDS",
+      "legacyAggregatesUnchanged": true,
+      "rowCountsUnchanged": true,
+      "readCurrentAfterSuspension": true,
+      "oldReaderWriterFenced": true,
+      "rowWriterStopped": true,
+      "v1AggregateGuardWouldReject": true,
+      "destructiveDownConversion": false,
+      "logical1000ClaimsAccepted": false
+    },
+    "finishedAt": "2026-12-04T14:08:37.708Z"
+  },
+  "mixedAsk": {
+    "model": "SIMULATED",
+    "concurrency": 4,
+    "count": 36,
+    "targetMs": 2900,
+    "p95Ms": 3423,
+    "rawOnlyP95Ms": 1175,
+    "allRunsWithinTarget": false,
+    "runs": [
+      {
+        "tag": "optical-host-perf-a",
+        "sha256": "afed32b2ef3a6685b097a44ff5db3661def6c793a2d594257c767e02e8fdc4be",
+        "test": {
+          "passed": 1,
+          "total": 1,
+          "reportSha256": "deef0ac5a2e1f0992fd887d33dee881c11f75d8c9626b5ae1cb31760453decb5"
+        },
+        "rawOnlyMs": [
+          799,
+          856,
+          864,
+          782,
+          706,
+          683,
+          783,
+          689,
+          805,
+          807,
+          713,
+          801
+        ],
+        "combinedMs": [
+          3416,
+          3508,
+          3423,
+          3418,
+          2782,
+          2702,
+          2694,
+          2785,
+          2730,
+          2726,
+          2732,
+          2722
+        ],
+        "worstCombined": {
+          "blocked": false,
+          "elapsedMs": 3508,
+          "citations": 2,
+          "attempts": 1,
+          "storedRule": true,
+          "enqueueToClaimMs": 311,
+          "phases": {
+            "sourceProjection": [
+              9,
+              4,
+              10,
+              10,
+              7
+            ],
+            "memoryPrepare": [
+              541
+            ],
+            "memoryValidate": [
+              797,
+              558
+            ],
+            "memoryPublishGuard": [
+              717
+            ],
+            "answerWrite": [
+              968
+            ]
+          }
+        },
+        "rawOnlyP95Ms": 864,
+        "p95Ms": 3508
+      },
+      {
+        "tag": "optical-host-perf-b",
+        "sha256": "484a32f0105984bf296ad8191f6eff365b5d8ddaf36d10239adbde223b40a68b",
+        "test": {
+          "passed": 1,
+          "total": 1,
+          "reportSha256": "c3abeae9418d1c0c782470ce36ce2dcfe954c5a91103e948e92ac3bef01bb020"
+        },
+        "rawOnlyMs": [
+          857,
+          855,
+          863,
+          810,
+          669,
+          657,
+          662,
+          660,
+          776,
+          810,
+          716,
+          806
+        ],
+        "combinedMs": [
+          2615,
+          2602,
+          2690,
+          2684,
+          2603,
+          2599,
+          2615,
+          2617,
+          3371,
+          3372,
+          3364,
+          3423
+        ],
+        "worstCombined": {
+          "blocked": false,
+          "elapsedMs": 3423,
+          "citations": 2,
+          "attempts": 1,
+          "storedRule": true,
+          "enqueueToClaimMs": 613,
+          "phases": {
+            "sourceProjection": [
+              8,
+              10,
+              11,
+              11,
+              5
+            ],
+            "memoryPrepare": [
+              756
+            ],
+            "memoryValidate": [
+              580,
+              472
+            ],
+            "memoryPublishGuard": [
+              571
+            ],
+            "answerWrite": [
+              663
+            ]
+          }
+        },
+        "rawOnlyP95Ms": 863,
+        "p95Ms": 3423
+      },
+      {
+        "tag": "optical-host-perf-c",
+        "sha256": "21ff836f1f08944e0fac03fa1638d8cb23c1d06d6c25515136ba3a507f76ba8c",
+        "test": {
+          "passed": 1,
+          "total": 1,
+          "reportSha256": "64ff83b166dabf3043f549af0de5b9bd2dd74fe594603f265c1fa98c4ea5d74b"
+        },
+        "rawOnlyMs": [
+          1175,
+          828,
+          1246,
+          1000,
+          1121,
+          1141,
+          1144,
+          1138,
+          1027,
+          1038,
+          1033,
+          1041
+        ],
+        "combinedMs": [
+          2676,
+          2688,
+          2669,
+          2754,
+          2520,
+          2517,
+          2516,
+          2517,
+          2709,
+          2627,
+          2702,
+          2631
+        ],
+        "worstCombined": {
+          "blocked": false,
+          "elapsedMs": 2754,
+          "citations": 2,
+          "attempts": 1,
+          "storedRule": true,
+          "enqueueToClaimMs": 302,
+          "phases": {
+            "sourceProjection": [
+              6,
+              7,
+              8,
+              11,
+              7
+            ],
+            "memoryPrepare": [
+              515
+            ],
+            "memoryValidate": [
+              567,
+              505
+            ],
+            "memoryPublishGuard": [
+              510
+            ],
+            "answerWrite": [
+              593
+            ]
+          }
+        },
+        "rawOnlyP95Ms": 1246,
+        "p95Ms": 2754
+      }
+    ],
+    "baseline": {
+      "commit": "a0208dab",
+      "count": 36,
+      "p95Ms": 3315,
+      "rawOnlyP95Ms": 978,
+      "allRunsWithinTarget": false,
+      "runs": [
+        {
+          "tag": "optical-baseline-a",
+          "sha256": "a0b76b421eee799d5f786307398c21d1b90a8927f5ec82df29e661547f39c689",
+          "test": {
+            "passed": 1,
+            "total": 1,
+            "reportSha256": "282a8f3d833d5fe6b111eed441fa719c27bb4c0af73942ffa65afb5e500003d2"
+          },
+          "rawOnlyMs": [
+            837,
+            847,
+            762,
+            852,
+            856,
+            857,
+            840,
+            868,
+            892,
+            889,
+            893,
+            887
+          ],
+          "combinedMs": [
+            2503,
+            2597,
+            2600,
+            2498,
+            3321,
+            3245,
+            3228,
+            3315,
+            2701,
+            2704,
+            2714,
+            2778
+          ],
+          "worstCombined": {
+            "blocked": false,
+            "elapsedMs": 3321,
+            "citations": 2,
+            "attempts": 1,
+            "storedRule": true,
+            "enqueueToClaimMs": 383,
+            "phases": {
+              "sourceProjection": [
+                7,
+                6,
+                7,
+                7,
+                5
+              ],
+              "memoryPrepare": [
+                693
+              ],
+              "memoryValidate": [
+                647,
+                673
+              ],
+              "memoryPublishGuard": [
+                529
+              ],
+              "answerWrite": [
+                610
+              ]
+            }
+          },
+          "rawOnlyP95Ms": 893,
+          "p95Ms": 3321
+        },
+        {
+          "tag": "optical-baseline-b",
+          "sha256": "81d428342a69aea48bc92e6c5c7c63bf40bd03770c4806b36dee212598a62957",
+          "test": {
+            "passed": 1,
+            "total": 1,
+            "reportSha256": "0fe10de633cc2d306aa7c002d7f27db67a8d4123147bf4a2933894aa641e114c"
+          },
+          "rawOnlyMs": [
+            891,
+            894,
+            898,
+            914,
+            913,
+            918,
+            904,
+            926,
+            844,
+            738,
+            844,
+            828
+          ],
+          "combinedMs": [
+            3015,
+            3020,
+            3017,
+            3021,
+            2734,
+            2662,
+            2660,
+            2756,
+            2778,
+            2694,
+            2697,
+            2703
+          ],
+          "worstCombined": {
+            "blocked": false,
+            "elapsedMs": 3021,
+            "citations": 2,
+            "attempts": 1,
+            "storedRule": true,
+            "enqueueToClaimMs": 333,
+            "phases": {
+              "sourceProjection": [
+                5,
+                5,
+                49,
+                12,
+                6
+              ],
+              "memoryPrepare": [
+                591
+              ],
+              "memoryValidate": [
+                486,
+                482
+              ],
+              "memoryPublishGuard": [
+                619
+              ],
+              "answerWrite": [
+                867
+              ]
+            }
+          },
+          "rawOnlyP95Ms": 926,
+          "p95Ms": 3021
+        },
+        {
+          "tag": "optical-baseline-c",
+          "sha256": "c1156f464716cd6f9224580b61c4e124a88055746c68b99eb93c992b0bacb903",
+          "test": {
+            "passed": 1,
+            "total": 1,
+            "reportSha256": "17aeade2632bcccc6b8b9c3cddbd3ade5cbf0625441a7b1e8696bc0814287133"
+          },
+          "rawOnlyMs": [
+            978,
+            949,
+            991,
+            946,
+            875,
+            870,
+            886,
+            884,
+            845,
+            880,
+            846,
+            869
+          ],
+          "combinedMs": [
+            2638,
+            2633,
+            2610,
+            2629,
+            2818,
+            2719,
+            2729,
+            2724,
+            2644,
+            2646,
+            2650,
+            2647
+          ],
+          "worstCombined": {
+            "blocked": false,
+            "elapsedMs": 2818,
+            "citations": 2,
+            "attempts": 1,
+            "storedRule": true,
+            "enqueueToClaimMs": 208,
+            "phases": {
+              "sourceProjection": [
+                7,
+                8,
+                8,
+                5,
+                7
+              ],
+              "memoryPrepare": [
+                543
+              ],
+              "memoryValidate": [
+                310,
+                598
+              ],
+              "memoryPublishGuard": [
+                566
+              ],
+              "answerWrite": [
+                671
+              ]
+            }
+          },
+          "rawOnlyP95Ms": 991,
+          "p95Ms": 2818
+        }
+      ]
+    }
+  },
+  "checks": {
+    "typecheck": true,
+    "architecture": true,
+    "ts6ReleaseVerification": true,
+    "diffWhitespace": true
+  },
+  "fullU3Acceptance": false,
+  "formalU4Transition": false,
+  "productionDatabaseRead": false,
+  "productionDatabaseWrites": 0,
+  "actualModelCalls": 0,
+  "deployment": false,
+  "windowsLongSoakRerun": false
+}

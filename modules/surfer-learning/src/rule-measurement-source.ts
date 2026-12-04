@@ -13,6 +13,12 @@ import {
   decodeSurferRepairDevelopment,
   type SurferRepairDevelopment,
 } from '../../../packages/contracts/src/surfer-rule-replacement.js';
+import {
+  isSurferDryBeanSupplement,
+  readSurferDryBeanMeasurements,
+  SURFER_DRY_BEAN_DOMAIN,
+  SURFER_DRY_BEAN_MINOR_AXIS,
+} from './dry-bean-report.js';
 
 type MeasurementPage = {
   contract: 'surfer.rule-measurement-page.v1';
@@ -28,15 +34,17 @@ const hasKeys = (value: unknown, keys: string): boolean =>
   !Array.isArray(value) &&
   Object.keys(value).sort().join(',') === keys;
 
-export function enrichSurferRuleDevelopment(
-  original: SurferRepairDevelopment,
-  additional: SurferCognitiveView,
-  profile: { datasetId: string; domain: string; featureVersion: string; scope: SurferScope },
-) {
-  const originals = new Map(original.cases.map((row) => [row.eventGroup, row]));
-  const enriched = new Map<string, SurferLearningCase>();
-  let featureSchema: string | undefined;
-  for (const anchor of additional.anchors) {
+type MeasurementProfile = { datasetId: string; domain: string; featureVersion: string; scope: SurferScope };
+
+function readMeasurements(additional: SurferCognitiveView, profile: MeasurementProfile) {
+  if (additional.anchors.some(({ scope }) => surferDigest(scope) !== surferDigest(profile.scope)))
+    throw surferFailure('Additional measurement Source differs from the parent scope or feature version.');
+  if (isSurferDryBeanSupplement(additional.anchors[0]?.rawLiteral)) {
+    if (profile.domain !== SURFER_DRY_BEAN_DOMAIN || profile.featureVersion !== SURFER_DRY_BEAN_MINOR_AXIS)
+      throw surferFailure('Additional measurement Source differs from the parent scope or feature version.');
+    return readSurferDryBeanMeasurements(additional);
+  }
+  return additional.anchors.flatMap((anchor) => {
     let page: MeasurementPage;
     try {
       page = JSON.parse(anchor.rawLiteral) as MeasurementPage;
@@ -51,57 +59,67 @@ export function enrichSurferRuleDevelopment(
       page.domain !== profile.domain ||
       page.featureVersion !== profile.featureVersion ||
       !Array.isArray(page.measurements) ||
-      !page.measurements.length ||
-      surferDigest(anchor.scope) !== surferDigest(profile.scope)
+      !page.measurements.length
     )
       throw surferFailure(
         'Additional measurement Source differs from the parent scope or feature version.',
       );
-    for (const measurement of page.measurements) {
-      if (!hasKeys(measurement, 'eventGroup,features'))
-        throw surferFailure('Invalid additional measurement.');
-      const base = originals.get(measurement.eventGroup);
-      if (!base || enriched.has(base.eventGroup))
-        throw surferFailure('An additional measurement has an unknown or duplicate event.');
-      const features = measurement.features;
-      if (!features || typeof features !== 'object' || Array.isArray(features))
-        throw surferFailure('Additional features must be measured numeric values.');
-      const entries = Object.entries(features);
-      if (
-        !entries.length ||
-        entries.length + Object.keys(base.features).length > SURFER_BOUNDED_LIMITS.maxFeatures ||
-        entries.some(
-          ([name, observation]) =>
-            Object.hasOwn(base.features, name) ||
-            !observation ||
-            !Number.isFinite(observation.value),
-        )
+    return page.measurements.map((measurement) => ({ anchor, measurement }));
+  });
+}
+
+export function enrichSurferRuleDevelopment(
+  original: SurferRepairDevelopment,
+  additional: SurferCognitiveView,
+  profile: MeasurementProfile,
+) {
+  const originals = new Map(original.cases.map((row) => [row.eventGroup, row]));
+  const enriched = new Map<string, SurferLearningCase>();
+  let featureSchema: string | undefined;
+  for (const { anchor, measurement } of readMeasurements(additional, profile)) {
+    if (!hasKeys(measurement, 'eventGroup,features'))
+      throw surferFailure('Invalid additional measurement.');
+    const base = originals.get(measurement.eventGroup);
+    if (!base || enriched.has(base.eventGroup))
+      throw surferFailure('An additional measurement has an unknown or duplicate event.');
+    const features = measurement.features;
+    if (!features || typeof features !== 'object' || Array.isArray(features))
+      throw surferFailure('Additional features must be measured numeric values.');
+    const entries = Object.entries(features);
+    if (
+      !entries.length ||
+      entries.length + Object.keys(base.features).length > SURFER_BOUNDED_LIMITS.maxFeatures ||
+      entries.some(
+        ([name, observation]) =>
+          Object.hasOwn(base.features, name) ||
+          !observation ||
+          !Number.isFinite(observation.value),
       )
-        throw surferFailure('Additional features must be numeric and preserve all prior values.');
-      const schema = surferDigest(
-        Object.fromEntries(entries.map(([name, value]) => [name, value.unit ?? null])),
-      );
-      if (featureSchema && schema !== featureSchema)
-        throw surferFailure('Additional feature names and units must match across cases.');
-      featureSchema = schema;
-      const { sourceId, sourceVersionId, evidenceId, sourceContentHash } = anchor.source;
-      enriched.set(
-        base.eventGroup,
-        decodeSurferLearningCase({
-          ...base,
-          features: { ...base.features, ...features },
-          witnesses: [
-            ...base.witnesses,
-            {
-              sourceId,
-              sourceVersionId,
-              evidenceId,
-              materialDigest: sourceContentHash,
-            },
-          ],
-        }),
-      );
-    }
+    )
+      throw surferFailure('Additional features must be numeric and preserve all prior values.');
+    const schema = surferDigest(
+      Object.fromEntries(entries.map(([name, value]) => [name, value.unit ?? null])),
+    );
+    if (featureSchema && schema !== featureSchema)
+      throw surferFailure('Additional feature names and units must match across cases.');
+    featureSchema = schema;
+    const { sourceId, sourceVersionId, evidenceId, sourceContentHash } = anchor.source;
+    enriched.set(
+      base.eventGroup,
+      decodeSurferLearningCase({
+        ...base,
+        features: { ...base.features, ...features },
+        witnesses: [
+          ...base.witnesses,
+          {
+            sourceId,
+            sourceVersionId,
+            evidenceId,
+            materialDigest: sourceContentHash,
+          },
+        ],
+      }),
+    );
   }
   if (enriched.size !== originals.size)
     throw surferFailure('Additional measurements must cover every original and reviewed event.');

@@ -25,6 +25,7 @@ import { diagnoseSurferRuleObservation } from './rule-review-diagnosis.js';
 import {
   validateSurferRuleMemoryBinding,
   surferRuleUseState,
+  readSurferRuleReviewObservation,
   readSurferRuleReviewViews,
   SURFER_RULE_MEMORY_DOMAIN,
   type SurferAnyRuleMemoryPayload,
@@ -127,9 +128,9 @@ export class SurferScopedRuleReviewService {
       if (view.anchors.length !== 1) throw surferFailure('Review observation anchor differs.');
       let observation;
       try {
-        observation = decodeSurferRuleObservation(JSON.parse(view.anchors[0]!.rawLiteral));
+        observation = readSurferRuleReviewObservation(view, p.proof.development.datasetId);
       } catch {
-        throw surferFailure('Review Source must contain one canonical typed observation.');
+        throw surferFailure('Review Source must contain one complete supported observation.');
       }
       const observationDigest = surferDigest(observation),
         existing = p.contract === 'surfer.scoped-rule-memory.v2' ? p.reviews : [],

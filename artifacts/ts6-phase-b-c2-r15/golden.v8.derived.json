@@ -565,7 +565,7 @@
             "bindingPort": "SurferScopedRuleMemorySession",
             "bindingVia": "file-scope declaration of s annotated SurferScopedRuleMemorySession",
             "receiverType": "SurferScopedRuleMemorySession",
-            "line": 206,
+            "line": 243,
             "evidenceGrade": "PORT_INFERRED"
           },
           {
@@ -583,7 +583,7 @@
             "bindingPort": "SurferScopedRuleMemorySession",
             "bindingVia": "file-scope declaration of s annotated SurferScopedRuleMemorySession",
             "receiverType": "SurferScopedRuleMemorySession",
-            "line": 318,
+            "line": 366,
             "evidenceGrade": "PORT_INFERRED"
           },
           {
@@ -601,7 +601,7 @@
             "bindingPort": "SurferScopedRuleMemorySession",
             "bindingVia": "file-scope declaration of s annotated SurferScopedRuleMemorySession",
             "receiverType": "SurferScopedRuleMemorySession",
-            "line": 352,
+            "line": 400,
             "evidenceGrade": "PORT_INFERRED"
           },
           {
@@ -619,7 +619,7 @@
             "bindingPort": "SurferScopedRuleMemorySession",
             "bindingVia": "file-scope declaration of s annotated SurferScopedRuleMemorySession",
             "receiverType": "SurferScopedRuleMemorySession",
-            "line": 387,
+            "line": 435,
             "evidenceGrade": "PORT_INFERRED"
           },
           {
@@ -6378,7 +6378,7 @@
             "bindingPort": "SurferScopedRuleMemorySession",
             "bindingVia": "file-scope declaration of s annotated SurferScopedRuleMemorySession",
             "receiverType": "SurferScopedRuleMemorySession",
-            "line": 206,
+            "line": 243,
             "evidenceGrade": "PORT_INFERRED"
           },
           {
@@ -6396,7 +6396,7 @@
             "bindingPort": "SurferScopedRuleMemorySession",
             "bindingVia": "file-scope declaration of s annotated SurferScopedRuleMemorySession",
             "receiverType": "SurferScopedRuleMemorySession",
-            "line": 318,
+            "line": 366,
             "evidenceGrade": "PORT_INFERRED"
           },
           {
@@ -6414,7 +6414,7 @@
             "bindingPort": "SurferScopedRuleMemorySession",
             "bindingVia": "file-scope declaration of s annotated SurferScopedRuleMemorySession",
             "receiverType": "SurferScopedRuleMemorySession",
-            "line": 352,
+            "line": 400,
             "evidenceGrade": "PORT_INFERRED"
           },
           {
@@ -6432,7 +6432,7 @@
             "bindingPort": "SurferScopedRuleMemorySession",
             "bindingVia": "file-scope declaration of s annotated SurferScopedRuleMemorySession",
             "receiverType": "SurferScopedRuleMemorySession",
-            "line": 387,
+            "line": 435,
             "evidenceGrade": "PORT_INFERRED"
           },
           {

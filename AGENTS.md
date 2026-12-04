@@ -4,6 +4,10 @@
 
 ## 0. 현재 개발 전략 — ADR-173
 
+[2026-12-05 Surfer 수정 규칙의 평가 원문 개정 처리](docs/implementation/surfer-2026-10-27/execution/u3-replacement-evaluation-revision-2026-12-05.md) · [검증](docs/implementation/surfer-2026-10-27/execution/u3-replacement-evaluation-revision-2026-12-05-verification.json)
+
+수정 규칙을 승인된 광학 검사 독립 평가 원문의 판본과 연결했다. 기존 저장소와 행 저장소 모두 평가 원문 개정 중 이전 규칙의 답변 발행을 차단했고, 새 일반 Ask와 재시작 뒤에도 적용을 중지했다. U3 전체 인수와 U4 정식 전환은 보류했다.
+
 [2026-12-04 Surfer 표준 업로드와 Vampire 워커 통합](docs/implementation/surfer-2026-10-27/execution/u3-u4-optical-report-host-2026-12-04.md) · [검증](docs/implementation/surfer-2026-10-27/execution/u3-u4-optical-report-host-2026-12-04-verification.json)
 
 승인된 광학 검사 서술형 파일을 표준 업로드해 원문 위치 96곳, 최초 평가 16/16, 실제 반례 수정 회귀 33/33과 별도 평가 16/16을 확인했다. Surfer 호스트가 기존 Vampire 워커를 관리하며, 기능 회귀 13/13과 격리 저장소 전환·복귀 12/12를 통과했다. U3 전체 인수와 U4 정식 전환은 보류했다.

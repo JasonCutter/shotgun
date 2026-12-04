@@ -1,9 +1,11 @@
 import type { SurferExecutionLedger } from '../../../modules/surfer-execution/src/index.js';
-import type {
-  SurferScopedRuleMemorySessionPort,
-  SurferCompletedExperimentPort,
-  SurferScopedRuleMemorySession,
-  SurferTemporalTimeline,
+import {
+  readSurferRuleMemorySession,
+  type SurferScopedRuleMemorySessionPort,
+  type SurferCompletedExperimentPort,
+  type SurferScopedRuleMemorySession,
+  type SurferRuleEvaluationSource,
+  type SurferTemporalTimeline,
 } from '../../../packages/contracts/src/surfer-rule-memory.js';
 import {
   decodeSurferAccessContext,
@@ -32,6 +34,7 @@ import {
   replacementSourceIds,
   validateSurferReplacementPreparation,
   readSurferReplacementSources,
+  readSurferReplacementEvaluation,
   surferReplacementRequest,
   surferReplacementCandidate,
   assessSurferReplacement,
@@ -45,6 +48,10 @@ import {
   evaluateSurferReplacement,
   evaluateSurferReplacementFuture,
 } from './replacement-evaluator.js';
+import {
+  isSurferDryBeanReport,
+  readSurferDryBeanCases,
+} from '../../../modules/surfer-learning/src/dry-bean-report.js';
 const stale = () =>
   new ShotgunError({
     code: 'STALE_VERSION',
@@ -53,9 +60,15 @@ const stale = () =>
     operation: 'replace-rule',
   });
 type ReplacementEvaluatorOptions =
-  | { dataset: SurferExperimentDatasetPort; temporal?: never }
+  | { dataset: SurferExperimentDatasetPort; temporal?: never; futureSource?: never }
   | {
       dataset?: never;
+      temporal?: never;
+      futureSource: { datasetId: string; pin: SurferRuleEvaluationSource };
+    }
+  | {
+      dataset?: never;
+      futureSource?: never;
       temporal: {
         datasetId: string;
         timeline: SurferTemporalTimeline;
@@ -75,13 +88,15 @@ export type SurferRuleReplacementOptions = {
 } & ReplacementEvaluatorOptions;
 export type SurferRuleReplacementWorkerOptions = Omit<
   SurferRuleReplacementOptions,
-  'sessions' | 'dataset' | 'temporal'
+  'sessions' | 'dataset' | 'futureSource' | 'temporal'
 > &
   ReplacementEvaluatorOptions;
 export class SurferRuleReplacementTrial {
   private readonly context;
+  private readonly futureSource;
   constructor(private readonly o: SurferRuleReplacementOptions) {
     this.context = decodeSurferAccessContext(o.context);
+    this.futureSource = o.futureSource && structuredClone(o.futureSource);
   }
   private async replay(
     s: SurferScopedRuleMemorySession,
@@ -100,6 +115,8 @@ export class SurferRuleReplacementTrial {
       surferDigest(m.prepared.context) !== surferDigest(this.context) ||
       surferDigest(m.prepared.timeline ?? null) !==
         surferDigest(this.o.temporal?.timeline ?? null) ||
+      surferDigest(m.prepared.futureSource ?? null) !== surferDigest(this.futureSource?.pin ?? null) ||
+      (this.futureSource && this.futureSource.datasetId !== m.prepared.development.datasetId) ||
       (this.o.temporal && this.o.temporal.datasetId !== m.prepared.development.datasetId) ||
       surferDigest(stored.basis) !== surferDigest(replacementKnowledgeBasis(m).coreBasis)
     )
@@ -124,9 +141,10 @@ export class SurferRuleReplacementTrial {
       ...o.temporal,
       timeline: structuredClone(o.temporal.timeline),
     };
-    const raw = o.temporal ? null : await o.dataset.describe(this.context);
+    const raw = o.dataset ? await o.dataset.describe(this.context) : null;
     assertSurferJson(raw);
-    const datasetId = temporal?.datasetId ?? raw!.datasetId;
+    const future = this.futureSource;
+    const datasetId = temporal?.datasetId ?? future?.datasetId ?? raw!.datasetId;
     const p = await o.sessions.withSession(actor, async (s) => {
       const read = await s.read(r.expectedActiveSnapshotId);
       if (read.status !== 'CURRENT' || !read.result.isActive) throw stale();
@@ -163,6 +181,10 @@ export class SurferRuleReplacementTrial {
         r,
         datasetId,
       );
+      if (isSurferDryBeanReport(training.anchors[0]?.rawLiteral) !== !!future)
+        throw surferFailure('Optical report replacement requires a Source-bound independent evaluation.');
+      const futureCases = future && await s.source.withCurrent(actor, future.pin.basis, future.pin.selections,
+        (view) => readSurferDryBeanCases(datasetId, view, 'future'));
       const descriptor = temporal
         ? surferReplacementWindowDescriptor(
             {
@@ -179,7 +201,20 @@ export class SurferRuleReplacementTrial {
             },
             temporal.timeline.windows[2],
           )
-        : structuredClone(raw!);
+        : futureCases
+          ? {
+              datasetId,
+              revision: 1,
+              scope: parent.scope,
+              domain: payload.proof.candidate.domain,
+              developmentCaseIds: development.cases.map(({ caseId }) => caseId),
+              developmentEventGroups: development.cases.map(({ eventGroup }) => eventGroup),
+              partitions: {
+                locked: { count: 0, digest: surferDigest([]) },
+                future: { count: futureCases.length, digest: surferDigest(futureCases) },
+              },
+            }
+          : structuredClone(raw!);
       const prepared: SurferReplacementPreparation = {
         contract: 'surfer.rule-replacement-preparation.v1',
         input: r,
@@ -189,9 +224,11 @@ export class SurferRuleReplacementTrial {
         descriptor,
         context: this.context,
         sourceDigest,
+        ...(future ? { futureSource: future.pin } : {}),
         ...(temporal ? { timeline: temporal.timeline } : {}),
       };
       validateSurferReplacementPreparation(prepared);
+      if (future) await readSurferReplacementEvaluation(s.source, actor, prepared);
       const prior = await s.findCommit(r.operationId + ':prepare');
       if (prior) {
         const old = await s.readArtifact({
@@ -270,9 +307,20 @@ export class SurferRuleReplacementTrial {
         receipt: evaluation.receipt,
         modelCalls: 0,
       } as const;
-    const receipt =
-      evaluation?.receipt ??
-      (await evaluateSurferReplacementFuture(p, candidate, o.dataset!, o.experiments));
+    const sourceDataset: SurferExperimentDatasetPort | undefined = future && {
+      describe: async () => p.descriptor,
+      read: async (_context, partition) => {
+        if (partition !== 'future') throw surferFailure('Expected the independent future Source partition.');
+        const rows = await readSurferRuleMemorySession(o.sessions, actor, (s) =>
+          readSurferReplacementEvaluation(s.source, actor, p));
+        return {
+          inputs: rows.map(({ observedOutcome: _outcome, ...input }) => input),
+          expected: rows.map(({ caseId, observedOutcome }) => ({ caseId, outcome: observedOutcome })),
+        };
+      },
+    };
+    const receipt = evaluation?.receipt ??
+      (await evaluateSurferReplacementFuture(p, candidate, sourceDataset ?? o.dataset!, o.experiments));
     if (receipt.status !== 'SCOPE_VALIDATED')
       return { status: 'FUTURE_REJECTED', regression, receipt, modelCalls: 0 } as const;
     const replacementMemory: SurferReplacementMemoryPayload = {

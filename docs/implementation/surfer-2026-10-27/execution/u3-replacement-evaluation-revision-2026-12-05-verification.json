@@ -1,0 +1,157 @@
+{
+  "dateLocal": "2026-12-05",
+  "timezone": "Asia/Seoul",
+  "baseCommit": "3f1fb0ea",
+  "approvedProfile": "UCI_602_OPTICAL_REPORT",
+  "storageRuns": [
+    {
+      "storage": "legacy",
+      "uploadedReports": 6,
+      "mixedRoleOrder": true,
+      "invalidUnitBlocked": true,
+      "verifiedFieldPositions": 96,
+      "initial": {
+        "correct": 16,
+        "total": 16
+      },
+      "realCounterexample": "inspection-upload:4cc8e8a8-edbf-4aba-a090-e02f0a966e3c:counterexample:UCI602-3574",
+      "before": {
+        "outcome": "TRUE",
+        "state": "ACTIVE",
+        "citedSources": 1
+      },
+      "suppressed": {
+        "outcome": "UNKNOWN",
+        "state": "QUARANTINED",
+        "citedSources": 2
+      },
+      "after": {
+        "outcome": "FALSE",
+        "state": "ACTIVE",
+        "citedSources": 3
+      },
+      "next": {
+        "outcome": "TRUE",
+        "state": "ACTIVE",
+        "citedSources": 3
+      },
+      "regression": {
+        "total": 33,
+        "correct": 33,
+        "unknown": 0,
+        "originalCorrect": 32,
+        "reviewCorrect": 1,
+        "eligible": true
+      },
+      "independent": {
+        "correct": 16,
+        "total": 16,
+        "unknown": 0
+      },
+      "evaluationRevision": {
+        "blockedPublication": "STALE_VERSION",
+        "revised": {
+          "outcome": null,
+          "state": null,
+          "citedSources": 3
+        },
+        "reopened": {
+          "outcome": null,
+          "state": null,
+          "citedSources": 3
+        },
+        "rejectedReplay": true,
+        "reusedEvaluationBlocked": true
+      },
+      "restarted": true,
+      "actualModels": 0,
+      "evidenceSha256": "62e5a3d55ca65e27347aa9167ffe62ee8d9eac20c79903b1414cf1ae62d06ccf"
+    },
+    {
+      "storage": "rows",
+      "uploadedReports": 6,
+      "mixedRoleOrder": true,
+      "invalidUnitBlocked": true,
+      "verifiedFieldPositions": 96,
+      "initial": {
+        "correct": 16,
+        "total": 16
+      },
+      "realCounterexample": "inspection-upload:faf5f1b1-789d-409f-9a6a-7de4185c4293:counterexample:UCI602-3574",
+      "before": {
+        "outcome": "TRUE",
+        "state": "ACTIVE",
+        "citedSources": 1
+      },
+      "suppressed": {
+        "outcome": "UNKNOWN",
+        "state": "QUARANTINED",
+        "citedSources": 2
+      },
+      "after": {
+        "outcome": "FALSE",
+        "state": "ACTIVE",
+        "citedSources": 3
+      },
+      "next": {
+        "outcome": "TRUE",
+        "state": "ACTIVE",
+        "citedSources": 3
+      },
+      "regression": {
+        "total": 33,
+        "correct": 33,
+        "unknown": 0,
+        "originalCorrect": 32,
+        "reviewCorrect": 1,
+        "eligible": true
+      },
+      "independent": {
+        "correct": 16,
+        "total": 16,
+        "unknown": 0
+      },
+      "evaluationRevision": {
+        "blockedPublication": "STALE_VERSION",
+        "revised": {
+          "outcome": null,
+          "state": null,
+          "citedSources": 3
+        },
+        "reopened": {
+          "outcome": null,
+          "state": null,
+          "citedSources": 3
+        },
+        "rejectedReplay": true,
+        "reusedEvaluationBlocked": true
+      },
+      "restarted": true,
+      "actualModels": 0,
+      "evidenceSha256": "80f91c3f748e4ef4ae35a0762227f49ad003360cc31d134018c91a447c921e74"
+    }
+  ],
+  "productTests": {
+    "passed": 3,
+    "skipped": 125,
+    "reportSha256": "68d8c3393d1c509d2114db461772ef057f7a532a41830bdc7dd7a5ae038badd7"
+  },
+  "existingReplacementTests": {
+    "passed": 17,
+    "skipped": 2,
+    "reportSha256": "815e356b85ee8547b4f4b5fa0bd97846b295ddb7acf2647bbca46df0384ba61f"
+  },
+  "checks": {
+    "typecheck": true,
+    "architecture": true,
+    "ts6ReleaseVerification": true,
+    "lint": true
+  },
+  "preservedLegacyDatasetSupport": true,
+  "fullU3Acceptance": false,
+  "formalU4Transition": false,
+  "productionDatabaseRead": false,
+  "productionDatabaseWrites": 0,
+  "actualModelCalls": 0,
+  "deployment": false
+}

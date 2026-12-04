@@ -9504,7 +9504,7 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
   }, 180_000);
 
 
-  it('learns and repairs the same rule from uploaded optical reports', async () => {
+  it.each(['legacy', 'rows'] as const)('learns and repairs the same rule from uploaded optical reports (%s)', async (storage) => {
     const app = await setup(false);
     app.control.askCitationCount = 16;
     const reports = await dryBeanOpticalReports();
@@ -9546,7 +9546,11 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
       const view = await infra.source.observe(app.actual.request, { schemaVersion: '1.0.0', selections });
       return { view, selections };
     };
-    const ask = async (features: Record<string, { value: unknown }>, pins: Awaited<ReturnType<typeof upload>>[]) => {
+    const ask = async (
+      features: Record<string, { value: unknown }>,
+      pins: Awaited<ReturnType<typeof upload>>[],
+      expectStale = false,
+    ) => {
       const sourceSelections = pins.map(({ sourceId, sourceVersionId, evidenceIds }) => ({ sourceId, sourceVersionId, evidenceIds }));
       const reply = await app.post('/product-api/frontend/ask/questions', {
         schemaVersion: '1.0.0', mode: 'SOURCE_EXPLORATION', clientRequestId: randomUUID(), idempotencyKey: randomUUID(),
@@ -9560,10 +9564,12 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
       const read = async () => (await (await network(app.httpBase() + '/product-api/frontend/ask/answer-runs/' + id, {
         headers: { cookie: 'shotgun_session=' + app.actual.session.sessionToken },
       })).json()).answerRun as AskAnswerRunSnapshot;
-      await expect.poll(async () => (await read()).state, { timeout: 24_000 }).toBe('SUCCEEDED');
+      await expect.poll(async () => (await read()).state, { timeout: 24_000 }).toBe(expectStale ? 'FAILED' : 'SUCCEEDED');
       const scope = (await pool.query('SELECT context FROM frontend_ask.surfer_memory_context WHERE answer_run_id=$1', [id])).rows[0]?.context;
       const rule = scope?.packet?.rules?.find((r: { domain: string }) => r.domain === SURFER_DRY_BEAN_DOMAIN);
-      const citations = (await read()).statements.flatMap(({ citations }) => citations);
+      const answer = await read();
+      if (expectStale) expect(answer).toMatchObject({ state: 'FAILED', failure: { code: 'STALE_VERSION' }, statements: [] });
+      const citations = answer.statements.flatMap(({ citations }) => citations);
       return { outcome: rule?.outcome ?? null, state: rule?.state ?? null,
         citedSources: pins.filter((pin) => citations.some((c) => c.sourceId === pin.sourceId &&
           c.sourceVersionId === pin.sourceVersionId && pin.evidenceIds.includes(c.evidenceId))).length };
@@ -9572,7 +9578,8 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
       const training = await upload('sorting-report', reports.training);
       const locked = await upload('initial-independent-report', reports.initialHoldout);
       const trainingView = (await observe(training, reports.training)).view;
-      const lockedView = (await observe(locked, reports.initialHoldout)).view;
+      const firstEvaluation = await observe(locked, reports.initialHoldout);
+      const lockedView = firstEvaluation.view;
       const initialCases = readSurferDryBeanCases('optical-diagnostic', trainingView, 'development');
       const initialLocked = readSurferDryBeanCases('optical-diagnostic', lockedView, 'locked');
       expect(initialCases).toHaveLength(32);
@@ -9656,37 +9663,33 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
       const groups = new Set(prepared.development.cases.map(({ eventGroup }) => eventGroup));
       const previousHoldout = new Set(initialLocked.map(({ eventGroup }) => eventGroup));
       expect(independent.every(({ eventGroup }) => !groups.has(eventGroup) && !previousHoldout.has(eventGroup))).toBe(true);
-      const digest = surferDigest(independent);
-      const dataset = {
-        async describe() {
-          return { datasetId, revision: 1, domain: SURFER_DRY_BEAN_DOMAIN, scope: independent[0]!.scope,
-            developmentCaseIds: prepared.development.cases.map(({ caseId }) => caseId),
-            developmentEventGroups: [...groups],
-            partitions: { locked: { count: 0, digest: surferDigest([]) }, future: { count: 16, digest } },
-          };
-        },
-        async read(_context: unknown, partition: string) {
-          expect(partition).toBe('future');
-          return infra.source.withCurrent(app.actual.request, held.view.basis, held.selections, (current) => {
-            const observations = readSurferDryBeanCases(datasetId, current, 'future');
-            expect(surferDigest(observations)).toBe(digest);
-            return {
-              inputs: observations.map(({ observedOutcome: _outcome, ...input }) => input),
-              expected: observations.map(({ caseId, observedOutcome }) => ({ caseId, outcome: observedOutcome })),
-            };
-          });
-        },
-      };
-      const repaired = await runtime.createRuleReplacementWorker({
-        context: infra.context, execution: infra.ledger, proposer: replacementWorker,
-        experiments: infra.experiments, dataset,
-      }).run(app.actual.request, { ...replacement, featureSource: {
+      if (storage === 'rows') await cutoverStorage(app.actual.projectId);
+      const workerOptions = { context: infra.context, execution: infra.ledger, experiments: infra.experiments };
+      const worker = runtime.createRuleReplacementWorker({
+        ...workerOptions, proposer: replacementWorker,
+        futureSource: { datasetId, pin: {
+          basis: held.view.basis, selections: held.selections, viewDigest: held.view.viewDigest,
+        } },
+      });
+      const command = { ...replacement, featureSource: {
         featureVersion, basis: measurement.view.basis, selections: measurement.selections,
         preparationDigest: prepared.digest,
-      } });
+      } };
+      const reusedEvaluation = runtime.createRuleReplacementWorker({
+        ...workerOptions,
+        proposer: { propose: async () => { throw Error('The previous evaluation was passed to the proposer.'); } },
+        futureSource: { datasetId, pin: {
+          basis: lockedView.basis, selections: firstEvaluation.selections, viewDigest: lockedView.viewDigest,
+        } },
+      });
+      await expect(reusedEvaluation.run(app.actual.request, command)).rejects.toThrow('separate, complete Source');
+      const repaired = await worker.run(app.actual.request, command);
       expect(repaired).toMatchObject({ status: 'PUBLISHED', regression: { correct: 33, total: 33 },
-        receipt: { correct: 16, total: 16, unknown: 0 } });
+        receipt: { correct: 16, total: 16, unknown: 0, datasetDigest: surferDigest(independent) } });
       if (repaired.status !== 'PUBLISHED') throw Error('The optical replacement was withheld.');
+      await expect(worker.run(app.actual.request, command)).resolves.toMatchObject({
+        status: 'PUBLISHED', replayed: true, artifact: repaired.artifact,
+      });
       await app.stop();
       await app.start('default', true);
       const askPins = [training, challenge, supplement];
@@ -9695,12 +9698,30 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
       expect(after).toMatchObject({ state: 'ACTIVE', outcome: 'FALSE', citedSources: 3 });
       const next = await ask(independent.find(({ observedOutcome }) => observedOutcome)!.features, askPins);
       expect(next).toMatchObject({ state: 'ACTIVE', outcome: 'TRUE', citedSources: 3 });
+      app.control.onAsk = async () => {
+        app.control.onAsk = async () => {};
+        const next = await app.actual.source(reports.future + '\nRevised assessment edition.', {
+          sourceId: correctedHoldout.sourceId, sensitivity: 'private',
+        });
+        expect(next.sourceVersionId).not.toBe(correctedHoldout.sourceVersionId);
+      };
+      const pending = await ask(original.features, askPins, true);
+      expect(pending).toMatchObject({ state: 'ACTIVE', outcome: 'FALSE', citedSources: 0 });
+      const revised = await ask(original.features, askPins);
+      expect(revised).toMatchObject({ state: null, outcome: null, citedSources: 3 });
+      await expect(worker.run(app.actual.request, command)).rejects.toMatchObject({ code: 'STALE_VERSION' });
+      await app.stop();
+      await app.start('default', true);
+      const reopened = await ask(original.features, askPins);
+      expect(reopened).toEqual(revised);
       const output = process.env.SURFER_OPTICAL_REPORT_LIFECYCLE;
-      if (output) await writeFile(output, JSON.stringify({ uploadedReports: 6, mixedRoleOrder: true, invalidUnitBlocked: true,
+      if (output) await writeFile(output.replace(/\.json$/u, '-' + storage + '.json'), JSON.stringify({
+        storage, uploadedReports: 6, mixedRoleOrder: true, invalidUnitBlocked: true,
         verifiedFieldPositions: fields.length * 3,
         initial: { correct: 16, total: 16 }, realCounterexample: observation.eventId,
         before, suppressed, after, next, regression: repaired.regression,
         independent: { correct: repaired.receipt.correct, total: repaired.receipt.total, unknown: repaired.receipt.unknown },
+        evaluationRevision: { blockedPublication: 'STALE_VERSION', revised, reopened, rejectedReplay: true, reusedEvaluationBlocked: true },
         restarted: true, actualModels: 0,
       }, null, 2) + '\n', { flag: 'wx' });
     } finally {

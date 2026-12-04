@@ -25,7 +25,10 @@ import {
   type SurferSourceBasisV2,
 } from '../../../packages/contracts/src/surfer-source-binding-v2.js';
 import type { SurferExecutionRecord } from '../../../packages/contracts/src/surfer-execution.js';
-import type { SurferTemporalTimeline } from '../../../packages/contracts/src/surfer-rule-memory.js';
+import type {
+  SurferRuleEvaluationSource,
+  SurferTemporalTimeline,
+} from '../../../packages/contracts/src/surfer-rule-memory.js';
 import {
   decodeSurferRepairDevelopment,
   decodeSurferRepairRequest,
@@ -45,7 +48,11 @@ import { applySurferObservedRule } from './scoped-rule-application.js';
 import { enrichSurferRuleDevelopment } from './rule-measurement-source.js';
 import { surferTemporalPosition } from './empirical-temporal-evaluation.js';
 import { qualifiesSurferEmpiricalHoldout } from './empirical-policy.js';
-import { isSurferDryBeanReport } from './dry-bean-report.js';
+import {
+  isSurferDryBeanReport,
+  readSurferDryBeanCases,
+  SURFER_DRY_BEAN_DOMAIN,
+} from './dry-bean-report.js';
 export type SurferReplacementCommand = {
   schemaVersion: '1.0.0';
   contract: 'surfer.rule-replacement.v1';
@@ -70,6 +77,7 @@ export type SurferReplacementPreparation = {
   descriptor: SurferDatasetDescriptor;
   context: SurferAccessContext;
   sourceDigest: string;
+  futureSource?: SurferRuleEvaluationSource;
   timeline?: SurferTemporalTimeline;
 };
 export type SurferSupportedFutureReceipt = SurferExperimentReceipt & {
@@ -304,7 +312,9 @@ export function validateSurferReplacementPreparation(p: SurferReplacementPrepara
     !p ||
     !exact(
       p,
-      'context,contract,descriptor,development,input,parent,scope,sourceDigest' +
+      'context,contract,descriptor,development,' +
+        (Object.hasOwn(p, 'futureSource') ? 'futureSource,' : '') +
+        'input,parent,scope,sourceDigest' +
         (Object.hasOwn(p, 'timeline') ? ',timeline' : ''),
     ) ||
     p.contract !== 'surfer.rule-replacement-preparation.v1' ||
@@ -333,6 +343,27 @@ export function validateSurferReplacementPreparation(p: SurferReplacementPrepara
     !/^sha256:[a-f0-9]{64}$/.test(p.sourceDigest)
   )
     throw surferFailure('Replacement cohort/preparation binding differs.');
+  if (Object.hasOwn(p, 'futureSource')) {
+    const pin = p.futureSource;
+    if (!pin || p.timeline || !p.input.featureSource || !p.parent.proof.evaluationSource ||
+      d.domain !== SURFER_DRY_BEAN_DOMAIN ||
+      !exact(pin, 'basis,selections,viewDigest') ||
+      !/^sha256:[a-f0-9]{64}$/u.test(pin.viewDigest))
+      throw surferFailure('Invalid replacement evaluation Source.');
+    assertSurferSourceBasisV2(pin.basis);
+    const { selections } = decodeSurferObservationSelections({
+      schemaVersion: '1.0.0',
+      selections: pin.selections,
+    });
+    const [evaluation] = pin.basis.sources;
+    const usedSources = [...p.parent.knowledgeBasis.sources, ...p.input.featureSource.basis.sources];
+    if (!evaluation || pin.basis.sources.length !== 1 || pin.basis.queries.length ||
+      pin.basis.dependencies.length || usedSources.some((used) => used.sourceId === evaluation.sourceId) ||
+      surferDigest(pin.basis.authority) !== surferDigest(p.parent.knowledgeBasis.authority) ||
+      selections.some(({ sourceId, evidenceId, targetUnit }) =>
+        sourceId !== evaluation.sourceId || evidenceId !== selections[0]!.evidenceId || targetUnit !== null))
+      throw surferFailure('Replacement evaluation requires a separate, complete Source.');
+  }
   const previous = p.parent.proof.empirical;
   const timeline = p.timeline;
   if (previous || Object.hasOwn(p, 'timeline')) {
@@ -386,7 +417,8 @@ export function validateSurferReplacementPreparation(p: SurferReplacementPrepara
 export function replacementSourceIds(p: SurferReplacementPreparation) {
   return [
     ...new Set(
-      [...p.parent.knowledgeBasis.sources, ...(p.input.featureSource?.basis.sources ?? [])].map(
+      [...p.parent.knowledgeBasis.sources, ...(p.input.featureSource?.basis.sources ?? []),
+        ...(p.futureSource?.basis.sources ?? [])].map(
         ({ sourceId }) => sourceId,
       ),
     ),
@@ -503,7 +535,31 @@ export async function readSurferReplacementSources(
   );
   if (surferDigest(development) !== surferDigest(p.development) || sourceDigest !== p.sourceDigest)
     throw surferFailure('Replacement Source/development changed.');
+  if (p.futureSource) await readSurferReplacementEvaluation(source, actor, p);
   return views;
+}
+
+export async function readSurferReplacementEvaluation(
+  source: SurferCognitiveSourcePort,
+  actor: unknown,
+  p: SurferReplacementPreparation,
+) {
+  const pin = p.futureSource!;
+  const previous = p.parent.proof.evaluationSource!;
+  const previousGroups = await source.withCurrent(actor, previous.basis, previous.selections, (view) => {
+    const cases = readSurferDryBeanCases(p.parent.proof.development.datasetId, view, 'locked');
+    if (view.viewDigest !== previous.viewDigest || surferDigest(cases) !== p.parent.proof.receipt.datasetDigest)
+      throw surferFailure('Original evaluation Source differs from the parent proof.');
+    return cases.map(({ eventGroup }) => eventGroup);
+  });
+  const used = new Set([...p.descriptor.developmentEventGroups, ...previousGroups]);
+  return source.withCurrent(actor, pin.basis, pin.selections, (view) => {
+    const rows = readSurferDryBeanCases(p.descriptor.datasetId, view, 'future');
+    if (view.viewDigest !== pin.viewDigest || surferDigest(rows) !== p.descriptor.partitions.future.digest ||
+      rows.some(({ eventGroup, scope }) => used.has(eventGroup) || surferDigest(scope) !== surferDigest(p.scope)))
+      throw surferFailure('Replacement evaluation Source differs from the independent sealed cohort.');
+    return rows;
+  });
 }
 export function validateSurferReplacementExecution(
   p: SurferReplacementPreparation,
@@ -557,7 +613,12 @@ export function validateSurferReplacementMemory(input: unknown): SurferReplaceme
     if (
       m.knowledgeBasis.authority.projectId !== p.scope.spaceId ||
       surferDigest(m.knowledgeBasis.sources.map(({ sourceId }) => sourceId).sort()) !==
-        surferDigest(replacementSourceIds(p))
+        surferDigest(replacementSourceIds(p)) ||
+      (p.futureSource && (
+        surferDigest(m.knowledgeBasis.authority) !== surferDigest(p.futureSource.basis.authority) ||
+        !m.knowledgeBasis.sources.some((entry) =>
+          surferDigest(entry) === surferDigest(p.futureSource!.basis.sources[0]!))
+      ))
     )
       throw surferFailure('Replacement Source binding omits or adds feature evidence.');
   }

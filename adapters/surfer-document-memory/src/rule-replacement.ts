@@ -1,11 +1,10 @@
 import type { SurferExecutionLedger } from '../../../modules/surfer-execution/src/index.js';
-import {
-  readSurferRuleMemorySession,
-  type SurferScopedRuleMemorySessionPort,
-  type SurferCompletedExperimentPort,
-  type SurferScopedRuleMemorySession,
-  type SurferRuleEvaluationSource,
-  type SurferTemporalTimeline,
+import type {
+  SurferScopedRuleMemorySessionPort,
+  SurferCompletedExperimentPort,
+  SurferScopedRuleMemorySession,
+  SurferRuleEvaluationSource,
+  SurferTemporalTimeline,
 } from '../../../packages/contracts/src/surfer-rule-memory.js';
 import {
   decodeSurferAccessContext,
@@ -47,6 +46,7 @@ import {
 import {
   evaluateSurferReplacement,
   evaluateSurferReplacementFuture,
+  evaluateSurferSourceReplacement,
 } from './replacement-evaluator.js';
 import {
   isSurferDryBeanReport,
@@ -307,20 +307,10 @@ export class SurferRuleReplacementTrial {
         receipt: evaluation.receipt,
         modelCalls: 0,
       } as const;
-    const sourceDataset: SurferExperimentDatasetPort | undefined = future && {
-      describe: async () => p.descriptor,
-      read: async (_context, partition) => {
-        if (partition !== 'future') throw surferFailure('Expected the independent future Source partition.');
-        const rows = await readSurferRuleMemorySession(o.sessions, actor, (s) =>
-          readSurferReplacementEvaluation(s.source, actor, p));
-        return {
-          inputs: rows.map(({ observedOutcome: _outcome, ...input }) => input),
-          expected: rows.map(({ caseId, observedOutcome }) => ({ caseId, outcome: observedOutcome })),
-        };
-      },
-    };
     const receipt = evaluation?.receipt ??
-      (await evaluateSurferReplacementFuture(p, candidate, sourceDataset ?? o.dataset!, o.experiments));
+      (future
+        ? await evaluateSurferSourceReplacement(o.sessions, actor, p, candidate, o.experiments)
+        : await evaluateSurferReplacementFuture(p, candidate, o.dataset!, o.experiments));
     if (receipt.status !== 'SCOPE_VALIDATED')
       return { status: 'FUTURE_REJECTED', regression, receipt, modelCalls: 0 } as const;
     const replacementMemory: SurferReplacementMemoryPayload = {

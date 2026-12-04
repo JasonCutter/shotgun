@@ -126,6 +126,12 @@ export async function dryBeanOpticalReports() {
   const [training, initialHoldout, counterexamples, future] = await Promise.all(
     [read('development'), read('locked'), read('counterexample'), read('future')],
   );
+  const revisedBytes = await readFile(root + 'requalification.json');
+  if (createHash('sha256').update(revisedBytes).digest('hex') !==
+    'a846f3ba2e6a393092fb3cce2ceb93b6cf652569326690f2781998663eaf1a6e')
+    throw new Error('Frozen optical requalification measurements changed.');
+  const { negativeControl, requalification } = JSON.parse(revisedBytes.toString('utf8')) as
+    Record<'negativeControl' | 'requalification', typeof training>;
   const heading = 'UCI 602 dry-bean sorting report';
   const scope = 'Optical collection scope: Cali, Dermason and Bombay.';
   const render = (rows: typeof training) => [
@@ -143,6 +149,8 @@ export async function dryBeanOpticalReports() {
     initialHoldout: render(initialHoldout),
     counterexample: render(counterexamples),
     future: render(future),
+    rejectedEdition: render(negativeControl).replace(/as CALI\./u, 'as DERMASON.'),
+    revisedEdition: render(requalification),
     supplement: [
       'UCI 602 supplementary optical measurements', scope, '', 'Supplementary dimensions',
       ...[...training, ...counterexamples].map(({ row, minorAxisPixels }) =>

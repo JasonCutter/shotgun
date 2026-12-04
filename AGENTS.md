@@ -4,6 +4,10 @@
 
 ## 0. 현재 개발 전략 — ADR-173
 
+[2026-12-05 Surfer 수정 규칙의 개정판 재평가](docs/implementation/surfer-2026-10-27/execution/u3-replacement-requalification-2026-12-05.md) · [검증](docs/implementation/surfer-2026-10-27/execution/u3-replacement-requalification-2026-12-05-verification.json)
+
+개정 평가 원문의 15/16은 적용 중단을 유지했고, 별도 실측의 16/16은 저장된 평가 기록으로 재시작 후 등록을 재개했다. 이전 평가 표본을 다시 제출한 요청은 거절했다. U3 전체 인수와 U4 정식 전환은 보류했다.
+
 [2026-12-05 Surfer 수정 규칙의 평가 원문 개정 처리](docs/implementation/surfer-2026-10-27/execution/u3-replacement-evaluation-revision-2026-12-05.md) · [검증](docs/implementation/surfer-2026-10-27/execution/u3-replacement-evaluation-revision-2026-12-05-verification.json)
 
 수정 규칙을 승인된 광학 검사 독립 평가 원문의 판본과 연결했다. 기존 저장소와 행 저장소 모두 평가 원문 개정 중 이전 규칙의 답변 발행을 차단했고, 새 일반 Ask와 재시작 뒤에도 적용을 중지했다. U3 전체 인수와 U4 정식 전환은 보류했다.

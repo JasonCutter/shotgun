@@ -13,13 +13,18 @@ import type {
   SurferSupportedFutureReceipt,
 } from '../../../modules/surfer-learning/src/replacement-proof.js';
 import {
+  readSurferReplacementEvaluation,
   surferReplacementSpec,
   surferReplacementWindowDescriptor,
   type surferReplacementCandidate,
 } from '../../../modules/surfer-learning/src/replacement-proof.js';
 import { applySurferObservedRule } from '../../../modules/surfer-learning/src/scoped-rule-application.js';
 import { SurferExperimentService } from '../../../modules/surfer-learning/src/experiment-service.js';
-import type { SurferCompletedExperimentPort } from '../../../packages/contracts/src/surfer-rule-memory.js';
+import {
+  readSurferRuleMemorySession,
+  type SurferCompletedExperimentPort,
+  type SurferScopedRuleMemorySessionPort,
+} from '../../../packages/contracts/src/surfer-rule-memory.js';
 import { surferTemporalPosition } from '../../../modules/surfer-learning/src/empirical-temporal-evaluation.js';
 import { qualifiesSurferEmpiricalHoldout } from '../../../modules/surfer-learning/src/empirical-policy.js';
 /** Evaluator owner only. The proposer receives none of these capabilities. Admission proof uses the same journal completion. */
@@ -128,4 +133,25 @@ export async function evaluateSurferReplacement(
   return qualifiesSurferEmpiricalHoldout(final)
     ? { status: 'QUALIFIED' as const, receipt: final, stability }
     : { status: 'REJECTED' as const, receipt: final, stability };
+}
+
+export function evaluateSurferSourceReplacement(
+  sessions: SurferScopedRuleMemorySessionPort,
+  actor: unknown,
+  p: SurferReplacementPreparation,
+  candidate: ReturnType<typeof surferReplacementCandidate>,
+  store: SurferExperimentStorePort & SurferCompletedExperimentPort,
+) {
+  return evaluateSurferReplacementFuture(p, candidate, {
+    describe: async () => p.descriptor,
+    read: async (_context, partition) => {
+      if (partition !== 'future') throw surferFailure('Expected the independent future Source partition.');
+      const rows = await readSurferRuleMemorySession(sessions, actor, (s) =>
+        readSurferReplacementEvaluation(s.source, actor, p));
+      return {
+        inputs: rows.map(({ observedOutcome: _outcome, ...input }) => input),
+        expected: rows.map(({ caseId, observedOutcome }) => ({ caseId, outcome: observedOutcome })),
+      };
+    },
+  }, store);
 }

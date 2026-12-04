@@ -9515,10 +9515,11 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
       infra.ledger, new SurferWorkerThreads(replacementWorkerUrl()),
     );
     await app.start('default', true);
-    const upload = async (name: string, text: string) => {
+    const upload = async (name: string, text: string, requestedSourceId?: string) => {
       const submitted = await app.submit({
         fileName: name + '.txt', mediaType: 'text/plain',
         bytes: new TextEncoder().encode(text), requestedClassification: 'public',
+        ...(requestedSourceId ? { requestedSourceId } : {}),
       });
       const id = submitted.submission.submissionId;
       const indexed = async () => (await pool.query<{ sourceId: string; sourceVersionId: string; state: string }>(
@@ -9543,7 +9544,8 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
         start = end + 1;
         return selection;
       });
-      const view = await infra.source.observe(app.actual.request, { schemaVersion: '1.0.0', selections });
+      const view = await runtime.sessions.withSession(app.actual.request, (session) =>
+        session.source.observe(app.actual.request, { schemaVersion: '1.0.0', selections }));
       return { view, selections };
     };
     const ask = async (
@@ -9700,9 +9702,8 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
       expect(next).toMatchObject({ state: 'ACTIVE', outcome: 'TRUE', citedSources: 3 });
       app.control.onAsk = async () => {
         app.control.onAsk = async () => {};
-        const next = await app.actual.source(reports.future + '\nRevised assessment edition.', {
-          sourceId: correctedHoldout.sourceId, sensitivity: 'private',
-        });
+        const next = await upload('assessment-changed-during-answer',
+          reports.future + '\nRevised assessment edition.', correctedHoldout.sourceId);
         expect(next.sourceVersionId).not.toBe(correctedHoldout.sourceVersionId);
       };
       const pending = await ask(original.features, askPins, true);
@@ -9714,14 +9715,67 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
       await app.start('default', true);
       const reopened = await ask(original.features, askPins);
       expect(reopened).toEqual(revised);
+      const reevaluationRequest = async (name: string, text: string) => {
+        const edition = await upload(name, text, correctedHoldout.sourceId);
+        expect(edition.sourceId).toBe(correctedHoldout.sourceId);
+        expect(edition.sourceVersionId).not.toBe(correctedHoldout.sourceVersionId);
+        const pinned = await observe(edition, text);
+        return {
+          schemaVersion: '1.0.0', contract: 'surfer.replacement-reevaluation.v1',
+          expectedArtifact: repaired.artifact, expectedActiveSnapshotId: repaired.snapshotId,
+          evaluationSource: { basis: pinned.view.basis, selections: pinned.selections, viewDigest: pinned.view.viewDigest },
+        };
+      };
+      const requalify = (input: unknown, experiments = infra.experiments) =>
+        runtime.requalifyRuleReplacement(app.actual.request, input, experiments);
+      const reused = await reevaluationRequest('reissued-same-cases', reports.future.replace(
+        'Observed dimensions', ' Observed dimensions',
+      ));
+      await expect(requalify(reused)).rejects.toThrow('independent sealed cohort');
+      const failed = await requalify(await reevaluationRequest('negative-assessment-control', reports.rejectedEdition));
+      expect(failed).toMatchObject({ status: 'FUTURE_REJECTED', receipt: { correct: 15, total: 16 } });
+      const afterFailed = await ask(original.features, askPins);
+      expect(afterFailed).toEqual(revised);
+      const nextEdition = await reevaluationRequest('revised-fresh-assessment', reports.revisedEdition);
+      let durableExperiment: SurferExperimentReceipt | null = null;
+      await expect(runtime.requalifyRuleReplacement(app.actual.request, nextEdition, {
+        claim: infra.experiments.claim.bind(infra.experiments),
+        complete: infra.experiments.complete.bind(infra.experiments),
+        fail: infra.experiments.fail.bind(infra.experiments),
+        async readCompleted(id) {
+          durableExperiment = await infra.experiments.readCompleted(id);
+          throw Error('Application interrupted after re-evaluation committed.');
+        },
+      })).rejects.toThrow('Application interrupted after re-evaluation committed.');
+      expect(durableExperiment).toMatchObject({ correct: 16, total: 16 });
+      await app.stop();
+      await app.start('default', true);
+      const freshRuntime = createSurferApplicationRuntime(pool);
+      const passed = await freshRuntime.requalifyRuleReplacement(app.actual.request, nextEdition, infra.experiments);
+      expect(passed).toMatchObject({
+        status: 'PUBLISHED', artifact: { artifactId: repaired.artifact.artifactId, revision: 2 },
+        receipt: { correct: 16, total: 16 }, replayed: false,
+      });
+      expect(passed.receipt).toEqual(durableExperiment);
+      expect(passed.receipt.experimentId).not.toBe(repaired.receipt.experimentId);
+      expect(passed.receipt.datasetDigest).not.toBe(repaired.receipt.datasetDigest);
+      const activeAgain = await ask(original.features, askPins);
+      expect(activeAgain).toEqual(after);
+      await expect(requalify(nextEdition)).resolves.toMatchObject({
+        status: 'PUBLISHED', replayed: true, artifact: passed.status === 'PUBLISHED' ? passed.artifact : null,
+      });
       const output = process.env.SURFER_OPTICAL_REPORT_LIFECYCLE;
       if (output) await writeFile(output.replace(/\.json$/u, '-' + storage + '.json'), JSON.stringify({
-        storage, uploadedReports: 6, mixedRoleOrder: true, invalidUnitBlocked: true,
+        storage, uploadedReports: 10, mixedRoleOrder: true, invalidUnitBlocked: true,
         verifiedFieldPositions: fields.length * 3,
         initial: { correct: 16, total: 16 }, realCounterexample: observation.eventId,
         before, suppressed, after, next, regression: repaired.regression,
         independent: { correct: repaired.receipt.correct, total: repaired.receipt.total, unknown: repaired.receipt.unknown },
         evaluationRevision: { blockedPublication: 'STALE_VERSION', revised, reopened, rejectedReplay: true, reusedEvaluationBlocked: true },
+        requalification: {
+          reusedCohortBlocked: true, rejection: failed.receipt.correct, passing: passed.receipt.correct,
+          total: passed.receipt.total, resumedFromCompletedEvaluation: true, activeAgain, replayed: true,
+        },
         restarted: true, actualModels: 0,
       }, null, 2) + '\n', { flag: 'wx' });
     } finally {

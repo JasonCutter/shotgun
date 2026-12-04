@@ -22,6 +22,7 @@ import {
   validateSurferReplacementMemory,
   readSurferReplacementSources,
   replacementKnowledgeBasis,
+  replacementArtifactRevision,
 } from './replacement-proof.js';
 export { applySurferScopedRule } from './scoped-rule-application.js';
 import {
@@ -466,7 +467,7 @@ export class SurferScopedRuleMemoryService {
           const m = validateSurferReplacementMemory(stored.payload);
           if (
             m.prepared.input.successorId !== stored.artifactId ||
-            stored.revision !== 1 ||
+            stored.revision !== replacementArtifactRevision(m.prepared) ||
             surferDigest(stored.basis) !== surferDigest(replacementKnowledgeBasis(m).coreBasis) ||
             surferDigest(stored.scope) !== surferDigest(m.prepared.scope)
           )

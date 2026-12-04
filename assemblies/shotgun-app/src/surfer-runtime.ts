@@ -28,6 +28,7 @@ import {
   SurferRuleReplacementTrial,
   type SurferRuleReplacementWorkerOptions,
 } from '../../../adapters/surfer-document-memory/src/rule-replacement.js';
+import { requalifySurferReplacement } from '../../../adapters/surfer-document-memory/src/replacement-requalification.js';
 import { readSurferEnvironmentalReport } from '../../../modules/surfer-learning/src/environmental-report.js';
 import {
   admitSurferEnvironmentalObservation,
@@ -189,6 +190,11 @@ export function createSurferApplicationRuntime(
       prepareSurferRuleFeatures(sessions, actor, input),
     createRuleReplacementWorker: (options: SurferRuleReplacementWorkerOptions) =>
       new SurferRuleReplacementTrial({ ...options, sessions }),
+    requalifyRuleReplacement: (
+      actor: unknown,
+      input: unknown,
+      experiments: Parameters<typeof requalifySurferReplacement>[1],
+    ) => requalifySurferReplacement(sessions, experiments, actor, input),
     findAffectedPolicyRules: (actor: unknown) => rules.findAffectedPolicyRules(actor),
     createPolicyRequalificationWorker: (evaluator: SurferPolicyRuleEvaluator) =>
       new SurferPolicyRuleWork(sessions, evaluator),

@@ -6,7 +6,10 @@ import {
   surferFailure,
   type SurferScope,
 } from '../../../packages/contracts/src/surfer-learning.js';
-import type { SurferArtifactRef } from '../../../packages/contracts/src/surfer-knowledge.js';
+import {
+  decodeSurferArtifactRef,
+  type SurferArtifactRef,
+} from '../../../packages/contracts/src/surfer-knowledge.js';
 import type {
   SurferDatasetDescriptor,
   SurferAccessContext,
@@ -78,6 +81,11 @@ export type SurferReplacementPreparation = {
   context: SurferAccessContext;
   sourceDigest: string;
   futureSource?: SurferRuleEvaluationSource;
+  requalification?: {
+    previous: SurferArtifactRef;
+    previousSnapshotId: string;
+    usedCaseIds: string[];
+  };
   timeline?: SurferTemporalTimeline;
 };
 export type SurferSupportedFutureReceipt = SurferExperimentReceipt & {
@@ -262,7 +270,10 @@ export function surferReplacementSpec(
     schemaVersion: '1.0.0',
     experimentId:
       'replacement:' +
-      surferDigest([p.input.runId, p.descriptor.datasetId]).slice(7) +
+      surferDigest([
+        p.input.runId, p.descriptor.datasetId,
+        ...(p.requalification ? [p.requalification.previous, p.futureSource!.viewDigest] : []),
+      ]).slice(7) +
       (window ? ':' + windowIndex : ''),
     datasetId: p.descriptor.datasetId,
     datasetRevision: window?.revision ?? p.descriptor.revision,
@@ -314,7 +325,8 @@ export function validateSurferReplacementPreparation(p: SurferReplacementPrepara
       p,
       'context,contract,descriptor,development,' +
         (Object.hasOwn(p, 'futureSource') ? 'futureSource,' : '') +
-        'input,parent,scope,sourceDigest' +
+        'input,parent,' + (Object.hasOwn(p, 'requalification') ? 'requalification,' : '') +
+        'scope,sourceDigest' +
         (Object.hasOwn(p, 'timeline') ? ',timeline' : ''),
     ) ||
     p.contract !== 'surfer.rule-replacement-preparation.v1' ||
@@ -330,7 +342,9 @@ export function validateSurferReplacementPreparation(p: SurferReplacementPrepara
     !d ||
     d.datasetId !== p.development.datasetId ||
     d.datasetId === p.parent.proof.development.datasetId ||
-    d.revision !== (p.timeline?.windows?.[2]?.revision ?? 1) ||
+    d.revision !== (p.requalification
+      ? p.requalification.previous?.revision + 1
+      : p.timeline?.windows?.[2]?.revision ?? 1) ||
     d.partitions.future.count !== 16 ||
     d.partitions.locked.count !== 0 ||
     d.domain !== p.development.cases[0]!.domain ||
@@ -363,6 +377,19 @@ export function validateSurferReplacementPreparation(p: SurferReplacementPrepara
       selections.some(({ sourceId, evidenceId, targetUnit }) =>
         sourceId !== evaluation.sourceId || evidenceId !== selections[0]!.evidenceId || targetUnit !== null))
       throw surferFailure('Replacement evaluation requires a separate, complete Source.');
+  }
+  if (Object.hasOwn(p, 'requalification')) {
+    const seal = p.requalification;
+    const casePrefix = d.datasetId + ':future:UCI602-';
+    if (!p.futureSource || !seal || !exact(seal, 'previous,previousSnapshotId,usedCaseIds') ||
+      decodeSurferArtifactRef(seal.previous).artifactId !== p.input.successorId ||
+      typeof seal.previousSnapshotId !== 'string' || !seal.previousSnapshotId.length ||
+      seal.previousSnapshotId.length > 256 || !Array.isArray(seal.usedCaseIds) ||
+      seal.usedCaseIds.length !== 16 * seal.previous.revision ||
+      new Set(seal.usedCaseIds).size !== seal.usedCaseIds.length ||
+      seal.usedCaseIds.some((id) => typeof id !== 'string' || !id.startsWith(casePrefix) ||
+        !/^[1-9][0-9]{0,4}$/u.test(id.slice(casePrefix.length))))
+      throw surferFailure('Invalid replacement evaluation lineage.');
   }
   const previous = p.parent.proof.empirical;
   const timeline = p.timeline;
@@ -427,6 +454,10 @@ export function replacementSourceIds(p: SurferReplacementPreparation) {
 
 export function replacementKnowledgeBasis(memory: SurferReplacementMemoryPayload) {
   return memory.knowledgeBasis ?? memory.prepared.parent.knowledgeBasis;
+}
+
+export function replacementArtifactRevision(prepared: SurferReplacementPreparation) {
+  return prepared.requalification ? prepared.descriptor.revision : 1;
 }
 
 export function sealSurferRuleFeaturePreparation<T>(
@@ -553,10 +584,12 @@ export async function readSurferReplacementEvaluation(
     return cases.map(({ eventGroup }) => eventGroup);
   });
   const used = new Set([...p.descriptor.developmentEventGroups, ...previousGroups]);
+  const usedCases = new Set(p.requalification?.usedCaseIds);
   return source.withCurrent(actor, pin.basis, pin.selections, (view) => {
     const rows = readSurferDryBeanCases(p.descriptor.datasetId, view, 'future');
     if (view.viewDigest !== pin.viewDigest || surferDigest(rows) !== p.descriptor.partitions.future.digest ||
-      rows.some(({ eventGroup, scope }) => used.has(eventGroup) || surferDigest(scope) !== surferDigest(p.scope)))
+      rows.some(({ caseId, eventGroup, scope }) =>
+        usedCases.has(caseId) || used.has(eventGroup) || surferDigest(scope) !== surferDigest(p.scope)))
       throw surferFailure('Replacement evaluation Source differs from the independent sealed cohort.');
     return rows;
   });

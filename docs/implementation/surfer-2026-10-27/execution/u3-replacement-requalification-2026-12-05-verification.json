@@ -1,0 +1,196 @@
+{
+  "dateLocal": "2026-12-05",
+  "timezone": "Asia/Seoul",
+  "baseCommit": "c6e6aa15",
+  "profile": "UCI_602_OPTICAL_REPORT",
+  "storageRuns": [
+    {
+      "storage": "legacy",
+      "uploadedReports": 10,
+      "mixedRoleOrder": true,
+      "invalidUnitBlocked": true,
+      "verifiedFieldPositions": 96,
+      "initial": {
+        "correct": 16,
+        "total": 16
+      },
+      "realCounterexample": "inspection-upload:df03b365-9214-4ff6-b45b-39a4a090ad2c:counterexample:UCI602-3574",
+      "before": {
+        "outcome": "TRUE",
+        "state": "ACTIVE",
+        "citedSources": 1
+      },
+      "suppressed": {
+        "outcome": "UNKNOWN",
+        "state": "QUARANTINED",
+        "citedSources": 2
+      },
+      "after": {
+        "outcome": "FALSE",
+        "state": "ACTIVE",
+        "citedSources": 3
+      },
+      "next": {
+        "outcome": "TRUE",
+        "state": "ACTIVE",
+        "citedSources": 3
+      },
+      "regression": {
+        "total": 33,
+        "correct": 33,
+        "unknown": 0,
+        "originalCorrect": 32,
+        "reviewCorrect": 1,
+        "eligible": true
+      },
+      "independent": {
+        "correct": 16,
+        "total": 16,
+        "unknown": 0
+      },
+      "evaluationRevision": {
+        "blockedPublication": "STALE_VERSION",
+        "revised": {
+          "outcome": null,
+          "state": null,
+          "citedSources": 3
+        },
+        "reopened": {
+          "outcome": null,
+          "state": null,
+          "citedSources": 3
+        },
+        "rejectedReplay": true,
+        "reusedEvaluationBlocked": true
+      },
+      "requalification": {
+        "reusedCohortBlocked": true,
+        "rejection": 15,
+        "passing": 16,
+        "total": 16,
+        "resumedFromCompletedEvaluation": true,
+        "activeAgain": {
+          "outcome": "FALSE",
+          "state": "ACTIVE",
+          "citedSources": 3
+        },
+        "replayed": true
+      },
+      "restarted": true,
+      "actualModels": 0,
+      "evidenceSha256": "acef3a62ce5943f72ff5036d16c58527a6344e330326bf7ea656b58313e1af5d"
+    },
+    {
+      "storage": "rows",
+      "uploadedReports": 10,
+      "mixedRoleOrder": true,
+      "invalidUnitBlocked": true,
+      "verifiedFieldPositions": 96,
+      "initial": {
+        "correct": 16,
+        "total": 16
+      },
+      "realCounterexample": "inspection-upload:423e386b-b21f-4cbb-9b6e-60c3409e5df4:counterexample:UCI602-3574",
+      "before": {
+        "outcome": "TRUE",
+        "state": "ACTIVE",
+        "citedSources": 1
+      },
+      "suppressed": {
+        "outcome": "UNKNOWN",
+        "state": "QUARANTINED",
+        "citedSources": 2
+      },
+      "after": {
+        "outcome": "FALSE",
+        "state": "ACTIVE",
+        "citedSources": 3
+      },
+      "next": {
+        "outcome": "TRUE",
+        "state": "ACTIVE",
+        "citedSources": 3
+      },
+      "regression": {
+        "total": 33,
+        "correct": 33,
+        "unknown": 0,
+        "originalCorrect": 32,
+        "reviewCorrect": 1,
+        "eligible": true
+      },
+      "independent": {
+        "correct": 16,
+        "total": 16,
+        "unknown": 0
+      },
+      "evaluationRevision": {
+        "blockedPublication": "STALE_VERSION",
+        "revised": {
+          "outcome": null,
+          "state": null,
+          "citedSources": 3
+        },
+        "reopened": {
+          "outcome": null,
+          "state": null,
+          "citedSources": 3
+        },
+        "rejectedReplay": true,
+        "reusedEvaluationBlocked": true
+      },
+      "requalification": {
+        "reusedCohortBlocked": true,
+        "rejection": 15,
+        "passing": 16,
+        "total": 16,
+        "resumedFromCompletedEvaluation": true,
+        "activeAgain": {
+          "outcome": "FALSE",
+          "state": "ACTIVE",
+          "citedSources": 3
+        },
+        "replayed": true
+      },
+      "restarted": true,
+      "actualModels": 0,
+      "evidenceSha256": "8bcf3b34c27d988e093615ad0dea0a9955a19a46cbc7efbccd2b89167d674e90"
+    }
+  ],
+  "productTests": {
+    "passed": 3,
+    "skipped": 125,
+    "reportSha256": "f436cc446c81f3e1e8e8ae226406c7aa4573d9d6446369798d61bbb3cbf76fa7"
+  },
+  "existingReplacementTests": {
+    "passed": 17,
+    "skipped": 2,
+    "reportSha256": "b36203feb6df4f65d92635749d0efb73649bdf76c39b21139fd2a9dcc331baa9"
+  },
+  "newRuleRevision": 2,
+  "evaluationFixtures": {
+    "source": "https://archive.ics.uci.edu/dataset/602/dry%2Bbean%2Bdataset",
+    "rawDatasetSha256": "b2a4a76a2aedfb8ed415adfc1bfc70b5f202cb00cb72e500766e364c14834014",
+    "fixtureSha256": "a846f3ba2e6a393092fb3cce2ceb93b6cf652569326690f2781998663eaf1a6e",
+    "separateCohorts": 2,
+    "observationsPerCohort": 16,
+    "modelSelection": "FIXED_EXISTING_MEASUREMENT_STRATA_BEFORE_REEVALUATION",
+    "deliberatelyChangedLabelsInNegativeControl": 1
+  },
+  "testSetupCorrections": [
+    "PRESERVE_EXISTING_SOURCE_SCOPE_IN_UPLOAD",
+    "OBSERVE_THROUGH_ACTIVE_STORAGE_ROUTE"
+  ],
+  "checks": {
+    "typecheck": true,
+    "lint": true,
+    "architecture": true,
+    "ts6ReleaseVerification": true
+  },
+  "fullU3Acceptance": false,
+  "formalU4Transition": false,
+  "productionDatabaseRead": false,
+  "productionDatabaseWrites": 0,
+  "actualModelCalls": 0,
+  "deployment": false
+}

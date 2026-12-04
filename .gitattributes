@@ -10,3 +10,4 @@ tests/fixtures/surfer-nhc-advisory/full-*.txt whitespace=-blank-at-eol
 tests/fixtures/surfer-building-energy-original/* text eol=lf
 tests/fixtures/surfer-steel-dirtiness/* text eol=lf
 tests/fixtures/surfer-hydraulic-fs1/* text eol=lf
+tests/fixtures/surfer-dry-bean/* text eol=lf

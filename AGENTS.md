@@ -4,6 +4,10 @@
 
 ## 0. 현재 개발 전략 — ADR-173
 
+[2026-12-04 Surfer 실측 반례 수정과 이관 준비](docs/implementation/surfer-2026-10-27/execution/u3-u4-measured-counterexample-2026-12-04.md) · [검증](docs/implementation/surfer-2026-10-27/execution/u3-u4-measured-counterexample-2026-12-04-verification.json)
+
+공개 선별 실측의 실제 반례에서 같은 규칙의 오판·격리·수정판 적용을 일반 Ask로 확인했다. 수정 회귀 33/33과 독립 16/16을 통과했다. 혼합 Ask 36건의 p95는 2.699초다. 정규화 관측 경로를 검증했으며 U3 전체 인수와 U4 정식 전환은 보류했다.
+
 [2026-12-04 Surfer 신규 유압 실측과 후속 10턴](docs/implementation/surfer-2026-10-27/execution/u3-u4-ten-turn-hydraulic-2026-12-04.md) · [검증](docs/implementation/surfer-2026-10-27/execution/u3-u4-ten-turn-hydraulic-2026-12-04-verification.json)
 
 FS1 안정 주기 원자료의 독립 평가 16/16과 자동 등록, 일반 Ask에서 시험대 범위 확인을 검증했다. 펌프의 활성 규칙을 수정할 실제 반례는 확보하지 못했다. 공식 TTC 사례의 규칙 격리와 수정은 재현했다. 최신 Windows 단독 2시간 시험은 Ask 596건·문서 등록 30건으로 통과했다. U3 전체 인수와 U4 정식 전환은 보류했다.

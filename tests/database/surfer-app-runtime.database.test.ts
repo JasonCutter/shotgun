@@ -53,6 +53,9 @@ import {
 import { dotBaggageCorpus } from '../helpers/surfer-dot-baggage-fixture.js';
 import { gwrDelayCorpus, type GwrPolicyEdition } from '../helpers/surfer-gwr-policy-fixture.js';
 import { boundedSourceFixture } from '../helpers/surfer-bounded-source-fixture.js';
+
+import { measuredDryBeanCorpus } from '../helpers/surfer-dry-bean-fixture.js';
+import { replacementFixture } from '../helpers/surfer-replacement-fixture.js';
 import { steelFaultsFixture, steelFaultsScenario } from '../helpers/surfer-steel-faults-fixture.js';
 import {
   SURFER_HYDRAULIC_PUMP_DOMAIN,
@@ -9491,6 +9494,152 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
       learned.close();
     }
   }, 180_000);
+
+  it('replaces a learned dry bean rule after a real measured counterexample', async () => {
+    const app = await setup();
+    app.control.askCitationCount = 16;
+    await app.start('native', true);
+    const runtime = createSurferApplicationRuntime(pool);
+    const ask = async (
+      features: Record<string, { value: number | string }>,
+      sourceSelections: AskSourceSelectionView[],
+    ) => {
+      const reply = await app.post('/product-api/frontend/ask/questions', {
+        schemaVersion: '1.0.0', clientRequestId: randomUUID(), idempotencyKey: randomUUID(),
+        mode: 'SOURCE_EXPLORATION',
+        question: ['Do the observed measurements identify a Cali bean?',
+          ...Object.entries(features).map(([key, value]) => key + '=' + JSON.stringify(value.value)),
+        ].join('\n'),
+        sourceSelections,
+      });
+      expect(reply.code).toBe(200);
+      const id = reply.body.submission.answerRun.answerRunId;
+      const read = async () => (await (await network(app.httpBase() + '/product-api/frontend/ask/answer-runs/' + id, {
+        headers: { cookie: 'shotgun_session=' + app.actual.session.sessionToken },
+      })).json()).answerRun as AskAnswerRunSnapshot;
+      await expect.poll(async () => (await read()).state, { timeout: 23000 }).toBe('SUCCEEDED');
+      const answer = await read();
+      const memory = (await pool.query(
+        'SELECT context FROM frontend_ask.surfer_memory_context WHERE answer_run_id=$1', [id],
+      )).rows[0]?.context;
+      const rule = memory?.packet?.rules?.find(({ domain }: { domain: string }) =>
+        domain === 'food.sorting.uci602.cali');
+      const citations = answer.statements.flatMap(({ citations }) => citations);
+      const citedSelectedSources = sourceSelections.filter(({ sourceId, sourceVersionId, evidenceIds }) =>
+        citations.some((citation) => citation.sourceId === sourceId &&
+          citation.sourceVersionId === sourceVersionId && evidenceIds.includes(citation.evidenceId)),
+      ).length;
+      return { outcome: rule?.outcome, state: rule?.state, citations: citations.length, citedSelectedSources };
+    };
+    const sources = new PostgresSurferSourceSession(pool);
+    const pin = async (sourceId: string) => sources.withSnapshotV2(app.actual.request, async (s) => {
+      const { material } = await s.readMaterialV2(sourceId);
+      return { sourceId, sourceVersionId: material.sourceVersionId, evidenceIds: [material.rootEvidenceId] };
+    });
+    let basePin: AskSourceSelectionView | undefined;
+    let before: Awaited<ReturnType<typeof ask>> | undefined;
+    const fixture = await replacementFixture(pool, principalId, path.join(root, 'dry-beans-' + randomUUID()),
+      undefined, undefined, false, {
+        actual: app.actual,
+        corpusFactory: measuredDryBeanCorpus,
+        future: () => ({
+          async describe() { throw Error('A corrected feature source is required.'); },
+          async read() { throw Error('A corrected feature source is required.'); },
+        }),
+        async beforeReview(f) {
+          const source = await pin(f.stored.sourceId);
+          basePin = source;
+          const [counterexample] = f.corpus.counterexamples.read(f.context);
+          expect(counterexample?.observedOutcome).toBe(false);
+          before = await ask(counterexample!.features as Record<string, { value: number | string }>, [source]);
+          expect(before).toMatchObject({ outcome: 'TRUE', state: 'ACTIVE' });
+          expect(before.citations).toBeGreaterThan(0);
+        },
+      });
+    try {
+      if (fixture.trial.status !== 'LOCKED_EVALUATED') throw Error('The first model did not reach evaluation.');
+      const initial = fixture.trial.evaluation.receipt;
+      expect(initial).toMatchObject({ correct: 16, total: 16, unknown: 0 });
+      const corpus = measuredDryBeanCorpus('', fixture.development.cases[0]!.scope);
+      const [counterexample] = corpus.counterexamples.read();
+      const caseFeatures = counterexample!.features as Record<string, { value: number | string }>;
+      const reviewed = await Promise.all(fixture.reviewedSources.map((item) => pin(item.sourceId)));
+      const suppressed = await ask(caseFeatures, [basePin!, ...reviewed]);
+      expect(suppressed).toMatchObject({ outcome: 'UNKNOWN', state: 'QUARANTINED' });
+      const rows = corpus.supplementalMeasurements();
+      const featureVersion = 'uci602.measurement.minor-axis.v1';
+      const pages = Array.from({ length: Math.ceil(rows.length / 5) }, (_, i) => JSON.stringify({
+        contract: 'surfer.rule-measurement-page.v1', datasetId: corpus.manifest.datasetId,
+        domain: corpus.manifest.domain, featureVersion, measurements: rows.slice(i * 5, i * 5 + 5),
+      }));
+      const stored = await app.actual.source(pages.join('\n'));
+      const measurement = await pin(stored.sourceId);
+      let start = 0;
+      const selections = pages.map((page) => {
+        const end = start + unicodeLength(page);
+        const selection = { sourceId: stored.sourceId, evidenceId: measurement.evidenceIds[0]!, start, end, targetUnit: null };
+        start = end + 1;
+        return selection;
+      });
+      const { basis } = await fixture.source.observe(app.actual.request, { schemaVersion: '1.0.0', selections });
+      const replacement = fixture.replacementCommand;
+      const futureId = 'uci602:cali:minor-axis-independent';
+      const prepared = await runtime.prepareRuleFeatures(app.actual.request, {
+        contract: 'surfer.rule-feature-preparation.v1', replacement, datasetId: futureId,
+        featureVersion, basis, selections,
+      });
+      const future = corpus.future();
+      const seen = new Set(prepared.development.cases.map(({ eventGroup }) => eventGroup));
+      expect(future).toHaveLength(16);
+      expect(future.every(({ eventGroup }) => !seen.has(eventGroup))).toBe(true);
+      const dataset = {
+        async describe() {
+          return {
+            datasetId: futureId, revision: 1, domain: corpus.manifest.domain, scope: corpus.manifest.scope,
+            developmentCaseIds: prepared.development.cases.map((r) => r.caseId),
+            developmentEventGroups: [...seen],
+            partitions: { locked: { count: 0, digest: surferDigest([]) },
+              future: { count: future.length, digest: surferDigest(future) } },
+          };
+        },
+        async read(_context: unknown, partition: string) {
+          expect(partition).toBe('future');
+          return corpus.split(future);
+        },
+      };
+      const corrected = await runtime.createRuleReplacementWorker({ ...fixture.replacementOptions, dataset })
+        .run(app.actual.request, { ...replacement, featureSource: {
+          featureVersion, basis, selections, preparationDigest: prepared.digest,
+        } });
+      expect(corrected).toMatchObject({ status: 'PUBLISHED', regression: { total: 33, correct: 33 },
+        receipt: { total: 16, correct: 16, unknown: 0 }, modelCalls: 0 });
+      if (corrected.status !== 'PUBLISHED') throw Error('Real measured replacement was withheld.');
+      await app.stop();
+      await app.start('native', true);
+      const askPins = [basePin!, ...reviewed, measurement];
+      const exact = rows.find(({ eventGroup }) => eventGroup === counterexample!.eventGroup)!;
+      const replaced = await ask({ ...caseFeatures, ...exact.features }, askPins);
+      expect(replaced).toMatchObject({ outcome: 'FALSE', state: 'ACTIVE', citedSelectedSources: askPins.length });
+      const newCases = [];
+      for (const expected of [true, false]) {
+        const example = future.find(({ observedOutcome }) => observedOutcome === expected)!;
+        const answered = await ask(example.features as Record<string, { value: number | string }>, askPins);
+        expect(answered).toMatchObject({ outcome: expected ? 'TRUE' : 'FALSE', state: 'ACTIVE' });
+        expect(answered.citedSelectedSources).toBe(askPins.length);
+        newCases.push({ caseId: example.caseId, ...answered });
+      }
+      const evidencePath = process.env.SURFER_DRY_BEAN_LIFECYCLE_REPORT;
+      if (evidencePath) await writeFile(evidencePath, JSON.stringify({
+        initial, counterexample: { caseId: counterexample!.caseId, before, suppressed, replaced },
+        regression: corrected.regression, independent: corrected.receipt,
+        newCases, restarted: true, actualModelCalls: 0,
+      }, null, 2) + '\n', { flag: 'wx' });
+    } finally {
+      fixture.proposer.close();
+      await app.stop();
+    }
+  }, 160_000);
+
   it('checks an official TTC fare change as a counterexample through ordinary Ask after restart', async () => {
     const app = await setup();
     app.control.askCitationCount = 32;

@@ -1,0 +1,108 @@
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { decodeSurferInductionDevelopment } from '../../packages/contracts/src/surfer-induction.js';
+import {
+  decodeSurferLearningCase,
+  surferDigest,
+  type SurferLearningCase,
+  type SurferScope,
+} from '../../packages/contracts/src/surfer-learning.js';
+
+const directory = 'tests/fixtures/surfer-dry-bean/';
+const datasetId = 'uci-602:cali-sorting';
+const domain = 'food.sorting.uci602.cali';
+const scenario = 'UCI-602-Cali-Dermason-Bombay';
+type Partition = 'development' | 'locked' | 'counterexample' | 'future';
+type MeasuredBean = {
+  row: number;
+  measurementGroup: string;
+  variety: 'CALI' | 'DERMASON' | 'BOMBAY';
+  areaPixels: string;
+  minorAxisPixels: string;
+};
+const sha = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex');
+
+export function measuredDryBeanCorpus(_seed: string, scope: SurferScope) {
+  const bytes = readFileSync(directory + 'manifest.json');
+  if (sha(bytes) !== '2e6bd6d3bece3d39367f9d3fcbbabbbf04a1733671d457a5d560e9d9d56dafd4')
+    throw Error('Measured dry bean manifest changed.');
+  const manifest = JSON.parse(bytes.toString('utf8')) as {
+    rawArffSha256: string;
+    partitions: Record<Partition, { count: number; sha256: string }>;
+  };
+  const load = (partition: Partition) => {
+    const source = readFileSync(directory + partition + '.json');
+    const rows: MeasuredBean[] = JSON.parse(source.toString('utf8'));
+    const pin = manifest.partitions[partition];
+    if (sha(source) !== pin.sha256 || rows.length !== pin.count)
+      throw Error('Measured dry bean cohort changed.');
+    return rows;
+  };
+  const minorBand = (row: MeasuredBean) => Math.min(12, Math.floor(Number(row.minorAxisPixels) / 25));
+  const cases = (rows: MeasuredBean[], partition: Partition) => rows.map((row) =>
+    decodeSurferLearningCase({
+      schemaVersion: '1.0.0',
+      caseId: datasetId + ':' + partition + ':' + row.row,
+      eventGroup: 'uci602:measurement:' + row.measurementGroup,
+      domain, scope,
+      features: {
+        areaBand: { value: Math.min(7, Math.floor(Number(row.areaPixels) / 15000)) },
+        scenario: { value: scenario },
+        ...(partition === 'future' ? { minorAxisBand: { value: minorBand(row) } } : {}),
+      },
+      observedOutcome: row.variety === 'CALI',
+      witnesses: [{
+        sourceId: 'uci:602',
+        sourceVersionId: manifest.rawArffSha256,
+        evidenceId: 'arff:data-index:' + row.row,
+        materialDigest: surferDigest(row),
+      }],
+    }),
+  );
+  const training = load('development');
+  const developmentCases = cases(training, 'development');
+  const locked = cases(load('locked'), 'locked');
+  const descriptor = (rows: SurferLearningCase[]) => ({ count: rows.length, digest: surferDigest(rows) });
+  const describe = () => ({
+    datasetId, revision: 1, domain, scope,
+    developmentCaseIds: developmentCases.map(({ caseId }) => caseId),
+    developmentEventGroups: developmentCases.map(({ eventGroup }) => eventGroup),
+    partitions: { locked: descriptor(locked), future: descriptor([]) },
+  });
+  function split(rows: SurferLearningCase[]) {
+    return {
+      inputs: rows.map(({ observedOutcome: _outcome, ...input }) => input),
+      expected: rows.map(({ caseId, observedOutcome }) => ({ caseId, outcome: observedOutcome })),
+    };
+  }
+  return {
+    get manifest() {
+      return {
+        ...describe(), schema: 'surfer-dry-bean-lifecycle-v1',
+        kind: 'MEASURED_PUBLIC_SOURCE',
+      };
+    },
+    development: {
+      read: () => decodeSurferInductionDevelopment({
+        contract: 'surfer.induction-development.v1', datasetId, cases: developmentCases,
+      }),
+    },
+    evaluation: {
+      describeDevelopment: async () => ({
+        datasetId, revision: 1, developmentDigest: surferDigest(developmentCases),
+      }),
+      describe: async () => describe(),
+      read: async (_context: unknown, partition: string) => {
+        if (partition !== 'locked') throw Error('Initial dry bean evaluator is locked to the first holdout.');
+        return split(locked);
+      },
+    },
+    counterexamples: { read: () => cases(load('counterexample'), 'counterexample') },
+    supplementalMeasurements: () => [...training, ...load('counterexample')].map((row) => ({
+      eventGroup: 'uci602:measurement:' + row.measurementGroup,
+      features: { minorAxisBand: { value: minorBand(row) } },
+    })),
+    future: () => cases(load('future'), 'future'),
+    split,
+  };
+}

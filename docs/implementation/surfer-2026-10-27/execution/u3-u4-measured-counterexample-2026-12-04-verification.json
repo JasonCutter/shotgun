@@ -1,0 +1,659 @@
+{
+  "dateLocal": "2026-12-04",
+  "baseCommit": "5c4e274a",
+  "fullU3Acceptance": false,
+  "formalU4Transition": false,
+  "dryBean": {
+    "dataset": {
+      "sourceUrl": "https://archive.ics.uci.edu/dataset/602/dry%2Bbean%2Bdataset",
+      "dataset": "Dry Bean (Koklu and Ozkan, UCI 602, CC BY 4.0)",
+      "rawArffSha256": "b2a4a76a2aedfb8ed415adfc1bfc70b5f202cb00cb72e500766e364c14834014",
+      "protocolSha256": "a4491ac215e8973faeadb5ecb2f20e91f40cd01869b7984ac2854650de1a6b74",
+      "partitions": {
+        "development": {
+          "count": 32,
+          "sha256": "7ef2167afd3846b6ca4e404841ec18f05b75c5a18c85dd2aec49a66031f419b6"
+        },
+        "locked": {
+          "count": 16,
+          "sha256": "e2e7c8ad3b3ff2db50efd7e7fcab7a19e44622d94240f911e5fac3eca884954a"
+        },
+        "counterexample": {
+          "count": 1,
+          "sha256": "c298dda34cd47ef867880ceab28402a3643af93c13188c552b7d7180e44e5af5"
+        },
+        "future": {
+          "count": 16,
+          "sha256": "3ea517eaf92c17e5407654703ae0ccf36ea4c8b0c528f381b0e56c22c9679272"
+        }
+      }
+    },
+    "manifestSha256": "2e6bd6d3bece3d39367f9d3fcbbabbbf04a1733671d457a5d560e9d9d56dafd4",
+    "archiveSha256": "0a64eff5be87f48c3dbbfc0a12a56c5d5b5167ef8e61cd45d69b3e7c7130c06f",
+    "sourceCohorts": "GROUPED_BY_EXACT_MEASUREMENTS",
+    "earlierPilot": {
+      "target": "Bombay",
+      "initialCorrect": 16,
+      "challengeCount": 800,
+      "counterexamples": 0
+    },
+    "earlierCaliRepair": {
+      "independentCorrect": 12,
+      "independentTotal": 16
+    },
+    "firstFeature": "floor(area in pixels / 15000), top-coded at 7",
+    "addedFeature": "floor(minor axis length in pixels / 25), top-coded at 12",
+    "selectedTrialDiagnostic": {
+      "rawCounterexamplesInChallenge": 400,
+      "supportedCounterexamplesInChallenge": 400,
+      "correctedPriorDiagnosticCorrect": 16
+    },
+    "productCompleted": true,
+    "productVerificationSha256": "98b361a08a8db6b1af48089a99efc735aa1d363b26cefbc23f88660c3956c100",
+    "initial": {
+      "experimentId": "bounded-induction:413d70b3aaac345bdfb3d30554afb37d5561bc68d756609b49bf3e8bcfc74331",
+      "candidateDigest": "sha256:9a7850f6e0172102f040c151e852b7ff807f484966a13cdcc74776502326118a",
+      "specDigest": "sha256:b09d02a5dbdcbc84e5abec130d7d164571414307e17da9b45d89b212f802bc81",
+      "datasetDigest": "sha256:1fdc027bf3c132888ab81639489de9f041e00047161d9588bfa94c3bc729e46f",
+      "validatorRevision": "surfer-typed-rule-validator-v1",
+      "scope": {
+        "spaceId": "surfer-source-ad57b7e4-4f1b-4a78-b96e-b4df866352f2",
+        "accessScope": [
+          "owner"
+        ],
+        "sensitivity": "private"
+      },
+      "status": "SCOPE_VALIDATED",
+      "total": 16,
+      "correct": 16,
+      "unknown": 0,
+      "accuracy": 1,
+      "coverage": 1,
+      "totalOperations": 48,
+      "evidenceLevel": "CONTROLLED_DATASET_ONLY",
+      "semanticAssessment": "NOT_EVALUATED",
+      "caseResults": [
+        {
+          "caseId": "uci-602:cali-sorting:locked:4257",
+          "prediction": "TRUE",
+          "correct": true,
+          "reasons": []
+        },
+        {
+          "caseId": "uci-602:cali-sorting:locked:5056",
+          "prediction": "TRUE",
+          "correct": true,
+          "reasons": []
+        },
+        {
+          "caseId": "uci-602:cali-sorting:locked:5038",
+          "prediction": "TRUE",
+          "correct": true,
+          "reasons": []
+        },
+        {
+          "caseId": "uci-602:cali-sorting:locked:5201",
+          "prediction": "TRUE",
+          "correct": true,
+          "reasons": []
+        },
+        {
+          "caseId": "uci-602:cali-sorting:locked:5160",
+          "prediction": "TRUE",
+          "correct": true,
+          "reasons": []
+        },
+        {
+          "caseId": "uci-602:cali-sorting:locked:4046",
+          "prediction": "TRUE",
+          "correct": true,
+          "reasons": []
+        },
+        {
+          "caseId": "uci-602:cali-sorting:locked:4430",
+          "prediction": "TRUE",
+          "correct": true,
+          "reasons": []
+        },
+        {
+          "caseId": "uci-602:cali-sorting:locked:5045",
+          "prediction": "TRUE",
+          "correct": true,
+          "reasons": []
+        },
+        {
+          "caseId": "uci-602:cali-sorting:locked:13430",
+          "prediction": "FALSE",
+          "correct": true,
+          "reasons": []
+        },
+        {
+          "caseId": "uci-602:cali-sorting:locked:11630",
+          "prediction": "FALSE",
+          "correct": true,
+          "reasons": []
+        },
+        {
+          "caseId": "uci-602:cali-sorting:locked:10616",
+          "prediction": "FALSE",
+          "correct": true,
+          "reasons": []
+        },
+        {
+          "caseId": "uci-602:cali-sorting:locked:10818",
+          "prediction": "FALSE",
+          "correct": true,
+          "reasons": []
+        },
+        {
+          "caseId": "uci-602:cali-sorting:locked:10095",
+          "prediction": "FALSE",
+          "correct": true,
+          "reasons": []
+        },
+        {
+          "caseId": "uci-602:cali-sorting:locked:13502",
+          "prediction": "FALSE",
+          "correct": true,
+          "reasons": []
+        },
+        {
+          "caseId": "uci-602:cali-sorting:locked:10983",
+          "prediction": "FALSE",
+          "correct": true,
+          "reasons": []
+        },
+        {
+          "caseId": "uci-602:cali-sorting:locked:12284",
+          "prediction": "FALSE",
+          "correct": true,
+          "reasons": []
+        }
+      ]
+    },
+    "counterexample": {
+      "caseId": "uci-602:cali-sorting:counterexample:3574",
+      "before": {
+        "outcome": "TRUE",
+        "state": "ACTIVE",
+        "citations": 1,
+        "citedSelectedSources": 1
+      },
+      "suppressed": {
+        "outcome": "UNKNOWN",
+        "state": "QUARANTINED",
+        "citations": 2,
+        "citedSelectedSources": 2
+      },
+      "replaced": {
+        "outcome": "FALSE",
+        "state": "ACTIVE",
+        "citations": 3,
+        "citedSelectedSources": 3
+      }
+    },
+    "regression": {
+      "total": 33,
+      "correct": 33,
+      "unknown": 0,
+      "originalCorrect": 32,
+      "reviewCorrect": 1,
+      "eligible": true
+    },
+    "independent": {
+      "experimentId": "replacement:b230d5f778a2865c812740bebff6a2ec902f6e99e76374635d00b3aa16d3a044",
+      "candidateDigest": "sha256:b0427e8bf4afa54978859c82a95d08ac9a1dc3700baf4a32852cc50e232f26e0",
+      "specDigest": "sha256:ef08db249bf66168ccff8c16673ac5e546759509545b74aa0b7458fd62e33325",
+      "datasetDigest": "sha256:646a5bf7eb6d0e1e2cd80ff3529f9789b4f2d3cbd0bc643c7699c5516a53cdf9",
+      "validatorRevision": "surfer-typed-rule-validator-v1",
+      "scope": {
+        "spaceId": "surfer-source-ad57b7e4-4f1b-4a78-b96e-b4df866352f2",
+        "accessScope": [
+          "owner"
+        ],
+        "sensitivity": "private"
+      },
+      "status": "SCOPE_VALIDATED",
+      "total": 16,
+      "correct": 16,
+      "unknown": 0,
+      "accuracy": 1,
+      "coverage": 1,
+      "totalOperations": 112,
+      "evidenceLevel": "CONTROLLED_DATASET_ONLY",
+      "semanticAssessment": "NOT_EVALUATED",
+      "caseResults": [
+        {
+          "caseId": "uci-602:cali-sorting:future:4023",
+          "prediction": "TRUE",
+          "correct": true,
+          "reasons": []
+        },
+        {
+          "caseId": "uci-602:cali-sorting:future:5242",
+          "prediction": "TRUE",
+          "correct": true,
+          "reasons": []
+        },
+        {
+          "caseId": "uci-602:cali-sorting:future:4460",
+          "prediction": "TRUE",
+          "correct": true,
+          "reasons": []
+        },
+        {
+          "caseId": "uci-602:cali-sorting:future:4511",
+          "prediction": "TRUE",
+          "correct": true,
+          "reasons": []
+        },
+        {
+          "caseId": "uci-602:cali-sorting:future:4558",
+          "prediction": "TRUE",
+          "correct": true,
+          "reasons": []
+        },
+        {
+          "caseId": "uci-602:cali-sorting:future:4271",
+          "prediction": "TRUE",
+          "correct": true,
+          "reasons": []
+        },
+        {
+          "caseId": "uci-602:cali-sorting:future:4499",
+          "prediction": "TRUE",
+          "correct": true,
+          "reasons": []
+        },
+        {
+          "caseId": "uci-602:cali-sorting:future:4070",
+          "prediction": "TRUE",
+          "correct": true,
+          "reasons": []
+        },
+        {
+          "caseId": "uci-602:cali-sorting:future:10942",
+          "prediction": "FALSE",
+          "correct": true,
+          "reasons": []
+        },
+        {
+          "caseId": "uci-602:cali-sorting:future:12440",
+          "prediction": "FALSE",
+          "correct": true,
+          "reasons": []
+        },
+        {
+          "caseId": "uci-602:cali-sorting:future:10424",
+          "prediction": "FALSE",
+          "correct": true,
+          "reasons": []
+        },
+        {
+          "caseId": "uci-602:cali-sorting:future:10479",
+          "prediction": "FALSE",
+          "correct": true,
+          "reasons": []
+        },
+        {
+          "caseId": "uci-602:cali-sorting:future:3780",
+          "prediction": "FALSE",
+          "correct": true,
+          "reasons": []
+        },
+        {
+          "caseId": "uci-602:cali-sorting:future:3577",
+          "prediction": "FALSE",
+          "correct": true,
+          "reasons": []
+        },
+        {
+          "caseId": "uci-602:cali-sorting:future:3646",
+          "prediction": "FALSE",
+          "correct": true,
+          "reasons": []
+        },
+        {
+          "caseId": "uci-602:cali-sorting:future:3423",
+          "prediction": "FALSE",
+          "correct": true,
+          "reasons": []
+        }
+      ],
+      "applicationSupport": {
+        "contract": "surfer.observed-support-gate.v1",
+        "supportDigest": "sha256:aec3a05ccfa18a4cdcb49df9e2955cd6725613510b38e3194f089b09bb68e631",
+        "candidateDigest": "sha256:b0427e8bf4afa54978859c82a95d08ac9a1dc3700baf4a32852cc50e232f26e0",
+        "futureDigest": "sha256:646a5bf7eb6d0e1e2cd80ff3529f9789b4f2d3cbd0bc643c7699c5516a53cdf9",
+        "inputs": [
+          {
+            "caseId": "uci-602:cali-sorting:future:4023",
+            "featuresDigest": "sha256:ac8835f50a178d02667e0f5069104dbae7940bc0a4c7208c9dd9c9ef76338192"
+          },
+          {
+            "caseId": "uci-602:cali-sorting:future:5242",
+            "featuresDigest": "sha256:f4376933d9d7621d5bc52af6628839184cdf81c920fd9816be45c7d773583df8"
+          },
+          {
+            "caseId": "uci-602:cali-sorting:future:4460",
+            "featuresDigest": "sha256:6d73e8e12c1e5bcca451736112cec94977ec13e1670a0fae5073304a0af4bd8a"
+          },
+          {
+            "caseId": "uci-602:cali-sorting:future:4511",
+            "featuresDigest": "sha256:6d73e8e12c1e5bcca451736112cec94977ec13e1670a0fae5073304a0af4bd8a"
+          },
+          {
+            "caseId": "uci-602:cali-sorting:future:4558",
+            "featuresDigest": "sha256:6d73e8e12c1e5bcca451736112cec94977ec13e1670a0fae5073304a0af4bd8a"
+          },
+          {
+            "caseId": "uci-602:cali-sorting:future:4271",
+            "featuresDigest": "sha256:6d73e8e12c1e5bcca451736112cec94977ec13e1670a0fae5073304a0af4bd8a"
+          },
+          {
+            "caseId": "uci-602:cali-sorting:future:4499",
+            "featuresDigest": "sha256:ac8835f50a178d02667e0f5069104dbae7940bc0a4c7208c9dd9c9ef76338192"
+          },
+          {
+            "caseId": "uci-602:cali-sorting:future:4070",
+            "featuresDigest": "sha256:ac8835f50a178d02667e0f5069104dbae7940bc0a4c7208c9dd9c9ef76338192"
+          },
+          {
+            "caseId": "uci-602:cali-sorting:future:10942",
+            "featuresDigest": "sha256:3b49126044d33ffca59f4e78dfbbf1c16c692f2f3ed6d824274fa921403951ef"
+          },
+          {
+            "caseId": "uci-602:cali-sorting:future:12440",
+            "featuresDigest": "sha256:66643e428f51cdad4c2ee603f29704e1ad77bc9e05fd660f7ac2f33e0982b50f"
+          },
+          {
+            "caseId": "uci-602:cali-sorting:future:10424",
+            "featuresDigest": "sha256:3b49126044d33ffca59f4e78dfbbf1c16c692f2f3ed6d824274fa921403951ef"
+          },
+          {
+            "caseId": "uci-602:cali-sorting:future:10479",
+            "featuresDigest": "sha256:3b49126044d33ffca59f4e78dfbbf1c16c692f2f3ed6d824274fa921403951ef"
+          },
+          {
+            "caseId": "uci-602:cali-sorting:future:3780",
+            "featuresDigest": "sha256:4660d73a1dc384b7b974d40aaa9a958482df5214ceed538872f044975a12c062"
+          },
+          {
+            "caseId": "uci-602:cali-sorting:future:3577",
+            "featuresDigest": "sha256:4660d73a1dc384b7b974d40aaa9a958482df5214ceed538872f044975a12c062"
+          },
+          {
+            "caseId": "uci-602:cali-sorting:future:3646",
+            "featuresDigest": "sha256:4660d73a1dc384b7b974d40aaa9a958482df5214ceed538872f044975a12c062"
+          },
+          {
+            "caseId": "uci-602:cali-sorting:future:3423",
+            "featuresDigest": "sha256:4660d73a1dc384b7b974d40aaa9a958482df5214ceed538872f044975a12c062"
+          }
+        ],
+        "supported": 16
+      }
+    },
+    "newCases": [
+      {
+        "caseId": "uci-602:cali-sorting:future:4023",
+        "outcome": "TRUE",
+        "state": "ACTIVE",
+        "citations": 3,
+        "citedSelectedSources": 3
+      },
+      {
+        "caseId": "uci-602:cali-sorting:future:10942",
+        "outcome": "FALSE",
+        "state": "ACTIVE",
+        "citations": 3,
+        "citedSelectedSources": 3
+      }
+    ],
+    "restarted": true,
+    "actualModelCalls": 0,
+    "limitation": "Source stores normalized and provenance-pinned measurement records. Ordinary Ask and the real rule worker exercised. Raw arbitrary document import and physical lot/site transfer were not exercised."
+  },
+  "latency": {
+    "concurrency": 4,
+    "provider": "STUBBED",
+    "targetCombinedP95Ms": 2900,
+    "counts": {
+      "rawOnly": 36,
+      "combined": 36
+    },
+    "p95Ms": {
+      "rawOnly": 826,
+      "combined": 2699
+    },
+    "runs": [
+      {
+        "tag": "a",
+        "sha256": "f3f62efe5965adaefc5c5ad98397407c67563f079216c0cc137b08e895c728f0",
+        "rawOnly": {
+          "latencyMs": [
+            701,
+            678,
+            702,
+            674,
+            621,
+            617,
+            612,
+            619,
+            635,
+            638,
+            641,
+            649
+          ],
+          "p95Ms": 702,
+          "claimP50Ms": 269,
+          "phasesP50Ms": {
+            "sourceProjection": 6,
+            "memoryValidate": 6,
+            "memoryPrepare": 101,
+            "memoryPublishGuard": 10,
+            "answerWrite": 71
+          },
+          "allRunsStoredWithTwoCitations": true
+        },
+        "combined": {
+          "latencyMs": [
+            2523,
+            2512,
+            2463,
+            2592,
+            2337,
+            2344,
+            2342,
+            2346,
+            2316,
+            2396,
+            2313,
+            2318
+          ],
+          "p95Ms": 2592,
+          "claimP50Ms": 279,
+          "phasesP50Ms": {
+            "sourceProjection": 6,
+            "memoryPrepare": 494,
+            "memoryValidate": 413,
+            "memoryPublishGuard": 463,
+            "answerWrite": 544
+          },
+          "allRunsStoredWithTwoCitations": true
+        }
+      },
+      {
+        "tag": "b",
+        "sha256": "3d73c3a13dd64cd1fbe8a27374c232fb8ff73a77bce62d9554d6ec8815fae3ea",
+        "rawOnly": {
+          "latencyMs": [
+            751,
+            820,
+            832,
+            807,
+            659,
+            652,
+            660,
+            653,
+            640,
+            633,
+            640,
+            634
+          ],
+          "p95Ms": 832,
+          "claimP50Ms": 222,
+          "phasesP50Ms": {
+            "sourceProjection": 6,
+            "memoryValidate": 7,
+            "memoryPrepare": 102,
+            "memoryPublishGuard": 11,
+            "answerWrite": 79
+          },
+          "allRunsStoredWithTwoCitations": true
+        },
+        "combined": {
+          "latencyMs": [
+            2692,
+            2700,
+            2699,
+            2695,
+            2247,
+            2253,
+            2245,
+            2250,
+            2328,
+            2329,
+            2329,
+            2331
+          ],
+          "p95Ms": 2700,
+          "claimP50Ms": 258,
+          "phasesP50Ms": {
+            "sourceProjection": 6,
+            "memoryPrepare": 523,
+            "memoryValidate": 422,
+            "memoryPublishGuard": 452,
+            "answerWrite": 524
+          },
+          "allRunsStoredWithTwoCitations": true
+        }
+      },
+      {
+        "tag": "c",
+        "sha256": "ebb775d00a0c809327a924d38542c88099735682423abd707f24ea6eb331acc4",
+        "rawOnly": {
+          "latencyMs": [
+            826,
+            804,
+            816,
+            819,
+            651,
+            656,
+            659,
+            656,
+            628,
+            629,
+            630,
+            633
+          ],
+          "p95Ms": 826,
+          "claimP50Ms": 228,
+          "phasesP50Ms": {
+            "sourceProjection": 6,
+            "memoryValidate": 7,
+            "memoryPrepare": 101,
+            "memoryPublishGuard": 12,
+            "answerWrite": 74
+          },
+          "allRunsStoredWithTwoCitations": true
+        },
+        "combined": {
+          "latencyMs": [
+            2427,
+            2479,
+            2435,
+            2442,
+            2285,
+            2287,
+            2285,
+            2289,
+            2419,
+            2384,
+            2388,
+            2389
+          ],
+          "p95Ms": 2479,
+          "claimP50Ms": 270,
+          "phasesP50Ms": {
+            "sourceProjection": 7,
+            "memoryPrepare": 497,
+            "memoryValidate": 431,
+            "memoryPublishGuard": 479,
+            "answerWrite": 565
+          },
+          "allRunsStoredWithTwoCitations": true
+        }
+      }
+    ]
+  },
+  "routeOwners": {
+    "evidenceReader": {
+      "current": "PostgresVPAskEvidenceSearch",
+      "replacementBoundary": "Source/Evidence reads through the same ordinary Ask; confirm source versions, scope and citation order before switching ownership"
+    },
+    "claimWriter": {
+      "current": "VPAssertionLedgerWorker",
+      "replacementBoundary": "durable per-version ingestion; drain and fence old writes before one owner consumes Source revisions"
+    },
+    "relationWorkers": {
+      "current": [
+        "VP candidate policy refresh",
+        "VP candidate discovery",
+        "VP DeepSeek relation dispatcher"
+      ],
+      "replacementBoundary": "claim/lease, review, provider budget and persisted receipts move together; verify without duplicate dispatch or publication"
+    }
+  },
+  "preflight": {
+    "routing": {
+      "passed": 8,
+      "failed": 0,
+      "skipped": 96,
+      "sha256": "e6933931d3778937c6d5aacbbdacc7faddcb58fcb319184baa19db8feeb84f6d"
+    },
+    "storage": {
+      "passed": 12,
+      "failed": 0,
+      "skipped": 0,
+      "sha256": "f117941403809861520dcf8961157226db724d9cd6a653772c63ea0b4f385832"
+    },
+    "suspension": {
+      "postCutoverHistoryRevisions": 1000,
+      "allArtifactDigestsExact": true,
+      "allBindingsExact": true,
+      "allCommandReceiptsExact": true,
+      "hypotheticalLegacyGuardOwner": "KNOWLEDGE_WITH_ALL_ARTIFACTS_AND_COMMANDS",
+      "legacyAggregatesUnchanged": true,
+      "rowCountsUnchanged": true,
+      "readCurrentAfterSuspension": true,
+      "oldReaderWriterFenced": true,
+      "rowWriterStopped": true,
+      "v1AggregateGuardWouldReject": true,
+      "destructiveDownConversion": false,
+      "logical1000ClaimsAccepted": false
+    },
+    "formalEngineSwitch": false
+  },
+  "checks": {
+    "architecture": true,
+    "ts6C2": true,
+    "typecheck": true
+  },
+  "operations": {
+    "actualModels": 0,
+    "productionDatabaseReads": 0,
+    "productionWrites": 0,
+    "deployments": 0
+  }
+}

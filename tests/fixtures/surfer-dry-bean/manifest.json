@@ -1,0 +1,24 @@
+{
+  "sourceUrl": "https://archive.ics.uci.edu/dataset/602/dry%2Bbean%2Bdataset",
+  "dataset": "Dry Bean (Koklu and Ozkan, UCI 602, CC BY 4.0)",
+  "rawArffSha256": "b2a4a76a2aedfb8ed415adfc1bfc70b5f202cb00cb72e500766e364c14834014",
+  "protocolSha256": "a4491ac215e8973faeadb5ecb2f20e91f40cd01869b7984ac2854650de1a6b74",
+  "partitions": {
+    "development": {
+      "count": 32,
+      "sha256": "7ef2167afd3846b6ca4e404841ec18f05b75c5a18c85dd2aec49a66031f419b6"
+    },
+    "locked": {
+      "count": 16,
+      "sha256": "e2e7c8ad3b3ff2db50efd7e7fcab7a19e44622d94240f911e5fac3eca884954a"
+    },
+    "counterexample": {
+      "count": 1,
+      "sha256": "c298dda34cd47ef867880ceab28402a3643af93c13188c552b7d7180e44e5af5"
+    },
+    "future": {
+      "count": 16,
+      "sha256": "3ea517eaf92c17e5407654703ae0ccf36ea4c8b0c528f381b0e56c22c9679272"
+    }
+  }
+}

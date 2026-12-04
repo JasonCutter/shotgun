@@ -34,6 +34,7 @@ export async function replacementFixture(
     corpusFactory: Parameters<typeof ruleReviewFixture>[4];
     future: (seed: string, generation: string, development: unknown) => SurferExperimentDatasetPort;
     actual?: Parameters<typeof ruleReviewFixture>[5];
+    beforeReview?: (fixture: Awaited<ReturnType<typeof ruleReviewFixture>>) => Promise<void>;
   },
 ) {
   const f = await ruleReviewFixture(
@@ -45,6 +46,7 @@ export async function replacementFixture(
     scenario?.actual,
   );
   let current: { artifact: typeof f.saved.artifact; snapshotId: string } = f.saved;
+  await scenario?.beforeReview?.(f);
   const observations = contradictory
     ? [f.observation()]
     : f.corpus.counterexamples.read(f.context).map((c) =>
@@ -55,9 +57,11 @@ export async function replacementFixture(
           observedOutcome: c.observedOutcome,
         }),
       );
+  const reviewedSources = [];
   for (const o of observations) {
     const g = await f.ground(o);
     current = await f.review.review(f.actual.request, f.command(g, current));
+    reviewedSources.push(g.stored);
   }
   const datasetId = 'replacement-future:' + surferDigest(generation).slice(7, 31),
     parent = await f.sessions.withSession(f.actual.request, async (s) =>
@@ -126,6 +130,7 @@ export async function replacementFixture(
   return {
     ...f,
     current,
+    reviewedSources,
     parent,
     development,
     dataset,

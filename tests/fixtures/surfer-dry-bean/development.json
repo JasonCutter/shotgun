@@ -1,0 +1,226 @@
+[
+  {
+    "row": 5113,
+    "measurementGroup": "162e02d1882824bd857a892a89779577f3af1356988ecaaeae77cead2fcdd002",
+    "variety": "CALI",
+    "areaPixels": "81592",
+    "minorAxisPixels": "242.33491939849714"
+  },
+  {
+    "row": 5501,
+    "measurementGroup": "ac001c263159da8c8b1cfc500ef3c182f58bbede8d77383cfdab5117f66f7868",
+    "variety": "CALI",
+    "areaPixels": "115608",
+    "minorAxisPixels": "296.8988262478274"
+  },
+  {
+    "row": 5200,
+    "measurementGroup": "70be50e50e604d84a6d2bfa22360e4e9c638f969cc2be61616663d40b3501a9c",
+    "variety": "CALI",
+    "areaPixels": "83448",
+    "minorAxisPixels": "237.07875196590481"
+  },
+  {
+    "row": 4577,
+    "measurementGroup": "1d718e38d603750e7129cc6892d39c4733ff787eddea07c3f3f398aa6ab41285",
+    "variety": "CALI",
+    "areaPixels": "73346",
+    "minorAxisPixels": "251.0932419289124"
+  },
+  {
+    "row": 4911,
+    "measurementGroup": "b37c2b94fbfc857f57f7681cb093ab96e35c12df21a6492f3579a43b2a10e906",
+    "variety": "CALI",
+    "areaPixels": "77815",
+    "minorAxisPixels": "230.69636566708257"
+  },
+  {
+    "row": 4537,
+    "measurementGroup": "79be3e02c967cf3a0f8ae84a04d42f47baf6c0ecd137a8ce0c710cbaa0e97830",
+    "variety": "CALI",
+    "areaPixels": "72772",
+    "minorAxisPixels": "229.65949734472298"
+  },
+  {
+    "row": 4738,
+    "measurementGroup": "4195f3b66d41fdce70036a5fe959034046468e60ca96fa3a107e7a870883deb9",
+    "variety": "CALI",
+    "areaPixels": "75375",
+    "minorAxisPixels": "228.6251773396224"
+  },
+  {
+    "row": 4956,
+    "measurementGroup": "ce737b2f06795575c36b2a1c6eb1a2f62a6712d835db9c9e0cf2eb03005729f6",
+    "variety": "CALI",
+    "areaPixels": "78695",
+    "minorAxisPixels": "243.89056329508534"
+  },
+  {
+    "row": 4512,
+    "measurementGroup": "f0ec678fb840f4a660837ef67e79f9683d6049fdb766d683a10f0efd8c2d112d",
+    "variety": "CALI",
+    "areaPixels": "72490",
+    "minorAxisPixels": "226.71880796180773"
+  },
+  {
+    "row": 5073,
+    "measurementGroup": "f3e21077f494fd45d158a461c212fc192953f8139948240ced40627ba4f06b58",
+    "variety": "CALI",
+    "areaPixels": "80953",
+    "minorAxisPixels": "244.76476489153063"
+  },
+  {
+    "row": 4996,
+    "measurementGroup": "2c7e061cdc5f9dcb0ecae08c79fdde35683675b41030787e75eb5dfb44643dc3",
+    "variety": "CALI",
+    "areaPixels": "79337",
+    "minorAxisPixels": "237.5457633152516"
+  },
+  {
+    "row": 4352,
+    "measurementGroup": "cf9f4021a733037b0cbb474d8886aadd0100228244c4cb40ae61fd09e4a6d6c9",
+    "variety": "CALI",
+    "areaPixels": "70262",
+    "minorAxisPixels": "222.7263649304729"
+  },
+  {
+    "row": 4364,
+    "measurementGroup": "b0802ead2ddbfbda2ce1701343a83a1435494a4e3c6963858d35277f45b48ba3",
+    "variety": "CALI",
+    "areaPixels": "70350",
+    "minorAxisPixels": "226.18991534489123"
+  },
+  {
+    "row": 4180,
+    "measurementGroup": "00f71c8308347a6e2dc6e576ad2e61e62c1f2c7f905d333b6072c85c3be0e5f0",
+    "variety": "CALI",
+    "areaPixels": "67812",
+    "minorAxisPixels": "225.07482058862394"
+  },
+  {
+    "row": 5290,
+    "measurementGroup": "fa8eb6896f84fb39c1d6b9222c4c971d6b4e94bd9a0c11f27a1f7e59250d0487",
+    "variety": "CALI",
+    "areaPixels": "85801",
+    "minorAxisPixels": "250.8260602740625"
+  },
+  {
+    "row": 5117,
+    "measurementGroup": "307a9e5f327e2377c4f4f286a2368e91e863988d9638da01fc65bd0b13f0e575",
+    "variety": "CALI",
+    "areaPixels": "81666",
+    "minorAxisPixels": "239.5092586713834"
+  },
+  {
+    "row": 13183,
+    "measurementGroup": "a6a3f96e3e31fc5d67518c5384fe2482d15d9695c5aab71a698e1dfbaa185611",
+    "variety": "DERMASON",
+    "areaPixels": "38145",
+    "minorAxisPixels": "175.98720193581798"
+  },
+  {
+    "row": 11743,
+    "measurementGroup": "4819a6203c21c1729d204d7a45006df2230f7bf097949d66befa8eb91a1470a5",
+    "variety": "DERMASON",
+    "areaPixels": "31534",
+    "minorAxisPixels": "169.92736244822825"
+  },
+  {
+    "row": 12711,
+    "measurementGroup": "e4812ff0fb091d553e61443ab40e96ce27d2ef4de3b1a96fe4220da875d50596",
+    "variety": "DERMASON",
+    "areaPixels": "35494",
+    "minorAxisPixels": "179.02699203800495"
+  },
+  {
+    "row": 12744,
+    "measurementGroup": "f06a18fc5200d8c2065589642f2edfa9d558d88ca429b30e0017fdd85e8b7490",
+    "variety": "DERMASON",
+    "areaPixels": "35665",
+    "minorAxisPixels": "180.14032647596156"
+  },
+  {
+    "row": 13407,
+    "measurementGroup": "9fcb7e1df4c8cf626eb3bda048b8873a033966748b99a042d7032e2dd228239a",
+    "variety": "DERMASON",
+    "areaPixels": "39729",
+    "minorAxisPixels": "183.74738508513215"
+  },
+  {
+    "row": 11186,
+    "measurementGroup": "096cbe099d257b75e182a07b91e08b8052f03b9b2616f7aec9902b88655579f4",
+    "variety": "DERMASON",
+    "areaPixels": "29539",
+    "minorAxisPixels": "154.0219632868716"
+  },
+  {
+    "row": 11999,
+    "measurementGroup": "3ffec65e9d6fa3223a612c3a03ecf157e48efc2391314d3c41aca1a031a1ad3e",
+    "variety": "DERMASON",
+    "areaPixels": "32580",
+    "minorAxisPixels": "171.22147503516206"
+  },
+  {
+    "row": 10125,
+    "measurementGroup": "471c11b22dec6ea06364516f9f70d1ad52ff74437746b1dd00a6e9836edffdd6",
+    "variety": "DERMASON",
+    "areaPixels": "23179",
+    "minorAxisPixels": "144.0200511046055"
+  },
+  {
+    "row": 11802,
+    "measurementGroup": "8b32de5772692d18e1c7f63d04f8e9f4c947c62d9c54b15f7f3e6e63363a8976",
+    "variety": "DERMASON",
+    "areaPixels": "31757",
+    "minorAxisPixels": "168.48374955879768"
+  },
+  {
+    "row": 13047,
+    "measurementGroup": "176ae932b3a38e21dac92643d6c585ce9a4ae98986834d16d0de04c115314187",
+    "variety": "DERMASON",
+    "areaPixels": "37367",
+    "minorAxisPixels": "179.7100599652391"
+  },
+  {
+    "row": 11740,
+    "measurementGroup": "2962f84ed825acb4ab3e9f7b2b97194fb61bcc151daf61afc574fccb0f387c4d",
+    "variety": "DERMASON",
+    "areaPixels": "31525",
+    "minorAxisPixels": "174.8394264073795"
+  },
+  {
+    "row": 11295,
+    "measurementGroup": "0a11f5684ba9070d0ad4027e38d68fc6ac89ad1f806f8c1f8aa3ca36a20fe847",
+    "variety": "DERMASON",
+    "areaPixels": "29913",
+    "minorAxisPixels": "163.5380393891173"
+  },
+  {
+    "row": 13322,
+    "measurementGroup": "392d9164769e807fc1a8caaf87720c41204c9b4d35e3d49388b59afc70f143fc",
+    "variety": "DERMASON",
+    "areaPixels": "39078",
+    "minorAxisPixels": "178.0283680454089"
+  },
+  {
+    "row": 13179,
+    "measurementGroup": "00a5ae2ee7530284a2fab5eca90e9cfedd23182b9da26337da4e860d24fcc876",
+    "variety": "DERMASON",
+    "areaPixels": "38128",
+    "minorAxisPixels": "182.49544313307948"
+  },
+  {
+    "row": 10975,
+    "measurementGroup": "d5e4b855f801574af7322dc6a6e11a1b40476b94446970a9cf6f501e06bc1b42",
+    "variety": "DERMASON",
+    "areaPixels": "28640",
+    "minorAxisPixels": "163.2321504825332"
+  },
+  {
+    "row": 12540,
+    "measurementGroup": "daff486b50b605f6ba679d3d83acfc8615aa250daf83d9894108ae34f753171c",
+    "variety": "DERMASON",
+    "areaPixels": "34790",
+    "minorAxisPixels": "173.30502634860218"
+  }
+]

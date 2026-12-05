@@ -4,6 +4,10 @@
 
 ## 0. 현재 개발 전략 — ADR-173
 
+[2026-12-05 Surfer 철판 결함 학습과 Vampire 이관 시험](docs/implementation/surfer-2026-10-27/execution/u3-u4-steel-vp-handoff-2026-12-05.md) · [검증](docs/implementation/surfer-2026-10-27/execution/u3-u4-steel-vp-handoff-2026-12-05-verification.json)
+
+철판 실측을 업로드해 최초 평가 16/16과 반례 수정 후 별도 평가 16/16을 확인했다. 격리 Vampire 원장 11개 테이블의 쓰기 권한 이관·복귀와 원문·관계·답변 이력 보존을 검증했다. U3 전체 인수와 U4 운영 전환은 보류했다.
+
 [2026-12-05 Surfer 개정 자동화와 단일 엔진 인수 10턴](docs/implementation/surfer-2026-10-27/execution/u3-u4-automatic-ten-turns-2026-12-05.md) · [검증](docs/implementation/surfer-2026-10-27/execution/u3-u4-automatic-ten-turns-2026-12-05-verification.json)
 
 서술형·CSV에서 승인된 개정판의 자동 재평가와 재시작 복구를 확인했다. 혼합 Ask p95는 2.437초로 세 회차 모두 목표를 충족했다. 최종 Windows 2시간 시험은 Ask 604건·등록 31건을 완료했고, 기존 기능 회귀 13건과 격리 전환·복귀 12건을 통과했다. 새 분야 검증과 운영 Vampire 저장소 소유권 이관이 남아 U3 전체 인수와 U4 정식 전환을 보류했다.

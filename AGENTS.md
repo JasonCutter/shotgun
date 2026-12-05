@@ -4,6 +4,10 @@
 
 ## 0. 현재 개발 전략 — ADR-173
 
+[2026-12-05 Surfer 서술형 재검 학습과 단일 엔진 전환 5단계](docs/implementation/surfer-2026-10-27/execution/u3-u4-narrative-five-2026-12-05.md) · [검증](docs/implementation/surfer-2026-10-27/execution/u3-u4-narrative-five-2026-12-05-verification.json)
+
+공식 지침 기반 승강기 기록에서 두 반례를 저장하고 수정판 34/34·별도 16/16과 자연어 Ask의 판정·인용을 확인했다. 격리 Vampire 원장의 활성 읽기와 쓰기를 함께 이관·복귀했고 진행 중 Ask 한 건의 단일 시도와 이력 보존을 확인했다. U3 전체 인수와 U4 운영 전환은 보류했다.
+
 [2026-12-05 Surfer 철판 결함 학습과 Vampire 이관 시험](docs/implementation/surfer-2026-10-27/execution/u3-u4-steel-vp-handoff-2026-12-05.md) · [검증](docs/implementation/surfer-2026-10-27/execution/u3-u4-steel-vp-handoff-2026-12-05-verification.json)
 
 철판 실측을 업로드해 최초 평가 16/16과 반례 수정 후 별도 평가 16/16을 확인했다. 격리 Vampire 원장 11개 테이블의 쓰기 권한 이관·복귀와 원문·관계·답변 이력 보존을 검증했다. U3 전체 인수와 U4 운영 전환은 보류했다.

@@ -49,9 +49,9 @@ import {
   evaluateSurferSourceReplacement,
 } from './replacement-evaluator.js';
 import {
-  isSurferDryBeanReport,
-  readSurferDryBeanCases,
-} from '../../../modules/surfer-learning/src/dry-bean-report.js';
+  isSurferSourceReplacementProfile,
+  readSurferSourceReplacementEvaluation,
+} from '../../../modules/surfer-learning/src/replacement-evaluation-source.js';
 const stale = () =>
   new ShotgunError({
     code: 'STALE_VERSION',
@@ -181,10 +181,10 @@ export class SurferRuleReplacementTrial {
         r,
         datasetId,
       );
-      if (isSurferDryBeanReport(training.anchors[0]?.rawLiteral) !== !!future)
-        throw surferFailure('Optical report replacement requires a Source-bound independent evaluation.');
+      if (isSurferSourceReplacementProfile(training.anchors[0]?.rawLiteral) !== !!future)
+        throw surferFailure('Measured report replacement requires a Source-bound independent evaluation.');
       const futureCases = future && await s.source.withCurrent(actor, future.pin.basis, future.pin.selections,
-        (view) => readSurferDryBeanCases(datasetId, view, 'future'));
+        (view) => readSurferSourceReplacementEvaluation(datasetId, payload.proof.candidate.domain, view, 'future'));
       const descriptor = temporal
         ? surferReplacementWindowDescriptor(
             {

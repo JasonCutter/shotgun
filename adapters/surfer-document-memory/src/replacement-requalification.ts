@@ -9,7 +9,7 @@ import {
   type SurferScopedRuleMemorySession,
   type SurferScopedRuleMemorySessionPort,
 } from '../../../packages/contracts/src/surfer-rule-memory.js';
-import { readSurferDryBeanCases } from '../../../modules/surfer-learning/src/dry-bean-report.js';
+import { readSurferSourceReplacementEvaluation } from '../../../modules/surfer-learning/src/replacement-evaluation-source.js';
 import { SURFER_RULE_MEMORY_DOMAIN } from '../../../modules/surfer-learning/src/rule-memory-state.js';
 import {
   readSurferReplacementSources,
@@ -76,7 +76,7 @@ async function prepare(s: SurferScopedRuleMemorySession, actor: unknown, r: Retu
     oldSource.materialProof === newSource.materialProof)
     throw surferFailure('Re-evaluation requires a new edition of the same evaluation Source.');
   const cases = await s.source.withCurrent(actor, pin.basis, pin.selections, (view) =>
-    readSurferDryBeanCases(previous.descriptor.datasetId, view, 'future'));
+    readSurferSourceReplacementEvaluation(previous.descriptor.datasetId, previous.descriptor.domain, view, 'future'));
   const prepared: SurferReplacementPreparation = {
     ...previous,
     futureSource: pin,

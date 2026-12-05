@@ -55,6 +55,12 @@ import { gwrDelayCorpus, type GwrPolicyEdition } from '../helpers/surfer-gwr-pol
 import { boundedSourceFixture } from '../helpers/surfer-bounded-source-fixture.js';
 
 import { dryBeanOpticalReports, measuredDryBeanCorpus } from '../helpers/surfer-dry-bean-fixture.js';
+import { inspectionSourceSelections } from '../../assemblies/shotgun-app/src/surfer-inspection-activation.js';
+import { readSurferInspectionLocked } from '../../modules/surfer-learning/src/inspection-development.js';
+import {
+  readSurferSteelFaultRows, readSurferSteelFuture, readSurferSteelReview,
+  SURFER_STEEL_DOMAIN, SURFER_STEEL_LUMINOSITY,
+} from '../../modules/surfer-learning/src/steel-fault-records.js';
 
 import {
   readSurferDryBeanCases,
@@ -9506,11 +9512,31 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
   }, 180_000);
 
 
-  it.each(['legacy', 'rows'] as const)('learns and repairs the same rule from uploaded optical reports (%s)', async (storage) => {
+  async function steelDefectRepairReports() {
+    const directory = 'tests/fixtures/surfer-steel-defect-repair';
+    const sections = ['training', 'initialHoldout', 'counterexample', 'supplement', 'future', 'reissuedEdition'] as const;
+    const { partitions } = JSON.parse(await readFile(directory + '/manifest.json', 'utf8')) as {
+      partitions: Record<typeof sections[number], { rows: number[]; sha256: string }>;
+    };
+    const distinct = sections.filter((name) => name !== 'supplement' && name !== 'reissuedEdition')
+      .flatMap((name) => partitions[name].rows);
+    expect(distinct).toHaveLength(65);
+    expect(new Set(distinct).size).toBe(65);
+    const entries = await Promise.all(sections.map(async (name) => {
+      const text = await readFile(directory + '/' + name + '.txt', 'utf8');
+      expect(createHash('sha256').update(text).digest('hex')).toBe(partitions[name].sha256);
+      return [name, text] as const;
+    }));
+    return Object.fromEntries(entries) as Record<typeof sections[number], string>;
+  }
+
+  it.each(['legacy', 'rows', 'steel'] as const)('learns and repairs the same rule from uploaded measured reports (%s)', async (storage) => {
     const app = await setup(false);
     app.control.askCitationCount = 16;
+    const steel = storage === 'steel';
     const table = storage === 'rows' && process.env.SURFER_OPTICAL_TABLE_CASE === '1';
-    const reports = await dryBeanOpticalReports(table);
+    const opticalReports = steel ? null : await dryBeanOpticalReports(table);
+    const reports = opticalReports ?? await steelDefectRepairReports();
     const runtime = createSurferApplicationRuntime(pool);
     const postgres = new PostgresSurferSourceSession(pool);
     const infra = await boundedSourceFixture(pool, principalId, root, undefined, undefined, undefined, app.actual);
@@ -9536,12 +9562,13 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
       const { material } = await postgres.withSnapshotV2(app.actual.request, (s) => s.readMaterialV2(sourceId));
       const root = material.evidence.find(({ evidenceId }) => evidenceId === material.rootEvidenceId)!;
       if (!csv) expect(root.quote.exact).toBe(text);
-      return { id, sourceId, sourceVersionId, evidenceIds: [root.evidenceId], canonical: root.quote.exact, csv };
+      return { id, sourceId, sourceVersionId, evidenceIds: [root.evidenceId], canonical: root.quote.exact, csv, material };
     };
     const observe = async (pin: Awaited<ReturnType<typeof upload>>, text: string, linesPerPart = 16) => {
       const lines = text.split('\n');
       let start = 0;
-      const selections = pin.csv
+      const splitSteel = steel && (text === reports.training || text === reports.initialHoldout || text === reports.future);
+      const selections = splitSteel ? inspectionSourceSelections(pin.material) : pin.csv
         ? Array.from({ length: 16 }, (_, i) => {
             const size = unicodeLength(pin.canonical);
             return { sourceId: pin.sourceId, evidenceId: pin.evidenceIds[0]!,
@@ -9566,7 +9593,7 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
       const sourceSelections = pins.map(({ sourceId, sourceVersionId, evidenceIds }) => ({ sourceId, sourceVersionId, evidenceIds }));
       const reply = await app.post('/product-api/frontend/ask/questions', {
         schemaVersion: '1.0.0', mode: 'SOURCE_EXPLORATION', clientRequestId: randomUUID(), idempotencyKey: randomUUID(),
-        question: ['Do the observed measurements identify a Cali bean?',
+        question: [steel ? 'Do the observed measurements identify a K_Scatch steel defect?' : 'Do the observed measurements identify a Cali bean?',
           ...Object.entries(features).map(([k, v]) => k + '=' + JSON.stringify(v.value)),
         ].join('\n'),
         sourceSelections,
@@ -9578,7 +9605,7 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
       })).json()).answerRun as AskAnswerRunSnapshot;
       await expect.poll(async () => (await read()).state, { timeout: 24_000 }).toBe(expectStale ? 'FAILED' : 'SUCCEEDED');
       const scope = (await pool.query('SELECT context FROM frontend_ask.surfer_memory_context WHERE answer_run_id=$1', [id])).rows[0]?.context;
-      const rule = scope?.packet?.rules?.find((r: { domain: string }) => r.domain === SURFER_DRY_BEAN_DOMAIN);
+      const rule = scope?.packet?.rules?.find((r: { domain: string }) => r.domain === (steel ? SURFER_STEEL_DOMAIN : SURFER_DRY_BEAN_DOMAIN));
       const answer = await read();
       if (expectStale) expect(answer).toMatchObject({ state: 'FAILED', failure: { code: 'STALE_VERSION' }, statements: [] });
       const citations = answer.statements.flatMap(({ citations }) => citations);
@@ -9592,11 +9619,12 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
       const trainingView = (await observe(training, reports.training)).view;
       const firstEvaluation = await observe(locked, reports.initialHoldout);
       const lockedView = firstEvaluation.view;
-      const initialCases = readSurferDryBeanCases('optical-diagnostic', trainingView, 'development');
-      const initialLocked = readSurferDryBeanCases('optical-diagnostic', lockedView, 'locked');
+      const initialCases = steel ? readSurferSteelFaultRows('measured-diagnostic', trainingView, 'development')
+        : readSurferDryBeanCases('measured-diagnostic', trainingView, 'development');
+      const initialLocked = readSurferInspectionLocked('measured-diagnostic', lockedView);
       expect(initialCases).toHaveLength(32);
       expect(initialLocked).toHaveLength(16);
-      const fields = [...readSurferDryBeanReportFields(trainingView).values()];
+      const fields = steel ? [] : [...readSurferDryBeanReportFields(trainingView).values()];
       const textPoints = [...training.canonical];
       for (const row of fields) {
         for (const position of [row.area, row.minor, row.identification]) {
@@ -9604,7 +9632,7 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
           expect(textPoints.slice(position!.start, position!.end).join('')).toBe(position!.quote);
         }
       }
-      const malformedText = table
+      const malformedText = steel ? reports.initialHoldout.replace(/\t/u, ',') : table
         ? reports.initialHoldout.replace('area_px2', 'area_mm2')
         : reports.initialHoldout.replace(' px².', ' mm².');
       const malformed = await upload('invalid-unit-report', malformedText);
@@ -9644,7 +9672,7 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
 
       const challenge = await upload('recorded-counterexample', reports.counterexample);
       const counter = await observe(challenge, reports.counterexample);
-      const observation = readSurferDryBeanReview(counter.view, 'inspection-upload:' + runId);
+      const observation = (steel ? readSurferSteelReview : readSurferDryBeanReview)(counter.view, 'inspection-upload:' + runId);
       expect(observation.observedOutcome).toBe(false);
       const before = await ask(observation.features, [training]);
       expect(before).toMatchObject({ state: 'ACTIVE', outcome: 'TRUE', citedSources: 1 });
@@ -9658,7 +9686,7 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
       expect(suppressed).toMatchObject({ state: 'QUARANTINED', outcome: 'UNKNOWN', citedSources: 2 });
 
       const supplement = await upload('measured-minor-axes', reports.supplement);
-      const measurement = await observe(supplement, reports.supplement);
+      const measurement = await observe(supplement, reports.supplement, steel ? 8 : 16);
       const correctedHoldout = await upload('corrected-independent-report', reports.future);
       const held = await observe(correctedHoldout, reports.future);
       const repairRun = randomUUID();
@@ -9667,17 +9695,17 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
         operationId: 'semantic:' + repairRun + ':replacement', expectedArtifact: review.artifact,
         expectedActiveSnapshotId: review.snapshotId, successorId: 'optical-repair:' + randomUUID(),
       };
-      const datasetId = 'uci602:optical-report:future';
-      const featureVersion = SURFER_DRY_BEAN_MINOR_AXIS;
+      const datasetId = steel ? 'uci198:steel-report:future' : 'uci602:optical-report:future';
+      const featureVersion = steel ? SURFER_STEEL_LUMINOSITY : SURFER_DRY_BEAN_MINOR_AXIS;
       const prepared = await runtime.prepareRuleFeatures(app.actual.request, {
         contract: 'surfer.rule-feature-preparation.v1', replacement, datasetId, featureVersion,
         basis: measurement.view.basis, selections: measurement.selections,
       });
-      const independent = readSurferDryBeanCases(datasetId, held.view, 'future');
+      const independent = steel ? readSurferSteelFuture(datasetId, held.view) : readSurferDryBeanCases(datasetId, held.view, 'future');
       const groups = new Set(prepared.development.cases.map(({ eventGroup }) => eventGroup));
       const previousHoldout = new Set(initialLocked.map(({ eventGroup }) => eventGroup));
       expect(independent.every(({ eventGroup }) => !groups.has(eventGroup) && !previousHoldout.has(eventGroup))).toBe(true);
-      if (storage === 'rows') await cutoverStorage(app.actual.projectId);
+      if (storage === 'rows' || steel) await cutoverStorage(app.actual.projectId);
       const workerOptions = { context: infra.context, execution: infra.ledger, experiments: infra.experiments };
       const worker = runtime.createRuleReplacementWorker({
         ...workerOptions, proposer: replacementWorker,
@@ -9698,6 +9726,10 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
       });
       await expect(reusedEvaluation.run(app.actual.request, command)).rejects.toThrow('separate, complete Source');
       const repaired = await worker.run(app.actual.request, command);
+      if (steel && process.env.SHOTGUN_SURFER_STEEL_REPAIR_EVIDENCE)
+        await writeFile(process.env.SHOTGUN_SURFER_STEEL_REPAIR_EVIDENCE, JSON.stringify({
+          initial: await receipt(), before, observation, review, suppressed, repaired,
+        }, null, 2) + '\n');
       expect(repaired).toMatchObject({ status: 'PUBLISHED', regression: { correct: 33, total: 33 },
         receipt: { correct: 16, total: 16, unknown: 0, datasetDigest: surferDigest(independent) } });
       if (repaired.status !== 'PUBLISHED') throw Error('The optical replacement was withheld.');
@@ -9715,7 +9747,7 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
       app.control.onAsk = async () => {
         app.control.onAsk = async () => {};
         const next = await upload('assessment-changed-during-answer',
-          reports.reissuedEdition + (table ? '\n' : '\nRevised assessment edition.'), correctedHoldout.sourceId);
+          reports.reissuedEdition + (steel ? '' : table ? '\n' : '\nRevised assessment edition.'), correctedHoldout.sourceId);
         expect(next.sourceVersionId).not.toBe(correctedHoldout.sourceVersionId);
       };
       const pending = await ask(original.features, askPins, true);
@@ -9766,6 +9798,15 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
       await startAutomatic();
       const reopened = await ask(original.features, askPins);
       expect(reopened).toEqual(revised);
+      if (steel) {
+        if (process.env.SHOTGUN_SURFER_STEEL_REPAIR_EVIDENCE)
+          await writeFile(process.env.SHOTGUN_SURFER_STEEL_REPAIR_EVIDENCE, JSON.stringify({
+            initial: await receipt(), before, observation, review, suppressed, repaired,
+            afterRestart: after, secondOutcome: next, pending, revised, reopened,
+            heldoutDigest: surferDigest(independent), overlap: 0, liveModelCalls: 0,
+          }, null, 2) + '\n');
+        return;
+      }
       const prepareEdition = async (name: string, text: string) => {
         const edition = await upload(name, text, correctedHoldout.sourceId);
         expect(edition.sourceId).toBe(correctedHoldout.sourceId);
@@ -9780,6 +9821,7 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
       };
       const loadCommit = (id: string) => runtime.sessions.withReadSession(app.actual.request, (s) => s.findCommit(id));
       const waitFor = (id: string) => expect.poll(() => loadCommit(id), { timeout: 12_000 }).not.toBeNull();
+      if (!opticalReports) throw Error('Optical assessment editions are unavailable.');
       const reused = await prepareEdition('reissued-same-cases', reports.reissuedEdition);
       await waitFor(reused.workId);
       expect(completionWrites).toBe(0);
@@ -9787,20 +9829,20 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
       approvals.add(reused.sourceVersionId);
       await waitFor(reused.workId + ':reject');
       expect(completionWrites).toBe(0);
-      const failedEdition = await prepareEdition('negative-assessment-control', reports.rejectedEdition);
+      const failedEdition = await prepareEdition('negative-assessment-control', opticalReports.rejectedEdition);
       approvals.add(failedEdition.sourceVersionId);
       await waitFor(failedEdition.workId + ':reject');
       expect(completed[0]).toMatchObject({ status: 'REFUTED', correct: 15, total: 16 });
       const afterFailed = await ask(original.features, askPins);
       expect(afterFailed).toEqual(revised);
-      const obsoleteEdition = await prepareEdition('assessment-to-be-superseded', reports.supersededEdition);
+      const obsoleteEdition = await prepareEdition('assessment-to-be-superseded', opticalReports.supersededEdition);
       publicationBarrier = new Promise<void>((resolve) => { releasePublication = resolve; });
       approvals.add(obsoleteEdition.sourceVersionId);
       let nextEdition;
       try {
         await expect.poll(() => finishedObsoleteEvaluation, { timeout: 12_000 }).toBe(true);
         expect(completed[1]).toMatchObject({ correct: 16, total: 16 });
-        nextEdition = await prepareEdition('revised-fresh-assessment', reports.revisedEdition);
+        nextEdition = await prepareEdition('revised-fresh-assessment', opticalReports.revisedEdition);
       } finally {
         releasePublication?.();
       }

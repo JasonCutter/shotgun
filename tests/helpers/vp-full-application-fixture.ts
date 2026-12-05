@@ -1,6 +1,7 @@
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
+import type { Pool } from 'pg';
 import os from 'node:os';
 import path from 'node:path';
 import { expect, vi } from 'vitest';
@@ -45,6 +46,7 @@ export const answerCitations = (run: AskAnswerRunSnapshot) =>
 export const createVPFullApplicationFixture = async (
   options: {
     sourceRefresh?: boolean;
+    runtimeDatabaseUrl?: (databaseUrl: string, admin: Pool) => Promise<string>;
     imageObservationFakeHttp?: NonNullable<
       Parameters<typeof startShotgunApplication>[0]
     >['imageObservationFakeHttp'];
@@ -246,9 +248,10 @@ export const createVPFullApplicationFixture = async (
         `INSERT INTO ${table}(project_id,provider_id,approved,approval_revision,reviewed_by,reviewed_at) VALUES($1,'deepseek',true,1,$2,clock_timestamp())`,
         [projectId, owner.principalId],
       );
+    let runtimeDatabaseUrl = await (options.runtimeDatabaseUrl?.(db.databaseUrl, pool) ?? db.databaseUrl);
     const startApp = async (policy = options.isolatedRelationPolicy) =>
       startShotgunApplication({
-        databaseUrl: db.databaseUrl,
+        databaseUrl: runtimeDatabaseUrl,
         environmentProfile: 'runtime-test',
         assetRoot,
         stagingSecret: 'SYNTHETIC-VP-FULL-STAGING-SECRET-32',
@@ -425,8 +428,9 @@ export const createVPFullApplicationFixture = async (
     const restart = async (policy?: {
       revision: string;
       expectedPreviousRevision: string | null;
-    }) => {
+    }, databaseUrl = runtimeDatabaseUrl) => {
       await app!.close();
+      runtimeDatabaseUrl = databaseUrl;
       app = await startApp(policy);
       await app.listen();
       const bootstrap = await app.server.inject({
@@ -453,6 +457,7 @@ export const createVPFullApplicationFixture = async (
       relationFake,
       restart,
       restartWithRelationPolicy: restart,
+      stop: () => app!.close(),
       calls,
       request,
       requestRaw: async (method: 'GET' | 'POST', url: string, payload?: Record<string, unknown>) =>

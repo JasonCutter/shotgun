@@ -20,6 +20,7 @@ import {
 } from '../../../packages/contracts/src/surfer-rule-review.js';
 import { diagnoseSurferRuleObservation } from './rule-review-diagnosis.js';
 import type { SurferCognitiveSourcePort, SurferCognitiveView } from '../../../packages/contracts/src/surfer-cognition.js';
+import { isSurferSteelStainsSource, readSurferSteelReview } from './steel-fault-records.js';
 import { isSurferDryBeanReport, readSurferDryBeanReview } from './dry-bean-report.js';
 import { assertSurferRulePolicySource } from './rule-policy-source.js';
 export const SURFER_RULE_MEMORY_DOMAIN = 'surfer.scoped-rule-memory.v1';
@@ -220,6 +221,7 @@ export function surferRuleReviewDiagnoses(p: SurferAnyRuleMemoryPayload) {
 export function readSurferRuleReviewObservation(view: SurferCognitiveView, datasetId: string) {
   if (view.anchors.length !== 1) throw surferFailure('Review observation anchor differs.');
   const raw = view.anchors[0]!.rawLiteral;
+  if (isSurferSteelStainsSource(raw)) return readSurferSteelReview(view, datasetId);
   return isSurferDryBeanReport(raw)
     ? readSurferDryBeanReview(view, datasetId)
     : decodeSurferRuleObservation(JSON.parse(raw));

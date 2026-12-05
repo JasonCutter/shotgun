@@ -20,6 +20,13 @@ import {
   SURFER_DRY_BEAN_MINOR_AXIS,
 } from './dry-bean-report.js';
 
+import {
+  isSurferSteelSupplement,
+  readSurferSteelMeasurements,
+  SURFER_STEEL_DOMAIN,
+  SURFER_STEEL_LUMINOSITY,
+} from './steel-fault-records.js';
+
 type MeasurementPage = {
   contract: 'surfer.rule-measurement-page.v1';
   datasetId: string;
@@ -43,6 +50,11 @@ function readMeasurements(additional: SurferCognitiveView, profile: MeasurementP
     if (profile.domain !== SURFER_DRY_BEAN_DOMAIN || profile.featureVersion !== SURFER_DRY_BEAN_MINOR_AXIS)
       throw surferFailure('Additional measurement Source differs from the parent scope or feature version.');
     return readSurferDryBeanMeasurements(additional);
+  }
+  if (isSurferSteelSupplement(additional.anchors[0]?.rawLiteral)) {
+    if (profile.domain !== SURFER_STEEL_DOMAIN || profile.featureVersion !== SURFER_STEEL_LUMINOSITY)
+      throw surferFailure('Additional measurement Source differs from the parent scope or feature version.');
+    return readSurferSteelMeasurements(additional, profile.datasetId);
   }
   return additional.anchors.flatMap((anchor) => {
     let page: MeasurementPage;

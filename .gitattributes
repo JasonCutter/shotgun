@@ -11,3 +11,4 @@ tests/fixtures/surfer-building-energy-original/* text eol=lf
 tests/fixtures/surfer-steel-dirtiness/* text eol=lf
 tests/fixtures/surfer-hydraulic-fs1/* text eol=lf
 tests/fixtures/surfer-dry-bean/* text eol=lf
+tests/fixtures/surfer-steel-defect-repair/* text eol=lf

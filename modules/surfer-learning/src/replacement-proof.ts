@@ -52,10 +52,11 @@ import { enrichSurferRuleDevelopment } from './rule-measurement-source.js';
 import { surferTemporalPosition } from './empirical-temporal-evaluation.js';
 import { qualifiesSurferEmpiricalHoldout } from './empirical-policy.js';
 import {
-  isSurferDryBeanReport,
-  readSurferDryBeanCases,
-  SURFER_DRY_BEAN_DOMAIN,
-} from './dry-bean-report.js';
+  isSurferReplacementEvaluationCaseId,
+  isSurferSourceReplacementProfile,
+  readSurferSourceReplacementEvaluation,
+  supportsSurferSourceReplacement,
+} from './replacement-evaluation-source.js';
 export type SurferReplacementCommand = {
   schemaVersion: '1.0.0';
   contract: 'surfer.rule-replacement.v1';
@@ -188,7 +189,7 @@ export function buildSurferRepairDevelopment(
         'Temporal replacement needs grounded reviews after the parent final holdout.',
       );
   }
-  const dryBeanReport = isSurferDryBeanReport(training.anchors[0]?.rawLiteral);
+  const sourceProfile = isSurferSourceReplacementProfile(training.anchors[0]?.rawLiteral);
   const first = parent.proof.development.cases[0]!,
     witness = (a: SurferCognitiveView['anchors'][number]) => ({
       sourceId: a.source.sourceId,
@@ -197,7 +198,7 @@ export function buildSurferRepairDevelopment(
       materialDigest: a.source.sourceContentHash,
     }),
     original = parent.proof.development.cases.map((c, i) =>
-      dryBeanReport ? c : decodeSurferLearningCase({
+      sourceProfile ? c : decodeSurferLearningCase({
         ...c,
         witnesses: [witness(training.anchors[Math.floor(i / 2)]!)],
       }),
@@ -360,7 +361,7 @@ export function validateSurferReplacementPreparation(p: SurferReplacementPrepara
   if (Object.hasOwn(p, 'futureSource')) {
     const pin = p.futureSource;
     if (!pin || p.timeline || !p.input.featureSource || !p.parent.proof.evaluationSource ||
-      d.domain !== SURFER_DRY_BEAN_DOMAIN ||
+      !supportsSurferSourceReplacement(d.domain) ||
       !exact(pin, 'basis,selections,viewDigest') ||
       !/^sha256:[a-f0-9]{64}$/u.test(pin.viewDigest))
       throw surferFailure('Invalid replacement evaluation Source.');
@@ -380,15 +381,13 @@ export function validateSurferReplacementPreparation(p: SurferReplacementPrepara
   }
   if (Object.hasOwn(p, 'requalification')) {
     const seal = p.requalification;
-    const casePrefix = d.datasetId + ':future:UCI602-';
     if (!p.futureSource || !seal || !exact(seal, 'previous,previousSnapshotId,usedCaseIds') ||
       decodeSurferArtifactRef(seal.previous).artifactId !== p.input.successorId ||
       typeof seal.previousSnapshotId !== 'string' || !seal.previousSnapshotId.length ||
       seal.previousSnapshotId.length > 256 || !Array.isArray(seal.usedCaseIds) ||
       seal.usedCaseIds.length !== 16 * seal.previous.revision ||
       new Set(seal.usedCaseIds).size !== seal.usedCaseIds.length ||
-      seal.usedCaseIds.some((id) => typeof id !== 'string' || !id.startsWith(casePrefix) ||
-        !/^[1-9][0-9]{0,4}$/u.test(id.slice(casePrefix.length))))
+      seal.usedCaseIds.some((id) => !isSurferReplacementEvaluationCaseId(d.datasetId, d.domain, id)))
       throw surferFailure('Invalid replacement evaluation lineage.');
   }
   const previous = p.parent.proof.empirical;
@@ -578,7 +577,7 @@ export async function readSurferReplacementEvaluation(
   const pin = p.futureSource!;
   const previous = p.parent.proof.evaluationSource!;
   const previousGroups = await source.withCurrent(actor, previous.basis, previous.selections, (view) => {
-    const cases = readSurferDryBeanCases(p.parent.proof.development.datasetId, view, 'locked');
+    const cases = readSurferSourceReplacementEvaluation(p.parent.proof.development.datasetId, p.descriptor.domain, view, 'locked');
     if (view.viewDigest !== previous.viewDigest || surferDigest(cases) !== p.parent.proof.receipt.datasetDigest)
       throw surferFailure('Original evaluation Source differs from the parent proof.');
     return cases.map(({ eventGroup }) => eventGroup);
@@ -586,7 +585,7 @@ export async function readSurferReplacementEvaluation(
   const used = new Set([...p.descriptor.developmentEventGroups, ...previousGroups]);
   const usedCases = new Set(p.requalification?.usedCaseIds);
   return source.withCurrent(actor, pin.basis, pin.selections, (view) => {
-    const rows = readSurferDryBeanCases(p.descriptor.datasetId, view, 'future');
+    const rows = readSurferSourceReplacementEvaluation(p.descriptor.datasetId, p.descriptor.domain, view, 'future');
     if (view.viewDigest !== pin.viewDigest || surferDigest(rows) !== p.descriptor.partitions.future.digest ||
       rows.some(({ caseId, eventGroup, scope }) =>
         usedCases.has(caseId) || used.has(eventGroup) || surferDigest(scope) !== surferDigest(p.scope)))

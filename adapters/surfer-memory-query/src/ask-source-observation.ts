@@ -6,11 +6,13 @@ import {
 } from '../../../packages/contracts/src/surfer-learning.js';
 import type { SurferAskRule } from '../../../packages/contracts/src/surfer-ask-memory.js';
 import {
+  isSurferElevatorReinspectionQuestion,
   isSurferEnvironmentalObservationQuestion,
   isSurferObservationQuestion,
   SURFER_ENVIRONMENT_EXPOSURE_DOMAIN,
 } from '../../../packages/contracts/src/surfer-ask-observation.js';
 import { canonicalDecimal } from './ask-rule-grounding.js';
+import { readSurferElevatorAskNote, SURFER_ELEVATOR_MAINTENANCE_DOMAIN } from '../../../modules/surfer-learning/src/elevator-maintenance-records.js';
 import { readSurferEnvironmentalObservation } from './ask-environment-observation.js';
 
 type Citation = SurferAskRule['citations'][number];
@@ -39,7 +41,7 @@ const header = new RegExp(
 export function readSurferSourceObservation(quote: string) {
   if (quote.length > 2048) return undefined;
   const match = header.exec(quote);
-  if (!match) return undefined;
+  if (!match) return readSurferElevatorAskNote(quote);
   const entries = new Map<string, string[]>();
   for (const line of quote.slice(match[0].length).trim().split(/\r?\n/)) {
     if (!line.trim()) continue;
@@ -57,7 +59,9 @@ export function groundSurferSourceObservation(
   fields: SurferAskRule['fields'],
   citations: readonly SurferObservationCitation[],
 ) {
-  if (!isSurferObservationQuestion(question)) return undefined;
+  if (!isSurferObservationQuestion(question) ||
+      ((domain === SURFER_ELEVATOR_MAINTENANCE_DOMAIN) !== isSurferElevatorReinspectionQuestion(question)))
+    return undefined;
   const environmental =
     domain === SURFER_ENVIRONMENT_EXPOSURE_DOMAIN &&
     isSurferEnvironmentalObservationQuestion(question);

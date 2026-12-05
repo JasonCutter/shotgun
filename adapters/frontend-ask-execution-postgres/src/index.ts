@@ -1,5 +1,6 @@
 import {
   isSurferEnvironmentalObservationQuestion,
+  isSurferElevatorReinspectionQuestion,
   isSurferObservationQuestion,
 } from '../../../packages/contracts/src/surfer-ask-observation.js';
 import { linkedEnvironmentalPdfEvidence } from './environment-pdf-retrieval.js';
@@ -880,6 +881,10 @@ export class PostgresAskAnswerExecutionRepository implements AskAnswerExecutionR
                  WHEN $8::boolean AND spans.pointer = '' AND (
                    starts_with(spans.quote ->> 'exact', 'Observation: ')
                    OR starts_with(spans.quote ->> 'exact', '관측 기록: ')
+                   OR ($11::boolean AND (
+                     starts_with(spans.quote ->> 'exact', 'PVT work note ')
+                     OR starts_with(spans.quote ->> 'exact', 'Elevator PVT reinspection ')
+                   ))
                  ) THEN 2
                  WHEN $9::boolean AND char_length(spans.quote ->> 'exact') <= 4096
                    AND (spans.quote ->> 'exact') ~* '(^|[\r\n])[[:blank:]]*[0-9]+([.][0-9]+)+ (Non-Operating|Operating) Environmental Tests([[:space:](]|$)'
@@ -957,6 +962,7 @@ export class PostgresAskAnswerExecutionRepository implements AskAnswerExecutionR
             isSurferObservationQuestion(snapshot.question),
             environmentalQuestion,
             /\bFAR\s+2\.101\b[^\r\n]*(?:micro-purchase threshold|소액구매)/iu.test(snapshot.question),
+            isSurferElevatorReinspectionQuestion(snapshot.question),
           ],
         );
         automaticEvidenceBySelection.set(

@@ -1,0 +1,196 @@
+{
+  "protocol": "Elevator PVT workflow v2. Initial learning and its first holdout are preserved. Two counterexamples and a fresh 16-record evaluation were fixed before the revised proposal. Dates, IDs, and notes are authored illustrative scenarios with official expected disposition, and are not actual inspections. A written Department order or denial of access is an explicit recorded observation; omission is not absence.",
+  "sources": [
+    "https://www.nyc.gov/site/buildings/safety/elevator-frequently-asked-questions.page",
+    "https://www.nyc.gov/site/buildings/property-or-business-owner/elevator.page",
+    "https://www.nyc.gov/site/buildings/safety/resolve-dob-elevator-violations.page"
+  ],
+  "partitions": {
+    "training": {
+      "count": 32,
+      "ids": [
+        "PVT-2023-001",
+        "PVT-2023-002",
+        "PVT-2023-003",
+        "PVT-2023-004",
+        "PVT-2023-005",
+        "PVT-2023-006",
+        "PVT-2023-007",
+        "PVT-2023-008",
+        "PVT-2023-009",
+        "PVT-2023-010",
+        "PVT-2023-011",
+        "PVT-2023-012",
+        "PVT-2023-013",
+        "PVT-2023-014",
+        "PVT-2023-015",
+        "PVT-2023-016",
+        "PVT-2023-017",
+        "PVT-2023-018",
+        "PVT-2023-019",
+        "PVT-2023-020",
+        "PVT-2023-021",
+        "PVT-2023-022",
+        "PVT-2023-023",
+        "PVT-2023-024",
+        "PVT-2023-025",
+        "PVT-2023-026",
+        "PVT-2023-027",
+        "PVT-2023-028",
+        "PVT-2023-029",
+        "PVT-2023-030",
+        "PVT-2023-031",
+        "PVT-2023-032"
+      ],
+      "sha256": "53615a195c75072c980ee74244c340fed424f9196d1d6ce4c739de08d52c2603"
+    },
+    "initial-holdout": {
+      "count": 16,
+      "ids": [
+        "PVT-2024-001",
+        "PVT-2024-002",
+        "PVT-2024-003",
+        "PVT-2024-004",
+        "PVT-2024-005",
+        "PVT-2024-006",
+        "PVT-2024-007",
+        "PVT-2024-008",
+        "PVT-2024-009",
+        "PVT-2024-010",
+        "PVT-2024-011",
+        "PVT-2024-012",
+        "PVT-2024-013",
+        "PVT-2024-014",
+        "PVT-2024-015",
+        "PVT-2024-016"
+      ],
+      "sha256": "fb1a697025a150f7105333ba5956499efeefcd2bb6416a71c3975697f76c392e"
+    },
+    "counterexample": {
+      "count": 1,
+      "ids": [
+        "PVT-2025-001"
+      ],
+      "sha256": "785bab7be573863aff9c6e2201511149f565119d6b9aff5cc76936dc84b05594"
+    },
+    "future": {
+      "count": 16,
+      "ids": [
+        "PVT-2026-041",
+        "PVT-2026-042",
+        "PVT-2026-043",
+        "PVT-2026-044",
+        "PVT-2026-045",
+        "PVT-2026-046",
+        "PVT-2026-047",
+        "PVT-2026-048",
+        "PVT-2026-049",
+        "PVT-2026-050",
+        "PVT-2026-051",
+        "PVT-2026-052",
+        "PVT-2026-053",
+        "PVT-2026-054",
+        "PVT-2026-055",
+        "PVT-2026-056"
+      ],
+      "sha256": "49643c1769d064cd041b41f18c64518bc4ddc975ee88dcc619156f06cce2d956"
+    },
+    "reissued": {
+      "count": 16,
+      "ids": [
+        "PVT-2026-056",
+        "PVT-2026-055",
+        "PVT-2026-054",
+        "PVT-2026-053",
+        "PVT-2026-052",
+        "PVT-2026-051",
+        "PVT-2026-050",
+        "PVT-2026-049",
+        "PVT-2026-048",
+        "PVT-2026-047",
+        "PVT-2026-046",
+        "PVT-2026-045",
+        "PVT-2026-044",
+        "PVT-2026-043",
+        "PVT-2026-042",
+        "PVT-2026-041"
+      ],
+      "sha256": "92a17ed7082f43198c6796067fa8b7aa728f5ad62872bcc2cdc95573c3f103e2"
+    },
+    "supplement": {
+      "count": 34,
+      "ids": [
+        "PVT-2023-001",
+        "PVT-2023-002",
+        "PVT-2023-003",
+        "PVT-2023-004",
+        "PVT-2023-005",
+        "PVT-2023-006",
+        "PVT-2023-007",
+        "PVT-2023-008",
+        "PVT-2023-009",
+        "PVT-2023-010",
+        "PVT-2023-011",
+        "PVT-2023-012",
+        "PVT-2023-013",
+        "PVT-2023-014",
+        "PVT-2023-015",
+        "PVT-2023-016",
+        "PVT-2023-017",
+        "PVT-2023-018",
+        "PVT-2023-019",
+        "PVT-2023-020",
+        "PVT-2023-021",
+        "PVT-2023-022",
+        "PVT-2023-023",
+        "PVT-2023-024",
+        "PVT-2023-025",
+        "PVT-2023-026",
+        "PVT-2023-027",
+        "PVT-2023-028",
+        "PVT-2023-029",
+        "PVT-2023-030",
+        "PVT-2023-031",
+        "PVT-2023-032",
+        "PVT-2025-001",
+        "PVT-2025-002"
+      ],
+      "sha256": "3b25427016a465c19c4f1bd78e0c116aa2fe0d9cd523739feb36a55c6344ac63"
+    },
+    "query-1": {
+      "count": 1,
+      "ids": [
+        "PVT-2026-081"
+      ],
+      "sha256": "4ff8d57095ec27c18128df5ded3c8057827d855818c3f2a54a0ed276707e741e"
+    },
+    "query-2": {
+      "count": 1,
+      "ids": [
+        "PVT-2026-082"
+      ],
+      "sha256": "51582e1c207e2156654e2cfa9b25a2d0e300c1c3f7d0253739f9941409b94741"
+    },
+    "query-3": {
+      "count": 1,
+      "ids": [
+        "PVT-2026-083"
+      ],
+      "sha256": "45018a4ebe1f62f90715037ccc6418af62c9de58f4052f34a268d306e1408e13"
+    },
+    "access-counterexample": {
+      "count": 1,
+      "ids": [
+        "PVT-2025-002"
+      ],
+      "sha256": "fe4950c89a1851b321deeeeaf99116c6c82be59154f7b41fc91670138a61d56e"
+    },
+    "query-4": {
+      "count": 1,
+      "ids": [
+        "PVT-2026-084"
+      ],
+      "sha256": "2a275e6ff77552a0f03f421b5a88f9e95be138bca33b90c82490e7eedac30ee5"
+    }
+  }
+}

@@ -22,6 +22,8 @@ import {
   readSurferNhcAdvisoryCases,
 } from './nhc-advisory-records.js';
 
+import { isSurferElevatorCasebook, readSurferElevatorCases } from './elevator-maintenance-records.js';
+
 // The profile recognizes complete inspection records and individual measured roles.
 // Unsupported conditions fail before rows reach the proposer.
 const readingsFirst =
@@ -48,6 +50,7 @@ export const isSurferInspectionDevelopment = (quote: string | undefined) =>
   quote !== undefined &&
   (quote.trimStart().startsWith('검사 ') ||
     isSurferRecordedInspectionSource(quote) ||
+    isSurferElevatorCasebook(quote) ||
     isSurferBuildingEnergySource(quote) ||
     isSurferNhcAdvisorySource(quote) ||
     isSurferSteelFaultSource(quote) ||
@@ -191,6 +194,7 @@ function assertCompleteInspectionSource(view: SurferCognitiveView, separator: st
 export function readSurferInspectionLocked(datasetId: string, view: SurferCognitiveView) {
   const first = view.anchors[0]?.rawLiteral;
   if (isSurferDryBeanReport(first)) return readSurferDryBeanCases(datasetId, view, 'locked');
+  if (isSurferElevatorCasebook(first)) return readSurferElevatorCases(datasetId, view, 'locked');
   if (first && isSurferRecordedInspectionSource(first))
     return readRecordedInspectionCases(datasetId, view, 'locked');
   if (isSurferBuildingEnergySource(first)) {
@@ -279,6 +283,10 @@ export function readSurferInspectionDevelopment(
   view: SurferCognitiveView,
 ): SurferInductionDevelopment {
   const first = view.anchors[0]?.rawLiteral;
+  if (isSurferElevatorCasebook(first)) return decodeSurferInductionDevelopment({
+    contract: 'surfer.induction-development.v1', datasetId,
+    cases: readSurferElevatorCases(datasetId, view, 'development'),
+  });
   if (isSurferDryBeanReport(first)) return decodeSurferInductionDevelopment({
     contract: 'surfer.induction-development.v1',
     datasetId,

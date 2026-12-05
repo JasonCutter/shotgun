@@ -37,6 +37,7 @@ import {
 import {
   isSurferEnvironmentalObservationQuestion,
   isSurferEnvironmentalObservationSource,
+  isSurferElevatorReinspectionQuestion,
   isSurferObservationQuestion,
 } from '../../../packages/contracts/src/surfer-ask-observation.js';
 import {
@@ -450,7 +451,8 @@ async function packetFor(
             parsed.grounding?.revision === 'surfer.ask-declared-field-clauses.v1' &&
             !parsed.grounding.bindings.length &&
             parsed.reasons.length === item.fields.length &&
-            parsed.reasons.every((reason) => reason.startsWith('MISSING_PREMISE:'))
+            parsed.reasons.every((reason) => reason.startsWith('MISSING_PREMISE:') ||
+              (isSurferElevatorReinspectionQuestion(question) && reason.startsWith('UNSUPPORTED_QUESTION_SCOPE:')))
               ? groundSurferSourceObservation(question, item.domain, item.fields, observationSources)
               : undefined;
           const premises = sourced ?? parsed;

@@ -27,6 +27,11 @@ import {
   SURFER_STEEL_LUMINOSITY,
 } from './steel-fault-records.js';
 
+import {
+  isSurferElevatorNoticeSupplement, readSurferElevatorMeasurements,
+  SURFER_ELEVATOR_MAINTENANCE_DOMAIN, SURFER_ELEVATOR_NOTICE_FEATURE,
+} from './elevator-maintenance-records.js';
+
 type MeasurementPage = {
   contract: 'surfer.rule-measurement-page.v1';
   datasetId: string;
@@ -50,6 +55,12 @@ function readMeasurements(additional: SurferCognitiveView, profile: MeasurementP
     if (profile.domain !== SURFER_DRY_BEAN_DOMAIN || profile.featureVersion !== SURFER_DRY_BEAN_MINOR_AXIS)
       throw surferFailure('Additional measurement Source differs from the parent scope or feature version.');
     return readSurferDryBeanMeasurements(additional);
+  }
+  if (isSurferElevatorNoticeSupplement(additional.anchors[0]?.rawLiteral)) {
+    if (profile.domain !== SURFER_ELEVATOR_MAINTENANCE_DOMAIN ||
+        profile.featureVersion !== SURFER_ELEVATOR_NOTICE_FEATURE)
+      throw surferFailure('Additional measurement Source differs from the parent scope or feature version.');
+    return readSurferElevatorMeasurements(additional);
   }
   if (isSurferSteelSupplement(additional.anchors[0]?.rawLiteral)) {
     if (profile.domain !== SURFER_STEEL_DOMAIN || profile.featureVersion !== SURFER_STEEL_LUMINOSITY)

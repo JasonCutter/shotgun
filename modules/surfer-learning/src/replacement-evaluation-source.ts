@@ -12,12 +12,24 @@ import {
   SURFER_STEEL_DOMAIN,
 } from './steel-fault-records.js';
 
+import {
+  isSurferElevatorCasebook,
+  readSurferElevatorCases,
+  SURFER_ELEVATOR_MAINTENANCE_DOMAIN,
+} from './elevator-maintenance-records.js';
+
 export function isSurferSourceReplacementProfile(text?: string) {
-  return isSurferDryBeanReport(text) || isSurferSteelStainsSource(text);
+  return (
+    isSurferDryBeanReport(text) || isSurferSteelStainsSource(text) || isSurferElevatorCasebook(text)
+  );
 }
 
 export function supportsSurferSourceReplacement(domain: string) {
-  return domain === SURFER_DRY_BEAN_DOMAIN || domain === SURFER_STEEL_DOMAIN;
+  return (
+    domain === SURFER_DRY_BEAN_DOMAIN ||
+    domain === SURFER_STEEL_DOMAIN ||
+    domain === SURFER_ELEVATOR_MAINTENANCE_DOMAIN
+  );
 }
 
 export function isSurferReplacementEvaluationCaseId(
@@ -28,6 +40,7 @@ export function isSurferReplacementEvaluationCaseId(
   const prefix = datasetId + ':future:';
   if (typeof caseId !== 'string' || !caseId.startsWith(prefix)) return false;
   const token = caseId.slice(prefix.length);
+  if (domain === SURFER_ELEVATOR_MAINTENANCE_DOMAIN) return /^PVT-[0-9]{4}-[0-9]{3}$/u.test(token);
   return domain === SURFER_DRY_BEAN_DOMAIN
     ? /^UCI602-[1-9][0-9]{0,4}$/u.test(token)
     : domain === SURFER_STEEL_DOMAIN && /^[a-f0-9]{64}$/u.test(token);
@@ -42,6 +55,8 @@ export function readSurferSourceReplacementEvaluation(
   const text = view.anchors[0]?.rawLiteral;
   if (domain === SURFER_DRY_BEAN_DOMAIN && isSurferDryBeanReport(text))
     return readSurferDryBeanCases(datasetId, view, partition);
+  if (domain === SURFER_ELEVATOR_MAINTENANCE_DOMAIN && isSurferElevatorCasebook(text))
+    return readSurferElevatorCases(datasetId, view, partition);
   if (domain === SURFER_STEEL_DOMAIN && isSurferSteelStainsSource(text))
     return partition === 'future'
       ? readSurferSteelFuture(datasetId, view)

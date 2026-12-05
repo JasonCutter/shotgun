@@ -30,6 +30,8 @@ import {
   isSurferNhcAdvisorySource,
 } from '../../../modules/surfer-learning/src/nhc-advisory-records.js';
 
+import { isSurferElevatorCasebook } from '../../../modules/surfer-learning/src/elevator-maintenance-records.js';
+
 type DocumentPin = { sourceId: string; sourceVersionId: string };
 type ApprovedInspectionSources = {
   developmentSourceIds: readonly string[];
@@ -122,6 +124,7 @@ export function inspectionSourceSelections(material: SurferSourceMaterial) {
   }
   const paragraphRecords =
     isSurferRecordedInspectionSource(root.quote.exact) ||
+    isSurferElevatorCasebook(root.quote.exact) ||
     isSurferBuildingEnergySource(root.quote.exact) ||
     isSurferNhcAdvisorySource(root.quote.exact);
   const separator = paragraphRecords ? '\n\n' : root.quote.exact.includes('\r\n') ? '\r\n' : '\n';

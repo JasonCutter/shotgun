@@ -3,7 +3,7 @@
   "baseSha": "a9ecb0eaa7de8cb107edde8ae76ed655ae3a4e43",
   "derivedFrom": {
     "parentArtifact": "artifacts/ts6-phase-b-c2-r15/approved-regression-relations.v8.json",
-    "parentSha256": "2d942fa6622592d6fd6b4e206c4b5700c95f7118dd72a66038765aa0b5106827",
+    "parentSha256": "fc16d3bbca0898f3ee288a5647c3fbf5fce06bba21e9d9b57e005a4301e4bdcc",
     "baseCommit": "a9ecb0eaa7de8cb107edde8ae76ed655ae3a4e43",
     "authorityVersion": "ts6.phase-b.current-authority-manifest.v8"
   },
@@ -2722,7 +2722,7 @@
       ]
     },
     {
-      "boundaryId": "safe:adapters/frontend-ask-execution-postgres/src/index.ts:2554",
+      "boundaryId": "safe:adapters/frontend-ask-execution-postgres/src/index.ts:2560",
       "file": "adapters/frontend-ask-execution-postgres/src/index.ts",
       "symbol": "PostgresAskAnswerExecutionRepository",
       "method": "transaction",
@@ -2767,7 +2767,7 @@
       ]
     },
     {
-      "boundaryId": "safe:adapters/frontend-ask-execution-postgres/src/index.ts:3303",
+      "boundaryId": "safe:adapters/frontend-ask-execution-postgres/src/index.ts:3309",
       "file": "adapters/frontend-ask-execution-postgres/src/index.ts",
       "symbol": "PostgresAskAnswerExecutionRepository",
       "method": "poolTransaction",
@@ -2797,7 +2797,7 @@
             "bindingPort": null,
             "bindingVia": "this in PostgresAskAnswerExecutionRepository",
             "receiverType": "PostgresAskAnswerExecutionRepository",
-            "line": 669,
+            "line": 670,
             "evidenceGrade": "DIRECT_CALLER"
           },
           {
@@ -2815,7 +2815,7 @@
             "bindingPort": null,
             "bindingVia": "this in PostgresAskAnswerExecutionRepository",
             "receiverType": "PostgresAskAnswerExecutionRepository",
-            "line": 1304,
+            "line": 1310,
             "evidenceGrade": "DIRECT_CALLER"
           },
           {
@@ -2833,7 +2833,7 @@
             "bindingPort": null,
             "bindingVia": "this in PostgresAskAnswerExecutionRepository",
             "receiverType": "PostgresAskAnswerExecutionRepository",
-            "line": 1336,
+            "line": 1342,
             "evidenceGrade": "DIRECT_CALLER"
           },
           {
@@ -2851,7 +2851,7 @@
             "bindingPort": null,
             "bindingVia": "this in PostgresAskAnswerExecutionRepository",
             "receiverType": "PostgresAskAnswerExecutionRepository",
-            "line": 1585,
+            "line": 1591,
             "evidenceGrade": "DIRECT_CALLER"
           },
           {
@@ -2869,7 +2869,7 @@
             "bindingPort": null,
             "bindingVia": "this in PostgresAskAnswerExecutionRepository",
             "receiverType": "PostgresAskAnswerExecutionRepository",
-            "line": 1716,
+            "line": 1722,
             "evidenceGrade": "DIRECT_CALLER"
           },
           {
@@ -2887,7 +2887,7 @@
             "bindingPort": null,
             "bindingVia": "this in PostgresAskAnswerExecutionRepository",
             "receiverType": "PostgresAskAnswerExecutionRepository",
-            "line": 1799,
+            "line": 1805,
             "evidenceGrade": "DIRECT_CALLER"
           },
           {
@@ -2905,7 +2905,7 @@
             "bindingPort": null,
             "bindingVia": "this in PostgresAskAnswerExecutionRepository",
             "receiverType": "PostgresAskAnswerExecutionRepository",
-            "line": 2061,
+            "line": 2067,
             "evidenceGrade": "DIRECT_CALLER"
           },
           {
@@ -2923,7 +2923,7 @@
             "bindingPort": null,
             "bindingVia": "this in PostgresAskAnswerExecutionRepository",
             "receiverType": "PostgresAskAnswerExecutionRepository",
-            "line": 2613,
+            "line": 2619,
             "evidenceGrade": "DIRECT_CALLER"
           },
           {
@@ -2941,7 +2941,7 @@
             "bindingPort": null,
             "bindingVia": "this in PostgresAskAnswerExecutionRepository",
             "receiverType": "PostgresAskAnswerExecutionRepository",
-            "line": 2812,
+            "line": 2818,
             "evidenceGrade": "DIRECT_CALLER"
           },
           {
@@ -2959,7 +2959,7 @@
             "bindingPort": null,
             "bindingVia": "this in PostgresAskAnswerExecutionRepository",
             "receiverType": "PostgresAskAnswerExecutionRepository",
-            "line": 2834,
+            "line": 2840,
             "evidenceGrade": "DIRECT_CALLER"
           }
         ]
@@ -8155,7 +8155,7 @@
       "regressionEvidenceIds": []
     },
     {
-      "boundaryId": "safe:adapters/surfer-ask-memory-postgres/src/index.ts:831",
+      "boundaryId": "safe:adapters/surfer-ask-memory-postgres/src/index.ts:833",
       "file": "adapters/surfer-ask-memory-postgres/src/index.ts",
       "symbol": "PostgresSurferAskMemory",
       "method": "prepare",
@@ -10367,13 +10367,13 @@
   ],
   "transactionParticipants": [
     {
-      "participantId": "raw:adapters/frontend-ask-execution-postgres/src/index.ts:2877",
+      "participantId": "raw:adapters/frontend-ask-execution-postgres/src/index.ts:2883",
       "file": "adapters/frontend-ask-execution-postgres/src/index.ts",
       "symbol": "PostgresAskAnswerExecutionRepository",
       "method": "<anonymous-function>",
       "transactionInput": "client supplied by enclosing poolTransaction callback",
       "ownedByBoundaryIds": [
-        "safe:adapters/frontend-ask-execution-postgres/src/index.ts:3303"
+        "safe:adapters/frontend-ask-execution-postgres/src/index.ts:3309"
       ],
       "callerEvidence": [
         {
@@ -11273,7 +11273,7 @@
       "canonicalBoundaryId": "safe:adapters/frontend-activity-postgres/src/index.ts:91"
     },
     {
-      "candidateId": "safe:adapters/frontend-ask-execution-postgres/src/index.ts:2554",
+      "candidateId": "safe:adapters/frontend-ask-execution-postgres/src/index.ts:2560",
       "c2r1Classification": "SAFE_HELPER",
       "c2r2Classification": "PORT_INFERRED",
       "file": "adapters/frontend-ask-execution-postgres/src/index.ts",
@@ -11283,10 +11283,10 @@
       "productionReachable": false,
       "transactionOwner": true,
       "transactionParticipant": false,
-      "canonicalBoundaryId": "safe:adapters/frontend-ask-execution-postgres/src/index.ts:2554"
+      "canonicalBoundaryId": "safe:adapters/frontend-ask-execution-postgres/src/index.ts:2560"
     },
     {
-      "candidateId": "safe:adapters/frontend-ask-execution-postgres/src/index.ts:3303",
+      "candidateId": "safe:adapters/frontend-ask-execution-postgres/src/index.ts:3309",
       "c2r1Classification": "SAFE_HELPER",
       "c2r2Classification": "TX_BOUNDARY",
       "file": "adapters/frontend-ask-execution-postgres/src/index.ts",
@@ -11296,7 +11296,7 @@
       "productionReachable": true,
       "transactionOwner": true,
       "transactionParticipant": false,
-      "canonicalBoundaryId": "safe:adapters/frontend-ask-execution-postgres/src/index.ts:3303"
+      "canonicalBoundaryId": "safe:adapters/frontend-ask-execution-postgres/src/index.ts:3309"
     },
     {
       "candidateId": "safe:adapters/frontend-ask-write-postgres/src/index.ts:190",
@@ -12378,7 +12378,7 @@
       "canonicalBoundaryId": "safe:adapters/surfer-account-authority-postgres/src/root-renewal.ts:81"
     },
     {
-      "candidateId": "safe:adapters/surfer-ask-memory-postgres/src/index.ts:831",
+      "candidateId": "safe:adapters/surfer-ask-memory-postgres/src/index.ts:833",
       "c2r1Classification": "SAFE_HELPER",
       "c2r2Classification": "PORT_INFERRED",
       "file": "adapters/surfer-ask-memory-postgres/src/index.ts",
@@ -12388,7 +12388,7 @@
       "productionReachable": false,
       "transactionOwner": true,
       "transactionParticipant": false,
-      "canonicalBoundaryId": "safe:adapters/surfer-ask-memory-postgres/src/index.ts:831"
+      "canonicalBoundaryId": "safe:adapters/surfer-ask-memory-postgres/src/index.ts:833"
     },
     {
       "candidateId": "safe:adapters/surfer-ask-memory-postgres/src/meaning-queue.ts:117",
@@ -13388,10 +13388,10 @@
   ],
   "rawTransactionSites": [
     {
-      "candidateId": "raw:adapters/frontend-ask-execution-postgres/src/index.ts:2877",
+      "candidateId": "raw:adapters/frontend-ask-execution-postgres/src/index.ts:2883",
       "kind": "RAW",
       "file": "adapters/frontend-ask-execution-postgres/src/index.ts",
-      "line": 2877,
+      "line": 2883,
       "sourceNeedle": "await client.query(`ROLLBACK TO SAVEPOINT ${savepoint}`);",
       "symbol": "PostgresAskAnswerExecutionRepository",
       "method": "<anonymous-function>",
@@ -14419,7 +14419,7 @@
       "file": "tests/database/frontend-ask-write-postgres.database.test.ts",
       "testName": "commits aggregate and outcome atomically, recovers after restart, and serializes follow-ups",
       "covers": [
-        "safe:adapters/frontend-ask-execution-postgres/src/index.ts:3303"
+        "safe:adapters/frontend-ask-execution-postgres/src/index.ts:3309"
       ],
       "coverageKind": "OWNER_ATOMICITY",
       "entrySymbol": "executionService.startWorker",
@@ -14701,7 +14701,7 @@
       "file": "tests/database/a9-final-closure-evidence.test.ts",
       "testName": "commits work performed through the Ask execution transaction boundary",
       "covers": [
-        "safe:adapters/frontend-ask-execution-postgres/src/index.ts:2554"
+        "safe:adapters/frontend-ask-execution-postgres/src/index.ts:2560"
       ],
       "coverageKind": "DIRECT_BOUNDARY",
       "entrySymbol": "PostgresAskAnswerExecutionRepository.transaction",

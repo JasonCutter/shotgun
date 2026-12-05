@@ -9,7 +9,7 @@ import {
   waitForProduct,
 } from '../helpers/vp-full-application-fixture.js';
 
-const mutations = ['INSERT', 'UPDATE', 'DELETE', 'TRUNCATE', 'TRIGGER'] as const;
+const privileges = ['SELECT', 'INSERT', 'UPDATE', 'DELETE', 'TRUNCATE', 'TRIGGER'] as const;
 const maintenance = 'vp.refresh_search_statistics()';
 
 async function isolatedHandoff(databaseUrl: string, admin: Pool, roles: readonly [string, string]) {
@@ -42,7 +42,7 @@ async function isolatedHandoff(databaseUrl: string, admin: Pool, roles: readonly
   }
   const { rows: grants } = await admin.query<{
     object: string;
-    privilege: (typeof mutations)[number];
+    privilege: (typeof privileges)[number];
   }>(
     `
     SELECT format('%I.%I', n.nspname, c.relname) AS object, kind.privilege
@@ -50,13 +50,22 @@ async function isolatedHandoff(databaseUrl: string, admin: Pool, roles: readonly
       CROSS JOIN LATERAL aclexplode(c.relacl) a
       JOIN pg_roles r ON r.oid=a.grantee
       CROSS JOIN LATERAL (SELECT a.privilege_type AS privilege) kind
-     WHERE n.nspname='vp' AND c.relkind IN ('r','p') AND r.rolname='shotgun_runtime'
+     WHERE n.nspname='vp' AND c.relkind IN ('r','p','v','m') AND r.rolname='shotgun_runtime'
        AND kind.privilege=ANY($1::text[])
      ORDER BY 1,2`,
-    [[...mutations]],
+    [[...privileges]],
   );
-  const objects = [...new Set(grants.map(({ object }) => object))];
-  expect(objects).toEqual(
+  const writes = [
+    ...new Set(
+      grants.filter(({ privilege }) => privilege !== 'SELECT').map(({ object }) => object),
+    ),
+  ];
+  const reads = [
+    ...new Set(
+      grants.filter(({ privilege }) => privilege === 'SELECT').map(({ object }) => object),
+    ),
+  ];
+  expect(writes).toEqual(
     expect.arrayContaining([
       'vp.assertions',
       'vp.relations',
@@ -65,12 +74,13 @@ async function isolatedHandoff(databaseUrl: string, admin: Pool, roles: readonly
       'vp.relation_provider_calls',
     ]),
   );
+  expect(reads).toEqual(expect.arrayContaining(['vp.current_assertions', 'vp.current_relations']));
   async function move(from: string, to: string) {
     const client = await admin.connect();
     try {
       await client.query('BEGIN');
       await client.query("SET LOCAL lock_timeout='8s'");
-      await client.query('LOCK TABLE ' + objects.join(', ') + ' IN ACCESS EXCLUSIVE MODE');
+      await client.query('LOCK TABLE ' + writes.join(', ') + ' IN ACCESS EXCLUSIVE MODE');
       for (const { object, privilege } of grants) {
         await client.query('REVOKE ' + privilege + ' ON TABLE ' + object + ' FROM ' + from);
         await client.query('GRANT ' + privilege + ' ON TABLE ' + object + ' TO ' + to);
@@ -86,7 +96,7 @@ async function isolatedHandoff(databaseUrl: string, admin: Pool, roles: readonly
     }
   }
   await move('shotgun_runtime', roles[0]);
-  return { grants, connections, move };
+  return { grants, connections, move, reads, writes };
 }
 
 const citationId = (citation: ReturnType<typeof answerCitations>[number]) => [
@@ -95,7 +105,7 @@ const citationId = (citation: ReturnType<typeof answerCitations>[number]) => [
   citation.evidenceId,
 ];
 
-it('hands live VP writes to the Surfer application login and rolls back without changing history', async () => {
+it('hands live VP reads and writes to Surfer, drains an in-flight Ask and preserves history on rollback', async () => {
   const suffix = randomBytes(6).toString('hex');
   const roles = ['vp_old_' + suffix, 'surfer_new_' + suffix] as const;
   let handoff: Awaited<ReturnType<typeof isolatedHandoff>> | undefined;
@@ -151,9 +161,9 @@ it('hands live VP writes to the Surfer application login and rolls back without 
                has_table_privilege(c.oid, kind.privilege) AS allowed
         FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace
         CROSS JOIN unnest($1::text[]) AS kind(privilege)
-        WHERE n.nspname='vp' AND c.relkind IN ('r','p')
+        WHERE n.nspname='vp' AND c.relkind IN ('r','p','v','m')
         ORDER BY 1,2`,
-        [[...mutations]],
+        [[...privileges]],
       );
       expect(
         rows
@@ -161,6 +171,11 @@ it('hands live VP writes to the Surfer application login and rolls back without 
           .map(({ object, privilege }) => ({ object, privilege })),
       ).toEqual(mayWrite ? h.grants : []);
       if (!mayWrite) {
+        for (const view of ['vp.current_assertions', 'vp.current_relations']) {
+          await expect(
+            connection.query('SELECT * FROM ' + view + ' LIMIT 0'),
+          ).rejects.toMatchObject({ code: '42501' });
+        }
         await expect(
           connection.query('INSERT INTO vp.assertions SELECT * FROM vp.assertions WHERE false'),
         ).rejects.toMatchObject({ code: '42501' });
@@ -249,7 +264,20 @@ it('hands live VP writes to the Surfer application login and rolls back without 
     const originalCites = answerCitations(originalAnswer).map(citationId).sort();
     expect(originalCites.some(([, version]) => version === a.sourceVersionId)).toBe(true);
     expect(originalCites.some(([, version]) => version === b.sourceVersionId)).toBe(true);
-    await f.stop();
+    const answerGate = f.holdNextAnswer();
+    const inFlightId = await f.startAsk('Who is allowed to access the quasar archive?');
+    await answerGate.entered;
+    const drained = f.stop();
+    answerGate.release();
+    await drained;
+    const attemptsFor = async () =>
+      (
+        await f.pool.query<{ count: number }>(
+          'SELECT count(*)::int AS count FROM frontend_ask.answer_run_attempts WHERE answer_run_id=$1',
+          [inFlightId],
+        )
+      ).rows[0]?.count;
+    expect(await attemptsFor()).toBe(1);
     const inherited = await provenance(old);
     expect(inherited.length).toBeGreaterThanOrEqual(2);
     const before = await readFrozen(old);
@@ -259,6 +287,12 @@ it('hands live VP writes to the Surfer application login and rolls back without 
     expect(await readFrozen(surfer)).toBe(before);
     expect(await provenance(surfer)).toEqual(inherited);
     await f.restart(undefined, h.connections[1]!);
+    const continued = await f.getAnswer(inFlightId);
+    expect(continued.state).toBe('SUCCEEDED');
+    expect(
+      answerCitations(continued).some((citation) => citation.sourceVersionId === b.sourceVersionId),
+    ).toBe(true);
+    expect(await attemptsFor()).toBe(1);
     const sameQuestion = await f.ask(question);
     expect(answerCitations(sameQuestion).map(citationId).sort()).toEqual(originalCites);
     const c = await f.submit('Licensed users may use the quasar archive on weekdays.', 'C.txt');
@@ -302,7 +336,11 @@ it('hands live VP writes to the Surfer application login and rolls back without 
         JSON.stringify(
           {
             grantCount: h.grants.length,
-            writeObjects: [...new Set(h.grants.map((g) => g.object))],
+            writeObjects: h.writes,
+            readObjects: h.reads,
+            oldReadsFenced: true,
+            surrogateReadsFencedAfterRollback: true,
+            inFlightAsk: { state: continued.state, attempts: await attemptsFor() },
             historicalCitations: originalCites.length,
             before,
             beforeRollback,

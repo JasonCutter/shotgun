@@ -291,12 +291,12 @@
       "reachabilityStatus": "PROVEN"
     },
     {
-      "candidateId": "safe:adapters/frontend-ask-execution-postgres/src/index.ts:2554",
+      "candidateId": "safe:adapters/frontend-ask-execution-postgres/src/index.ts:2560",
       "classification": "PORT_INFERRED",
       "reachabilityStatus": "PORT_INFERRED"
     },
     {
-      "candidateId": "safe:adapters/frontend-ask-execution-postgres/src/index.ts:3303",
+      "candidateId": "safe:adapters/frontend-ask-execution-postgres/src/index.ts:3309",
       "classification": "TX_BOUNDARY",
       "reachabilityStatus": "PROVEN"
     },
@@ -716,7 +716,7 @@
       "reachabilityStatus": "TEST_ONLY_OR_DEAD"
     },
     {
-      "candidateId": "safe:adapters/surfer-ask-memory-postgres/src/index.ts:831",
+      "candidateId": "safe:adapters/surfer-ask-memory-postgres/src/index.ts:833",
       "classification": "PORT_INFERRED",
       "reachabilityStatus": "PORT_INFERRED"
     },

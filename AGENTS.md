@@ -4,6 +4,10 @@
 
 ## 0. 현재 개발 전략 — ADR-173
 
+[2026-12-06 Surfer 실제 점검 학습과 단일 엔진 전환 판정](docs/implementation/surfer-2026-10-27/execution/u3-u4-chicago-field-acceptance-2026-12-06.md) · [검증](docs/implementation/surfer-2026-10-27/execution/u3-u4-chicago-field-acceptance-2026-12-06-verification.json)
+
+시카고 실제 점검·재점검 81쌍에서 독립 평가 12/16·10/16·8/16을 기록했다. 반례 한 건의 판정을 바로잡았고 일반 Ask의 두 원문 인용과 격리 전환·복귀 12/12를 확인했다. 단독 혼합 Ask p95는 2.263초, 병행은 3.876초였다. 학습과 병행 지연 기준이 미달해 U3 전체 인수와 U4 운영 전환을 보류했다.
+
 [2026-12-05 Surfer 서술형 재검 학습과 단일 엔진 전환 5단계](docs/implementation/surfer-2026-10-27/execution/u3-u4-narrative-five-2026-12-05.md) · [검증](docs/implementation/surfer-2026-10-27/execution/u3-u4-narrative-five-2026-12-05-verification.json)
 
 공식 지침 기반 승강기 기록에서 두 반례를 저장하고 수정판 34/34·별도 16/16과 자연어 Ask의 판정·인용을 확인했다. 격리 Vampire 원장의 활성 읽기와 쓰기를 함께 이관·복귀했고 진행 중 Ask 한 건의 단일 시도와 이력 보존을 확인했다. U3 전체 인수와 U4 운영 전환은 보류했다.

@@ -1,0 +1,1822 @@
+{
+  "dateLocal": "2026-12-06",
+  "candidate": "2f34c1b21acfc2dac08cf82d271df77d7dfa4dd4",
+  "auditMetadataCommit": "ade49444e23c048b98c575bbe4b123b9a6792c6c",
+  "learning": {
+    "source": "https://data.cityofchicago.org/Health-Human-Services/Food-Inspections/4ijn-s7e5",
+    "sourceEndpoint": "https://data.cityofchicago.org/resource/4ijn-s7e5.json",
+    "distinctPairs": 81,
+    "distinctOriginalInspectionIds": 162,
+    "baseManifestSha256": "e7846c7d406fb8f0621c4369196fe32cb9eef8831847caca0bfe883bd861b584",
+    "repairManifestSha256": "afa28953139c98b5fecd0d11379ae2511d0c6a47e1629c2b082dda9acb384cf3",
+    "baseManifest": {
+      "source": "https://data.cityofchicago.org/Health-Human-Services/Food-Inspections/4ijn-s7e5",
+      "selection": "Exact follow-up comment cites an earlier inspection on the same license. Both rows within calendar-year source. 2022 development and separate discrepancy probe, 2024 first holdout, 2025 future holdout. Events/licenses disjoint. Audit-exposed discovery examples excluded. Hash-rank balanced by published Fail vs Pass w/ Conditions. Exclude direct outcome wording from observations. Excerpts are exact source substrings, codes derived from all entries. Published outcome is withheld from Ask and is never a feature.",
+      "maximumExcerptCodepoints": 480,
+      "snapshot": {
+        "2022": {
+          "file": "chicago-2022.json",
+          "sha256": "1a7db1c367ef7e8c3d6dd6f8d8c8aa2857ed122355dd9d3cbaa31f8dda69eea1"
+        },
+        "2024": {
+          "file": "chicago-2024.json",
+          "sha256": "66ab5cd0f83e08a88fe9b168380dfd20706e16493ce4a299ddfc871238a12d76"
+        },
+        "2025": {
+          "file": "chicago-2025.json",
+          "sha256": "2ac35ed1a0980f65f514f6b8f6988e7bef19351aeee501fd59102d20b57d0b5e"
+        }
+      },
+      "partitions": {
+        "challenge": {
+          "sha256": "09c8640ff12e8dc433217aa8c9a130a9010d5f3ae2e9ea05fc0e2e23e147507e",
+          "count": 1,
+          "eventPairs": [
+            [
+              "24761",
+              "2547156",
+              "2560531"
+            ]
+          ]
+        },
+        "development": {
+          "sha256": "c1921e599d8f763f3c9312b7c4c401d61eb207a8cf9a63303d0fbd8ee5268a3e",
+          "count": 32,
+          "eventPairs": [
+            [
+              "30031",
+              "2553052",
+              "2553399"
+            ],
+            [
+              "2703590",
+              "2554327",
+              "2554694"
+            ],
+            [
+              "41121",
+              "2554534",
+              "2554887"
+            ],
+            [
+              "2202779",
+              "2555129",
+              "2555266"
+            ],
+            [
+              "1597223",
+              "2555303",
+              "2555698"
+            ],
+            [
+              "1947809",
+              "2555566",
+              "2556028"
+            ],
+            [
+              "2397526",
+              "2555712",
+              "2556064"
+            ],
+            [
+              "1333944",
+              "2556263",
+              "2556543"
+            ],
+            [
+              "2215528",
+              "2559864",
+              "2560640"
+            ],
+            [
+              "1768216",
+              "2561090",
+              "2561209"
+            ],
+            [
+              "2657826",
+              "2561125",
+              "2561445"
+            ],
+            [
+              "2671463",
+              "2562194",
+              "2562440"
+            ],
+            [
+              "2569420",
+              "2562077",
+              "2562500"
+            ],
+            [
+              "66392",
+              "2562506",
+              "2562809"
+            ],
+            [
+              "2196436",
+              "2563136",
+              "2563336"
+            ],
+            [
+              "2796771",
+              "2563248",
+              "2563602"
+            ],
+            [
+              "21539",
+              "2563393",
+              "2563852"
+            ],
+            [
+              "1044031",
+              "2563384",
+              "2563998"
+            ],
+            [
+              "2246375",
+              "2563917",
+              "2564005"
+            ],
+            [
+              "2818076",
+              "2564348",
+              "2564726"
+            ],
+            [
+              "2004600",
+              "2564739",
+              "2565238"
+            ],
+            [
+              "2031862",
+              "2565220",
+              "2565599"
+            ],
+            [
+              "1122833",
+              "2565211",
+              "2565620"
+            ],
+            [
+              "2589366",
+              "2566004",
+              "2566502"
+            ],
+            [
+              "23241",
+              "2565661",
+              "2566664"
+            ],
+            [
+              "2089154",
+              "2566541",
+              "2566962"
+            ],
+            [
+              "2293477",
+              "2565883",
+              "2567334"
+            ],
+            [
+              "2698783",
+              "2567125",
+              "2567669"
+            ],
+            [
+              "46391",
+              "2564772",
+              "2568614"
+            ],
+            [
+              "25302",
+              "2563931",
+              "2568622"
+            ],
+            [
+              "25151",
+              "2567586",
+              "2568886"
+            ],
+            [
+              "2627381",
+              "2568782",
+              "2568995"
+            ]
+          ]
+        },
+        "locked": {
+          "sha256": "5fdf3e8980287727b1cc6d4020030a714343c13a533080baa2a58c0d2d7e3b65",
+          "count": 16,
+          "eventPairs": [
+            [
+              "2738645",
+              "2588213",
+              "2588693"
+            ],
+            [
+              "2608552",
+              "2588538",
+              "2588946"
+            ],
+            [
+              "2886914",
+              "2589735",
+              "2589976"
+            ],
+            [
+              "2046706",
+              "2590781",
+              "2591402"
+            ],
+            [
+              "2659213",
+              "2591526",
+              "2591962"
+            ],
+            [
+              "2595879",
+              "2592940",
+              "2593346"
+            ],
+            [
+              "2757928",
+              "2593387",
+              "2593809"
+            ],
+            [
+              "2240907",
+              "2593895",
+              "2594345"
+            ],
+            [
+              "2943431",
+              "2594070",
+              "2594749"
+            ],
+            [
+              "2647310",
+              "2594534",
+              "2594967"
+            ],
+            [
+              "2684170",
+              "2595054",
+              "2596159"
+            ],
+            [
+              "2677482",
+              "2595883",
+              "2596375"
+            ],
+            [
+              "2781534",
+              "2597471",
+              "2597997"
+            ],
+            [
+              "2204272",
+              "2597976",
+              "2598164"
+            ],
+            [
+              "2831319",
+              "2607899",
+              "2608260"
+            ],
+            [
+              "2608737",
+              "2608418",
+              "2608900"
+            ]
+          ]
+        },
+        "future": {
+          "sha256": "556ee8b63c480b4b65122d0be5253c36964e024dccb0357d4ffc81ab8953b0f8",
+          "count": 16,
+          "eventPairs": [
+            [
+              "1922096",
+              "2610947",
+              "2611477"
+            ],
+            [
+              "22151",
+              "2610744",
+              "2612367"
+            ],
+            [
+              "2957255",
+              "2614451",
+              "2614888"
+            ],
+            [
+              "2978076",
+              "2614980",
+              "2615453"
+            ],
+            [
+              "4076728",
+              "2616157",
+              "2616574"
+            ],
+            [
+              "2046682",
+              "2616095",
+              "2616585"
+            ],
+            [
+              "31101",
+              "2615501",
+              "2616601"
+            ],
+            [
+              "80916",
+              "2617363",
+              "2617796"
+            ],
+            [
+              "1876",
+              "2618068",
+              "2618249"
+            ],
+            [
+              "2517493",
+              "2622617",
+              "2623028"
+            ],
+            [
+              "2298788",
+              "2622545",
+              "2623108"
+            ],
+            [
+              "23911",
+              "2623789",
+              "2623935"
+            ],
+            [
+              "2069859",
+              "2625219",
+              "2625559"
+            ],
+            [
+              "2013819",
+              "2625433",
+              "2625848"
+            ],
+            [
+              "2458831",
+              "2625764",
+              "2626168"
+            ],
+            [
+              "2929288",
+              "2627170",
+              "2628138"
+            ]
+          ]
+        }
+      }
+    },
+    "repairManifest": {
+      "sourceManifestSha256": "e7846c7d406fb8f0621c4369196fe32cb9eef8831847caca0bfe883bd861b584",
+      "data": {
+        "file": "chicago-2026-through-november.json",
+        "sha256": "5fcb6223de98a9b0103bc5e7f45f8a22967c3e978cacad29df0880196234cb37"
+      },
+      "selection": "The actual 2022 counterexample enters development and replaces the lowest follow-up ID in its outcome class. The 2026 January through November assessment is independently hash-ranked within outcomes, six Pass w/ Conditions and ten Fail. Exclude all earlier case and license groups. The assessment was sealed before the revised candidate was proposed.",
+      "development": {
+        "count": 32,
+        "sha256": "b9226d5de3641789a1bf339e0f9b2570349442d65bd06512d0f175ff8051a198",
+        "retainedBaselineRows": 31,
+        "removedAsRegression": [
+          "2554534",
+          "2554887"
+        ]
+      },
+      "evaluation": {
+        "sha256": "520979f85a58b5ea440dba1b3ddc5a2f4ef00e43f48c50986c6fd294f8f0500f",
+        "count": 16,
+        "eventPairs": [
+          [
+            "3006693",
+            "2629375",
+            "2629820"
+          ],
+          [
+            "2469520",
+            "2629556",
+            "2629919"
+          ],
+          [
+            "2732608",
+            "2629981",
+            "2630354"
+          ],
+          [
+            "1224624",
+            "2631238",
+            "2631387"
+          ],
+          [
+            "2886598",
+            "2631446",
+            "2631862"
+          ],
+          [
+            "1883543",
+            "2632327",
+            "2632448"
+          ],
+          [
+            "24371",
+            "2632585",
+            "2633451"
+          ],
+          [
+            "7025",
+            "2635726",
+            "2636119"
+          ],
+          [
+            "2704032",
+            "2636000",
+            "2636383"
+          ],
+          [
+            "2664160",
+            "2637115",
+            "2637411"
+          ],
+          [
+            "2934728",
+            "2637654",
+            "2637826"
+          ],
+          [
+            "3025285",
+            "2638258",
+            "2638689"
+          ],
+          [
+            "3002088",
+            "2638551",
+            "2638729"
+          ],
+          [
+            "2997490",
+            "2639117",
+            "2639506"
+          ],
+          [
+            "46141",
+            "2642855",
+            "2643274"
+          ],
+          [
+            "2293964",
+            "2643649",
+            "2644023"
+          ]
+        ]
+      }
+    },
+    "firstProductExecutionSha256": "1aa72092ae323f168373ec81f94f3612df3a96665cc726494f0699183a0afb17",
+    "finalProductReplaySha256": "9d814e6fcfd73dff1500be3f0010b09409dece1857f3f05f7155489e7b8fdd45",
+    "assessments": [
+      {
+        "year": 2024,
+        "phase": "locked",
+        "correct": 12,
+        "total": 16,
+        "unknown": 4,
+        "incorrectDefinite": 0,
+        "status": "INSUFFICIENT",
+        "active": false,
+        "questionCitations": 2,
+        "questionPair": [
+          "2547156",
+          "2560531"
+        ],
+        "counterexamplePrediction": "TRUE",
+        "counterexampleObservedOutcome": false,
+        "expression": {
+          "op": "eq",
+          "left": {
+            "op": "field",
+            "name": "repeatFoundation"
+          },
+          "right": {
+            "op": "literal",
+            "value": true
+          }
+        },
+        "candidateDigest": "sha256:f1b0e93ff207f68d6c79a88f583a1ced82c29439fe5168e56e2b7e94324e2ea5",
+        "evaluationDigest": "sha256:9d04928e4a59eb3600e910b16b69bf32300fe4afd3aa0c646c4e43128e73e5dc",
+        "cases": [
+          {
+            "inspectionId": "2588693",
+            "predicted": "TRUE",
+            "correct": true,
+            "reasons": [],
+            "officialResult": "Fail"
+          },
+          {
+            "inspectionId": "2588946",
+            "predicted": "UNKNOWN",
+            "correct": false,
+            "reasons": [
+              "CONFLICTING_OBSERVED_OUTCOMES"
+            ],
+            "officialResult": "Fail"
+          },
+          {
+            "inspectionId": "2589976",
+            "predicted": "FALSE",
+            "correct": true,
+            "reasons": [],
+            "officialResult": "Pass w/ Conditions"
+          },
+          {
+            "inspectionId": "2591402",
+            "predicted": "UNKNOWN",
+            "correct": false,
+            "reasons": [
+              "CONFLICTING_OBSERVED_OUTCOMES"
+            ],
+            "officialResult": "Fail"
+          },
+          {
+            "inspectionId": "2591962",
+            "predicted": "FALSE",
+            "correct": true,
+            "reasons": [],
+            "officialResult": "Pass w/ Conditions"
+          },
+          {
+            "inspectionId": "2593346",
+            "predicted": "FALSE",
+            "correct": true,
+            "reasons": [],
+            "officialResult": "Pass w/ Conditions"
+          },
+          {
+            "inspectionId": "2593809",
+            "predicted": "TRUE",
+            "correct": true,
+            "reasons": [],
+            "officialResult": "Fail"
+          },
+          {
+            "inspectionId": "2594345",
+            "predicted": "FALSE",
+            "correct": true,
+            "reasons": [],
+            "officialResult": "Pass w/ Conditions"
+          },
+          {
+            "inspectionId": "2594749",
+            "predicted": "UNKNOWN",
+            "correct": false,
+            "reasons": [
+              "CONFLICTING_OBSERVED_OUTCOMES"
+            ],
+            "officialResult": "Fail"
+          },
+          {
+            "inspectionId": "2594967",
+            "predicted": "FALSE",
+            "correct": true,
+            "reasons": [],
+            "officialResult": "Pass w/ Conditions"
+          },
+          {
+            "inspectionId": "2596159",
+            "predicted": "FALSE",
+            "correct": true,
+            "reasons": [],
+            "officialResult": "Pass w/ Conditions"
+          },
+          {
+            "inspectionId": "2596375",
+            "predicted": "TRUE",
+            "correct": true,
+            "reasons": [],
+            "officialResult": "Fail"
+          },
+          {
+            "inspectionId": "2597997",
+            "predicted": "UNKNOWN",
+            "correct": false,
+            "reasons": [
+              "CONFLICTING_OBSERVED_OUTCOMES"
+            ],
+            "officialResult": "Fail"
+          },
+          {
+            "inspectionId": "2598164",
+            "predicted": "FALSE",
+            "correct": true,
+            "reasons": [],
+            "officialResult": "Pass w/ Conditions"
+          },
+          {
+            "inspectionId": "2608260",
+            "predicted": "TRUE",
+            "correct": true,
+            "reasons": [],
+            "officialResult": "Fail"
+          },
+          {
+            "inspectionId": "2608900",
+            "predicted": "FALSE",
+            "correct": true,
+            "reasons": [],
+            "officialResult": "Pass w/ Conditions"
+          }
+        ]
+      },
+      {
+        "year": 2025,
+        "phase": "future",
+        "correct": 10,
+        "total": 16,
+        "unknown": 4,
+        "incorrectDefinite": 2,
+        "status": "INSUFFICIENT",
+        "active": false,
+        "questionCitations": 2,
+        "questionPair": [
+          "2547156",
+          "2560531"
+        ],
+        "counterexamplePrediction": "TRUE",
+        "counterexampleObservedOutcome": false,
+        "expression": {
+          "op": "eq",
+          "left": {
+            "op": "field",
+            "name": "repeatFoundation"
+          },
+          "right": {
+            "op": "literal",
+            "value": true
+          }
+        },
+        "candidateDigest": "sha256:fea221a4b8ec0607a27797a868e4357c7f3ce7cae1e4bc2222f6e432b92dd5c1",
+        "evaluationDigest": "sha256:c6fea7cf21fce937c2df5c47ef1fd1ecdfb7c9f33a8d06bc92e7da3b445b4f29",
+        "cases": [
+          {
+            "inspectionId": "2611477",
+            "predicted": "FALSE",
+            "correct": true,
+            "reasons": [],
+            "officialResult": "Pass w/ Conditions"
+          },
+          {
+            "inspectionId": "2612367",
+            "predicted": "TRUE",
+            "correct": true,
+            "reasons": [],
+            "officialResult": "Fail"
+          },
+          {
+            "inspectionId": "2614888",
+            "predicted": "FALSE",
+            "correct": true,
+            "reasons": [],
+            "officialResult": "Pass w/ Conditions"
+          },
+          {
+            "inspectionId": "2615453",
+            "predicted": "FALSE",
+            "correct": true,
+            "reasons": [],
+            "officialResult": "Pass w/ Conditions"
+          },
+          {
+            "inspectionId": "2616574",
+            "predicted": "TRUE",
+            "correct": true,
+            "reasons": [],
+            "officialResult": "Fail"
+          },
+          {
+            "inspectionId": "2616585",
+            "predicted": "TRUE",
+            "correct": true,
+            "reasons": [],
+            "officialResult": "Fail"
+          },
+          {
+            "inspectionId": "2616601",
+            "predicted": "UNKNOWN",
+            "correct": false,
+            "reasons": [
+              "CONFLICTING_OBSERVED_OUTCOMES"
+            ],
+            "officialResult": "Pass w/ Conditions"
+          },
+          {
+            "inspectionId": "2617796",
+            "predicted": "UNKNOWN",
+            "correct": false,
+            "reasons": [
+              "CONFLICTING_OBSERVED_OUTCOMES"
+            ],
+            "officialResult": "Fail"
+          },
+          {
+            "inspectionId": "2618249",
+            "predicted": "FALSE",
+            "correct": true,
+            "reasons": [],
+            "officialResult": "Pass w/ Conditions"
+          },
+          {
+            "inspectionId": "2623028",
+            "predicted": "TRUE",
+            "correct": false,
+            "reasons": [],
+            "officialResult": "Pass w/ Conditions"
+          },
+          {
+            "inspectionId": "2623108",
+            "predicted": "UNKNOWN",
+            "correct": false,
+            "reasons": [
+              "CONFLICTING_OBSERVED_OUTCOMES"
+            ],
+            "officialResult": "Fail"
+          },
+          {
+            "inspectionId": "2623935",
+            "predicted": "UNKNOWN",
+            "correct": false,
+            "reasons": [
+              "CONFLICTING_OBSERVED_OUTCOMES"
+            ],
+            "officialResult": "Fail"
+          },
+          {
+            "inspectionId": "2625559",
+            "predicted": "FALSE",
+            "correct": true,
+            "reasons": [],
+            "officialResult": "Pass w/ Conditions"
+          },
+          {
+            "inspectionId": "2625848",
+            "predicted": "TRUE",
+            "correct": false,
+            "reasons": [],
+            "officialResult": "Pass w/ Conditions"
+          },
+          {
+            "inspectionId": "2626168",
+            "predicted": "TRUE",
+            "correct": true,
+            "reasons": [],
+            "officialResult": "Fail"
+          },
+          {
+            "inspectionId": "2628138",
+            "predicted": "TRUE",
+            "correct": true,
+            "reasons": [],
+            "officialResult": "Fail"
+          }
+        ]
+      },
+      {
+        "year": 2026,
+        "phase": "repair-independent",
+        "correct": 8,
+        "total": 16,
+        "unknown": 1,
+        "incorrectDefinite": 7,
+        "status": "INSUFFICIENT",
+        "active": false,
+        "questionCitations": 2,
+        "questionPair": [
+          "2629375",
+          "2629820"
+        ],
+        "counterexamplePrediction": "FALSE",
+        "counterexampleObservedOutcome": false,
+        "expression": {
+          "op": "all",
+          "args": [
+            {
+              "op": "eq",
+              "left": {
+                "op": "field",
+                "name": "repeatFoundation"
+              },
+              "right": {
+                "op": "literal",
+                "value": true
+              }
+            },
+            {
+              "op": "eq",
+              "left": {
+                "op": "field",
+                "name": "repeatedVentilation"
+              },
+              "right": {
+                "op": "literal",
+                "value": false
+              }
+            }
+          ]
+        },
+        "candidateDigest": "sha256:dddda606a60b203f6d4a19a3cb30518cc609c6efefdc3fb931f8f6407bb12cf8",
+        "evaluationDigest": "sha256:71768caec2306a279c97bf0eca1a960fb54841d1c4412bac31240f0181b0b55d",
+        "cases": [
+          {
+            "inspectionId": "2629820",
+            "predicted": "TRUE",
+            "correct": false,
+            "reasons": [],
+            "officialResult": "Pass w/ Conditions"
+          },
+          {
+            "inspectionId": "2629919",
+            "predicted": "UNKNOWN",
+            "correct": false,
+            "reasons": [
+              "UNOBSERVED_VALUE:correctionDuringVisit"
+            ],
+            "officialResult": "Pass w/ Conditions"
+          },
+          {
+            "inspectionId": "2630354",
+            "predicted": "TRUE",
+            "correct": false,
+            "reasons": [],
+            "officialResult": "Pass w/ Conditions"
+          },
+          {
+            "inspectionId": "2631387",
+            "predicted": "FALSE",
+            "correct": false,
+            "reasons": [],
+            "officialResult": "Fail"
+          },
+          {
+            "inspectionId": "2631862",
+            "predicted": "TRUE",
+            "correct": false,
+            "reasons": [],
+            "officialResult": "Pass w/ Conditions"
+          },
+          {
+            "inspectionId": "2632448",
+            "predicted": "FALSE",
+            "correct": false,
+            "reasons": [],
+            "officialResult": "Fail"
+          },
+          {
+            "inspectionId": "2633451",
+            "predicted": "TRUE",
+            "correct": true,
+            "reasons": [],
+            "officialResult": "Fail"
+          },
+          {
+            "inspectionId": "2636119",
+            "predicted": "TRUE",
+            "correct": false,
+            "reasons": [],
+            "officialResult": "Pass w/ Conditions"
+          },
+          {
+            "inspectionId": "2636383",
+            "predicted": "TRUE",
+            "correct": true,
+            "reasons": [],
+            "officialResult": "Fail"
+          },
+          {
+            "inspectionId": "2637411",
+            "predicted": "TRUE",
+            "correct": true,
+            "reasons": [],
+            "officialResult": "Fail"
+          },
+          {
+            "inspectionId": "2637826",
+            "predicted": "FALSE",
+            "correct": false,
+            "reasons": [],
+            "officialResult": "Fail"
+          },
+          {
+            "inspectionId": "2638689",
+            "predicted": "TRUE",
+            "correct": true,
+            "reasons": [],
+            "officialResult": "Fail"
+          },
+          {
+            "inspectionId": "2638729",
+            "predicted": "TRUE",
+            "correct": true,
+            "reasons": [],
+            "officialResult": "Fail"
+          },
+          {
+            "inspectionId": "2639506",
+            "predicted": "FALSE",
+            "correct": true,
+            "reasons": [],
+            "officialResult": "Pass w/ Conditions"
+          },
+          {
+            "inspectionId": "2643274",
+            "predicted": "TRUE",
+            "correct": true,
+            "reasons": [],
+            "officialResult": "Fail"
+          },
+          {
+            "inspectionId": "2644023",
+            "predicted": "TRUE",
+            "correct": true,
+            "reasons": [],
+            "officialResult": "Fail"
+          }
+        ]
+      }
+    ],
+    "officialResultUse": "TRAIN_LABEL_AND_HELD_OUT_SCORING_NEVER_ASK_OR_PREDICTOR_INPUT",
+    "actualModelCalls": 0,
+    "askResponseTransport": "STUB",
+    "diagnosticDisallowsPublication": true,
+    "activeRules": 0
+  },
+  "mixedAsk": {
+    "targetMs": 2900,
+    "before": {
+      "count": 12,
+      "p95Ms": 2933,
+      "rawOnlyP95Ms": 1083,
+      "passed": false,
+      "rounds": [
+        {
+          "tag": "dec5-narrative-overlap",
+          "digest": "e966843f400a30237abad20b236a7ad911fadc2289c2afa8b7d0ffdc613e52d6",
+          "count": 12,
+          "p95Ms": 2933,
+          "elapsedMs": [
+            2863,
+            2867,
+            2922,
+            2933,
+            2847,
+            2898,
+            2905,
+            2854,
+            2683,
+            2697,
+            2728,
+            2695
+          ],
+          "rawOnlyElapsedMs": [
+            1057,
+            1055,
+            1071,
+            1033,
+            1076,
+            1083,
+            1061,
+            1082,
+            960,
+            952,
+            937,
+            964
+          ],
+          "queueP95Ms": 430,
+          "phaseP95Ms": {
+            "sourceProjection": 62,
+            "memoryPrepare": 833,
+            "memoryValidate": 740,
+            "memoryPublishGuard": 729,
+            "answerWrite": 823
+          },
+          "startUnixMs": 1796449768158,
+          "endUnixMs": 1796449803337.2996
+        }
+      ]
+    },
+    "immutableReadViewOnly": {
+      "count": 12,
+      "p95Ms": 3190,
+      "rawOnlyP95Ms": 1304,
+      "passed": false,
+      "rounds": [
+        {
+          "tag": "dec5-field-load-1",
+          "digest": "293b5a28e85516e7d01a339263efd2f04c277b1f4095205358dd34365ff3fd12",
+          "count": 12,
+          "p95Ms": 3190,
+          "elapsedMs": [
+            2837,
+            2829,
+            2831,
+            2833,
+            3066,
+            3156,
+            3048,
+            3146,
+            3190,
+            3187,
+            3184,
+            3154
+          ],
+          "rawOnlyElapsedMs": [
+            1186,
+            1221,
+            1304,
+            1270,
+            1127,
+            1023,
+            1047,
+            1079,
+            1129,
+            1070,
+            1265,
+            1116
+          ],
+          "queueP95Ms": 615,
+          "phaseP95Ms": {
+            "sourceProjection": 62,
+            "memoryPrepare": 872,
+            "memoryValidate": 675,
+            "memoryPublishGuard": 712,
+            "answerWrite": 1041
+          },
+          "startUnixMs": 1796460581661,
+          "endUnixMs": 1796460618222.3677
+        }
+      ]
+    },
+    "sharedReviewLock": {
+      "count": 24,
+      "p95Ms": 3357,
+      "rawOnlyP95Ms": 1259,
+      "passed": false,
+      "rounds": [
+        {
+          "tag": "dec6-field-load-1",
+          "digest": "8efa25814cd7696eebd5677ab72ce99d8030e21dcd01c04e2d9386ff8e98bbfa",
+          "count": 12,
+          "p95Ms": 3357,
+          "elapsedMs": [
+            3214,
+            3324,
+            3220,
+            3357,
+            2794,
+            2782,
+            2859,
+            2846,
+            2732,
+            2741,
+            2735,
+            2742
+          ],
+          "rawOnlyElapsedMs": [
+            1261,
+            1259,
+            1238,
+            1241,
+            1045,
+            1043,
+            1051,
+            1054,
+            922,
+            941,
+            937,
+            940
+          ],
+          "queueP95Ms": 688,
+          "phaseP95Ms": {
+            "sourceProjection": 63,
+            "memoryPrepare": 773,
+            "memoryValidate": 670,
+            "memoryPublishGuard": 916,
+            "answerWrite": 1041
+          },
+          "startUnixMs": 1796495403683,
+          "endUnixMs": 1796495439751.3
+        },
+        {
+          "tag": "dec6-field-load-2",
+          "digest": "36d22f9078e6fbc3943ba4c676ff01f488b35f417df3162b664156ba4562d454",
+          "count": 12,
+          "p95Ms": 3449,
+          "elapsedMs": [
+            3347,
+            3449,
+            3319,
+            3344,
+            3211,
+            3130,
+            3213,
+            3115,
+            2841,
+            2738,
+            2856,
+            2790
+          ],
+          "rawOnlyElapsedMs": [
+            1058,
+            1070,
+            1078,
+            1071,
+            1023,
+            1027,
+            1002,
+            1019,
+            1169,
+            1185,
+            1180,
+            1164
+          ],
+          "queueP95Ms": 592,
+          "phaseP95Ms": {
+            "sourceProjection": 86,
+            "memoryPrepare": 870,
+            "memoryValidate": 763,
+            "memoryPublishGuard": 835,
+            "answerWrite": 966
+          },
+          "startUnixMs": 1796495481399,
+          "endUnixMs": 1796495517919.0735
+        }
+      ]
+    },
+    "concurrent": {
+      "count": 36,
+      "p95Ms": 3876,
+      "rawOnlyP95Ms": 1827,
+      "passed": false,
+      "rounds": [
+        {
+          "tag": "dec6-field-final-load-1",
+          "digest": "57d2abeef7c2d76ef5cab200994bf52f0cb07bc839768fa42b25d8fd8a10234e",
+          "count": 12,
+          "p95Ms": 3885,
+          "elapsedMs": [
+            2902,
+            3000,
+            2869,
+            3005,
+            2725,
+            2721,
+            2725,
+            2713,
+            3885,
+            3876,
+            3774,
+            3871
+          ],
+          "rawOnlyElapsedMs": [
+            1087,
+            1104,
+            1121,
+            1091,
+            988,
+            984,
+            976,
+            966,
+            1007,
+            1009,
+            1002,
+            998
+          ],
+          "queueP95Ms": 407,
+          "phaseP95Ms": {
+            "sourceProjection": 63,
+            "memoryPrepare": 1218,
+            "memoryValidate": 810,
+            "memoryPublishGuard": 835,
+            "answerWrite": 926
+          },
+          "startUnixMs": 1796495644134,
+          "endUnixMs": 1796495681487.739
+        },
+        {
+          "tag": "dec6-field-final-load-2",
+          "digest": "645fa11b553aa5e2e94dd6d2341d44d780dbee94b4ce2d9deb477ff75e215993",
+          "count": 12,
+          "p95Ms": 3399,
+          "elapsedMs": [
+            3364,
+            3391,
+            3399,
+            3352,
+            2740,
+            2734,
+            2824,
+            2812,
+            2864,
+            2856,
+            2835,
+            2788
+          ],
+          "rawOnlyElapsedMs": [
+            1066,
+            989,
+            1017,
+            1021,
+            1110,
+            1118,
+            1125,
+            1126,
+            879,
+            892,
+            884,
+            881
+          ],
+          "queueP95Ms": 434,
+          "phaseP95Ms": {
+            "sourceProjection": 62,
+            "memoryPrepare": 892,
+            "memoryValidate": 819,
+            "memoryPublishGuard": 912,
+            "answerWrite": 1051
+          },
+          "startUnixMs": 1796495721224,
+          "endUnixMs": 1796495757120.3484
+        },
+        {
+          "tag": "dec6-field-final-load-3",
+          "digest": "1d36b667689d335efcb62ad90b2b42ffe180c666289055774516207605bbbcef",
+          "count": 12,
+          "p95Ms": 2976,
+          "elapsedMs": [
+            2965,
+            2976,
+            2971,
+            2956,
+            2928,
+            2937,
+            2911,
+            2937,
+            2923,
+            2854,
+            2916,
+            2850
+          ],
+          "rawOnlyElapsedMs": [
+            1368,
+            1294,
+            1371,
+            1326,
+            1530,
+            1598,
+            1567,
+            1577,
+            1707,
+            1581,
+            1980,
+            1827
+          ],
+          "queueP95Ms": 407,
+          "phaseP95Ms": {
+            "sourceProjection": 58,
+            "memoryPrepare": 871,
+            "memoryValidate": 675,
+            "memoryPublishGuard": 767,
+            "answerWrite": 864
+          },
+          "startUnixMs": 1796495800011,
+          "endUnixMs": 1796495837555.8318
+        }
+      ]
+    },
+    "serial": {
+      "count": 36,
+      "p95Ms": 2263,
+      "rawOnlyP95Ms": 858,
+      "passed": true,
+      "rounds": [
+        {
+          "tag": "dec6-field-final-serial-1",
+          "digest": "4531ee803c6fc7ec61ec2826e1c69f3b6c4792e404b707d0a2521884663db3dd",
+          "count": 12,
+          "p95Ms": 2237,
+          "elapsedMs": [
+            2115,
+            2170,
+            2110,
+            2165,
+            2145,
+            2150,
+            2155,
+            2154,
+            2237,
+            2234,
+            2236,
+            2141
+          ],
+          "rawOnlyElapsedMs": [
+            735,
+            731,
+            729,
+            752,
+            701,
+            717,
+            717,
+            693,
+            737,
+            833,
+            823,
+            732
+          ],
+          "queueP95Ms": 322,
+          "phaseP95Ms": {
+            "sourceProjection": 49,
+            "memoryPrepare": 583,
+            "memoryValidate": 524,
+            "memoryPublishGuard": 575,
+            "answerWrite": 664
+          },
+          "startUnixMs": 1796495906439,
+          "endUnixMs": 1796495934841.6704
+        },
+        {
+          "tag": "dec6-field-final-serial-2",
+          "digest": "3011542dd0168ccf1e5d859149a706306e123f27f65750e51316c7b8f77420eb",
+          "count": 12,
+          "p95Ms": 2263,
+          "elapsedMs": [
+            2087,
+            2095,
+            2159,
+            2158,
+            2245,
+            2263,
+            2164,
+            2171,
+            2183,
+            2177,
+            2075,
+            2147
+          ],
+          "rawOnlyElapsedMs": [
+            837,
+            854,
+            883,
+            858,
+            821,
+            817,
+            815,
+            810,
+            785,
+            781,
+            786,
+            789
+          ],
+          "queueP95Ms": 295,
+          "phaseP95Ms": {
+            "sourceProjection": 41,
+            "memoryPrepare": 576,
+            "memoryValidate": 541,
+            "memoryPublishGuard": 557,
+            "answerWrite": 661
+          },
+          "startUnixMs": 1796495969117,
+          "endUnixMs": 1796495996290.2576
+        },
+        {
+          "tag": "dec6-field-final-serial-3",
+          "digest": "7c577a260eae91825238b7ad8caa09f107cfbe06c9bc601f68fb4b73581c1208",
+          "count": 12,
+          "p95Ms": 2269,
+          "elapsedMs": [
+            2205,
+            2269,
+            2257,
+            2252,
+            2148,
+            2066,
+            2156,
+            2122,
+            2108,
+            2153,
+            2159,
+            2072
+          ],
+          "rawOnlyElapsedMs": [
+            776,
+            780,
+            804,
+            803,
+            756,
+            750,
+            767,
+            763,
+            737,
+            729,
+            735,
+            733
+          ],
+          "queueP95Ms": 279,
+          "phaseP95Ms": {
+            "sourceProjection": 45,
+            "memoryPrepare": 572,
+            "memoryValidate": 521,
+            "memoryPublishGuard": 592,
+            "answerWrite": 687
+          },
+          "startUnixMs": 1796496031466,
+          "endUnixMs": 1796496057914.387
+        }
+      ]
+    },
+    "backgroundLanes": [
+      {
+        "tag": "native-dec6-field-product-1-test",
+        "candidate": "8e120aab",
+        "vitestStartedUnixMs": 1796495368587,
+        "testResults": [
+          {
+            "file": "surfer-app-runtime.database.test.ts",
+            "startUnixMs": 1796495403547,
+            "endUnixMs": 1796495597021.2004
+          }
+        ]
+      },
+      {
+        "tag": "native-dec6-field-product-2-test",
+        "candidate": "2f34c1b2",
+        "vitestStartedUnixMs": 1796495605534,
+        "testResults": [
+          {
+            "file": "surfer-app-runtime.database.test.ts",
+            "startUnixMs": 1796495641494,
+            "endUnixMs": 1796495842717.1191
+          }
+        ]
+      },
+      {
+        "tag": "native-dec6-field-vp-1-test",
+        "candidate": "8e120aab",
+        "vitestStartedUnixMs": 1796495368654,
+        "testResults": [
+          {
+            "file": "vp-candidate-policy-refresh.database.test.ts",
+            "startUnixMs": 1796495614642,
+            "endUnixMs": 1796495621842.0051
+          },
+          {
+            "file": "vp-direct-assertion-ledger.database.test.ts",
+            "startUnixMs": 1796495600271,
+            "endUnixMs": 1796495611798.0183
+          },
+          {
+            "file": "vp-writer-handoff.database.test.ts",
+            "startUnixMs": 1796495383857,
+            "endUnixMs": 1796495587531.3484
+          }
+        ]
+      },
+      {
+        "tag": "native-dec6-field-vp-2-test",
+        "candidate": "2f34c1b2",
+        "vitestStartedUnixMs": 1796495628379,
+        "testResults": [
+          {
+            "file": "vp-candidate-policy-refresh.database.test.ts",
+            "startUnixMs": 1796495865140,
+            "endUnixMs": 1796495871453.1826
+          },
+          {
+            "file": "vp-direct-assertion-ledger.database.test.ts",
+            "startUnixMs": 1796495854870,
+            "endUnixMs": 1796495863447.631
+          },
+          {
+            "file": "vp-writer-handoff.database.test.ts",
+            "startUnixMs": 1796495643461,
+            "endUnixMs": 1796495847236.094
+          }
+        ]
+      }
+    ],
+    "calculation": "Nearest-rank p95 within all mixed raw + learned-rule asks; require all rounds within target."
+  },
+  "notebook": {
+    "sample": {
+      "commit": "2f34c1b21acfc2dac08cf82d271df77d7dfa4dd4",
+      "start": "2026-12-06T03:42:52.5636934+09:00",
+      "end": "2026-12-06T03:49:08.3522287+09:00",
+      "continuous": true,
+      "activePeakMiB": 2756.47265625,
+      "idlePeakMiB": 2740.47265625,
+      "seconds": 302.58,
+      "status": "complete",
+      "asks": 28,
+      "intakes": 2,
+      "browserErrors": 0,
+      "durationRequirementMet": false,
+      "activePass": true,
+      "idlePass": true,
+      "eventLogSha256": "6c1659be9a4067c7975ca154a50beac0535d510f129ab830d5436ba35f06a619"
+    },
+    "previousExactTwoHour": {
+      "commit": "64a1d2b16ddd7e85a7539c6cde98daefbf155f85",
+      "start": "2026-12-05T14:55:51.8007049+09:00",
+      "end": "2026-12-05T16:56:52.8010993+09:00",
+      "continuous": true,
+      "activePeakMiB": 3495.94140625,
+      "idlePeakMiB": 2995.1484375,
+      "seconds": 7200.002,
+      "status": "complete",
+      "asks": 604,
+      "intakes": 31,
+      "browserErrors": 0,
+      "durationRequirementMet": true,
+      "activePass": true,
+      "idlePass": true,
+      "eventLogSha256": "99bc37798bca6a27a5ba8f9f12dc2fc880cf603a02e3ea9b66c522b8cd8eb451"
+    },
+    "summary": "현 후보 Windows 표본 시험은 5.0분간 Ask 28건과 등록 2건을 처리했다. 연속 2시간 통과 기록은 당시 후보 64a1d2b1의 결과다."
+  },
+  "checks": {
+    "app": {
+      "passed": 3,
+      "failed": 0,
+      "digest": "2df99dcc1f3b9aba0d3e3c6696bd2c3737549e36c8b029ff371b1e1347e4efc2",
+      "examples": [
+        "applies native reviewed declarations and withholds after a concurrent review or Source counter",
+        "allows parallel Ask review guards while fencing changes to the review set",
+        "tests real paired Chicago inspection records and preserves public citations when the rule is withheld"
+      ]
+    },
+    "askClaim": {
+      "passed": 4,
+      "failed": 0,
+      "digest": "cf0240b054b93e8d1ca7737aa8ff06028a022ead5a3e6887d8df8956b8cc9488",
+      "examples": [
+        "claims 64 queued runs exactly once across two concurrent workers",
+        "claims all 10 queued runs exactly once when two workers have capacity 32",
+        "continues to later FIFO candidates when the first pin validation fails",
+        "quarantines a queued source-exploration run with no pinned source"
+      ]
+    },
+    "product": [
+      {
+        "passed": 4,
+        "failed": 0,
+        "digest": "fc400f051c601c492d524203ba99f816fc899f1853a87a6968a92ee90f929f57",
+        "examples": [
+          "learns and repairs the same rule from uploaded measured reports (legacy)",
+          "learns and repairs the same rule from uploaded measured reports (rows)",
+          "learns and repairs the same rule from uploaded measured reports (steel)",
+          "learns and repairs the same rule from uploaded measured reports (elevator)"
+        ]
+      },
+      {
+        "passed": 4,
+        "failed": 0,
+        "digest": "8c9be6634edefa1c62173efb9bb337dc4de53e67b811a450aebf42fbd7727fe8",
+        "examples": [
+          "learns and repairs the same rule from uploaded measured reports (legacy)",
+          "learns and repairs the same rule from uploaded measured reports (rows)",
+          "learns and repairs the same rule from uploaded measured reports (steel)",
+          "learns and repairs the same rule from uploaded measured reports (elevator)"
+        ]
+      }
+    ],
+    "vampire": [
+      {
+        "passed": 4,
+        "failed": 0,
+        "digest": "6b209b62d994ed0da6cc718ad056fbe2ac5048b68096f1a5ab712569a54fcfe2",
+        "examples": [
+          "selects only a current, indexed, owner-visible SourceVersion with an outdated extraction batch",
+          "records direct claims once, links exact text, filters security, and retires old versions",
+          "advances the knowledge epoch when an empty or fully rejected batch becomes current",
+          "hands live VP reads and writes to Surfer, drains an in-flight Ask and preserves history on rollback"
+        ]
+      },
+      {
+        "passed": 4,
+        "failed": 0,
+        "digest": "588cb4edbdfefb6ac5649e72b8c52afe9ec5cf58acc762053ccbbf0dabeee482",
+        "examples": [
+          "selects only a current, indexed, owner-visible SourceVersion with an outdated extraction batch",
+          "records direct claims once, links exact text, filters security, and retires old versions",
+          "advances the knowledge epoch when an empty or fully rejected batch becomes current",
+          "hands live VP reads and writes to Surfer, drains an in-flight Ask and preserves history on rollback"
+        ]
+      }
+    ],
+    "typecheckLint": true,
+    "architectureTs6": true,
+    "ts6Regression": {
+      "passed": 66,
+      "failed": 0,
+      "digest": "4ca63fe205ea5ef0d5bdc2efbac3b26834f299736dedc225e34c19f837c71875",
+      "examples": [
+        "returns detached audits and reuses the same source facts without trusting caller mutation",
+        "detects source bytes changed with preserved timestamps and file additions/removals",
+        "keeps qualified and legacy projections separate across repository roots",
+        "invalidates linked TSX regression source caches without changing production scanning",
+        "reads every inventoried file again on each validation but not once per evidence relation",
+        "rechecks shared regression titles and qualified paths after equal-length byte edits",
+        "propagates a fresh source read failure instead of accepting a previous snapshot",
+        "rejects the UNMODIFIED v2 fixture (the correction acceptance criterion)",
+        "keeps the retained transaction inventory unchanged",
+        "applies legacy method-name scoring to current code while preserving historical totals",
+        "derives the CURRENT qualified-authority scoreboard from the frozen T3 manifest",
+        "derives the T3 v8 lineage from the same authority and validates clean",
+        "does not re-open an approved relation when the reachability authority changes",
+        "derives canonical boundaries independently of fixture evidence",
+        "negative: rejects an orphan evidence id (invariant A)",
+        "negative: rejects a missing reverse relation (invariant B)",
+        "negative: rejects a wrong same-name target (invariant C)",
+        "negative: a comment-only occurrence is not direct evidence",
+        "records the pre-correction decision manifest as a derived artifact",
+        "registers the isolated negative binding and atomic publication owners with explicit database evidence",
+        "matches every AST candidate and reachability grade to the frozen baseline manifest",
+        "records the image ledger append owner through its typed runtime Port and direct database test",
+        "keeps the explicit-negative no-edge finalizer outside normal app reachability",
+        "binds generic execution calls to the repository Port instead of the output value",
+        "binds the existing Frontend Canonical writer through its explicit implemented Port",
+        "rejects a forged generic 'receiverType' even when site and grade are unchanged",
+        "rejects a forged generic 'bindingPort' even when site and grade are unchanged",
+        "rejects a forged generic 'bindingKind' even when site and grade are unchanged",
+        "validates the v8 lineage against live AST and regression evidence authorities",
+        "rejects replacing distinct repeated calls with duplicate evidence for one site",
+        "rejects a forged caller line even when its expression and binding are unchanged",
+        "rejects caller grade drift with its specific error code",
+        "rejects duplicate evidence identity and empty relation coverage specifically",
+        "rejects a removed boundary back-reference with its specific error code",
+        "counts only properties on objects actually returned by typed Port factories",
+        "builds explicit lineage metadata without inheriting legacy parent shapes",
+        "blocks v6/v7 rebuilders from overwriting frozen or current lineage artifacts",
+        "keeps a generic receiver bound to its outer repository type, not its payload",
+        "qualifies an imported transaction owner by its declaration and rejects shadowing or a same-name import",
+        "does not qualify same-name calls through an unrelated generic payload or container",
+        "unwraps structural views with nested generics and key unions to the actual Port",
+        "derives the complete C2-R1 candidate set and canonical inventory",
+        "still reconstructs the LEGACY authority inventory (historical record)",
+        "keeps the historical 87-row comparison informational",
+        "rejects a source classification drift",
+        "rejects fabricated, import-only, and owner-prefix caller evidence",
+        "rejects a missing caller binding and missing regression link",
+        "rejects an omitted candidate and a duplicate candidate identity",
+        "rejects a new or stale raw transaction site",
+        "rejects production REVIEW_REQUIRED and unresolved regression targets",
+        "R3-V16 keeps the fixture unchanged during verification",
+        "R3-V01 closes all sixteen previously missing regression records",
+        "R3-V02 rejects a regression path with a nonexistent symbol",
+        "R3-V03 rejects direct evidence that only constructs the repository",
+        "R3-V04 accepts an existing public-path regression with explicit linkage",
+        "R3-V05 rejects a fake middle edge in an otherwise real path",
+        "rejects unsupported participant-atomicity evidence with its exact error code",
+        "rejects unsupported delegate-path evidence with its exact error code",
+        "R3-V08 rejects a fabricated regression test name",
+        "R3-V09 rejects a skipped regression test title",
+        "R3-V10 rejects a TODO regression title even when the source file exists",
+        "R3-V11 rejects a nonexistent regression file",
+        "R3-V12 rejects an evidence record with the wrong boundary id",
+        "R3-V13 records private helper coverage through its public owner path",
+        "R3-V14 reports exactly sixteen target boundaries with regression closure",
+        "R3-V15 rejects an unexplained count-crosswalk record"
+      ]
+    }
+  },
+  "isolatedCutover": {
+    "tests": {
+      "passed": 12,
+      "failed": 0,
+      "digest": "e1807e9fae0a41267303261c0e3fd49f14fbdc291c60ca4d635e883869c071e7",
+      "examples": [
+        "preserves pre-upgrade stores and refuses automatic selection of mixed data",
+        "copies a sealed archive losslessly, restarts and activates the v2 pointer with exact replay compatibility",
+        "rolls back a failed batch and fences both writers throughout copying",
+        "rolls back mode/metadata/records/captures when activation fails at the binding insert",
+        "retains stage on abort, resumes legacy and creates a new pinned generation after new data",
+        "drains an in-flight legacy writer and rejects the stale pre-write source pin",
+        "rejects an old repeatable-read writer after the fence became visible",
+        "requires fresh admin authority and exact cursor/route CAS for each step",
+        "copies history without certifying Source currentness when the upstream original changes during the freeze",
+        "preserves 1000 post-cutover revisions on suspension and never down-converts to v1",
+        "keeps stage immutable and rejects a corrupted migration manifest",
+        "resolves lost copy/activation acknowledgements by read-only inspection without replaying effects"
+      ]
+    },
+    "run": {
+      "schema": "surfer-isolated-postgres-run-v1",
+      "startedAt": "2026-12-05T18:41:00.868Z",
+      "image": "pgvector/pgvector@sha256:ccc6e83d6e35e931dc7c5def2022729d5a6c370318d099181995567ff1fb4d6b",
+      "resourceLimits": {
+        "cpus": 1,
+        "memoryMiB": 512,
+        "pids": 128
+      },
+      "postgresMaxConnections": 20,
+      "productionDatabaseRead": false,
+      "productionChanged": false,
+      "containerId": "fb00151352f92f09db8083bb9fc0cb3fa3efa10531f7ad7efdcef7c5e95da795",
+      "testExitCode": 0,
+      "cleanupExitCode": 0,
+      "finishedAt": "2026-12-05T18:42:48.847Z"
+    },
+    "roundtrip": {
+      "allStageRecordsExact": true,
+      "recordKinds": [
+        "INPUT",
+        "ARTIFACT",
+        "EPOCH",
+        "SNAPSHOT",
+        "COMMAND",
+        "BINDING",
+        "CAPTURE",
+        "WATERMARK"
+      ],
+      "records": 12,
+      "originalBothAggregatesUnchanged": true,
+      "archiveSource": true,
+      "v2ActiveSelected": true,
+      "v1PointerRetained": true,
+      "legacyDetachedReplay": true,
+      "legacyReadFenced": true
+    },
+    "suspension": {
+      "postCutoverHistoryRevisions": 1000,
+      "allArtifactDigestsExact": true,
+      "allBindingsExact": true,
+      "allCommandReceiptsExact": true,
+      "hypotheticalLegacyGuardOwner": "KNOWLEDGE_WITH_ALL_ARTIFACTS_AND_COMMANDS",
+      "legacyAggregatesUnchanged": true,
+      "rowCountsUnchanged": true,
+      "readCurrentAfterSuspension": true,
+      "oldReaderWriterFenced": true,
+      "rowWriterStopped": true,
+      "v1AggregateGuardWouldReject": true,
+      "destructiveDownConversion": false,
+      "logical1000ClaimsAccepted": false
+    },
+    "vp": {
+      "grantCount": 29,
+      "writeObjects": [
+        "vp.assertions",
+        "vp.candidate_frontier_members",
+        "vp.candidate_frontiers",
+        "vp.decision_receipts",
+        "vp.history_events",
+        "vp.image_observations",
+        "vp.project_epochs",
+        "vp.relation_call_budget",
+        "vp.relation_jobs",
+        "vp.relation_provider_calls",
+        "vp.relations"
+      ],
+      "readObjects": [
+        "vp.assertions",
+        "vp.candidate_frontier_members",
+        "vp.candidate_frontiers",
+        "vp.current_assertions",
+        "vp.current_relations",
+        "vp.decision_receipts",
+        "vp.history_events",
+        "vp.image_observations",
+        "vp.project_epochs",
+        "vp.relation_call_budget",
+        "vp.relation_jobs",
+        "vp.relation_provider_calls",
+        "vp.relations"
+      ],
+      "oldReadsFenced": true,
+      "surrogateReadsFencedAfterRollback": true,
+      "inFlightAsk": {
+        "state": "SUCCEEDED",
+        "attempts": 1
+      },
+      "historicalCitations": 2,
+      "before": "sha256:e90f6700b0b1ce2aebf20a976bfcc8b141124d3b3541163092d51efc7072fba8",
+      "beforeRollback": "sha256:3977360189dd1eb5ac7811afa495d2df948f144fc69933b7ecfb29763e52638a",
+      "provenanceBefore": 2,
+      "provenanceAfter": 3,
+      "durableRelationClaimAndAttempt": true,
+      "oldWritesFenced": true,
+      "surrogateWritesFencedAfterRollback": true,
+      "historyPreserved": true,
+      "liveEgress": 0
+    }
+  },
+  "fullU3Acceptance": false,
+  "formalU4Transition": false,
+  "operatingWrites": 0,
+  "deployment": 0
+}

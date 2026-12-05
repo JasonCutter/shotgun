@@ -121,12 +121,13 @@ import type {
   AskSourceSelectionView,
 } from '../../packages/contracts/src/frontend-ask.js';
 import { createDefaultLaunchDeps } from '../../scripts/launch-default-deps.js';
-import { Pool } from 'pg';
+import { Pool, type PoolClient } from 'pg';
 import { PostgresSurferSourceSession } from '../../adapters/surfer-shotgun-source-postgres/src/index.js';
 import { PostgresAskAnswerExecutionRepository } from '../../adapters/frontend-ask-execution-postgres/src/index.js';
 import { SurferDirectiveMemoryService } from '../../modules/surfer-core/src/directive-memory.js';
 import { SurferDirectiveScenarioEvaluatorV2 } from '../../adapters/surfer-memory-query/src/index.js';
 import { PostgresSurferAskMemory } from '../../adapters/surfer-ask-memory-postgres/src/index.js';
+import { lockAskCrossReviews } from '../../adapters/surfer-ask-memory-postgres/src/ask-cross-review.js';
 import { beforeAll, afterAll, beforeEach, afterEach, describe, it, expect, vi } from 'vitest';
 import {
   startShotgunApplication,
@@ -9516,6 +9517,36 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
     }
   }, 180_000);
 
+
+  it('allows parallel Ask review guards while fencing changes to the review set', async () => {
+    const project = randomUUID();
+    const clients: PoolClient[] = [];
+    try {
+      for (let index = 0; index < 3; index++) {
+        const client = await pool.connect();
+        clients.push(client);
+        await client.query('BEGIN');
+        await client.query("SET LOCAL lock_timeout = '2s'");
+      }
+      const [first, second, writer] = clients as [PoolClient, PoolClient, PoolClient];
+      const tryWriter = async () => (await writer.query<{ acquired: boolean }>(
+        "SELECT pg_try_advisory_xact_lock(hashtextextended('surfer-ask-cross-review:'||$1,0)) AS acquired", [project],
+      )).rows[0]!.acquired;
+
+      await lockAskCrossReviews(first, project, 'READ');
+      await lockAskCrossReviews(second, project, 'READ');
+      expect(await tryWriter()).toBe(false);
+      await first.query('COMMIT');
+      expect(await tryWriter()).toBe(false);
+      await second.query('COMMIT');
+      expect(await tryWriter()).toBe(true);
+    } finally {
+      for (const client of clients) {
+        try { await client.query('ROLLBACK'); }
+        finally { client.release(); }
+      }
+    }
+  });
 
   it.skipIf(!process.env.SHOTGUN_SURFER_CHICAGO_EVIDENCE)(
     'tests real paired Chicago inspection records and preserves public citations when the rule is withheld',

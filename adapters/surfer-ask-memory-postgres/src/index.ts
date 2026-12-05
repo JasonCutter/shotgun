@@ -987,7 +987,7 @@ export class PostgresSurferAskMemory implements AskMemoryContextPort {
       input.scope.accessScope ?? [],
     );
     if (context.revision === 'surfer.ask-memory.v9') {
-      await lockAskCrossReviews(client, input.scope.projectId);
+      await lockAskCrossReviews(client, input.scope.projectId, context.packet?.discovery ? 'WRITE' : 'READ');
       const jobIds = [
         ...new Set(
           context.packet?.rules?.flatMap(

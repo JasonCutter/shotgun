@@ -11,10 +11,16 @@ import {
 import { surferDigest } from '../../../packages/contracts/src/surfer-learning.js';
 import { unicodeSlice } from '../../../packages/contracts/src/document-evidence.js';
 
-/** Serialize job registration/completion with publishing an answer that used the review set. */
-export async function lockAskCrossReviews(client: PoolClient, projectId: string) {
+/** Fence updates to the review set against answer publication that validates it. */
+export async function lockAskCrossReviews(
+  client: PoolClient,
+  projectId: string,
+  access: 'READ' | 'WRITE' = 'WRITE',
+) {
   await client.query(
-    "SELECT pg_advisory_xact_lock(hashtextextended('surfer-ask-cross-review:'||$1,0))",
+    access === 'READ'
+      ? "SELECT pg_advisory_xact_lock_shared(hashtextextended('surfer-ask-cross-review:'||$1,0))"
+      : "SELECT pg_advisory_xact_lock(hashtextextended('surfer-ask-cross-review:'||$1,0))",
     [projectId],
   );
 }

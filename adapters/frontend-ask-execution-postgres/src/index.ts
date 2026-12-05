@@ -2777,7 +2777,7 @@ export class PostgresAskAnswerExecutionRepository implements AskAnswerExecutionR
           readonly executionPin?: AIExecutionPin;
         }
       >();
-      for (const row of candidates.rows) {
+      const prepareCandidate = async (row: RunRow) => {
         excluded.add(row.answer_run_id);
         const scope: AskExecutionScope = {
           principalId: 'ask-worker',
@@ -2789,12 +2789,12 @@ export class PostgresAskAnswerExecutionRepository implements AskAnswerExecutionR
         };
         try {
           const context = await this.getRunContext(scope, row.answer_run_id);
-          if (!context || context.snapshot.state !== 'QUEUED') continue;
+          if (!context || context.snapshot.state !== 'QUEUED') return;
           if (
             context.snapshot.mode === 'AUTO_PROJECT_KNOWLEDGE' &&
             (await this.isProjectKnowledgePending(scope))
           ) {
-            continue;
+            return;
           }
           const executionPin = resolveInitialIdentity
             ? await resolveInitialIdentity({ scope, answerRunId: row.answer_run_id })
@@ -2832,6 +2832,13 @@ export class PostgresAskAnswerExecutionRepository implements AskAnswerExecutionR
             error instanceof Error ? error.message : error,
           );
         }
+      };
+      // Preparation uses independent inputs. Keep the claim order in PostgreSQL and cap the
+      // number of preparations sharing the connection pool with running answers.
+      const preparationWidth = Math.min(requestedLimit, 4);
+      for (let start = 0; start < candidates.rows.length; start += preparationWidth) {
+        const group = candidates.rows.slice(start, start + preparationWidth);
+        await Promise.all(group.map(prepareCandidate));
       }
 
       if (prepared.size === 0) continue;

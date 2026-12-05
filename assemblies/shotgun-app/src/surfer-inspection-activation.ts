@@ -32,6 +32,8 @@ import {
 
 import { isSurferElevatorCasebook } from '../../../modules/surfer-learning/src/elevator-maintenance-records.js';
 
+import { isSurferChicagoReinspection, SURFER_CHICAGO_REINSPECTION_DOMAIN } from '../../../modules/surfer-learning/src/chicago-reinspection.js';
+
 type DocumentPin = { sourceId: string; sourceVersionId: string };
 type ApprovedInspectionSources = {
   developmentSourceIds: readonly string[];
@@ -43,6 +45,7 @@ export type SurferInspectionActivationOptions = Pick<
 > & {
   readonly runId: string;
   readonly requireGuardedEvaluation?: true;
+  readonly empiricalDiagnostic?: true;
   readonly certifyIntegerBrackets?: true;
   readonly model?: SurferProviderRuleExecution;
 } & (
@@ -158,12 +161,16 @@ export function inspectionSourceSelections(material: SurferSourceMaterial) {
       targetUnit: null,
     }));
   }
-  // Keep the selections of existing line-delimited reports stable.
+  // Keep each Chicago record intact and keep existing line-delimited selections stable.
+  const chicagoRows = isSurferChicagoReinspection(root.quote.exact) &&
+    contentLines.length === lines.length && [17, 33].includes(lines.length)
+    ? (lines.length - 1) / 16 : null;
   const boundaries = [
     0,
     ...Array.from(
       { length: 15 },
-      (_, index) => contentLines[Math.floor(((index + 1) * contentLines.length) / 16)]!,
+      (_, index) => chicagoRows ? 1 + (index + 1) * chicagoRows
+        : contentLines[Math.floor(((index + 1) * contentLines.length) / 16)]!,
     ),
     lines.length,
   ];
@@ -406,6 +413,8 @@ export function createSurferInspectionActivation(
           }),
         } : {}),
         ...(options.certifyIntegerBrackets ? { certifyIntegerBrackets: true as const } : {}),
+        ...(options.empiricalDiagnostic && descriptor.domain === SURFER_CHICAGO_REINSPECTION_DOMAIN
+          ? { empiricalDiagnostic: true as const } : {}),
         expectedActiveSnapshotId,
         context,
         ledger,

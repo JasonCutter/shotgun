@@ -52,6 +52,7 @@ import {
 } from '../helpers/surfer-ttc-policy-fixture.js';
 import { dotBaggageCorpus } from '../helpers/surfer-dot-baggage-fixture.js';
 import { gwrDelayCorpus, type GwrPolicyEdition } from '../helpers/surfer-gwr-policy-fixture.js';
+import { readSurferChicagoDiagnosticCase } from '../../modules/surfer-learning/src/chicago-reinspection.js';
 import { boundedSourceFixture } from '../helpers/surfer-bounded-source-fixture.js';
 
 import { dryBeanOpticalReports, measuredDryBeanCorpus } from '../helpers/surfer-dry-bean-fixture.js';
@@ -9515,6 +9516,164 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
     }
   }, 180_000);
 
+
+  it.skipIf(!process.env.SHOTGUN_SURFER_CHICAGO_EVIDENCE)(
+    'tests real paired Chicago inspection records and preserves public citations when the rule is withheld',
+    async () => {
+      const directory = '.data/u3-field-records';
+      const manifestBytes = await readFile(directory + '/manifest.json');
+      expect(createHash('sha256').update(manifestBytes).digest('hex'))
+        .toBe('e7846c7d406fb8f0621c4369196fe32cb9eef8831847caca0bfe883bd861b584');
+      const { partitions } = JSON.parse(manifestBytes.toString('utf8')) as {
+        partitions: Record<'development' | 'challenge' | 'locked' | 'future', {
+          sha256: string;
+          eventPairs: [string, string, string][];
+        }>;
+      };
+      const pairs = Object.values(partitions).flatMap(({ eventPairs }) => eventPairs);
+      expect(new Set(pairs.map(([license]) => license)).size).toBe(65);
+      expect(new Set(pairs.flatMap(([, prior, later]) => [prior, later])).size).toBe(130);
+      const read = async (section: keyof typeof partitions) => {
+        const body = await readFile(directory + '/' + section + '.txt', 'utf8');
+        expect(createHash('sha256').update(body).digest('hex')).toBe(partitions[section].sha256);
+        return body;
+      };
+      const baseTraining = await read('development');
+      const challenge = (await read('challenge')).split('\n')[1]!;
+      const repairedManifestBytes = await readFile(directory + '/repair-manifest.json');
+      expect(createHash('sha256').update(repairedManifestBytes).digest('hex'))
+        .toBe('afa28953139c98b5fecd0d11379ae2511d0c6a47e1629c2b082dda9acb384cf3');
+      const repairedManifest = JSON.parse(repairedManifestBytes.toString('utf8')) as {
+        development: { sha256: string };
+        evaluation: { sha256: string; eventPairs: [string, string, string][] };
+      };
+      expect(new Set([...pairs, ...repairedManifest.evaluation.eventPairs].map(([id]) => id)).size).toBe(81);
+      const readRepair = async (name: string, digest: string) => {
+        const body = await readFile(directory + '/' + name + '.txt', 'utf8');
+        expect(createHash('sha256').update(body).digest('hex')).toBe(digest);
+        return body;
+      };
+      const revisedTraining = await readRepair('repair-development', repairedManifest.development.sha256);
+      expect(revisedTraining.split('\n').slice(1)).toContain(challenge);
+      const revisedEvaluation = await readRepair('repair-independent', repairedManifest.evaluation.sha256);
+      const shots = [];
+      for (const phase of ['locked', 'future', 'repair-independent'] as const) {
+        const app = await setup(false);
+        app.control.askCitationCount = 2;
+        const f = await boundedSourceFixture(pool, principalId, path.resolve(root, 'chicago-' + phase),
+          undefined, undefined, undefined, app.actual);
+        const runtime = createSurferApplicationRuntime(pool);
+        const postgres = new PostgresSurferSourceSession(pool);
+        const extended = phase === 'future';
+        const repair = phase === 'repair-independent';
+        try {
+          await app.start('default', true);
+          const upload = async (name: string, content: string) => {
+            const submission = await app.submit({
+              fileName: name + '.txt', mediaType: 'text/plain', bytes: new TextEncoder().encode(content),
+              requestedClassification: 'public',
+            });
+            const id = submission.submission.submissionId;
+            const status = async () => (await pool.query<{ sourceId: string; sourceVersionId: string; state: string }>(
+              'SELECT i.produced_source_id AS "sourceId", p.source_version_id AS "sourceVersionId", p.state ' +
+              'FROM source_product.intake_submission_items AS i JOIN source_product.source_stage3_progress AS p ' +
+              'ON p.source_version_id=i.produced_source_version_id WHERE i.submission_id=$1', [id],
+            )).rows[0];
+            await expect.poll(async () => (await status())?.state, { timeout: 30_000 }).toBe('STAGE3_COMPLETED');
+            const { sourceId, sourceVersionId } = (await status())!;
+            const { material } = await postgres.withSnapshotV2(app.actual.request, (session) => session.readMaterialV2(sourceId));
+            const root = material.evidence.find(({ evidenceId }) => evidenceId === material.rootEvidenceId)!;
+            expect(root.quote.exact).toBe(content);
+            return { sourceId, sourceVersionId, evidenceIds: [root.evidenceId] };
+          };
+          const addMarkers = (doc: string) => extended
+            ? doc.replace('Chicago follow-up inspection records\n', 'Chicago follow-up inspection records with observation markers\n') : doc;
+          const training = await upload('municipal-development', repair ? revisedTraining : addMarkers(baseTraining));
+          const evaluation = await upload('municipal-independent-' + phase,
+            repair ? revisedEvaluation : addMarkers(await read(phase)));
+          const proposed: { value?: Awaited<ReturnType<typeof f.proposer.propose>>['proposal'] } = {};
+          let candidateRequest: Parameters<typeof f.proposer.propose>[0] | undefined;
+          let scored: SurferExperimentReceipt | null = null;
+          const registration = runtime.createInspectionActivation({
+            context: f.context, expectedActiveSnapshotId: null, runId: f.task.runId,
+            resolveApprovedSources: async () => ({
+              developmentSourceIds: [training.sourceId],
+              evaluationSourceIds: [evaluation.sourceId],
+            }),
+            requireGuardedEvaluation: true,
+            empiricalDiagnostic: true,
+            ledger: f.ledger,
+            proposer: {
+              async propose(request, signal) {
+                expect(request.development.cases).toHaveLength(32);
+                expect(request.development.cases.every((row) =>
+                  !Object.keys(row.features).some((name) => /outcome|result|disposition/iu.test(name)))).toBe(true);
+                expect(request.selection).toBe('EMPIRICAL_V1');
+                const result = await f.proposer.propose(request, signal);
+                candidateRequest = request;
+                proposed.value = result.proposal;
+                return result;
+              },
+            },
+            experiments: {
+              claim: f.experiments.claim.bind(f.experiments),
+              fail: f.experiments.fail.bind(f.experiments),
+              readCompleted: f.experiments.readCompleted.bind(f.experiments),
+              async complete(request, receipt) {
+                await f.experiments.complete(request, receipt);
+                scored = receipt;
+              },
+            },
+          });
+          expect(await registration.cycle(app.actual.request)).toEqual({ status: 'EMPTY' });
+          expect(candidateRequest?.development.cases).toHaveLength(32);
+          const proposal = proposed.value;
+          expect(proposal).toBeDefined();
+          expect(await runtime.sessions.withReadSession(app.actual.request,
+            (s) => s.findCommit('bounded-activation:' + f.task.runId + ':publish'))).toBeNull();
+
+          const profile = repair ? 'repair' : extended ? 'extended' : 'base';
+          const observed = readSurferChicagoDiagnosticCase(challenge, profile);
+          const [, initialId, initialDate, initialObservation, followupId, followupDate, followupObservation] =
+            JSON.parse(repair ? revisedEvaluation.split('\n')[1]! : challenge) as
+            [string, string, string, string, string, string, string];
+          const citePrior = await upload('actual-inspection-' + initialId,
+            'Inspection ' + initialId + ', ' + initialDate + '\n' + initialObservation);
+          const citeFollowup = await upload('actual-reinspection-' + followupId,
+            'Reinspection ' + followupId + ', ' + followupDate + '\n' + followupObservation);
+          app.control.askAnswer = 'The first inspection recorded a finding. The reinspection notes identify the outstanding issue.';
+          const response = await app.post('/product-api/frontend/ask/questions', {
+            schemaVersion: '1.0.0', mode: 'SOURCE_EXPLORATION', clientRequestId: randomUUID(), idempotencyKey: randomUUID(),
+            question: 'What did the inspector record on the first visit, and what was still noted on the follow-up?',
+            sourceSelections: [citePrior, citeFollowup],
+          });
+          expect(response.code).toBe(200);
+          const answerId = response.body.submission.answerRun.answerRunId;
+          const answer = async () => (await (await network(app.httpBase() + '/product-api/frontend/ask/answer-runs/' + answerId,
+            { headers: { cookie: 'shotgun_session=' + app.actual.session.sessionToken } })).json()).answerRun as AskAnswerRunSnapshot;
+          await expect.poll(async () => (await answer()).state, { timeout: 24_000 }).toBe('SUCCEEDED');
+          const citations = (await answer()).statements.flatMap(({ citations }) => citations);
+          for (const pin of [citePrior, citeFollowup])
+            expect(citations).toContainEqual(expect.objectContaining({
+              sourceId: pin.sourceId, sourceVersionId: pin.sourceVersionId, evidenceId: pin.evidenceIds[0],
+            }));
+          const { rows } = await pool.query('SELECT context FROM frontend_ask.surfer_memory_context WHERE answer_run_id=$1', [answerId]);
+          expect(rows[0]?.context?.packet?.rules ?? []).toEqual([]);
+          shots.push({
+            phase, proposal, receipt: scored,
+            challengePrediction: proposal?.expression
+              ? evaluateSurferRule(proposal.expression, observed.features).outcome : null,
+            challengeObservedOutcome: observed.observedOutcome,
+            questionPair: [initialId, followupId], questionCitations: citations.length, active: false,
+          });
+        } finally {
+          f.proposer.close();
+          await app.stop();
+        }
+      }
+      await writeFile(process.env.SHOTGUN_SURFER_CHICAGO_EVIDENCE!, JSON.stringify(shots, null, 2) + '\n', { flag: 'wx' });
+    }, 160_000,
+  );
 
   async function steelDefectRepairReports() {
     const directory = 'tests/fixtures/surfer-steel-defect-repair';

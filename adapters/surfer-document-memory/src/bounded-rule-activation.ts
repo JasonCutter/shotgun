@@ -44,6 +44,7 @@ export type SurferBoundedActivationRegistration = {
   readonly assertApprovalCurrent?: () => Promise<void>;
   readonly guardedEvaluationIdentity?: string;
   readonly certifyIntegerBrackets?: true;
+  readonly empiricalDiagnostic?: true;
   readonly temporal?: {
     readonly scenario: string;
     readonly clock: 'TIMESTAMP' | 'CYCLE_INDEX';
@@ -150,7 +151,7 @@ export function createSurferBoundedRuleActivation(
     proposer,
     dataset,
     experiments,
-    ...(temporal ? { selection: 'EMPIRICAL_V1' } : {}),
+    ...(temporal || registration.empiricalDiagnostic ? { selection: 'EMPIRICAL_V1' } : {}),
   });
   const operationId = `bounded-activation:${task.runId}`;
   let finished = false;
@@ -176,7 +177,7 @@ export function createSurferBoundedRuleActivation(
           ? result.temporal?.status === 'QUALIFIED'
           : result.status === 'LOCKED_EVALUATED' &&
             result.evaluation.receipt.status === 'SCOPE_VALIDATED';
-      if (!qualified) {
+      if (!qualified || registration.empiricalDiagnostic) {
         finished = true;
         return { status: 'EMPTY' };
       }

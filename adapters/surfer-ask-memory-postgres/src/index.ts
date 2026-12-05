@@ -1330,23 +1330,33 @@ function reuseActiveSnapshot(
   session: SurferScopedRuleMemorySession,
   current: Extract<Awaited<ReturnType<typeof session.read>>, { status: 'CURRENT' }>,
 ): typeof session {
+  const snapshot = freezeAskRead(current);
   const observations = new Map<string, SurferCognitiveView>();
   return {
     ...session,
-    read: (snapshotId) => snapshotId === null || snapshotId === current.result.snapshot.snapshotId
-      ? Promise.resolve(structuredClone(current))
+    read: (snapshotId) => snapshotId === null || snapshotId === snapshot.result.snapshot.snapshotId
+      ? Promise.resolve(snapshot)
       : session.read(snapshotId),
     source: {
       ...session.source,
       withCurrent: async (actor, basis, selections, apply) => {
         const key = surferDigest([actor, basis, selections]);
         const existing = observations.get(key);
-        if (existing) return apply(structuredClone(existing));
+        if (existing) return apply(existing);
         return session.source.withCurrent(actor, basis, selections, (view) => {
-          if (observations.size < 8) observations.set(key, structuredClone(view));
-          return apply(view);
+          if (observations.size >= 8) return apply(view);
+          const sealed = freezeAskRead(view);
+          observations.set(key, sealed);
+          return apply(sealed);
         });
       },
     },
   };
+}
+
+/** These decoded JSON values are private to one actor's read-only snapshot. */
+function freezeAskRead<T>(value: T): T {
+  if (!value || typeof value !== 'object') return value;
+  for (const child of Object.values(value)) freezeAskRead(child);
+  return Object.freeze(value);
 }

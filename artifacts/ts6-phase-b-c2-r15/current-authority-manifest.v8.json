@@ -296,7 +296,7 @@
       "reachabilityStatus": "PORT_INFERRED"
     },
     {
-      "candidateId": "safe:adapters/frontend-ask-execution-postgres/src/index.ts:3309",
+      "candidateId": "safe:adapters/frontend-ask-execution-postgres/src/index.ts:3316",
       "classification": "TX_BOUNDARY",
       "reachabilityStatus": "PROVEN"
     },

@@ -1,0 +1,2271 @@
+{
+  "dateLocal": "2026-12-05",
+  "timezone": "Asia/Seoul",
+  "candidateCommit": "7502908fc950cbe66aafd7e7c438770fc4301d38",
+  "evaluationRuns": [
+    {
+      "storage": "legacy",
+      "inputFormat": "NARRATIVE",
+      "uploadedReports": 11,
+      "mixedRoleOrder": true,
+      "invalidUnitBlocked": true,
+      "verifiedFieldPositions": 96,
+      "initial": {
+        "correct": 16,
+        "total": 16
+      },
+      "realCounterexample": "inspection-upload:fa02aeb1-2b3c-44f0-a043-8759b78fddb6:counterexample:UCI602-3574",
+      "before": {
+        "outcome": "TRUE",
+        "state": "ACTIVE",
+        "citedSources": 1
+      },
+      "suppressed": {
+        "outcome": "UNKNOWN",
+        "state": "QUARANTINED",
+        "citedSources": 2
+      },
+      "after": {
+        "outcome": "FALSE",
+        "state": "ACTIVE",
+        "citedSources": 3
+      },
+      "next": {
+        "outcome": "TRUE",
+        "state": "ACTIVE",
+        "citedSources": 3
+      },
+      "regression": {
+        "total": 33,
+        "correct": 33,
+        "unknown": 0,
+        "originalCorrect": 32,
+        "reviewCorrect": 1,
+        "eligible": true
+      },
+      "independent": {
+        "correct": 16,
+        "total": 16,
+        "unknown": 0
+      },
+      "evaluationRevision": {
+        "blockedPublication": "STALE_VERSION",
+        "revised": {
+          "outcome": null,
+          "state": null,
+          "citedSources": 3
+        },
+        "reopened": {
+          "outcome": null,
+          "state": null,
+          "citedSources": 3
+        },
+        "rejectedReplay": true,
+        "reusedEvaluationBlocked": true
+      },
+      "requalification": {
+        "automatic": true,
+        "waitingForApproval": true,
+        "reusedCohortBlocked": true,
+        "obsoletePublicationBlocked": true,
+        "rejection": 15,
+        "passing": 16,
+        "total": 16,
+        "resumedFromCompletedEvaluation": true,
+        "activeAgain": {
+          "outcome": "FALSE",
+          "state": "ACTIVE",
+          "citedSources": 3
+        },
+        "completionWrites": 3
+      },
+      "restarted": true,
+      "actualModels": 0,
+      "sha256": "843b9707f126015bf26f5523ac5fd076bf4f6fd55821d18b63e427b37d88a597"
+    },
+    {
+      "storage": "rows",
+      "inputFormat": "CSV_AND_NARRATIVE",
+      "uploadedReports": 11,
+      "mixedRoleOrder": true,
+      "invalidUnitBlocked": true,
+      "verifiedFieldPositions": 96,
+      "initial": {
+        "correct": 16,
+        "total": 16
+      },
+      "realCounterexample": "inspection-upload:b5baeb96-7357-42ae-9a7e-6dc32a3e34d7:counterexample:UCI602-3574",
+      "before": {
+        "outcome": "TRUE",
+        "state": "ACTIVE",
+        "citedSources": 1
+      },
+      "suppressed": {
+        "outcome": "UNKNOWN",
+        "state": "QUARANTINED",
+        "citedSources": 2
+      },
+      "after": {
+        "outcome": "FALSE",
+        "state": "ACTIVE",
+        "citedSources": 3
+      },
+      "next": {
+        "outcome": "TRUE",
+        "state": "ACTIVE",
+        "citedSources": 3
+      },
+      "regression": {
+        "total": 33,
+        "correct": 33,
+        "unknown": 0,
+        "originalCorrect": 32,
+        "reviewCorrect": 1,
+        "eligible": true
+      },
+      "independent": {
+        "correct": 16,
+        "total": 16,
+        "unknown": 0
+      },
+      "evaluationRevision": {
+        "blockedPublication": "STALE_VERSION",
+        "revised": {
+          "outcome": null,
+          "state": null,
+          "citedSources": 3
+        },
+        "reopened": {
+          "outcome": null,
+          "state": null,
+          "citedSources": 3
+        },
+        "rejectedReplay": true,
+        "reusedEvaluationBlocked": true
+      },
+      "requalification": {
+        "automatic": true,
+        "waitingForApproval": true,
+        "reusedCohortBlocked": true,
+        "obsoletePublicationBlocked": true,
+        "rejection": 15,
+        "passing": 16,
+        "total": 16,
+        "resumedFromCompletedEvaluation": true,
+        "activeAgain": {
+          "outcome": "FALSE",
+          "state": "ACTIVE",
+          "citedSources": 3
+        },
+        "completionWrites": 3
+      },
+      "restarted": true,
+      "actualModels": 0,
+      "sha256": "a8547d21443ddf3436fb1c3dd078ed8f9a814146c11cce25161bd76b154d22e3"
+    }
+  ],
+  "product": {
+    "passed": 3,
+    "skipped": 125,
+    "sha256": "cae202cc9549282fcfbac56c9706900dae5a5c88db27a869e7a66e9fa45338af"
+  },
+  "vampire": {
+    "passed": 13,
+    "skipped": 0,
+    "sha256": "76f05e144667847b8872291eb59e541c16db1f875bbee45914c3353ddfeebb98"
+  },
+  "routes": {
+    "passed": 8,
+    "skipped": 96,
+    "sha256": "7fc572f096fe42a595262c6f977ef88d1a2266a7ff6ae57a5b5200924d8aaff4"
+  },
+  "storageCutover": {
+    "passed": 12,
+    "skipped": 0,
+    "sha256": "25dd674c2ddf92126fa4f6f3ed39e933169d5e752ebe6cb4ba8ad64c02adee96",
+    "isolation": {
+      "schema": "surfer-isolated-postgres-run-v1",
+      "startedAt": "2026-12-04T23:19:09.964Z",
+      "image": "pgvector/pgvector@sha256:ccc6e83d6e35e931dc7c5def2022729d5a6c370318d099181995567ff1fb4d6b",
+      "resourceLimits": {
+        "cpus": 1,
+        "memoryMiB": 512,
+        "pids": 128
+      },
+      "postgresMaxConnections": 20,
+      "productionDatabaseRead": false,
+      "productionChanged": false,
+      "containerId": "48d35d992a887d53ce077ff65d26b8527bd8ac8c47f9a031ae6611c0c97c6eb9",
+      "testExitCode": 0,
+      "cleanupExitCode": 0,
+      "finishedAt": "2026-12-04T23:20:51.128Z"
+    },
+    "roundtrip": {
+      "allStageRecordsExact": true,
+      "recordKinds": [
+        "INPUT",
+        "ARTIFACT",
+        "EPOCH",
+        "SNAPSHOT",
+        "COMMAND",
+        "BINDING",
+        "CAPTURE",
+        "WATERMARK"
+      ],
+      "records": 12,
+      "originalBothAggregatesUnchanged": true,
+      "archiveSource": true,
+      "v2ActiveSelected": true,
+      "v1PointerRetained": true,
+      "legacyDetachedReplay": true,
+      "legacyReadFenced": true
+    },
+    "suspension": {
+      "postCutoverHistoryRevisions": 1000,
+      "allArtifactDigestsExact": true,
+      "allBindingsExact": true,
+      "allCommandReceiptsExact": true,
+      "hypotheticalLegacyGuardOwner": "KNOWLEDGE_WITH_ALL_ARTIFACTS_AND_COMMANDS",
+      "legacyAggregatesUnchanged": true,
+      "rowCountsUnchanged": true,
+      "readCurrentAfterSuspension": true,
+      "oldReaderWriterFenced": true,
+      "rowWriterStopped": true,
+      "v1AggregateGuardWouldReject": true,
+      "destructiveDownConversion": false,
+      "logical1000ClaimsAccepted": false
+    }
+  },
+  "mixedAsk": {
+    "baselineCommit": "1350c5dd",
+    "candidateCommit": "7502908fc950cbe66aafd7e7c438770fc4301d38",
+    "concurrency": 4,
+    "targetMs": 2900,
+    "model": "SIMULATED",
+    "order": [
+      "baseline-1",
+      "candidate-1",
+      "candidate-2",
+      "baseline-2",
+      "baseline-3",
+      "candidate-3"
+    ],
+    "baseline": {
+      "trials": [
+        {
+          "round": 1,
+          "rawOnlyMs": [
+            911,
+            932,
+            869,
+            910,
+            891,
+            904,
+            900,
+            897,
+            887,
+            878,
+            877,
+            884
+          ],
+          "combinedMs": [
+            2773,
+            2758,
+            2775,
+            2766,
+            2839,
+            2908,
+            2836,
+            2899,
+            2727,
+            2839,
+            2840,
+            2728
+          ],
+          "p95Ms": 2908,
+          "phases": [
+            {
+              "elapsedMs": 2773,
+              "enqueueToClaimMs": 350,
+              "sourceProjection": [
+                9,
+                6,
+                11,
+                7,
+                7
+              ],
+              "memoryPrepare": [
+                526
+              ],
+              "memoryValidate": [
+                446,
+                516
+              ],
+              "memoryPublishGuard": [
+                576
+              ],
+              "answerWrite": [
+                682
+              ]
+            },
+            {
+              "elapsedMs": 2758,
+              "enqueueToClaimMs": 147,
+              "sourceProjection": [
+                9,
+                11,
+                12,
+                7,
+                6
+              ],
+              "memoryPrepare": [
+                546
+              ],
+              "memoryValidate": [
+                354,
+                230
+              ],
+              "memoryPublishGuard": [
+                604
+              ],
+              "answerWrite": [
+                961
+              ]
+            },
+            {
+              "elapsedMs": 2775,
+              "enqueueToClaimMs": 364,
+              "sourceProjection": [
+                6,
+                8,
+                10,
+                7,
+                9
+              ],
+              "memoryPrepare": [
+                530
+              ],
+              "memoryValidate": [
+                454,
+                515
+              ],
+              "memoryPublishGuard": [
+                571
+              ],
+              "answerWrite": [
+                673
+              ]
+            },
+            {
+              "elapsedMs": 2766,
+              "enqueueToClaimMs": 378,
+              "sourceProjection": [
+                7,
+                6,
+                8,
+                7,
+                7
+              ],
+              "memoryPrepare": [
+                534
+              ],
+              "memoryValidate": [
+                446,
+                516
+              ],
+              "memoryPublishGuard": [
+                574
+              ],
+              "answerWrite": [
+                676
+              ]
+            },
+            {
+              "elapsedMs": 2839,
+              "enqueueToClaimMs": 333,
+              "sourceProjection": [
+                8,
+                7,
+                7,
+                9,
+                7
+              ],
+              "memoryPrepare": [
+                575
+              ],
+              "memoryValidate": [
+                524,
+                532
+              ],
+              "memoryPublishGuard": [
+                541
+              ],
+              "answerWrite": [
+                637
+              ]
+            },
+            {
+              "elapsedMs": 2908,
+              "enqueueToClaimMs": 366,
+              "sourceProjection": [
+                8,
+                5,
+                11,
+                7,
+                7
+              ],
+              "memoryPrepare": [
+                570
+              ],
+              "memoryValidate": [
+                330,
+                354
+              ],
+              "memoryPublishGuard": [
+                375
+              ],
+              "answerWrite": [
+                822
+              ]
+            },
+            {
+              "elapsedMs": 2836,
+              "enqueueToClaimMs": 129,
+              "sourceProjection": [
+                7,
+                9,
+                10,
+                8,
+                7
+              ],
+              "memoryPrepare": [
+                566
+              ],
+              "memoryValidate": [
+                333,
+                338
+              ],
+              "memoryPublishGuard": [
+                577
+              ],
+              "answerWrite": [
+                838
+              ]
+            },
+            {
+              "elapsedMs": 2899,
+              "enqueueToClaimMs": 347,
+              "sourceProjection": [
+                5,
+                6,
+                8,
+                10,
+                5
+              ],
+              "memoryPrepare": [
+                580
+              ],
+              "memoryValidate": [
+                524,
+                534
+              ],
+              "memoryPublishGuard": [
+                544
+              ],
+              "answerWrite": [
+                627
+              ]
+            },
+            {
+              "elapsedMs": 2727,
+              "enqueueToClaimMs": 353,
+              "sourceProjection": [
+                5,
+                7,
+                11,
+                8,
+                6
+              ],
+              "memoryPrepare": [
+                571
+              ],
+              "memoryValidate": [
+                308,
+                397
+              ],
+              "memoryPublishGuard": [
+                551
+              ],
+              "answerWrite": [
+                817
+              ]
+            },
+            {
+              "elapsedMs": 2839,
+              "enqueueToClaimMs": 368,
+              "sourceProjection": [
+                7,
+                5,
+                7,
+                15,
+                6
+              ],
+              "memoryPrepare": [
+                594
+              ],
+              "memoryValidate": [
+                484,
+                491
+              ],
+              "memoryPublishGuard": [
+                549
+              ],
+              "answerWrite": [
+                629
+              ]
+            },
+            {
+              "elapsedMs": 2840,
+              "enqueueToClaimMs": 342,
+              "sourceProjection": [
+                8,
+                8,
+                8,
+                14,
+                5
+              ],
+              "memoryPrepare": [
+                584
+              ],
+              "memoryValidate": [
+                490,
+                498
+              ],
+              "memoryPublishGuard": [
+                539
+              ],
+              "answerWrite": [
+                622
+              ]
+            },
+            {
+              "elapsedMs": 2728,
+              "enqueueToClaimMs": 142,
+              "sourceProjection": [
+                10,
+                12,
+                11,
+                7,
+                6
+              ],
+              "memoryPrepare": [
+                566
+              ],
+              "memoryValidate": [
+                306,
+                489
+              ],
+              "memoryPublishGuard": [
+                543
+              ],
+              "answerWrite": [
+                810
+              ]
+            }
+          ],
+          "sha256": "4fdb469b2db9170ec13e03154c8563d785c1706036f77482299d14881f2d6e0e",
+          "test": {
+            "passed": 1,
+            "skipped": 127,
+            "sha256": "254e2ec0f81ad06c3acf6c41f0ad1d8224cb231b1c31fa49d4440b015bd715c0"
+          }
+        },
+        {
+          "round": 2,
+          "rawOnlyMs": [
+            762,
+            763,
+            790,
+            786,
+            994,
+            982,
+            989,
+            997,
+            866,
+            865,
+            870,
+            868
+          ],
+          "combinedMs": [
+            2980,
+            2982,
+            2984,
+            2978,
+            2838,
+            2841,
+            2844,
+            2848,
+            2818,
+            2813,
+            2814,
+            2815
+          ],
+          "p95Ms": 2984,
+          "phases": [
+            {
+              "elapsedMs": 2980,
+              "enqueueToClaimMs": 351,
+              "sourceProjection": [
+                7,
+                5,
+                12,
+                7,
+                5
+              ],
+              "memoryPrepare": [
+                682
+              ],
+              "memoryValidate": [
+                504,
+                515
+              ],
+              "memoryPublishGuard": [
+                584
+              ],
+              "answerWrite": [
+                689
+              ]
+            },
+            {
+              "elapsedMs": 2982,
+              "enqueueToClaimMs": 151,
+              "sourceProjection": [
+                9,
+                10,
+                8,
+                6,
+                5
+              ],
+              "memoryPrepare": [
+                682
+              ],
+              "memoryValidate": [
+                508,
+                428
+              ],
+              "memoryPublishGuard": [
+                589
+              ],
+              "answerWrite": [
+                768
+              ]
+            },
+            {
+              "elapsedMs": 2984,
+              "enqueueToClaimMs": 386,
+              "sourceProjection": [
+                7,
+                5,
+                9,
+                7,
+                5
+              ],
+              "memoryPrepare": [
+                640
+              ],
+              "memoryValidate": [
+                512,
+                528
+              ],
+              "memoryPublishGuard": [
+                573
+              ],
+              "answerWrite": [
+                673
+              ]
+            },
+            {
+              "elapsedMs": 2978,
+              "enqueueToClaimMs": 363,
+              "sourceProjection": [
+                8,
+                8,
+                10,
+                7,
+                5
+              ],
+              "memoryPrepare": [
+                644
+              ],
+              "memoryValidate": [
+                510,
+                522
+              ],
+              "memoryPublishGuard": [
+                578
+              ],
+              "answerWrite": [
+                674
+              ]
+            },
+            {
+              "elapsedMs": 2838,
+              "enqueueToClaimMs": 267,
+              "sourceProjection": [
+                4,
+                5,
+                8,
+                10,
+                9
+              ],
+              "memoryPrepare": [
+                536
+              ],
+              "memoryValidate": [
+                557,
+                526
+              ],
+              "memoryPublishGuard": [
+                552
+              ],
+              "answerWrite": [
+                643
+              ]
+            },
+            {
+              "elapsedMs": 2841,
+              "enqueueToClaimMs": 257,
+              "sourceProjection": [
+                6,
+                4,
+                10,
+                8,
+                9
+              ],
+              "memoryPrepare": [
+                547
+              ],
+              "memoryValidate": [
+                548,
+                518
+              ],
+              "memoryPublishGuard": [
+                549
+              ],
+              "answerWrite": [
+                646
+              ]
+            },
+            {
+              "elapsedMs": 2844,
+              "enqueueToClaimMs": 279,
+              "sourceProjection": [
+                6,
+                6,
+                9,
+                8,
+                8
+              ],
+              "memoryPrepare": [
+                548
+              ],
+              "memoryValidate": [
+                543,
+                518
+              ],
+              "memoryPublishGuard": [
+                552
+              ],
+              "answerWrite": [
+                648
+              ]
+            },
+            {
+              "elapsedMs": 2848,
+              "enqueueToClaimMs": 106,
+              "sourceProjection": [
+                6,
+                6,
+                7,
+                11,
+                10
+              ],
+              "memoryPrepare": [
+                544
+              ],
+              "memoryValidate": [
+                554,
+                519
+              ],
+              "memoryPublishGuard": [
+                558
+              ],
+              "answerWrite": [
+                648
+              ]
+            },
+            {
+              "elapsedMs": 2818,
+              "enqueueToClaimMs": 365,
+              "sourceProjection": [
+                7,
+                6,
+                12,
+                8,
+                9
+              ],
+              "memoryPrepare": [
+                562
+              ],
+              "memoryValidate": [
+                503,
+                520
+              ],
+              "memoryPublishGuard": [
+                558
+              ],
+              "answerWrite": [
+                653
+              ]
+            },
+            {
+              "elapsedMs": 2813,
+              "enqueueToClaimMs": 140,
+              "sourceProjection": [
+                8,
+                14,
+                13,
+                8,
+                7
+              ],
+              "memoryPrepare": [
+                560
+              ],
+              "memoryValidate": [
+                495,
+                527
+              ],
+              "memoryPublishGuard": [
+                567
+              ],
+              "answerWrite": [
+                660
+              ]
+            },
+            {
+              "elapsedMs": 2814,
+              "enqueueToClaimMs": 349,
+              "sourceProjection": [
+                6,
+                10,
+                11,
+                7,
+                8
+              ],
+              "memoryPrepare": [
+                555
+              ],
+              "memoryValidate": [
+                391,
+                531
+              ],
+              "memoryPublishGuard": [
+                560
+              ],
+              "answerWrite": [
+                650
+              ]
+            },
+            {
+              "elapsedMs": 2815,
+              "enqueueToClaimMs": 336,
+              "sourceProjection": [
+                7,
+                5,
+                10,
+                7,
+                9
+              ],
+              "memoryPrepare": [
+                571
+              ],
+              "memoryValidate": [
+                503,
+                511
+              ],
+              "memoryPublishGuard": [
+                570
+              ],
+              "answerWrite": [
+                666
+              ]
+            }
+          ],
+          "sha256": "146a470e85125e2b7ae3b4526946f745018d90e23cbbd5defaee35493b712ff5",
+          "test": {
+            "passed": 1,
+            "skipped": 127,
+            "sha256": "9a480f549749b98bbc53584f1abf96051b44ac055bb6534d710e00059a3d53de"
+          }
+        },
+        {
+          "round": 3,
+          "rawOnlyMs": [
+            870,
+            882,
+            887,
+            903,
+            725,
+            747,
+            803,
+            720,
+            870,
+            877,
+            879,
+            871
+          ],
+          "combinedMs": [
+            2649,
+            2652,
+            2650,
+            2654,
+            2624,
+            2716,
+            2628,
+            2616,
+            2846,
+            2768,
+            2770,
+            2848
+          ],
+          "p95Ms": 2848,
+          "phases": [
+            {
+              "elapsedMs": 2649,
+              "enqueueToClaimMs": 308,
+              "sourceProjection": [
+                7,
+                4,
+                11,
+                7,
+                5
+              ],
+              "memoryPrepare": [
+                557
+              ],
+              "memoryValidate": [
+                279,
+                476
+              ],
+              "memoryPublishGuard": [
+                476
+              ],
+              "answerWrite": [
+                671
+              ]
+            },
+            {
+              "elapsedMs": 2652,
+              "enqueueToClaimMs": 135,
+              "sourceProjection": [
+                14,
+                9,
+                11,
+                7,
+                6
+              ],
+              "memoryPrepare": [
+                552
+              ],
+              "memoryValidate": [
+                286,
+                204
+              ],
+              "memoryPublishGuard": [
+                497
+              ],
+              "answerWrite": [
+                932
+              ]
+            },
+            {
+              "elapsedMs": 2650,
+              "enqueueToClaimMs": 319,
+              "sourceProjection": [
+                5,
+                5,
+                12,
+                7,
+                6
+              ],
+              "memoryPrepare": [
+                566
+              ],
+              "memoryValidate": [
+                433,
+                457
+              ],
+              "memoryPublishGuard": [
+                484
+              ],
+              "answerWrite": [
+                667
+              ]
+            },
+            {
+              "elapsedMs": 2654,
+              "enqueueToClaimMs": 329,
+              "sourceProjection": [
+                7,
+                5,
+                9,
+                8,
+                6
+              ],
+              "memoryPrepare": [
+                568
+              ],
+              "memoryValidate": [
+                433,
+                459
+              ],
+              "memoryPublishGuard": [
+                591
+              ],
+              "answerWrite": [
+                685
+              ]
+            },
+            {
+              "elapsedMs": 2624,
+              "enqueueToClaimMs": 316,
+              "sourceProjection": [
+                8,
+                5,
+                13,
+                8,
+                7
+              ],
+              "memoryPrepare": [
+                578
+              ],
+              "memoryValidate": [
+                548,
+                366
+              ],
+              "memoryPublishGuard": [
+                300
+              ],
+              "answerWrite": [
+                607
+              ]
+            },
+            {
+              "elapsedMs": 2716,
+              "enqueueToClaimMs": 338,
+              "sourceProjection": [
+                7,
+                5,
+                7,
+                8,
+                6
+              ],
+              "memoryPrepare": [
+                582
+              ],
+              "memoryValidate": [
+                555,
+                448
+              ],
+              "memoryPublishGuard": [
+                458
+              ],
+              "answerWrite": [
+                539
+              ]
+            },
+            {
+              "elapsedMs": 2628,
+              "enqueueToClaimMs": 133,
+              "sourceProjection": [
+                9,
+                10,
+                8,
+                8,
+                6
+              ],
+              "memoryPrepare": [
+                579
+              ],
+              "memoryValidate": [
+                563,
+                449
+              ],
+              "memoryPublishGuard": [
+                451
+              ],
+              "answerWrite": [
+                534
+              ]
+            },
+            {
+              "elapsedMs": 2616,
+              "enqueueToClaimMs": 328,
+              "sourceProjection": [
+                5,
+                8,
+                11,
+                8,
+                6
+              ],
+              "memoryPrepare": [
+                591
+              ],
+              "memoryValidate": [
+                551,
+                437
+              ],
+              "memoryPublishGuard": [
+                294
+              ],
+              "answerWrite": [
+                523
+              ]
+            },
+            {
+              "elapsedMs": 2846,
+              "enqueueToClaimMs": 382,
+              "sourceProjection": [
+                8,
+                5,
+                8,
+                6,
+                5
+              ],
+              "memoryPrepare": [
+                571
+              ],
+              "memoryValidate": [
+                462,
+                526
+              ],
+              "memoryPublishGuard": [
+                448
+              ],
+              "answerWrite": [
+                633
+              ]
+            },
+            {
+              "elapsedMs": 2768,
+              "enqueueToClaimMs": 365,
+              "sourceProjection": [
+                8,
+                8,
+                10,
+                9,
+                6
+              ],
+              "memoryPrepare": [
+                559
+              ],
+              "memoryValidate": [
+                472,
+                530
+              ],
+              "memoryPublishGuard": [
+                453
+              ],
+              "answerWrite": [
+                633
+              ]
+            },
+            {
+              "elapsedMs": 2770,
+              "enqueueToClaimMs": 137,
+              "sourceProjection": [
+                8,
+                9,
+                12,
+                8,
+                7
+              ],
+              "memoryPrepare": [
+                557
+              ],
+              "memoryValidate": [
+                372,
+                248
+              ],
+              "memoryPublishGuard": [
+                548
+              ],
+              "answerWrite": [
+                901
+              ]
+            },
+            {
+              "elapsedMs": 2848,
+              "enqueueToClaimMs": 350,
+              "sourceProjection": [
+                6,
+                6,
+                8,
+                7,
+                5
+              ],
+              "memoryPrepare": [
+                575
+              ],
+              "memoryValidate": [
+                463,
+                528
+              ],
+              "memoryPublishGuard": [
+                567
+              ],
+              "answerWrite": [
+                651
+              ]
+            }
+          ],
+          "sha256": "ed2bde1a1f9912a71cc90337f98df4af4339c4235f452dd8cfd1b0dca39836b1",
+          "test": {
+            "passed": 1,
+            "skipped": 127,
+            "sha256": "9c490331f4fc56693076a9b98fb654a1baf1286bf1f2c33321ed02dba5307a8a"
+          }
+        }
+      ],
+      "count": 36,
+      "p95Ms": 2982,
+      "rawOnlyP95Ms": 994,
+      "targetMetEveryRun": false,
+      "memoryValidations": [
+        2
+      ]
+    },
+    "candidate": {
+      "trials": [
+        {
+          "round": 1,
+          "rawOnlyMs": [
+            795,
+            804,
+            815,
+            809,
+            869,
+            854,
+            892,
+            884,
+            922,
+            933,
+            936,
+            927
+          ],
+          "combinedMs": [
+            2442,
+            2361,
+            2358,
+            2364,
+            2284,
+            2275,
+            2284,
+            2290,
+            2325,
+            2264,
+            2250,
+            2261
+          ],
+          "p95Ms": 2442,
+          "phases": [
+            {
+              "elapsedMs": 2442,
+              "enqueueToClaimMs": 144,
+              "sourceProjection": [
+                9,
+                9,
+                13,
+                6,
+                5
+              ],
+              "memoryPrepare": [
+                606
+              ],
+              "memoryValidate": [
+                552
+              ],
+              "memoryPublishGuard": [
+                530
+              ],
+              "answerWrite": [
+                622
+              ]
+            },
+            {
+              "elapsedMs": 2361,
+              "enqueueToClaimMs": 362,
+              "sourceProjection": [
+                5,
+                8,
+                12,
+                7,
+                7
+              ],
+              "memoryPrepare": [
+                600
+              ],
+              "memoryValidate": [
+                557
+              ],
+              "memoryPublishGuard": [
+                530
+              ],
+              "answerWrite": [
+                618
+              ]
+            },
+            {
+              "elapsedMs": 2358,
+              "enqueueToClaimMs": 350,
+              "sourceProjection": [
+                6,
+                6,
+                10,
+                8,
+                10
+              ],
+              "memoryPrepare": [
+                626
+              ],
+              "memoryValidate": [
+                544
+              ],
+              "memoryPublishGuard": [
+                526
+              ],
+              "answerWrite": [
+                609
+              ]
+            },
+            {
+              "elapsedMs": 2364,
+              "enqueueToClaimMs": 378,
+              "sourceProjection": [
+                7,
+                6,
+                8,
+                9,
+                7
+              ],
+              "memoryPrepare": [
+                597
+              ],
+              "memoryValidate": [
+                459
+              ],
+              "memoryPublishGuard": [
+                525
+              ],
+              "answerWrite": [
+                623
+              ]
+            },
+            {
+              "elapsedMs": 2284,
+              "enqueueToClaimMs": 364,
+              "sourceProjection": [
+                9,
+                8,
+                7,
+                7,
+                7
+              ],
+              "memoryPrepare": [
+                567
+              ],
+              "memoryValidate": [
+                494
+              ],
+              "memoryPublishGuard": [
+                551
+              ],
+              "answerWrite": [
+                649
+              ]
+            },
+            {
+              "elapsedMs": 2275,
+              "enqueueToClaimMs": 208,
+              "sourceProjection": [
+                7,
+                8,
+                10,
+                8,
+                6
+              ],
+              "memoryPrepare": [
+                562
+              ],
+              "memoryValidate": [
+                496
+              ],
+              "memoryPublishGuard": [
+                550
+              ],
+              "answerWrite": [
+                645
+              ]
+            },
+            {
+              "elapsedMs": 2284,
+              "enqueueToClaimMs": 386,
+              "sourceProjection": [
+                8,
+                5,
+                11,
+                8,
+                7
+              ],
+              "memoryPrepare": [
+                541
+              ],
+              "memoryValidate": [
+                503
+              ],
+              "memoryPublishGuard": [
+                552
+              ],
+              "answerWrite": [
+                652
+              ]
+            },
+            {
+              "elapsedMs": 2290,
+              "enqueueToClaimMs": 220,
+              "sourceProjection": [
+                9,
+                8,
+                9,
+                7,
+                7
+              ],
+              "memoryPrepare": [
+                554
+              ],
+              "memoryValidate": [
+                399
+              ],
+              "memoryPublishGuard": [
+                544
+              ],
+              "answerWrite": [
+                647
+              ]
+            },
+            {
+              "elapsedMs": 2325,
+              "enqueueToClaimMs": 305,
+              "sourceProjection": [
+                7,
+                5,
+                8,
+                5,
+                5
+              ],
+              "memoryPrepare": [
+                631
+              ],
+              "memoryValidate": [
+                436
+              ],
+              "memoryPublishGuard": [
+                523
+              ],
+              "answerWrite": [
+                601
+              ]
+            },
+            {
+              "elapsedMs": 2264,
+              "enqueueToClaimMs": 317,
+              "sourceProjection": [
+                5,
+                8,
+                10,
+                7,
+                5
+              ],
+              "memoryPrepare": [
+                642
+              ],
+              "memoryValidate": [
+                544
+              ],
+              "memoryPublishGuard": [
+                509
+              ],
+              "answerWrite": [
+                583
+              ]
+            },
+            {
+              "elapsedMs": 2250,
+              "enqueueToClaimMs": 125,
+              "sourceProjection": [
+                7,
+                9,
+                9,
+                8,
+                5
+              ],
+              "memoryPrepare": [
+                630
+              ],
+              "memoryValidate": [
+                435
+              ],
+              "memoryPublishGuard": [
+                511
+              ],
+              "answerWrite": [
+                596
+              ]
+            },
+            {
+              "elapsedMs": 2261,
+              "enqueueToClaimMs": 328,
+              "sourceProjection": [
+                8,
+                5,
+                10,
+                8,
+                6
+              ],
+              "memoryPrepare": [
+                627
+              ],
+              "memoryValidate": [
+                443
+              ],
+              "memoryPublishGuard": [
+                522
+              ],
+              "answerWrite": [
+                605
+              ]
+            }
+          ],
+          "sha256": "8547da42b84bafd1fa01677d1b4de427fcb33dae79177f2668d0c973bc059dbb",
+          "test": {
+            "passed": 1,
+            "skipped": 127,
+            "sha256": "b8d05bd6c2ac73d977d04fc6f5f6bae5f643933cc6e0c92ba016e488ac1c50be"
+          }
+        },
+        {
+          "round": 2,
+          "rawOnlyMs": [
+            842,
+            839,
+            838,
+            844,
+            696,
+            704,
+            697,
+            715,
+            904,
+            896,
+            899,
+            901
+          ],
+          "combinedMs": [
+            2423,
+            2434,
+            2355,
+            2437,
+            2432,
+            2430,
+            2329,
+            2338,
+            2246,
+            2247,
+            2244,
+            2240
+          ],
+          "p95Ms": 2437,
+          "phases": [
+            {
+              "elapsedMs": 2423,
+              "enqueueToClaimMs": 132,
+              "sourceProjection": [
+                8,
+                9,
+                9,
+                6,
+                5
+              ],
+              "memoryPrepare": [
+                618
+              ],
+              "memoryValidate": [
+                480
+              ],
+              "memoryPublishGuard": [
+                566
+              ],
+              "answerWrite": [
+                657
+              ]
+            },
+            {
+              "elapsedMs": 2434,
+              "enqueueToClaimMs": 315,
+              "sourceProjection": [
+                8,
+                6,
+                12,
+                6,
+                7
+              ],
+              "memoryPrepare": [
+                644
+              ],
+              "memoryValidate": [
+                447
+              ],
+              "memoryPublishGuard": [
+                368
+              ],
+              "answerWrite": [
+                645
+              ]
+            },
+            {
+              "elapsedMs": 2355,
+              "enqueueToClaimMs": 341,
+              "sourceProjection": [
+                7,
+                5,
+                12,
+                9,
+                7
+              ],
+              "memoryPrepare": [
+                584
+              ],
+              "memoryValidate": [
+                292
+              ],
+              "memoryPublishGuard": [
+                483
+              ],
+              "answerWrite": [
+                850
+              ]
+            },
+            {
+              "elapsedMs": 2437,
+              "enqueueToClaimMs": 329,
+              "sourceProjection": [
+                5,
+                7,
+                8,
+                7,
+                6
+              ],
+              "memoryPrepare": [
+                634
+              ],
+              "memoryValidate": [
+                559
+              ],
+              "memoryPublishGuard": [
+                545
+              ],
+              "answerWrite": [
+                634
+              ]
+            },
+            {
+              "elapsedMs": 2432,
+              "enqueueToClaimMs": 350,
+              "sourceProjection": [
+                7,
+                7,
+                8,
+                6,
+                5
+              ],
+              "memoryPrepare": [
+                608
+              ],
+              "memoryValidate": [
+                521
+              ],
+              "memoryPublishGuard": [
+                574
+              ],
+              "answerWrite": [
+                645
+              ]
+            },
+            {
+              "elapsedMs": 2430,
+              "enqueueToClaimMs": 384,
+              "sourceProjection": [
+                7,
+                5,
+                7,
+                14,
+                5
+              ],
+              "memoryPrepare": [
+                609
+              ],
+              "memoryValidate": [
+                516
+              ],
+              "memoryPublishGuard": [
+                573
+              ],
+              "answerWrite": [
+                650
+              ]
+            },
+            {
+              "elapsedMs": 2329,
+              "enqueueToClaimMs": 366,
+              "sourceProjection": [
+                8,
+                8,
+                8,
+                6,
+                6
+              ],
+              "memoryPrepare": [
+                593
+              ],
+              "memoryValidate": [
+                319
+              ],
+              "memoryPublishGuard": [
+                407
+              ],
+              "answerWrite": [
+                838
+              ]
+            },
+            {
+              "elapsedMs": 2338,
+              "enqueueToClaimMs": 129,
+              "sourceProjection": [
+                7,
+                9,
+                10,
+                6,
+                8
+              ],
+              "memoryPrepare": [
+                595
+              ],
+              "memoryValidate": [
+                327
+              ],
+              "memoryPublishGuard": [
+                400
+              ],
+              "answerWrite": [
+                748
+              ]
+            },
+            {
+              "elapsedMs": 2246,
+              "enqueueToClaimMs": 126,
+              "sourceProjection": [
+                8,
+                8,
+                10,
+                7,
+                9
+              ],
+              "memoryPrepare": [
+                579
+              ],
+              "memoryValidate": [
+                522
+              ],
+              "memoryPublishGuard": [
+                521
+              ],
+              "answerWrite": [
+                614
+              ]
+            },
+            {
+              "elapsedMs": 2247,
+              "enqueueToClaimMs": 326,
+              "sourceProjection": [
+                7,
+                5,
+                11,
+                7,
+                8
+              ],
+              "memoryPrepare": [
+                574
+              ],
+              "memoryValidate": [
+                432
+              ],
+              "memoryPublishGuard": [
+                531
+              ],
+              "answerWrite": [
+                623
+              ]
+            },
+            {
+              "elapsedMs": 2244,
+              "enqueueToClaimMs": 314,
+              "sourceProjection": [
+                5,
+                9,
+                10,
+                8,
+                9
+              ],
+              "memoryPrepare": [
+                580
+              ],
+              "memoryValidate": [
+                533
+              ],
+              "memoryPublishGuard": [
+                533
+              ],
+              "answerWrite": [
+                621
+              ]
+            },
+            {
+              "elapsedMs": 2240,
+              "enqueueToClaimMs": 302,
+              "sourceProjection": [
+                7,
+                5,
+                8,
+                8,
+                8
+              ],
+              "memoryPrepare": [
+                584
+              ],
+              "memoryValidate": [
+                526
+              ],
+              "memoryPublishGuard": [
+                528
+              ],
+              "answerWrite": [
+                619
+              ]
+            }
+          ],
+          "sha256": "ee2960e9d585309d62a575702fb56c7b342de26b9bc5cd558a94756e6feb8b33",
+          "test": {
+            "passed": 1,
+            "skipped": 127,
+            "sha256": "6063d4ee9437140afb747ef4f9bcaef6fb4f8d648faa39a23955a1e2f6c66e9c"
+          }
+        },
+        {
+          "round": 3,
+          "rawOnlyMs": [
+            896,
+            923,
+            950,
+            914,
+            953,
+            946,
+            953,
+            941,
+            851,
+            860,
+            746,
+            862
+          ],
+          "combinedMs": [
+            2194,
+            2252,
+            2186,
+            2181,
+            2343,
+            2406,
+            2410,
+            2396,
+            2436,
+            2430,
+            2433,
+            2434
+          ],
+          "p95Ms": 2436,
+          "phases": [
+            {
+              "elapsedMs": 2194,
+              "enqueueToClaimMs": 324,
+              "sourceProjection": [
+                7,
+                5,
+                14,
+                10,
+                9
+              ],
+              "memoryPrepare": [
+                545
+              ],
+              "memoryValidate": [
+                436
+              ],
+              "memoryPublishGuard": [
+                557
+              ],
+              "answerWrite": [
+                653
+              ]
+            },
+            {
+              "elapsedMs": 2252,
+              "enqueueToClaimMs": 137,
+              "sourceProjection": [
+                7,
+                9,
+                8,
+                6,
+                6
+              ],
+              "memoryPrepare": [
+                538
+              ],
+              "memoryValidate": [
+                440
+              ],
+              "memoryPublishGuard": [
+                569
+              ],
+              "answerWrite": [
+                664
+              ]
+            },
+            {
+              "elapsedMs": 2186,
+              "enqueueToClaimMs": 344,
+              "sourceProjection": [
+                8,
+                5,
+                12,
+                11,
+                6
+              ],
+              "memoryPrepare": [
+                519
+              ],
+              "memoryValidate": [
+                445
+              ],
+              "memoryPublishGuard": [
+                566
+              ],
+              "answerWrite": [
+                662
+              ]
+            },
+            {
+              "elapsedMs": 2181,
+              "enqueueToClaimMs": 333,
+              "sourceProjection": [
+                5,
+                8,
+                12,
+                6,
+                6
+              ],
+              "memoryPrepare": [
+                536
+              ],
+              "memoryValidate": [
+                438
+              ],
+              "memoryPublishGuard": [
+                565
+              ],
+              "answerWrite": [
+                658
+              ]
+            },
+            {
+              "elapsedMs": 2343,
+              "enqueueToClaimMs": 212,
+              "sourceProjection": [
+                8,
+                8,
+                9,
+                7,
+                6
+              ],
+              "memoryPrepare": [
+                586
+              ],
+              "memoryValidate": [
+                517
+              ],
+              "memoryPublishGuard": [
+                550
+              ],
+              "answerWrite": [
+                646
+              ]
+            },
+            {
+              "elapsedMs": 2406,
+              "enqueueToClaimMs": 392,
+              "sourceProjection": [
+                5,
+                6,
+                9,
+                7,
+                6
+              ],
+              "memoryPrepare": [
+                577
+              ],
+              "memoryValidate": [
+                528
+              ],
+              "memoryPublishGuard": [
+                550
+              ],
+              "answerWrite": [
+                643
+              ]
+            },
+            {
+              "elapsedMs": 2410,
+              "enqueueToClaimMs": 369,
+              "sourceProjection": [
+                8,
+                8,
+                8,
+                6,
+                6
+              ],
+              "memoryPrepare": [
+                583
+              ],
+              "memoryValidate": [
+                518
+              ],
+              "memoryPublishGuard": [
+                548
+              ],
+              "answerWrite": [
+                641
+              ]
+            },
+            {
+              "elapsedMs": 2396,
+              "enqueueToClaimMs": 226,
+              "sourceProjection": [
+                10,
+                14,
+                9,
+                7,
+                10
+              ],
+              "memoryPrepare": [
+                573
+              ],
+              "memoryValidate": [
+                536
+              ],
+              "memoryPublishGuard": [
+                552
+              ],
+              "answerWrite": [
+                643
+              ]
+            },
+            {
+              "elapsedMs": 2436,
+              "enqueueToClaimMs": 292,
+              "sourceProjection": [
+                8,
+                7,
+                9,
+                7,
+                8
+              ],
+              "memoryPrepare": [
+                598
+              ],
+              "memoryValidate": [
+                569
+              ],
+              "memoryPublishGuard": [
+                539
+              ],
+              "answerWrite": [
+                633
+              ]
+            },
+            {
+              "elapsedMs": 2430,
+              "enqueueToClaimMs": 319,
+              "sourceProjection": [
+                5,
+                6,
+                8,
+                7,
+                7
+              ],
+              "memoryPrepare": [
+                594
+              ],
+              "memoryValidate": [
+                569
+              ],
+              "memoryPublishGuard": [
+                543
+              ],
+              "answerWrite": [
+                627
+              ]
+            },
+            {
+              "elapsedMs": 2433,
+              "enqueueToClaimMs": 339,
+              "sourceProjection": [
+                7,
+                11,
+                8,
+                6,
+                7
+              ],
+              "memoryPrepare": [
+                603
+              ],
+              "memoryValidate": [
+                565
+              ],
+              "memoryPublishGuard": [
+                535
+              ],
+              "answerWrite": [
+                625
+              ]
+            },
+            {
+              "elapsedMs": 2434,
+              "enqueueToClaimMs": 306,
+              "sourceProjection": [
+                8,
+                5,
+                8,
+                6,
+                8
+              ],
+              "memoryPrepare": [
+                590
+              ],
+              "memoryValidate": [
+                569
+              ],
+              "memoryPublishGuard": [
+                542
+              ],
+              "answerWrite": [
+                629
+              ]
+            }
+          ],
+          "sha256": "1897787b650d3b7d9aa9a7601143b18f7a22e5194ba1bd4a1d968610a547eb65",
+          "test": {
+            "passed": 1,
+            "skipped": 127,
+            "sha256": "3f0be505e0007a40b2d6ec753c72c0cb22dc28d530abeaaebc4801673d8c5a26"
+          }
+        }
+      ],
+      "count": 36,
+      "p95Ms": 2437,
+      "rawOnlyP95Ms": 953,
+      "targetMetEveryRun": true,
+      "memoryValidations": [
+        1
+      ]
+    }
+  },
+  "notebook": {
+    "status": "PASSED",
+    "criteria": {
+      "profileId": "surfer-u3-windows-docker-wsl-v2",
+      "effectiveDateLocal": "2026-12-02",
+      "idleMaxMiB": 3072,
+      "activeMaxMiB": 4096,
+      "minimumSoakSeconds": 7200
+    },
+    "checkpoint": {
+      "at": "2026-12-05T01:36:55.281Z",
+      "type": "complete",
+      "seconds": 7203.733,
+      "rounds": 151,
+      "intakes": 31,
+      "asks": 604,
+      "browserErrors": 0,
+      "idlePeak": 2862.63671875,
+      "activePeak": 2862.6328125,
+      "askP95Ms": 3441.9028000002727,
+      "idlePass": true,
+      "activePass": true,
+      "durationRequirementMet": true
+    },
+    "idlePeakMiB": 2862.63671875,
+    "activePeakMiB": 2862.6328125,
+    "session": {
+      "backgroundContainers": [],
+      "commit": "7502908fc950cbe66aafd7e7c438770fc4301d38",
+      "bootAt": "2026-12-02T13:54:36.6888530+09:00",
+      "startedAt": "2026-12-05T08:35:51.2463705+09:00"
+    },
+    "continuity": {
+      "cleanupExitCode": 0,
+      "bootAfter": "2026-12-02T13:54:36.6888530+09:00",
+      "queried": true,
+      "end": "2026-12-05T10:36:57.3070503+09:00",
+      "commit": "7502908fc950cbe66aafd7e7c438770fc4301d38",
+      "runtimeExitCode": 0,
+      "start": "2026-12-05T08:35:51.2463705+09:00",
+      "continued": true,
+      "bootBefore": "2026-12-02T13:54:36.6888530+09:00",
+      "systemEvents": []
+    },
+    "eventsSha256": "14048513dfa6264dac175dcd21c7feae2bcc169bdbc39c277d0a30de7ab5557f"
+  },
+  "observedSource": {
+    "rawArffSha256": "b2a4a76a2aedfb8ed415adfc1bfc70b5f202cb00cb72e500766e364c14834014",
+    "supersededCohortSize": 16,
+    "supersededFixtureSha256": "75d16fe8915bc61327bca33a58a61f15f22f4deeb9fb88aa0afc6408484c1012"
+  },
+  "checks": {
+    "typecheck": true,
+    "architecture": true,
+    "lint": true,
+    "ts6ReleaseVerification": true
+  },
+  "fullU3Acceptance": false,
+  "formalU4Transition": false,
+  "actualModelCalls": 0,
+  "productionDatabaseRead": false,
+  "productionDatabaseWrites": 0,
+  "deployment": false
+}

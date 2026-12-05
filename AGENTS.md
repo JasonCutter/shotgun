@@ -4,6 +4,10 @@
 
 ## 0. 현재 개발 전략 — ADR-173
 
+[2026-12-05 Surfer 개정 자동화와 단일 엔진 인수 10턴](docs/implementation/surfer-2026-10-27/execution/u3-u4-automatic-ten-turns-2026-12-05.md) · [검증](docs/implementation/surfer-2026-10-27/execution/u3-u4-automatic-ten-turns-2026-12-05-verification.json)
+
+서술형·CSV에서 승인된 개정판의 자동 재평가와 재시작 복구를 확인했다. 혼합 Ask p95는 2.437초로 세 회차 모두 목표를 충족했다. 최종 Windows 2시간 시험은 Ask 604건·등록 31건을 완료했고, 기존 기능 회귀 13건과 격리 전환·복귀 12건을 통과했다. 새 분야 검증과 운영 Vampire 저장소 소유권 이관이 남아 U3 전체 인수와 U4 정식 전환을 보류했다.
+
 [2026-12-05 Surfer 수정 규칙의 개정판 재평가](docs/implementation/surfer-2026-10-27/execution/u3-replacement-requalification-2026-12-05.md) · [검증](docs/implementation/surfer-2026-10-27/execution/u3-replacement-requalification-2026-12-05-verification.json)
 
 개정 평가 원문의 15/16은 적용 중단을 유지했고, 별도 실측의 16/16은 저장된 평가 기록으로 재시작 후 등록을 재개했다. 이전 평가 표본을 다시 제출한 요청은 거절했다. U3 전체 인수와 U4 정식 전환은 보류했다.

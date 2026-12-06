@@ -1,0 +1,1352 @@
+{
+  "dateLocal": "2026-12-06",
+  "candidate": "5dedf7b51bd5ce631eef21a78ee2e38e65ab09b8",
+  "learning": {
+    "sameCoreFieldsInFilteredView": 10,
+    "candidateSources": {
+      "inspections": "https://data.cityofchicago.org/Health-Human-Services/Food-Inspections/4ijn-s7e5/about",
+      "filteredInspections": "https://data.cityofchicago.org/Health-Human-Services/Food-Inspections-7-1-2018-Present/qizy-d2wf",
+      "officialLookup": "https://webapps1.chicago.gov/healthinspection/",
+      "hearings": "https://data.cityofchicago.org/Administration-Finance/Ordinance-Violations/6br9-quuz"
+    },
+    "comparedFields": [
+      "inspection_id",
+      "license_",
+      "facility_type",
+      "risk",
+      "inspection_date",
+      "inspection_type",
+      "results",
+      "violations"
+    ],
+    "afterAddingRiskAndFacility": [
+      [
+        [
+          "2631872",
+          "FALSE"
+        ],
+        [
+          "2640936",
+          "TRUE"
+        ],
+        [
+          "2646611",
+          "TRUE"
+        ],
+        [
+          "2647321",
+          "TRUE"
+        ]
+      ]
+    ],
+    "priorIndependentResult": {
+      "correct": 6,
+      "unknown": 10,
+      "wrong": 0,
+      "total": 16
+    },
+    "newIndependentlyScored": 0,
+    "nextCohort": {
+      "source": "https://data.kingcounty.gov/Health-Wellness/Food-Establishment-Inspection-Data/r878-4sxa",
+      "candidateSelection": "window, inspection type, publisher outcome stratum, fixed event hash, distinct establishment",
+      "inputFields": [
+        "violation_type",
+        "violation_points"
+      ],
+      "selectedPartitionEndpoint": "https://data.kingcounty.gov/resource/r878-4sxa.json",
+      "evaluated": 0,
+      "caseRows": {
+        "development": {
+          "inspections": 32,
+          "violationRows": 57,
+          "candidateInspections": 889,
+          "partitionStartInclusive": "2026-02-01",
+          "partitionEndExclusive": "2026-03-01",
+          "strata": {
+            "Unsatisfactory": 16,
+            "Satisfactory": 16
+          },
+          "metadataSha256": "3315328d526f6cbaa12c3db659433dbf260a94d9d52967c9557735c15583dd4c",
+          "publisherSha256": "2c52b635332538535cd2574fda35fa52051b741e9480fb5af52d59b5978cfe2b",
+          "featureSha256": "a747bedd8bb792fc8fd0ab52b7f28a4632d9261d365af0d79400ee189612aa96",
+          "targetSha256": "cd500d2c6d09b1ad2f4cc7852adf4cab0fe076269fe9a15b88417b1baa8907cf",
+          "identities": [
+            {
+              "business": "PFE-PR-3143470",
+              "inspection": "PFE-RT-0464069-2026"
+            },
+            {
+              "business": "PFE-PR-3149006",
+              "inspection": "PFE-RT-0469622-2026"
+            },
+            {
+              "business": "PFE-PR-3135748",
+              "inspection": "PFE-RT-0470277-2025"
+            },
+            {
+              "business": "PFE-PR-3150391",
+              "inspection": "PFE-RT-0467908-2025"
+            },
+            {
+              "business": "PFE-PR-3146499",
+              "inspection": "PFE-RT-0465116-2026"
+            },
+            {
+              "business": "PFE-PR-3139516",
+              "inspection": "PFE-RT-0470542-2025"
+            },
+            {
+              "business": "PFE-PR-3136655",
+              "inspection": "PFE-RT-0466606-2025"
+            },
+            {
+              "business": "PFE-PR-3129693",
+              "inspection": "PFE-RT-0458479-2026"
+            },
+            {
+              "business": "PFE-PR-3148615",
+              "inspection": "PFE-RT-0468145-2025"
+            },
+            {
+              "business": "PFE-PR-3143987",
+              "inspection": "PFE-RT-0465520-2026"
+            },
+            {
+              "business": "PFE-PR-500307",
+              "inspection": "PFE-RT-109362-2026"
+            },
+            {
+              "business": "PFE-PR-3143512",
+              "inspection": "PFE-RT-0464189-2026"
+            },
+            {
+              "business": "PFE-PR-3147127",
+              "inspection": "PFE-RT-0465448-2025"
+            },
+            {
+              "business": "PFE-PR-3137349",
+              "inspection": "PFE-RT-0462555-2026"
+            },
+            {
+              "business": "PFE-PR-3144029",
+              "inspection": "PFE-RT-0460282-2026"
+            },
+            {
+              "business": "PFE-PR-3148598",
+              "inspection": "PFE-RT-0472498-2026"
+            },
+            {
+              "business": "PFE-PR-3142574",
+              "inspection": "PFE-RT-0463825-2025"
+            },
+            {
+              "business": "PFE-PR-3147410",
+              "inspection": "PFE-RT-0465350-2026"
+            },
+            {
+              "business": "PFE-PR-3126982",
+              "inspection": "PFE-RT-0457679-2025"
+            },
+            {
+              "business": "PFE-PR-3137789",
+              "inspection": "PFE-RT-115166-2026"
+            },
+            {
+              "business": "PFE-PR-3132390",
+              "inspection": "PFE-RT-0457751-2026"
+            },
+            {
+              "business": "PFE-PR-3150480",
+              "inspection": "PFE-RT-0472599-2026"
+            },
+            {
+              "business": "PFE-PR-3148650",
+              "inspection": "PFE-RT-113825-2026"
+            },
+            {
+              "business": "PFE-PR-3138601",
+              "inspection": "PFE-RT-0463027-2025"
+            },
+            {
+              "business": "PFE-PR-3150736",
+              "inspection": "PFE-RT-0467996-2026"
+            },
+            {
+              "business": "PFE-PR-3129857",
+              "inspection": "PFE-RT-0469896-2025"
+            },
+            {
+              "business": "PFE-PR-3135069",
+              "inspection": "PFE-RT-0470253-2025"
+            },
+            {
+              "business": "PFE-PR-3141582",
+              "inspection": "PFE-RT-0463775-2025"
+            },
+            {
+              "business": "PFE-PR-3133103",
+              "inspection": "PFE-RT-0461155-2026"
+            },
+            {
+              "business": "PFE-PR-3127906",
+              "inspection": "PFE-RT-0458088-2026"
+            },
+            {
+              "business": "PFE-PR-3150634",
+              "inspection": "PFE-RT-115293-2026"
+            },
+            {
+              "business": "PFE-PR-3130140",
+              "inspection": "PFE-RT-0458876-2026"
+            }
+          ]
+        },
+        "locked": {
+          "inspections": 16,
+          "violationRows": 34,
+          "candidateInspections": 1094,
+          "partitionStartInclusive": "2026-10-01",
+          "partitionEndExclusive": "2026-11-01",
+          "strata": {
+            "Satisfactory": 8,
+            "Unsatisfactory": 8
+          },
+          "metadataSha256": "fa7e4356e619b0080481a6b8970bc14c2840bdb294db6659a59f3d2b1f7f777e",
+          "publisherSha256": "ce2cf681c2565ffd06359b84be1e0aa75c12530174730f2ee80f72354850d12b",
+          "featureSha256": "18cafb3740677bc065c7105d9ee5afaf7b755e008f94f2fcd68f724d74ec8f54",
+          "targetSha256": "d03d694207bcff9ae88d98b4c8810e6989af49fef7671ad7ecbc7619842ef027",
+          "identities": [
+            {
+              "business": "PFE-PR-3137893",
+              "inspection": "PFE-RT-0466975-2026"
+            },
+            {
+              "business": "PFE-PR-3139219",
+              "inspection": "PFE-RT-111925-2026"
+            },
+            {
+              "business": "PFE-PR-3137040",
+              "inspection": "PFE-RT-129247-2026"
+            },
+            {
+              "business": "PFE-PR-3135405",
+              "inspection": "PFE-RT-0462252-2025"
+            },
+            {
+              "business": "PFE-PR-3129318",
+              "inspection": "PFE-RT-0459629-2026"
+            },
+            {
+              "business": "PFE-PR-3143699",
+              "inspection": "PFE-RT-0464084-2026"
+            },
+            {
+              "business": "PFE-PR-3140506",
+              "inspection": "PFE-RT-121749-2026"
+            },
+            {
+              "business": "PFE-PR-503272",
+              "inspection": "PFE-RT-166164-2026"
+            },
+            {
+              "business": "PFE-PR-3139054",
+              "inspection": "PFE-RT-111902-2026"
+            },
+            {
+              "business": "PFE-PR-3133342",
+              "inspection": "PFE-RT-0459986-2026"
+            },
+            {
+              "business": "PFE-PR-3146785",
+              "inspection": "PFE-RT-0465208-2026"
+            },
+            {
+              "business": "PFE-PR-3138460",
+              "inspection": "PFE-RT-0470088-2026"
+            },
+            {
+              "business": "PFE-PR-3135876",
+              "inspection": "PFE-RT-0464765-2025"
+            },
+            {
+              "business": "PFE-PR-3137509",
+              "inspection": "PFE-RT-0462713-2026"
+            },
+            {
+              "business": "PFE-PR-3134206",
+              "inspection": "PFE-RT-0460010-2026"
+            },
+            {
+              "business": "PFE-PR-3140546",
+              "inspection": "PFE-RT-129486-2026"
+            }
+          ]
+        }
+      },
+      "businessOverlap": 0,
+      "inspectionType": "Routine Inspection/Field Review",
+      "classification": "General Food Services",
+      "manifestSha256": "3c01a3a7209db57f9c6dd68a9fd11e33c5c391feb2320099586bd15502a8e60d",
+      "developmentDiagnostic": {
+        "source": "development",
+        "featureSha256": "a747bedd8bb792fc8fd0ab52b7f28a4632d9261d365af0d79400ee189612aa96",
+        "proofInput": "violation type and summed published points",
+        "independentCasesReadByDiagnostic": 0,
+        "proposed": {
+          "status": "PROPOSED",
+          "expression": {
+            "op": "gte",
+            "left": {
+              "op": "field",
+              "name": "red"
+            },
+            "right": {
+              "op": "literal",
+              "value": 5,
+              "unit": "points"
+            }
+          },
+          "statistics": {
+            "generatedAtoms": 38,
+            "distinctPredicates": 19,
+            "expressionsChecked": 21,
+            "primitiveEvaluations": 1216,
+            "selectedClauses": 1
+          },
+          "reason": "EMPIRICAL_DEVELOPMENT_CANDIDATE"
+        },
+        "correct": 32,
+        "total": 32,
+        "predictions": [
+          {
+            "id": "PFE-RT-0464069-2026",
+            "expected": true,
+            "predicted": "TRUE"
+          },
+          {
+            "id": "PFE-RT-0469622-2026",
+            "expected": false,
+            "predicted": "FALSE"
+          },
+          {
+            "id": "PFE-RT-0470277-2025",
+            "expected": false,
+            "predicted": "FALSE"
+          },
+          {
+            "id": "PFE-RT-0467908-2025",
+            "expected": false,
+            "predicted": "FALSE"
+          },
+          {
+            "id": "PFE-RT-0465116-2026",
+            "expected": false,
+            "predicted": "FALSE"
+          },
+          {
+            "id": "PFE-RT-0470542-2025",
+            "expected": false,
+            "predicted": "FALSE"
+          },
+          {
+            "id": "PFE-RT-0466606-2025",
+            "expected": false,
+            "predicted": "FALSE"
+          },
+          {
+            "id": "PFE-RT-0458479-2026",
+            "expected": false,
+            "predicted": "FALSE"
+          },
+          {
+            "id": "PFE-RT-0468145-2025",
+            "expected": false,
+            "predicted": "FALSE"
+          },
+          {
+            "id": "PFE-RT-0465520-2026",
+            "expected": false,
+            "predicted": "FALSE"
+          },
+          {
+            "id": "PFE-RT-109362-2026",
+            "expected": false,
+            "predicted": "FALSE"
+          },
+          {
+            "id": "PFE-RT-0464189-2026",
+            "expected": false,
+            "predicted": "FALSE"
+          },
+          {
+            "id": "PFE-RT-0465448-2025",
+            "expected": false,
+            "predicted": "FALSE"
+          },
+          {
+            "id": "PFE-RT-0462555-2026",
+            "expected": false,
+            "predicted": "FALSE"
+          },
+          {
+            "id": "PFE-RT-0460282-2026",
+            "expected": false,
+            "predicted": "FALSE"
+          },
+          {
+            "id": "PFE-RT-0472498-2026",
+            "expected": true,
+            "predicted": "TRUE"
+          },
+          {
+            "id": "PFE-RT-0463825-2025",
+            "expected": false,
+            "predicted": "FALSE"
+          },
+          {
+            "id": "PFE-RT-0465350-2026",
+            "expected": true,
+            "predicted": "TRUE"
+          },
+          {
+            "id": "PFE-RT-0457679-2025",
+            "expected": false,
+            "predicted": "FALSE"
+          },
+          {
+            "id": "PFE-RT-115166-2026",
+            "expected": true,
+            "predicted": "TRUE"
+          },
+          {
+            "id": "PFE-RT-0457751-2026",
+            "expected": true,
+            "predicted": "TRUE"
+          },
+          {
+            "id": "PFE-RT-0472599-2026",
+            "expected": true,
+            "predicted": "TRUE"
+          },
+          {
+            "id": "PFE-RT-113825-2026",
+            "expected": true,
+            "predicted": "TRUE"
+          },
+          {
+            "id": "PFE-RT-0463027-2025",
+            "expected": true,
+            "predicted": "TRUE"
+          },
+          {
+            "id": "PFE-RT-0467996-2026",
+            "expected": true,
+            "predicted": "TRUE"
+          },
+          {
+            "id": "PFE-RT-0469896-2025",
+            "expected": true,
+            "predicted": "TRUE"
+          },
+          {
+            "id": "PFE-RT-0470253-2025",
+            "expected": true,
+            "predicted": "TRUE"
+          },
+          {
+            "id": "PFE-RT-0463775-2025",
+            "expected": true,
+            "predicted": "TRUE"
+          },
+          {
+            "id": "PFE-RT-0461155-2026",
+            "expected": true,
+            "predicted": "TRUE"
+          },
+          {
+            "id": "PFE-RT-0458088-2026",
+            "expected": true,
+            "predicted": "TRUE"
+          },
+          {
+            "id": "PFE-RT-115293-2026",
+            "expected": true,
+            "predicted": "TRUE"
+          },
+          {
+            "id": "PFE-RT-0458876-2026",
+            "expected": true,
+            "predicted": "TRUE"
+          }
+        ]
+      }
+    },
+    "noRulePublished": true,
+    "hearings": {
+      "exactInspectionIdField": false,
+      "comparableByAddressAndDay": 7,
+      "matchCount": 0,
+      "failures": [
+        "2631872",
+        "2638064",
+        "2639441"
+      ],
+      "first": {
+        "2631872": {
+          "status": "ERROR",
+          "reason": "HTTP Error 503: Service Unavailable"
+        },
+        "2638064": {
+          "status": "ERROR",
+          "reason": "HTTP Error 503: Service Unavailable"
+        },
+        "2638887": {
+          "status": "CHECKED",
+          "sameNumberAndDate": 0,
+          "exactAddress": 0,
+          "agencies": [],
+          "foodSanitationCodes": 0
+        },
+        "2639441": {
+          "status": "ERROR",
+          "reason": "HTTP Error 503: Service Unavailable"
+        },
+        "2640936": {
+          "status": "CHECKED",
+          "sameNumberAndDate": 0,
+          "exactAddress": 0,
+          "agencies": [],
+          "foodSanitationCodes": 0
+        },
+        "2642452": {
+          "status": "CHECKED",
+          "sameNumberAndDate": 0,
+          "exactAddress": 0,
+          "agencies": [],
+          "foodSanitationCodes": 0
+        },
+        "2642508": {
+          "status": "CHECKED",
+          "sameNumberAndDate": 0,
+          "exactAddress": 0,
+          "agencies": [],
+          "foodSanitationCodes": 0
+        },
+        "2643002": {
+          "status": "ERROR",
+          "reason": "HTTP Error 503: Service Unavailable"
+        },
+        "2646611": {
+          "status": "ERROR",
+          "reason": "The read operation timed out"
+        },
+        "2647321": {
+          "status": "ERROR",
+          "reason": "HTTP Error 503: Service Unavailable"
+        }
+      },
+      "retry": {
+        "2631872": {
+          "status": "ERROR",
+          "reason": "HTTP Error 503: Service Unavailable"
+        },
+        "2638064": {
+          "status": "ERROR",
+          "reason": "HTTP Error 503: Service Unavailable"
+        },
+        "2638887": {
+          "status": "CHECKED",
+          "sameNumberAndDate": 0,
+          "exactAddress": 0,
+          "agencies": [],
+          "foodSanitationCodes": 0
+        },
+        "2639441": {
+          "status": "ERROR",
+          "reason": "The read operation timed out"
+        },
+        "2640936": {
+          "status": "CHECKED",
+          "sameNumberAndDate": 0,
+          "exactAddress": 0,
+          "agencies": [],
+          "foodSanitationCodes": 0
+        },
+        "2642452": {
+          "status": "CHECKED",
+          "sameNumberAndDate": 0,
+          "exactAddress": 0,
+          "agencies": [],
+          "foodSanitationCodes": 0
+        },
+        "2642508": {
+          "status": "ERROR",
+          "reason": "HTTP Error 503: Service Unavailable"
+        },
+        "2643002": {
+          "status": "CHECKED",
+          "sameNumberAndDate": 0,
+          "exactAddress": 0,
+          "agencies": [],
+          "foodSanitationCodes": 0
+        },
+        "2646611": {
+          "status": "CHECKED",
+          "sameNumberAndDate": 0,
+          "exactAddress": 0,
+          "agencies": [],
+          "foodSanitationCodes": 0
+        },
+        "2647321": {
+          "status": "CHECKED",
+          "sameNumberAndDate": 0,
+          "exactAddress": 0,
+          "agencies": [],
+          "foodSanitationCodes": 0
+        }
+      }
+    },
+    "sourceHashes": {
+      "food_examples": "7ce64ff1554c1fda281313a2c674f6b866cf146d628876e0d6c73022eeb4dbcd",
+      "same_view_examples": "5c6f8379b3f35582bc046319704b3eee08dc2492180a4c22218126b6bb8a6d6a",
+      "site": "245ab9f0bf7c3d359553a6f1306b7565ebacfccfd82fc49d7979b4097a8b2304",
+      "ordinance_schema": "2d60043a9aae7cc6b1eef2e88095e4eefa6e49703fe74053d510fd0de635f5da"
+    }
+  },
+  "mixedAsk": {
+    "targetMs": 2900,
+    "prior": {
+      "serial": {
+        "p95Ms": 2379,
+        "passes": 3
+      },
+      "concurrent": {
+        "p95Ms": 3707,
+        "passes": 1
+      }
+    },
+    "serial": {
+      "p95Ms": 1972,
+      "passes": 3,
+      "passed": true,
+      "runs": [
+        {
+          "tag": "dec6-packet-final-serial-1",
+          "start": "2026-12-06T10:04:10.466Z",
+          "end": "2026-12-06T10:05:02.152Z",
+          "sampleWindow": {
+            "start": "2026-12-06T10:04:37.318Z",
+            "end": "2026-12-06T10:05:02.152Z"
+          },
+          "p95Ms": 1978,
+          "phaseP95Ms": {
+            "sourceProjection": 49,
+            "memoryPinChecks": 86,
+            "memoryPrepare": 483,
+            "memoryValidate": 432,
+            "memoryPublishGuard": 438,
+            "answerWrite": 656
+          },
+          "rawOnlyElapsedMs": [
+            1049,
+            990,
+            978,
+            1003,
+            829,
+            822,
+            847,
+            845,
+            752,
+            748,
+            763,
+            764
+          ],
+          "combinedElapsedMs": [
+            1978,
+            1899,
+            1972,
+            1885,
+            1762,
+            1763,
+            1769,
+            1768,
+            1834,
+            1863,
+            1860,
+            1762
+          ],
+          "combinedEnqueueToClaimMs": [
+            294,
+            140,
+            319,
+            340,
+            228,
+            262,
+            134,
+            242,
+            119,
+            242,
+            224,
+            209
+          ],
+          "slowest": {
+            "blocked": false,
+            "elapsedMs": 1978,
+            "citations": 2,
+            "attempts": 1,
+            "storedRule": true,
+            "enqueueToClaimMs": 294,
+            "phases": {
+              "sourceProjection": [
+                11,
+                7,
+                8,
+                6,
+                5
+              ],
+              "memoryPinChecks": [
+                46,
+                38
+              ],
+              "memoryPrepare": [
+                467
+              ],
+              "memoryValidate": [
+                395
+              ],
+              "memoryPublishGuard": [
+                438
+              ],
+              "answerWrite": [
+                531
+              ]
+            }
+          },
+          "rawSha256": "4179139c1b24779f2f62f115cb1bee1040d7448dfc0acc9eaba5767e8152344b"
+        },
+        {
+          "tag": "dec6-packet-final-serial-2",
+          "start": "2026-12-06T10:05:08.035Z",
+          "end": "2026-12-06T10:05:58.471Z",
+          "sampleWindow": {
+            "start": "2026-12-06T10:05:34.813Z",
+            "end": "2026-12-06T10:05:58.471Z"
+          },
+          "p95Ms": 1626,
+          "phaseP95Ms": {
+            "sourceProjection": 43,
+            "memoryPinChecks": 86,
+            "memoryPrepare": 432,
+            "memoryValidate": 342,
+            "memoryPublishGuard": 398,
+            "answerWrite": 492
+          },
+          "rawOnlyElapsedMs": [
+            700,
+            685,
+            692,
+            715,
+            697,
+            706,
+            698,
+            684,
+            731,
+            733,
+            726,
+            739
+          ],
+          "combinedElapsedMs": [
+            1620,
+            1626,
+            1623,
+            1617,
+            1612,
+            1617,
+            1612,
+            1606,
+            1553,
+            1558,
+            1540,
+            1551
+          ],
+          "combinedEnqueueToClaimMs": [
+            220,
+            133,
+            236,
+            150,
+            130,
+            152,
+            242,
+            170,
+            215,
+            134,
+            115,
+            200
+          ],
+          "slowest": {
+            "blocked": false,
+            "elapsedMs": 1626,
+            "citations": 2,
+            "attempts": 1,
+            "storedRule": true,
+            "enqueueToClaimMs": 133,
+            "phases": {
+              "sourceProjection": [
+                9,
+                8,
+                8,
+                7,
+                7
+              ],
+              "memoryPinChecks": [
+                36,
+                33
+              ],
+              "memoryPrepare": [
+                432
+              ],
+              "memoryValidate": [
+                327
+              ],
+              "memoryPublishGuard": [
+                376
+              ],
+              "answerWrite": [
+                453
+              ]
+            }
+          },
+          "rawSha256": "3ecb19af9dc9cd943c44a423d93cb619e6d7e4bfd69be5ebde0b27251538e4ac"
+        },
+        {
+          "tag": "dec6-packet-final-serial-3",
+          "start": "2026-12-06T10:06:04.874Z",
+          "end": "2026-12-06T10:06:55.514Z",
+          "sampleWindow": {
+            "start": "2026-12-06T10:06:31.667Z",
+            "end": "2026-12-06T10:06:55.514Z"
+          },
+          "p95Ms": 1762,
+          "phaseP95Ms": {
+            "sourceProjection": 44,
+            "memoryPinChecks": 92,
+            "memoryPrepare": 444,
+            "memoryValidate": 390,
+            "memoryPublishGuard": 439,
+            "answerWrite": 539
+          },
+          "rawOnlyElapsedMs": [
+            716,
+            706,
+            696,
+            697,
+            518,
+            611,
+            607,
+            610,
+            676,
+            684,
+            685,
+            691
+          ],
+          "combinedElapsedMs": [
+            1669,
+            1737,
+            1751,
+            1676,
+            1677,
+            1662,
+            1671,
+            1675,
+            1759,
+            1762,
+            1753,
+            1757
+          ],
+          "combinedEnqueueToClaimMs": [
+            283,
+            134,
+            315,
+            300,
+            188,
+            199,
+            216,
+            108,
+            236,
+            127,
+            144,
+            218
+          ],
+          "slowest": {
+            "blocked": false,
+            "elapsedMs": 1762,
+            "citations": 2,
+            "attempts": 1,
+            "storedRule": true,
+            "enqueueToClaimMs": 127,
+            "phases": {
+              "sourceProjection": [
+                8,
+                7,
+                10,
+                8,
+                8
+              ],
+              "memoryPinChecks": [
+                38,
+                41
+              ],
+              "memoryPrepare": [
+                441
+              ],
+              "memoryValidate": [
+                377
+              ],
+              "memoryPublishGuard": [
+                423
+              ],
+              "answerWrite": [
+                524
+              ]
+            }
+          },
+          "rawSha256": "2fd282360c76289d8b3ab4e8f21deeda4285b1f13e11d366bcf4e6578427124b"
+        }
+      ]
+    },
+    "concurrent": {
+      "p95Ms": 2895,
+      "passes": 3,
+      "passed": true,
+      "runs": [
+        {
+          "tag": "dec6-packet-final-load-1",
+          "start": "2026-12-06T09:55:55.808Z",
+          "end": "2026-12-06T09:57:03.995Z",
+          "sampleWindow": {
+            "start": "2026-12-06T09:56:30.930Z",
+            "end": "2026-12-06T09:57:03.995Z"
+          },
+          "p95Ms": 2900,
+          "phaseP95Ms": {
+            "sourceProjection": 66,
+            "memoryPinChecks": 171,
+            "memoryPrepare": 779,
+            "memoryValidate": 632,
+            "memoryPublishGuard": 624,
+            "answerWrite": 732
+          },
+          "rawOnlyElapsedMs": [
+            1105,
+            1097,
+            1086,
+            1128,
+            993,
+            986,
+            893,
+            990,
+            842,
+            843,
+            835,
+            826
+          ],
+          "combinedElapsedMs": [
+            2891,
+            2777,
+            2895,
+            2900,
+            2536,
+            2540,
+            2534,
+            2536,
+            2309,
+            2244,
+            2242,
+            2239
+          ],
+          "combinedEnqueueToClaimMs": [
+            350,
+            216,
+            394,
+            418,
+            447,
+            232,
+            420,
+            265,
+            196,
+            241,
+            219,
+            332
+          ],
+          "slowest": {
+            "blocked": false,
+            "elapsedMs": 2900,
+            "citations": 2,
+            "attempts": 1,
+            "storedRule": true,
+            "enqueueToClaimMs": 418,
+            "phases": {
+              "sourceProjection": [
+                13,
+                8,
+                9,
+                15,
+                10
+              ],
+              "memoryPinChecks": [
+                73,
+                45
+              ],
+              "memoryPrepare": [
+                779
+              ],
+              "memoryValidate": [
+                553
+              ],
+              "memoryPublishGuard": [
+                624
+              ],
+              "answerWrite": [
+                729
+              ]
+            }
+          },
+          "rawSha256": "6aecdb5e436f8379ecf735ffcbfcbfc65201469f97830dd4b381121c5aee40ac"
+        },
+        {
+          "tag": "dec6-packet-final-load-2",
+          "start": "2026-12-06T09:57:11.389Z",
+          "end": "2026-12-06T09:58:12.726Z",
+          "sampleWindow": {
+            "start": "2026-12-06T09:57:43.371Z",
+            "end": "2026-12-06T09:58:12.726Z"
+          },
+          "p95Ms": 2256,
+          "phaseP95Ms": {
+            "sourceProjection": 57,
+            "memoryPinChecks": 112,
+            "memoryPrepare": 597,
+            "memoryValidate": 493,
+            "memoryPublishGuard": 585,
+            "answerWrite": 685
+          },
+          "rawOnlyElapsedMs": [
+            948,
+            942,
+            959,
+            939,
+            838,
+            807,
+            850,
+            822,
+            845,
+            823,
+            838,
+            839
+          ],
+          "combinedElapsedMs": [
+            2022,
+            2128,
+            2031,
+            2035,
+            2199,
+            2205,
+            2068,
+            2203,
+            2245,
+            2256,
+            2251,
+            2254
+          ],
+          "combinedEnqueueToClaimMs": [
+            248,
+            130,
+            282,
+            298,
+            203,
+            241,
+            224,
+            182,
+            195,
+            321,
+            297,
+            160
+          ],
+          "slowest": {
+            "blocked": false,
+            "elapsedMs": 2256,
+            "citations": 2,
+            "attempts": 1,
+            "storedRule": true,
+            "enqueueToClaimMs": 321,
+            "phases": {
+              "sourceProjection": [
+                7,
+                8,
+                17,
+                9,
+                8
+              ],
+              "memoryPinChecks": [
+                60,
+                46
+              ],
+              "memoryPrepare": [
+                590
+              ],
+              "memoryValidate": [
+                474
+              ],
+              "memoryPublishGuard": [
+                505
+              ],
+              "answerWrite": [
+                623
+              ]
+            }
+          },
+          "rawSha256": "737926868efe220e1105366302e555c4f331e126e96dbd1dee32aa8229c24cf4"
+        },
+        {
+          "tag": "dec6-packet-final-load-3",
+          "start": "2026-12-06T09:58:20.107Z",
+          "end": "2026-12-06T09:59:24.087Z",
+          "sampleWindow": {
+            "start": "2026-12-06T09:58:52.705Z",
+            "end": "2026-12-06T09:59:24.087Z"
+          },
+          "p95Ms": 2583,
+          "phaseP95Ms": {
+            "sourceProjection": 78,
+            "memoryPinChecks": 106,
+            "memoryPrepare": 610,
+            "memoryValidate": 650,
+            "memoryPublishGuard": 806,
+            "answerWrite": 1004
+          },
+          "rawOnlyElapsedMs": [
+            991,
+            953,
+            951,
+            991,
+            893,
+            874,
+            894,
+            881,
+            856,
+            871,
+            872,
+            878
+          ],
+          "combinedElapsedMs": [
+            2382,
+            2488,
+            2488,
+            2445,
+            2360,
+            2348,
+            2344,
+            2315,
+            2559,
+            2583,
+            2573,
+            2581
+          ],
+          "combinedEnqueueToClaimMs": [
+            278,
+            141,
+            305,
+            337,
+            150,
+            273,
+            296,
+            174,
+            220,
+            354,
+            255,
+            359
+          ],
+          "slowest": {
+            "blocked": false,
+            "elapsedMs": 2583,
+            "citations": 2,
+            "attempts": 1,
+            "storedRule": true,
+            "enqueueToClaimMs": 354,
+            "phases": {
+              "sourceProjection": [
+                6,
+                8,
+                19,
+                19,
+                8
+              ],
+              "memoryPinChecks": [
+                40,
+                55
+              ],
+              "memoryPrepare": [
+                483
+              ],
+              "memoryValidate": [
+                422
+              ],
+              "memoryPublishGuard": [
+                794
+              ],
+              "answerWrite": [
+                994
+              ]
+            }
+          },
+          "rawSha256": "32c5126637e61fb6bc31e0095172d9f0a50c7c29f24087ff642fb9d289eb7e62"
+        }
+      ]
+    },
+    "lanes": {
+      "product": [
+        {
+          "tag": "dec6-third-final-product-1",
+          "tests": 4,
+          "start": "2026-12-06T08:51:34.662Z",
+          "end": "2026-12-06T08:55:25.212Z",
+          "suiteWindows": [
+            {
+              "name": "surfer-app-runtime.database.test.ts",
+              "start": "2026-12-06T08:52:12.845Z",
+              "end": "2026-12-06T08:55:25.212Z"
+            }
+          ]
+        },
+        {
+          "tag": "dec6-packet-final-product-1",
+          "tests": 4,
+          "start": "2026-12-06T09:55:57.062Z",
+          "end": "2026-12-06T09:59:19.767Z",
+          "suiteWindows": [
+            {
+              "name": "surfer-app-runtime.database.test.ts",
+              "start": "2026-12-06T09:56:32.305Z",
+              "end": "2026-12-06T09:59:19.767Z"
+            }
+          ]
+        },
+        {
+          "tag": "dec6-packet-final-product-2",
+          "tests": 4,
+          "start": "2026-12-06T09:59:27.633Z",
+          "end": "2026-12-06T10:02:23.697Z",
+          "suiteWindows": [
+            {
+              "name": "surfer-app-runtime.database.test.ts",
+              "start": "2026-12-06T09:59:57.143Z",
+              "end": "2026-12-06T10:02:23.697Z"
+            }
+          ]
+        }
+      ],
+      "vp": [
+        {
+          "tag": "dec6-third-final-vp-1",
+          "tests": 4,
+          "start": "2026-12-06T08:51:34.786Z",
+          "end": "2026-12-06T08:55:47.324Z",
+          "suiteWindows": [
+            {
+              "name": "vp-candidate-policy-refresh.database.test.ts",
+              "start": "2026-12-06T08:55:40.092Z",
+              "end": "2026-12-06T08:55:47.324Z"
+            },
+            {
+              "name": "vp-direct-assertion-ledger.database.test.ts",
+              "start": "2026-12-06T08:55:27.271Z",
+              "end": "2026-12-06T08:55:38.112Z"
+            },
+            {
+              "name": "vp-writer-handoff.database.test.ts",
+              "start": "2026-12-06T08:51:51.587Z",
+              "end": "2026-12-06T08:55:15.876Z"
+            }
+          ]
+        },
+        {
+          "tag": "dec6-packet-final-vp-1",
+          "tests": 4,
+          "start": "2026-12-06T09:55:57.137Z",
+          "end": "2026-12-06T10:00:00.063Z",
+          "suiteWindows": [
+            {
+              "name": "vp-candidate-policy-refresh.database.test.ts",
+              "start": "2026-12-06T09:59:53.660Z",
+              "end": "2026-12-06T10:00:00.063Z"
+            },
+            {
+              "name": "vp-direct-assertion-ledger.database.test.ts",
+              "start": "2026-12-06T09:59:43.877Z",
+              "end": "2026-12-06T09:59:51.808Z"
+            },
+            {
+              "name": "vp-writer-handoff.database.test.ts",
+              "start": "2026-12-06T09:56:12.918Z",
+              "end": "2026-12-06T09:59:35.916Z"
+            }
+          ]
+        },
+        {
+          "tag": "dec6-packet-final-vp-2",
+          "tests": 4,
+          "start": "2026-12-06T10:00:06.302Z",
+          "end": "2026-12-06T10:04:05.302Z",
+          "suiteWindows": [
+            {
+              "name": "vp-candidate-policy-refresh.database.test.ts",
+              "start": "2026-12-06T10:03:59.350Z",
+              "end": "2026-12-06T10:04:05.302Z"
+            },
+            {
+              "name": "vp-direct-assertion-ledger.database.test.ts",
+              "start": "2026-12-06T10:03:51.030Z",
+              "end": "2026-12-06T10:03:57.937Z"
+            },
+            {
+              "name": "vp-writer-handoff.database.test.ts",
+              "start": "2026-12-06T10:00:21.054Z",
+              "end": "2026-12-06T10:03:43.842Z"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "performance": {
+    "beforeStructuredCloneMs": 1852.142,
+    "afterStructuredCloneMs": 969.868,
+    "beforeSourceMaterialCloneMs": 1062.25,
+    "afterSourceMaterialCloneMs": 157.04,
+    "beforeDurationMs": 17664,
+    "afterDurationMs": 17289,
+    "beforeProfileSha256": "7597cd16faafcf4ed9ae49000e5ce5423fd90da33433732c1d0e83d344804ded",
+    "afterProfileSha256": "e17a6aee460abfa02eca6ec6884496a3eaf94aadad1c6a4d1271e231bc47990e"
+  },
+  "checks": {
+    "strictAudit": true,
+    "typecheck": true,
+    "changedFileLint": true,
+    "app": {
+      "passed": 5,
+      "failed": 0,
+      "sha256": "7b117f590b8599f7a9d24fa38c40597ef1af2df21652d4f997ad9e05ad3fb1f9"
+    },
+    "source": {
+      "passed": 26,
+      "failed": 0,
+      "sha256": "c8df12aae3a54f187c4941764af0b3536e2498b8e149e9bc451dbbf8119dd208"
+    }
+  },
+  "priorVerification": "u3-u4-witnessed-followup-ten-turns-2026-12-06-verification.json",
+  "fullU3Acceptance": false,
+  "formalU4Transition": false,
+  "actualModelCalls": 0,
+  "operatingWrites": 0,
+  "deployments": 0
+}

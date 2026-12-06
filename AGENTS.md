@@ -4,6 +4,10 @@
 
 ## 0. 현재 개발 전략 — ADR-173
 
+[2026-12-06 Surfer 공개 점검 추가 근거와 Ask 원문 읽기](docs/implementation/surfer-2026-10-27/execution/u3-ask-source-material-2026-12-06.md) · [검증](docs/implementation/surfer-2026-10-27/execution/u3-ask-source-material-2026-12-06-verification.json)
+
+시카고 공개 원장의 보류 10건을 대조했고 처분이 갈리는 고위험 식당 4건을 확인했다. King County 개발 32건과 독립 16건을 봉인했다. 검증된 읽기 전용 원문을 재사용한 Ask의 단독·병행 합산 p95는 1.972초와 2.895초였다. 회차별 기준은 단독 3/3회, 병행 3/3회가 충족했다. U3 전체 인수와 U4 운영 전환은 보류했다.
+
 [2026-12-06 Surfer 현장 관측과 2026년 최초 독립 평가](docs/implementation/surfer-2026-10-27/execution/u3-u4-witnessed-followup-ten-turns-2026-12-06.md) · [검증](docs/implementation/surfer-2026-10-27/execution/u3-u4-witnessed-followup-ten-turns-2026-12-06-verification.json)
 
 2026년 봉인 원문은 첫 독립 평가 6/16, 보류 10건, 확정 오판 0건이었다. 현재 관측값의 분류 상한은 15/16이다. 2.900초 기준은 단독 3/3회, 병행 1/3회가 충족했다. 직전 후보의 32 MiB PostgreSQL 프로필은 Windows 2시간 시험을 통과했다. 이번 후보는 같은 프로필로 약 8분 동안 Ask 44건과 등록 3건을 처리했다. 격리 전환·복귀 12/12를 확인했고 U3 전체 인수와 U4 운영 전환을 보류했다.

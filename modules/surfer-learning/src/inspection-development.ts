@@ -25,6 +25,7 @@ import {
 import { isSurferElevatorCasebook, readSurferElevatorCases } from './elevator-maintenance-records.js';
 
 import { isSurferChicagoReinspection, readSurferChicagoCases } from './chicago-reinspection.js';
+import { isSurferChicagoFullInspection, readSurferChicagoFullCases } from './chicago-full-inspection.js';
 
 // The profile recognizes complete inspection records and individual measured roles.
 // Unsupported conditions fail before rows reach the proposer.
@@ -54,6 +55,7 @@ export const isSurferInspectionDevelopment = (quote: string | undefined) =>
     isSurferRecordedInspectionSource(quote) ||
     isSurferElevatorCasebook(quote) ||
     isSurferChicagoReinspection(quote) ||
+    isSurferChicagoFullInspection(quote) ||
     isSurferBuildingEnergySource(quote) ||
     isSurferNhcAdvisorySource(quote) ||
     isSurferSteelFaultSource(quote) ||
@@ -199,6 +201,7 @@ export function readSurferInspectionLocked(datasetId: string, view: SurferCognit
   if (isSurferDryBeanReport(first)) return readSurferDryBeanCases(datasetId, view, 'locked');
   if (isSurferElevatorCasebook(first)) return readSurferElevatorCases(datasetId, view, 'locked');
   if (isSurferChicagoReinspection(first)) return readSurferChicagoCases(datasetId, view, 'locked');
+  if (isSurferChicagoFullInspection(first)) return readSurferChicagoFullCases(datasetId, view, 'locked');
   if (first && isSurferRecordedInspectionSource(first))
     return readRecordedInspectionCases(datasetId, view, 'locked');
   if (isSurferBuildingEnergySource(first)) {
@@ -287,6 +290,10 @@ export function readSurferInspectionDevelopment(
   view: SurferCognitiveView,
 ): SurferInductionDevelopment {
   const first = view.anchors[0]?.rawLiteral;
+  if (isSurferChicagoFullInspection(first)) return decodeSurferInductionDevelopment({
+    contract: 'surfer.induction-development.v1', datasetId,
+    cases: readSurferChicagoFullCases(datasetId, view, 'development'),
+  });
   if (isSurferChicagoReinspection(first)) return decodeSurferInductionDevelopment({
     contract: 'surfer.induction-development.v1', datasetId,
     cases: readSurferChicagoCases(datasetId, view, 'development'),

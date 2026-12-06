@@ -53,6 +53,8 @@ import {
 import { dotBaggageCorpus } from '../helpers/surfer-dot-baggage-fixture.js';
 import { gwrDelayCorpus, type GwrPolicyEdition } from '../helpers/surfer-gwr-policy-fixture.js';
 import { readSurferChicagoDiagnosticCase } from '../../modules/surfer-learning/src/chicago-reinspection.js';
+import { readSurferChicagoCorrections } from '../../modules/surfer-learning/src/chicago-full-inspection.js';
+import { ShotgunError } from '../../packages/contracts/src/errors.js';
 import { boundedSourceFixture } from '../helpers/surfer-bounded-source-fixture.js';
 
 import { dryBeanOpticalReports, measuredDryBeanCorpus } from '../helpers/surfer-dry-bean-fixture.js';
@@ -9703,6 +9705,180 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
         }
       }
       await writeFile(process.env.SHOTGUN_SURFER_CHICAGO_EVIDENCE!, JSON.stringify(shots, null, 2) + '\n', { flag: 'wx' });
+    }, 160_000,
+  );
+
+  it('links explicit Chicago corrections to earlier codes and withholds missing or conflicting states', () => {
+    const before = [38, 44, 48, 54, 56].map((code) => code + '. Finding - Comments: Observed.').join(' | ');
+    const after = [
+      '59. Previous finding - Comments: Report #1234567 not corrected #56',
+      '48. Finding - Comments: corrected on-site',
+      '54. Finding - Comments: not corrected on site',
+      '54. Finding - Comments: was corrected',
+      '59. Previous finding - Comments: not corrected #38 and #44',
+      '38. Finding - Comments: Results: Pass, was corrected',
+    ].join(' | ');
+    expect(readSurferChicagoCorrections(before, after).findings).toEqual([
+      { code: 38, state: 'UNSPECIFIED' }, { code: 44, state: 'UNSPECIFIED' },
+      { code: 48, state: 'CORRECTED' }, { code: 54, state: 'UNSPECIFIED' },
+      { code: 56, state: 'OPEN' },
+    ]);
+  });
+
+  it.skipIf(!process.env.SHOTGUN_SURFER_CHICAGO_FULL_EVIDENCE)(
+    'links full Chicago visits, evaluates frozen dispositions and cites original notes',
+    async () => {
+      const directory = '.data/u3-field-ten';
+      const hash = (bytes: string | Uint8Array) => createHash('sha256').update(bytes).digest('hex');
+      const manifestBytes = await readFile(directory + '/manifest.json');
+      expect(hash(manifestBytes)).toBe('998fc2b4d34b638c79ac7869b4f2f249f63135961aa0d060e2ac32bf6e144e0b');
+      const manifest = JSON.parse(manifestBytes.toString('utf8')) as Record<'development' | 'locked', {
+        file: string; sha256: string; pairs: [string, string, string][];
+      }>;
+      const all = [...manifest.development.pairs, ...manifest.locked.pairs];
+      expect(new Set(all.map(([license]) => license)).size).toBe(48);
+      expect(new Set(all.flatMap(([, prior, followup]) => [prior, followup])).size).toBe(96);
+      const read = async (part: 'development' | 'locked') => {
+        const text = await readFile(directory + '/' + manifest[part].file, 'utf8');
+        expect(hash(text)).toBe(manifest[part].sha256);
+        return text;
+      };
+      const development = await read('development');
+      const locked = await read('locked');
+      const app = await setup(false);
+      app.control.askCitationCount = 2;
+      const f = await boundedSourceFixture(pool, principalId, path.resolve(root, 'chicago-full'),
+        undefined, undefined, undefined, app.actual);
+      const runtime = createSurferApplicationRuntime(pool);
+      const postgres = new PostgresSurferSourceSession(pool);
+      const captured: {
+        proposal?: Awaited<ReturnType<typeof f.proposer.propose>>['proposal'];
+        receipt?: SurferExperimentReceipt;
+        challenge?: Parameters<typeof f.proposer.propose>[0]['development']['cases'][number];
+      } = {};
+      try {
+        await app.start('default', true);
+        const upload = async (name: string, content: string, requestedSourceId?: string) => {
+          const submission = await app.submit({
+            fileName: name + '.txt', mediaType: 'text/plain',
+            bytes: new TextEncoder().encode(content), requestedClassification: 'public', requestedSourceId,
+          });
+          const id = submission.submission.submissionId;
+          const status = async () => (await pool.query<{ sourceId: string; sourceVersionId: string; state: string }>(
+            'SELECT i.produced_source_id AS "sourceId", p.source_version_id AS "sourceVersionId", p.state ' +
+            'FROM source_product.intake_submission_items AS i JOIN source_product.source_stage3_progress AS p ' +
+            'ON p.source_version_id=i.produced_source_version_id WHERE i.submission_id=$1', [id],
+          )).rows[0];
+          await expect.poll(async () => (await status())?.state, { timeout: 32_000 }).toBe('STAGE3_COMPLETED');
+          const { sourceId, sourceVersionId } = (await status())!;
+          const selection = await postgres.withSnapshotV2(app.actual.request, async (session) => {
+            const { material } = await session.readMaterialV2(sourceId);
+            const root = material.evidence.find(({ evidenceId }) => evidenceId === material.rootEvidenceId)!;
+            expect(root.quote.exact).toBe(content);
+            return root.evidenceId;
+          });
+          return { sourceId, sourceVersionId, evidenceIds: [selection] };
+        };
+        const train = await upload('chicago-full-development', development);
+        const evaluation = await upload('chicago-full-locked', locked);
+        const activation = runtime.createInspectionActivation({
+          context: f.context, expectedActiveSnapshotId: null, runId: f.task.runId,
+          resolveApprovedSources: async () => ({
+            developmentSourceIds: [train.sourceId], evaluationSourceIds: [evaluation.sourceId],
+          }),
+          requireGuardedEvaluation: true, empiricalDiagnostic: true, ledger: f.ledger,
+          proposer: {
+            async propose(request, signal) {
+              expect(request.selection).toBe('EMPIRICAL_V1');
+              expect(request.development.cases).toHaveLength(32);
+              expect(request.development.cases.every(({ features }) =>
+                !Object.keys(features).some((name) => /outcome|result|disposition/iu.test(name)))).toBe(true);
+              captured.challenge = request.development.cases.find(({ caseId }) => caseId.endsWith('CHI-2560531'));
+              const result = await f.proposer.propose(request, signal);
+              captured.proposal = result.proposal;
+              return result;
+            },
+          },
+          experiments: {
+            claim: f.experiments.claim.bind(f.experiments),
+            fail: f.experiments.fail.bind(f.experiments),
+            readCompleted: f.experiments.readCompleted.bind(f.experiments),
+            async complete(request, receipt) {
+              await f.experiments.complete(request, receipt);
+              captured.receipt = receipt;
+            },
+          },
+        });
+        expect(await activation.cycle(app.actual.request)).toEqual({ status: 'EMPTY' });
+        expect(captured.proposal).toBeDefined();
+        expect(captured.challenge).toBeDefined();
+        expect(await runtime.sessions.withReadSession(app.actual.request,
+          (s) => s.findCommit('bounded-activation:' + f.task.runId + ':publish'))).toBeNull();
+        const held = locked.split('\n').slice(1).map((line) => JSON.parse(line) as
+          [string, string, string, string, string, string, string, string]);
+        const [, initialId, initialDate, initialNotes, followupId, followupDate, followupNotes] = held[0]!;
+        const prior = await upload('inspection-' + initialId, 'Inspection ' + initialId + ', ' + initialDate + '\n' + initialNotes);
+        const laterText = 'Reinspection ' + followupId + ', ' + followupDate + '\n' + followupNotes;
+        const later = await upload('reinspection-' + followupId, laterText);
+        app.control.askAnswer = 'The two inspection records describe the original findings and the observations recorded at follow-up.';
+        const ask = async (selections: (typeof prior)[], terminal: 'SUCCEEDED' | 'FAILED') => {
+          const response = await app.post('/product-api/frontend/ask/questions', {
+            schemaVersion: '1.0.0', mode: 'SOURCE_EXPLORATION', clientRequestId: randomUUID(),
+            idempotencyKey: randomUUID(),
+            question: 'Which findings did the first visit and the follow-up record?',
+            sourceSelections: selections,
+          });
+          expect(response.code).toBe(200);
+          const id = response.body.submission.answerRun.answerRunId;
+          const read = async () => (await (await network(app.httpBase() + '/product-api/frontend/ask/answer-runs/' + id,
+            { headers: { cookie: 'shotgun_session=' + app.actual.session.sessionToken } })).json()).answerRun as AskAnswerRunSnapshot;
+          await expect.poll(async () => (await read()).state, { timeout: 30_000 }).toBe(terminal);
+          return await read();
+        };
+        const result = await ask([prior, later], 'SUCCEEDED');
+        const citations = result.statements.flatMap((s) => s.citations);
+        for (const pin of [prior, later]) expect(citations).toContainEqual(expect.objectContaining({
+          sourceId: pin.sourceId, sourceVersionId: pin.sourceVersionId, evidenceId: pin.evidenceIds[0],
+        }));
+        app.control.onAsk = async () => {
+          app.control.onAsk = async () => {};
+          await upload('reinspection-' + followupId + '-revised', laterText + '\nRecord version corrected.', later.sourceId);
+        };
+        const stale = await ask([prior, later], 'FAILED');
+        expect(stale.failure?.code).toBe('STALE_VERSION');
+        expect(stale.statements).toEqual([]);
+        const challenge = captured.challenge!;
+        const expression = captured.proposal?.expression;
+        const corrections = held.flatMap((r) => readSurferChicagoCorrections(r[3], r[6]).findings);
+        const priorRuleComparison = held.flatMap(([license, first, started, firstNotes, next, ended, nextNotes, official]) => {
+          const priorQuote = firstNotes.split(' | ').find((p) => p.length >= 15 && p.length <= 280);
+          const nextQuote = nextNotes.split(' | ').find((p) => p.includes(first) && p.length <= 480);
+          if (!priorQuote || !nextQuote) return [];
+          const codes = [...new Set(nextNotes.split(' | ').map((p) => Number(/^\d+/u.exec(p)?.[0])))].sort((a, b) => a - b);
+          try {
+            const legacy = readSurferChicagoDiagnosticCase(JSON.stringify([
+              license, first, started, priorQuote, next, ended, nextQuote, codes, official,
+            ]), 'repair');
+            return [(legacy.features.repeatFoundation.value && !legacy.features.repeatedVentilation?.value) === legacy.observedOutcome];
+          } catch (error) {
+            if (!(error instanceof ShotgunError) || error.code !== 'VALIDATION_ERROR') throw error;
+            return [];
+          }
+        });
+        await writeFile(process.env.SHOTGUN_SURFER_CHICAGO_FULL_EVIDENCE!, JSON.stringify({
+          proposal: captured.proposal, receipt: captured.receipt,
+          challenge: { features: challenge.features, expected: challenge.observedOutcome,
+            predicted: expression && evaluateSurferRule(expression, challenge.features).outcome },
+          questionPair: [initialId, followupId], citations: citations.length, stale: stale.failure?.code,
+          corrections: Object.fromEntries(['OPEN', 'CORRECTED', 'UNSPECIFIED'].map((state) =>
+            [state, corrections.filter((finding) => finding.state === state).length])),
+          priorRuleComparison: { correct: priorRuleComparison.filter(Boolean).length, covered: priorRuleComparison.length },
+          published: false,
+        }, null, 2) + '\n', { flag: 'wx' });
+      } finally {
+        f.proposer.close();
+        await app.stop();
+      }
     }, 160_000,
   );
 

@@ -1,0 +1,137 @@
+import type { SurferCognitiveView } from '../../../packages/contracts/src/surfer-cognition.js';
+import { sha256Text } from '../../../packages/contracts/src/document-evidence.js';
+import { decodeSurferLearningCase, surferDigest, surferFailure } from '../../../packages/contracts/src/surfer-learning.js';
+
+export const SURFER_CHICAGO_FULL_DOMAIN = 'chicago.canvass.reinspection.full-observations';
+const header = 'Chicago follow-up full inspection records';
+const previousReport = /\b(?:INSPECTION\s+(?:REPORT\s*)?(?:NO\.?\s*|NUMBER\s*)?|REPORT\s*(?:NO\.?\s*|NUMBER\s*)?)#?\s*([0-9]{7})\b/giu;
+const findingParagraph = /^(?<code>[1-9][0-9]?)\.\s+(?<text>.+)$/su;
+const openFinding = /\b(?:NOT(?: YET)? CORRECTED|REMAINS UNCORRECTED|STILL (?:OBSERVED|PRESENT|UNRESOLVED))\b/giu;
+const fixedFinding = /\b(?:WAS CORRECTED|CORRECTED (?:ON[ -]SITE|AT (?:THE )?TIME|DURING (?:THE )?(?:RE)?INSPECTION))\b/iu;
+const findingReference = /(?:\bVIOLATIONS?\s*#?\s*|#\s*)([1-9][0-9]?)\b/giu;
+const dispositionText = /\b(?:FAILED INSPECTION|PASSED INSPECTION|PASS(?:ED)? WITH CONDITIONS|FAILED TO PASS|FAILURE OF INSPECTION|RESULTS?:\s*(?:FAIL|PASS))\b/iu;
+
+export const isSurferChicagoFullInspection = (quote?: string) => quote?.split(/\r?\n/u, 1)[0] === header;
+
+function inspectionParagraphs(notes: string) {
+  return notes.split(' | ').map((raw) => {
+    const match = findingParagraph.exec(raw)?.groups;
+    if (!match || Number(match.code) > 64)
+      throw surferFailure('Invalid Chicago inspection finding paragraph.');
+    const comments = /\bComments:\s*([\s\S]*)$/iu.exec(match.text!)?.[1] ?? '';
+    return { code: Number(match.code), comments };
+  });
+}
+
+/** Correlate inspection items by code and require written, unambiguous correction evidence. */
+export function readSurferChicagoCorrections(initialNotes: string, followupNotes: string) {
+  const baseline = new Set(inspectionParagraphs(initialNotes)
+    .filter(({ code }) => code < 58 || code > 60).map(({ code }) => code));
+  const statuses = new Map<number, Set<'OPEN' | 'CORRECTED'>>();
+  const repeats = new Set<number>();
+  for (const { code, comments } of inspectionParagraphs(followupNotes)) {
+    if (dispositionText.test(comments)) continue;
+    const repeat = code >= 58 && code <= 60;
+    if (repeat) repeats.add(code);
+    const codes = repeat
+      ? [...new Set([...comments.matchAll(findingReference)].map((match) => Number(match[1])))]
+      : [code];
+    if (codes.length !== 1 || !baseline.has(codes[0]!)) continue;
+    const item = codes[0]!;
+    const open = [...comments.matchAll(openFinding)].length > 0;
+    const fixed = fixedFinding.test(comments.replace(openFinding, ''));
+    const evidence = statuses.get(item) ?? new Set<'OPEN' | 'CORRECTED'>();
+    if (open) evidence.add('OPEN');
+    if (fixed) evidence.add('CORRECTED');
+    statuses.set(item, evidence);
+  }
+  const findings = [...baseline].sort((a, b) => a - b).map((code) => {
+    const evidence = statuses.get(code);
+    const state = evidence?.size === 1 ? [...evidence][0]! : 'UNSPECIFIED';
+    return { code, state } as const;
+  });
+  return { findings, repeats };
+}
+
+function isoDate(date: string) {
+  return /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/u.test(date) &&
+    Number.isFinite(Date.parse(date)) && new Date(date).toISOString().slice(0, 10) === date;
+}
+
+function readRecord(line: string) {
+  const invalid = () => surferFailure('Invalid full Chicago inspection pair.');
+  let data: unknown;
+  try {
+    data = JSON.parse(line);
+  } catch {
+    throw invalid();
+  }
+  if (!Array.isArray(data) || data.length !== 8 || data.some((value) => typeof value !== 'string'))
+    throw invalid();
+  const [license, initialId, initialDate, initialNotes, followupId, followupDate, followupNotes, result] =
+    data as [string, string, string, string, string, string, string, string];
+  if (
+    !/^[1-9][0-9]{0,9}$/u.test(license) ||
+    [initialId, followupId].some((id) => !/^[0-9]{7}$/u.test(id)) || initialId === followupId ||
+    !isoDate(initialDate) || !isoDate(followupDate) || initialDate >= followupDate ||
+    !initialNotes || !followupNotes || initialNotes.length > 12_000 || followupNotes.length > 12_000 ||
+    ![...followupNotes.matchAll(previousReport)].some((match) => match[1] === initialId) ||
+    (result !== 'Fail' && result !== 'Pass w/ Conditions')
+  ) throw invalid();
+  const { findings, repeats } = readSurferChicagoCorrections(initialNotes, followupNotes);
+  const count = (state: typeof findings[number]['state']) =>
+    Math.min(4, findings.filter((finding) => finding.state === state).length);
+  const elapsed = (Date.parse(followupDate) - Date.parse(initialDate)) / 86_400_000;
+  return {
+    license, initialId, followupId, observedOutcome: result === 'Fail',
+    features: {
+      repeatPriority: { value: repeats.has(58) },
+      repeatFoundation: { value: repeats.has(59) },
+      repeatCore: { value: repeats.has(60) },
+      priorOpenCount: { value: count('OPEN') },
+      priorCorrectedCount: { value: count('CORRECTED') },
+      priorUnspecifiedCount: { value: count('UNSPECIFIED') },
+      openVentilation: { value: findings.some(({ code, state }) => code === 56 && state === 'OPEN') },
+      elapsedBand: { value: elapsed <= 7 ? 0 : elapsed <= 14 ? 1 : elapsed <= 30 ? 2 : 3 },
+    },
+  };
+}
+
+export function readSurferChicagoFullCases(
+  datasetId: string,
+  view: SurferCognitiveView,
+  partition: 'development' | 'locked',
+) {
+  const first = view.anchors[0];
+  const invalid = () => surferFailure('Full Chicago inspection requires a complete current Source with independent cases.');
+  if (!first || !isSurferChicagoFullInspection(first.rawLiteral) || first.scope.spaceId !== view.basis.authority.projectId)
+    throw invalid();
+  const { sourceId, sourceVersionId, evidenceId, sourceContentHash } = first.source;
+  const scope = surferDigest(first.scope);
+  let end = 0;
+  for (const part of view.anchors) {
+    if (part.position.start !== end ||
+        part.source.sourceId !== sourceId || part.source.sourceVersionId !== sourceVersionId ||
+        part.source.evidenceId !== evidenceId || part.source.sourceContentHash !== sourceContentHash ||
+        surferDigest(part.scope) !== scope) throw invalid();
+    end = part.position.end;
+  }
+  const text = view.anchors.map(({ rawLiteral }) => rawLiteral).join('');
+  if (sha256Text(text) !== sourceContentHash) throw invalid();
+  const records = text.split(/\r?\n/u).slice(1).map(readRecord);
+  const count = partition === 'development' ? 32 : 16;
+  if (records.length !== count || new Set(records.map(({ license }) => license)).size !== count ||
+      new Set(records.flatMap(({ initialId, followupId }) => [initialId, followupId])).size !== count * 2 ||
+      !records.some(({ observedOutcome }) => observedOutcome) || !records.some(({ observedOutcome }) => !observedOutcome))
+    throw invalid();
+  return records.map((row) => decodeSurferLearningCase({
+    schemaVersion: '1.0.0',
+    caseId: datasetId + ':' + partition + ':CHI-' + row.followupId,
+    eventGroup: 'chicago:license:' + row.license,
+    domain: SURFER_CHICAGO_FULL_DOMAIN,
+    scope: first.scope,
+    features: row.features,
+    observedOutcome: row.observedOutcome,
+    witnesses: [{ sourceId, sourceVersionId, evidenceId, materialDigest: sourceContentHash }],
+  }));
+}

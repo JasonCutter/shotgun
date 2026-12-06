@@ -12,6 +12,7 @@ import { SURFER_NHC_ADVISORY_DOMAIN } from '../../../packages/contracts/src/surf
 import { SURFER_BRACKETED_RULE_VALIDATOR } from '../../../packages/contracts/src/surfer-experiment.js';
 import { applySurferIntegerBracket } from './bracketed-rule-application.js';
 import { readSurferInspectionLocked } from './inspection-development.js';
+import { SURFER_CHICAGO_FULL_DOMAIN } from './chicago-full-inspection.js';
 
 export function assertSurferInspectionEvaluationSource(
   pin: SurferRuleEvaluationSource,
@@ -30,7 +31,7 @@ export function assertSurferInspectionEvaluationSource(
     selections: pin.selections,
   });
   const fullArchive =
-    developmentDomain === SURFER_NHC_ADVISORY_DOMAIN &&
+    [SURFER_NHC_ADVISORY_DOMAIN, SURFER_CHICAGO_FULL_DOMAIN].includes(developmentDomain) &&
     selections.every(({ start }, index) => start === (selections[index - 1]?.end ?? 0));
   if (
     pin.basis.sources.length !== 1 ||

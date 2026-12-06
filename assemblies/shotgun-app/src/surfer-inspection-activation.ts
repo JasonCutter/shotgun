@@ -33,6 +33,7 @@ import {
 import { isSurferElevatorCasebook } from '../../../modules/surfer-learning/src/elevator-maintenance-records.js';
 
 import { isSurferChicagoReinspection, SURFER_CHICAGO_REINSPECTION_DOMAIN } from '../../../modules/surfer-learning/src/chicago-reinspection.js';
+import { isSurferChicagoFullInspection, SURFER_CHICAGO_FULL_DOMAIN } from '../../../modules/surfer-learning/src/chicago-full-inspection.js';
 
 type DocumentPin = { sourceId: string; sourceVersionId: string };
 type ApprovedInspectionSources = {
@@ -95,13 +96,14 @@ function independentInspectionCohorts(
 export function inspectionSourceSelections(material: SurferSourceMaterial) {
   const root = material.evidence.find((span) => span.evidenceId === material.rootEvidenceId);
   const fullAdvisories = isSurferFullNhcAdvisorySource(root?.quote.exact);
+  const fullInspection = isSurferChicagoFullInspection(root?.quote.exact);
   const indexedCsv = material.documentIR.mediaType === 'text/csv' &&
     (isSurferBuildingEnergyCsv(root?.quote.exact) || isSurferDryBeanTable(root?.quote.exact));
   if (
     (!indexedCsv && material.documentIR.mediaType !== 'text/plain') ||
     !root ||
     root.pointer !== '' ||
-    root.quote.exact.length > (fullAdvisories ? 131_072 : 24_000) ||
+    root.quote.exact.length > (fullAdvisories || fullInspection ? 131_072 : 24_000) ||
     sha256Text(root.quote.exact) !== (indexedCsv ? root.exactHash : material.sourceContentHash)
   )
     throw surferFailure('Inspection learning requires a complete indexed text document.');
@@ -115,7 +117,7 @@ export function inspectionSourceSelections(material: SurferSourceMaterial) {
       targetUnit: null,
     }));
   }
-  if (fullAdvisories) {
+  if (fullAdvisories || fullInspection) {
     const count = unicodeLength(root.quote.exact);
     return Array.from({ length: Math.ceil(count / 2048) }, (_, index) => ({
       sourceId: material.sourceId,
@@ -413,7 +415,7 @@ export function createSurferInspectionActivation(
           }),
         } : {}),
         ...(options.certifyIntegerBrackets ? { certifyIntegerBrackets: true as const } : {}),
-        ...(options.empiricalDiagnostic && descriptor.domain === SURFER_CHICAGO_REINSPECTION_DOMAIN
+        ...(options.empiricalDiagnostic && [SURFER_CHICAGO_REINSPECTION_DOMAIN, SURFER_CHICAGO_FULL_DOMAIN].includes(descriptor.domain)
           ? { empiricalDiagnostic: true as const } : {}),
         expectedActiveSnapshotId,
         context,

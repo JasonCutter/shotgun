@@ -29,6 +29,7 @@ import { assertSurferInspectionEvaluationSource } from './inspection-evaluation-
 import { isSurferBuildingEnergyCsv } from './building-energy-records.js';
 import { isSurferFullNhcAdvisorySource } from './nhc-advisory-records.js';
 import { SURFER_NHC_ADVISORY_DOMAIN } from '../../../packages/contracts/src/surfer-nhc-advisory.js';
+import { isSurferChicagoFullInspection, SURFER_CHICAGO_FULL_DOMAIN } from './chicago-full-inspection.js';
 
 /** Structural/content checks supplement the trusted execution/experiment owner, never replace it. */
 export function surferScopedRuleSourceMatches(
@@ -153,8 +154,10 @@ export function validateSurferScopedRuleProof(
       );
   };
   const assessment = assessSurferInductionDevelopment(p.development, p.candidate);
-  const fullArchive = p.development.cases[0]?.domain === SURFER_NHC_ADVISORY_DOMAIN &&
-    isSurferFullNhcAdvisorySource(view.anchors[0]?.rawLiteral);
+  const fullArchive = (p.development.cases[0]?.domain === SURFER_NHC_ADVISORY_DOMAIN &&
+    isSurferFullNhcAdvisorySource(view.anchors[0]?.rawLiteral)) ||
+    (p.development.cases[0]?.domain === SURFER_CHICAGO_FULL_DOMAIN &&
+      isSurferChicagoFullInspection(view.anchors[0]?.rawLiteral));
   if (
     !p.selections.length ||
     (p.selections.length > 16 && !fullArchive) ||

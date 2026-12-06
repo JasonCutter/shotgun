@@ -359,37 +359,25 @@ export class PostgresSurferSourceSession
             }),
           );
           const heads: SurferSourceHead[] = [];
-          const indexing = new Map<
-            string,
-            { evidence_set_digest: string; security_scope_digest: string; contract_version: string }
-          >();
+          const indexing = new Map<string, SourceIndexFingerprint>();
+          const currentPins = version2 ? await readCurrentSourcePins(client, request.projectId, visible) : null;
           for (const r of visible) {
             if (!r.originalAssetId)
               throw surferFailure('Stable OriginalAsset identity is unavailable.');
             const authority = r.activeEvidenceRevision;
+            const pin = currentPins?.get(r.sourceVersionId);
             const revision = authority
               ? version2
-                ? (
-                    await client.query(
-                      `SELECT revision_id::text, project_id, source_id::text, source_version_id::text,
-                   source_content_hash, transformer_id, transformer_version, document_hash, source_map_hash,
-                   access_scope, sensitivity, created_at::text
-                   FROM transformation.revisions WHERE project_id=$1 AND source_version_id=$2 AND revision_id=$3`,
-                      [request.projectId, r.sourceVersionId, authority.revisionId],
-                    )
-                  ).rows[0]
+                ? pin?.revision
                 : await transformations.findByRevision(
                     request.projectId,
                     r.sourceVersionId,
                     authority.revisionId,
                   )
               : undefined;
-            if (authority) {
-              const row = await client.query<{
-                evidence_set_digest: string;
-                security_scope_digest: string;
-                contract_version: string;
-              }>(
+            if (pin?.indexing) indexing.set(r.sourceId, pin.indexing);
+            if (authority && !version2) {
+              const row = await client.query<SourceIndexFingerprint>(
                 'SELECT evidence_set_digest, security_scope_digest, contract_version FROM evidence.indexing_results WHERE project_id = $1 AND indexing_result_id = $2',
                 [request.projectId, authority.indexingResultId],
               );
@@ -398,7 +386,7 @@ export class PostgresSurferSourceSession
             let readiness: SurferSourceHead['readiness'] = 'UNAVAILABLE';
             if (
               authority &&
-              (await sources.validateActiveEvidenceRevision({
+              (version2 ? pin?.active : await sources.validateActiveEvidenceRevision({
                 projectId: request.projectId,
                 sourceId: r.sourceId,
                 sourceVersionId: r.sourceVersionId,
@@ -879,4 +867,63 @@ export class PostgresSurferSourceSession
       denySurferAskRead();
     return result;
   }
+}
+
+type SourceIndexFingerprint = {
+  evidence_set_digest: string;
+  security_scope_digest: string;
+  contract_version: string;
+};
+
+type CurrentSourcePin = {
+  source_version_id: string;
+  revision: object | null;
+  indexing: SourceIndexFingerprint | null;
+  active: boolean;
+};
+
+/** Read the same transformation/indexing fingerprints in one authority-scoped statement. */
+async function readCurrentSourcePins(
+  client: PoolClient,
+  projectId: string,
+  visible: readonly SourcesProjectionRecord[],
+) {
+  const pins = visible.flatMap((record) => {
+    const active = record.activeEvidenceRevision;
+    return active ? [{
+      source_id: record.sourceId,
+      source_version_id: record.sourceVersionId,
+      indexing_result_id: active.indexingResultId,
+      revision_id: active.revisionId,
+    }] : [];
+  });
+  if (!pins.length) return new Map<string, CurrentSourcePin>();
+  const result = await client.query<CurrentSourcePin>(
+    `SELECT p.source_version_id::text,
+       CASE WHEN r.revision_id IS NOT NULL THEN json_build_object(
+         'revision_id', r.revision_id::text, 'project_id', r.project_id,
+         'source_id', r.source_id::text, 'source_version_id', r.source_version_id::text,
+         'source_content_hash', r.source_content_hash, 'transformer_id', r.transformer_id,
+         'transformer_version', r.transformer_version, 'document_hash', r.document_hash,
+         'source_map_hash', r.source_map_hash, 'access_scope', r.access_scope,
+         'sensitivity', r.sensitivity, 'created_at', r.created_at::text
+       ) END AS revision,
+       CASE WHEN i.indexing_result_id IS NOT NULL THEN json_build_object(
+         'evidence_set_digest', i.evidence_set_digest, 'security_scope_digest', i.security_scope_digest,
+         'contract_version', i.contract_version
+       ) END AS indexing,
+       COALESCE(s.indexing_result_id IS NOT NULL AND r.source_id = p.source_id
+         AND i.source_id = p.source_id AND i.source_version_id = p.source_version_id
+         AND i.revision_id = p.revision_id, false) AS active
+     FROM jsonb_to_recordset($2::jsonb) AS p(
+       source_id uuid, source_version_id uuid, indexing_result_id uuid, revision_id uuid)
+     LEFT JOIN transformation.revisions r ON r.project_id = $1
+       AND r.source_version_id = p.source_version_id AND r.revision_id = p.revision_id
+     LEFT JOIN evidence.indexing_results i ON i.project_id = $1 AND i.indexing_result_id = p.indexing_result_id
+     LEFT JOIN source_product.source_stage3_progress s ON s.project_id = $1
+       AND s.source_id = p.source_id AND s.source_version_id = p.source_version_id
+       AND s.indexing_result_id = p.indexing_result_id`,
+    [projectId, JSON.stringify(pins)],
+  );
+  return new Map(result.rows.map((row) => [row.source_version_id, row]));
 }

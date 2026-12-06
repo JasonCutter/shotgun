@@ -125,6 +125,14 @@ type CacheEntry = {
   material: SurferSourceMaterial;
   proof: string;
 };
+
+/** Source material is validated plain JSON before it can enter this read cache. */
+function freezeMaterial<T>(value: T): T {
+  if (value === null || typeof value !== 'object') return value;
+  for (const child of Object.values(value)) freezeMaterial(child);
+  return Object.freeze(value);
+}
+
 export class PostgresSurferSourceSession
   implements
     SurferSourceSessionPort,
@@ -133,7 +141,10 @@ export class PostgresSurferSourceSession
     SurferRoutedSourceSessionsPort
 {
   private readonly cache = new Map<string, CacheEntry>();
-  constructor(private readonly pool: Pool) {}
+  constructor(
+    private readonly pool: Pool,
+    private readonly options?: { readonly immutableAskMaterial: true },
+  ) {}
   clearValidationCache(): void {
     this.cache.clear();
   }
@@ -253,6 +264,7 @@ export class PostgresSurferSourceSession
     if (askRequest && !metadataOnly && routedIntent !== 'READ' && rowMode !== 'READ')
       denySurferAskRead();
     const readOnly = rowMode === 'READ' || routedIntent === 'READ' || metadataOnly || !!askRequest;
+    const immutableMaterial = !!askRequest && !!this.options?.immutableAskMaterial;
     let askStamp: string | undefined;
     const result = await withSafePostgresTransaction(
       this.pool,
@@ -685,7 +697,7 @@ export class PostgresSurferSourceSession
               this.cache.delete(key);
               this.cache.set(key, cached);
               metrics.cacheHits++;
-              return { material: structuredClone(cached.material), proof };
+              return { material: immutableMaterial ? cached.material : structuredClone(cached.material), proof };
             }
             for (const [oldKey, old] of this.cache)
               if (
@@ -694,9 +706,12 @@ export class PostgresSurferSourceSession
                 old.sourceId === sourceId
               )
                 this.cache.delete(oldKey);
-            const material = await loadMaterial(sourceId),
+          const loaded = await loadMaterial(sourceId),
+              material = immutableMaterial ? freezeMaterial(loaded) : loaded,
               bytes = Buffer.byteLength(JSON.stringify(material));
             if (bytes <= 8 * 1024 * 1024) {
+            const retained = immutableMaterial ? material : structuredClone(material);
+            if (!immutableMaterial && this.options?.immutableAskMaterial) freezeMaterial(retained);
               this.cache.set(key, {
                 projectId: request.projectId,
                 principalId,
@@ -706,7 +721,7 @@ export class PostgresSurferSourceSession
                 fingerprint: h.fingerprint,
                 expiresAt: Date.now() + 30000,
                 bytes,
-                material: structuredClone(material),
+                material: retained,
                 proof,
               });
               while (

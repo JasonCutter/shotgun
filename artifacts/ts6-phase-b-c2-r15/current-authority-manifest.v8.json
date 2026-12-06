@@ -786,7 +786,7 @@
       "reachabilityStatus": "PORT_INFERRED"
     },
     {
-      "candidateId": "safe:adapters/surfer-shotgun-source-postgres/src/index.ts:257",
+      "candidateId": "safe:adapters/surfer-shotgun-source-postgres/src/index.ts:269",
       "classification": "TX_BOUNDARY",
       "reachabilityStatus": "PROVEN"
     },

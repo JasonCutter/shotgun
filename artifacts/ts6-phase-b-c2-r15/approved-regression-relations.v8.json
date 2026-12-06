@@ -1544,7 +1544,7 @@
       "file": "tests/database/surfer-source-v2.database.test.ts",
       "testName": "keeps coherent MVCC content proofs and rejects escaped/unawaited v2 capabilities",
       "covers": [
-        "safe:adapters/surfer-shotgun-source-postgres/src/index.ts:257"
+        "safe:adapters/surfer-shotgun-source-postgres/src/index.ts:269"
       ],
       "coverageKind": "OWNER_ATOMICITY",
       "entrySymbol": "withSnapshotV2",

@@ -1077,6 +1077,34 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
           )
         ).rows[0];
       f.control.badAsk = scenario === 'malformed';
+      let checkedImmutableMaterial = false;
+      if (scenario === 'success') {
+        f.control.onAsk = async () => {
+          const { rows } = await pool.query<{ answer_run_id: string; attempt_id: string; lease_owner: string }>(
+            `SELECT answer_run_id, attempt_id, lease_owner FROM frontend_ask.answer_run_attempts
+             WHERE project_id=$1 AND state='RUNNING'`,
+            [f.actual.projectId],
+          );
+          expect(rows).toHaveLength(1);
+          const active = rows[0]!;
+          const access = {
+            projectId: f.actual.projectId,
+            ask: { answerRunId: active.answer_run_id, attemptId: active.attempt_id, leaseOwner: active.lease_owner },
+          };
+          const sources = new PostgresSurferSourceSession(pool, { immutableAskMaterial: true });
+          const ordinary = await sources.withSnapshotV2(f.actual.request,
+            (session) => session.readMaterialV2(selected.source_id));
+          expect(Object.isFrozen(ordinary.material.evidence[0]!.quote)).toBe(false);
+          await sources.withRoutedSnapshot(access, 'READ', async ({ session }) => {
+            const first = await session.readMaterialV2(selected.source_id);
+            const second = await session.readMaterialV2(selected.source_id);
+            expect(first.material).toBe(second.material);
+            expect(first.proof).toBe(second.proof);
+            expect(Object.isFrozen(first.material.evidence[0]!.quote)).toBe(true);
+          });
+          checkedImmutableMaterial = true;
+        };
+      }
       if (scenario === 'source-changed')
         f.control.onAsk = async () => {
           await f.actual.source('The source changed during the Ask provider call.', {
@@ -1133,6 +1161,7 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
         ).rows[0].n,
       ).toBe(scenario === 'success' ? 1 : 0);
       if (scenario !== 'success') return;
+      expect(checkedImmutableMaterial).toBe(true);
       await f.stop();
       await f.start('native', true);
       expect(

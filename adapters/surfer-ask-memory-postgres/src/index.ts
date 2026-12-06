@@ -716,7 +716,7 @@ export class PostgresSurferAskMemory implements AskMemoryContextPort {
   private readonly sourceSessions: PostgresSurferSourceSession;
 
   constructor(private readonly pool: Pool) {
-    this.sourceSessions = new PostgresSurferSourceSession(pool);
+    this.sourceSessions = new PostgresSurferSourceSession(pool, { immutableAskMaterial: true });
   }
   private request(scope: AskExecutionScope, claimed: AskClaimedExecution) {
     return actor(

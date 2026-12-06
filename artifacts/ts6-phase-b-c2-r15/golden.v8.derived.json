@@ -3,7 +3,7 @@
   "baseSha": "a9ecb0eaa7de8cb107edde8ae76ed655ae3a4e43",
   "derivedFrom": {
     "parentArtifact": "artifacts/ts6-phase-b-c2-r15/approved-regression-relations.v8.json",
-    "parentSha256": "f2a20efe7b2cee0238374f2a13afd21bb01df8e1f8401854d2b54cdb2611ae36",
+    "parentSha256": "68611dd106d38cb19502186239face7b2dffe2ba275a1f04b5974eab7effbaa8",
     "baseCommit": "a9ecb0eaa7de8cb107edde8ae76ed655ae3a4e43",
     "authorityVersion": "ts6.phase-b.current-authority-manifest.v8"
   },
@@ -9345,7 +9345,7 @@
       "regressionEvidenceIds": []
     },
     {
-      "boundaryId": "safe:adapters/surfer-shotgun-source-postgres/src/index.ts:257",
+      "boundaryId": "safe:adapters/surfer-shotgun-source-postgres/src/index.ts:269",
       "file": "adapters/surfer-shotgun-source-postgres/src/index.ts",
       "symbol": "PostgresSurferSourceSession",
       "method": "openSnapshot",
@@ -9375,7 +9375,7 @@
             "bindingPort": null,
             "bindingVia": "this in PostgresSurferSourceSession",
             "receiverType": "PostgresSurferSourceSession",
-            "line": 145,
+            "line": 156,
             "evidenceGrade": "DIRECT_CALLER"
           },
           {
@@ -9393,7 +9393,7 @@
             "bindingPort": null,
             "bindingVia": "this in PostgresSurferSourceSession",
             "receiverType": "PostgresSurferSourceSession",
-            "line": 158,
+            "line": 169,
             "evidenceGrade": "DIRECT_CALLER"
           },
           {
@@ -9411,7 +9411,7 @@
             "bindingPort": null,
             "bindingVia": "this in PostgresSurferSourceSession",
             "receiverType": "PostgresSurferSourceSession",
-            "line": 174,
+            "line": 185,
             "evidenceGrade": "DIRECT_CALLER"
           },
           {
@@ -9429,7 +9429,7 @@
             "bindingPort": null,
             "bindingVia": "this in PostgresSurferSourceSession",
             "receiverType": "PostgresSurferSourceSession",
-            "line": 200,
+            "line": 211,
             "evidenceGrade": "DIRECT_CALLER"
           },
           {
@@ -9447,7 +9447,7 @@
             "bindingPort": null,
             "bindingVia": "this in PostgresSurferSourceSession",
             "receiverType": "PostgresSurferSourceSession",
-            "line": 234,
+            "line": 245,
             "evidenceGrade": "DIRECT_CALLER"
           }
         ]
@@ -12542,7 +12542,7 @@
       "canonicalBoundaryId": "safe:adapters/surfer-semantic-run-postgres/src/index.ts:14"
     },
     {
-      "candidateId": "safe:adapters/surfer-shotgun-source-postgres/src/index.ts:257",
+      "candidateId": "safe:adapters/surfer-shotgun-source-postgres/src/index.ts:269",
       "c2r1Classification": "SAFE_HELPER",
       "c2r2Classification": "TX_BOUNDARY",
       "file": "adapters/surfer-shotgun-source-postgres/src/index.ts",
@@ -12552,7 +12552,7 @@
       "productionReachable": true,
       "transactionOwner": true,
       "transactionParticipant": false,
-      "canonicalBoundaryId": "safe:adapters/surfer-shotgun-source-postgres/src/index.ts:257"
+      "canonicalBoundaryId": "safe:adapters/surfer-shotgun-source-postgres/src/index.ts:269"
     },
     {
       "candidateId": "safe:adapters/surfer-storage-postgres/src/index.ts:219",
@@ -15126,7 +15126,7 @@
       "file": "tests/database/surfer-source-v2.database.test.ts",
       "testName": "keeps coherent MVCC content proofs and rejects escaped/unawaited v2 capabilities",
       "covers": [
-        "safe:adapters/surfer-shotgun-source-postgres/src/index.ts:257"
+        "safe:adapters/surfer-shotgun-source-postgres/src/index.ts:269"
       ],
       "coverageKind": "OWNER_ATOMICITY",
       "entrySymbol": "withSnapshotV2",

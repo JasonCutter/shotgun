@@ -503,7 +503,7 @@ export class PostgresOriginalAssetRepository
       : undefined;
   }
 
-  async listProjectSourceVersions(projectId: string): Promise<readonly SourcesProjectionRecord[]> {
+  async listProjectSourceVersions(projectId: string, sourceIds?: readonly string[]): Promise<readonly SourcesProjectionRecord[]> {
     const result = await this.pool.query<{
       project_id: string;
       source_id: string;
@@ -600,9 +600,9 @@ export class PostgresOriginalAssetRepository
                   provenance.url_provenance_receipt_id
          LIMIT 1
        ) AS url_provenance ON true
-       WHERE source.project_id = $1
+       WHERE source.project_id = $1 AND ($2::uuid[] IS NULL OR source.source_id = ANY($2::uuid[]))
        ORDER BY source.source_id, version.version_number`,
-      [projectId],
+      [projectId, sourceIds ?? null],
     );
     return result.rows.map((row) => ({
       projectId: row.project_id,
@@ -659,35 +659,37 @@ export class PostgresOriginalAssetRepository
     readonly indexingResultId: string;
     readonly revisionId: string;
   }): Promise<boolean> {
+    return this.validateActiveEvidenceRevisions(input.projectId, [input]);
+  }
+
+  async validateActiveEvidenceRevisions(
+    projectId: string,
+    pins: readonly { sourceId: string; sourceVersionId: string; indexingResultId: string; revisionId: string }[],
+  ): Promise<boolean> {
+    if (pins.length === 0) return true;
     const result = await this.pool.query(
       `SELECT 1
-       FROM source_product.source_stage3_progress AS progress
+       FROM jsonb_to_recordset($2::jsonb) AS pin(
+         "sourceId" uuid, "sourceVersionId" uuid, "indexingResultId" uuid, "revisionId" uuid)
+       JOIN source_product.source_stage3_progress AS progress
+         ON progress.project_id = $1
+        AND progress.source_id = pin."sourceId"
+        AND progress.source_version_id = pin."sourceVersionId"
+        AND progress.indexing_result_id = pin."indexingResultId"
        JOIN evidence.indexing_results AS indexing
          ON indexing.indexing_result_id = progress.indexing_result_id
+        AND indexing.project_id = $1
+        AND indexing.source_id = pin."sourceId"
+        AND indexing.source_version_id = pin."sourceVersionId"
+        AND indexing.revision_id = pin."revisionId"
        JOIN transformation.revisions AS revision
          ON revision.revision_id = indexing.revision_id
-       WHERE progress.project_id = $1
-         AND progress.source_id = $2
-         AND progress.source_version_id = $3
-         AND progress.indexing_result_id = $4
-         AND indexing.project_id = $1
-         AND indexing.source_id = $2
-         AND indexing.source_version_id = $3
-         AND indexing.revision_id = $5
-         AND revision.project_id = $1
-         AND revision.source_id = $2
-         AND revision.source_version_id = $3
-         AND revision.revision_id = $5
-       LIMIT 1`,
-      [
-        input.projectId,
-        input.sourceId,
-        input.sourceVersionId,
-        input.indexingResultId,
-        input.revisionId,
-      ],
+        AND revision.project_id = $1
+        AND revision.source_id = pin."sourceId"
+        AND revision.source_version_id = pin."sourceVersionId"`,
+      [projectId, JSON.stringify(pins)],
     );
-    return result.rowCount === 1;
+    return result.rowCount === pins.length;
   }
 
   private async resolveSource(client: PoolClient, input: StoreOriginalAssetInput): Promise<string> {

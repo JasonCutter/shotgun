@@ -679,7 +679,7 @@
       "file": "tests/database/frontend-section3-bootstrap-postgres.test.ts",
       "testName": "persists Project, one Owner, active Session, operation binding, and recoverable outcome",
       "covers": [
-        "safe:adapters/postgres/src/index.ts:1271"
+        "safe:adapters/postgres/src/index.ts:1273"
       ],
       "coverageKind": "DIRECT_BOUNDARY",
       "entrySymbol": "PostgresProjectBootstrapUnitOfWork.bootstrap",
@@ -692,7 +692,7 @@
       "file": "tests/database/frontend-ask-uploaded-source-resolution.database.test.ts",
       "testName": "resolves bounded Evidence for the Browser source-only selection without calling the original reader",
       "covers": [
-        "safe:adapters/postgres/src/index.ts:860"
+        "safe:adapters/postgres/src/index.ts:862"
       ],
       "coverageKind": "DIRECT_BOUNDARY",
       "entrySymbol": "PostgresProjectAdministrationRepository.createProject",
@@ -894,7 +894,7 @@
       "file": "tests/database/section2-postgres.test.ts",
       "testName": "updates PostgreSQL project metadata through the transaction owner",
       "covers": [
-        "safe:adapters/postgres/src/index.ts:1013"
+        "safe:adapters/postgres/src/index.ts:1015"
       ],
       "coverageKind": "DIRECT_BOUNDARY",
       "entrySymbol": "projectAdminRepo.updateProject",
@@ -908,7 +908,7 @@
       "file": "tests/database/section2-postgres.test.ts",
       "testName": "updates PostgreSQL principal preferences through the transaction owner",
       "covers": [
-        "safe:adapters/postgres/src/index.ts:1542"
+        "safe:adapters/postgres/src/index.ts:1544"
       ],
       "coverageKind": "DIRECT_BOUNDARY",
       "entrySymbol": "settingsRepo.updatePrincipalPreferences",
@@ -1248,7 +1248,7 @@
       "file": "tests/database/section2-postgres.test.ts",
       "testName": "keeps PostgreSQL Project lifecycle status and active state in parity",
       "covers": [
-        "safe:adapters/postgres/src/index.ts:1148"
+        "safe:adapters/postgres/src/index.ts:1150"
       ],
       "coverageKind": "PUBLIC_PATH",
       "entrySymbol": "PostgresProjectAdministrationRepository.archiveProject",
@@ -1262,7 +1262,7 @@
       "file": "tests/database/section2-postgres.test.ts",
       "testName": "rolls back cleanly on transaction errors without leaving corrupted revisions",
       "covers": [
-        "safe:adapters/postgres/src/index.ts:1855"
+        "safe:adapters/postgres/src/index.ts:1857"
       ],
       "coverageKind": "DIRECT_BOUNDARY",
       "entrySymbol": "PostgresSettingsRepository.applySettingsCommand",

@@ -1277,41 +1277,45 @@ export class PostgresSurferAskMemory implements AskMemoryContextPort {
           return typeof v === 'function' ? v.bind(target) : v;
         },
       }),
-      repository = new PostgresOriginalAssetRepository(bound),
-      all = await repository.listProjectSourceVersions(a.projectId);
-    for (const rule of packet?.rules ?? []) {
+      repository = new PostgresOriginalAssetRepository(bound);
+    const archived = (packet?.rules ?? []).flatMap((rule) => {
       const pin = readSurferDatedPolicy(rule.grounding)?.archive?.source;
-      if (pin && !(await repository.validateActiveEvidenceRevision({ projectId: a.projectId, ...pin })))
-        throw stale();
-    }
-    for (const policy of context.sectionPolicies ?? []) {
-      if (!isSurferFarPdfRevision(policy.revision)) continue;
-      const pin = policy.source;
-      const version = all.find((row) => row.sourceId === pin.sourceId && row.sourceVersionId === pin.sourceVersionId);
-      if (!version || version.mediaType !== 'application/pdf' || version.sensitivity !== 'public' ||
-        version.contentHash !== SURFER_FAR_PDF_REVISIONS[policy.revision].hash ||
-        version.externalSourceRefreshFailed || version.stage3State !== 'STAGE3_COMPLETED' ||
-        !(await repository.validateActiveEvidenceRevision({ projectId: a.projectId, ...pin })))
-        throw stale();
-    }
-    for (const pin of [
+      return pin ? [pin] : [];
+    });
+    const farPolicies = (context.sectionPolicies ?? []).filter((policy) => isSurferFarPdfRevision(policy.revision));
+    const current = [
       ...(packet?.sources ?? []),
       ...(context.environmentalReports?.map((r) => r.source) ?? []),
       ...(context.sectionPolicies?.filter((r) => !isSurferFarPdfRevision(r.revision)).map((r) => r.source) ?? []),
       ...(context.pumpReview?.evidence.map((pin) => pin.source) ?? []),
-    ]) {
-      const latest = all
-        .filter((r) => r.sourceId === pin.sourceId)
-        .sort((x, y) => y.versionNumber - x.versionNumber)[0];
+    ];
+    const versionSourceIds = [...new Set([...current, ...farPolicies.map(({ source }) => source)].map(({ sourceId }) => sourceId))];
+    const all = versionSourceIds.length ? await repository.listProjectSourceVersions(a.projectId, versionSourceIds) : [];
+    const byVersion = new Map(all.map((row) => [row.sourceVersionId, row]));
+    // The repository orders each source's versions oldest first.
+    const latestBySource = new Map(all.map((row) => [row.sourceId, row]));
+    for (const policy of farPolicies) {
+      const pin = policy.source;
+      const version = byVersion.get(pin.sourceVersionId);
+      if (!version || version.sourceId !== pin.sourceId || version.mediaType !== 'application/pdf' ||
+        version.sensitivity !== 'public' || !isSurferFarPdfRevision(policy.revision) ||
+        version.contentHash !== SURFER_FAR_PDF_REVISIONS[policy.revision].hash ||
+        version.externalSourceRefreshFailed || version.stage3State !== 'STAGE3_COMPLETED')
+        throw stale();
+    }
+    for (const pin of current) {
+      const latest = latestBySource.get(pin.sourceId);
       if (
         !latest ||
         latest.sourceVersionId !== pin.sourceVersionId ||
         latest.externalSourceRefreshFailed ||
-        latest.stage3State !== 'STAGE3_COMPLETED' ||
-        !(await repository.validateActiveEvidenceRevision({ projectId: a.projectId, ...pin }))
+        latest.stage3State !== 'STAGE3_COMPLETED'
       )
         throw stale();
     }
+    if (!(await repository.validateActiveEvidenceRevisions(a.projectId, [
+      ...archived, ...farPolicies.map(({ source }) => source), ...current,
+    ]))) throw stale();
   }
 }
 

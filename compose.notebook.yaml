@@ -1,0 +1,5 @@
+services:
+  db:
+    command: ['postgres', '-c', 'shared_buffers=32MB']
+  db-test:
+    command: ['postgres', '-c', 'shared_buffers=32MB']

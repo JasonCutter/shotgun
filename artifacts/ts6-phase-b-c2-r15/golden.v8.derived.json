@@ -3,7 +3,7 @@
   "baseSha": "a9ecb0eaa7de8cb107edde8ae76ed655ae3a4e43",
   "derivedFrom": {
     "parentArtifact": "artifacts/ts6-phase-b-c2-r15/approved-regression-relations.v8.json",
-    "parentSha256": "a94d7c90e71da137935eb09b396f1ae1c608c885a6d58c14fc4b19b56c64000b",
+    "parentSha256": "f2a20efe7b2cee0238374f2a13afd21bb01df8e1f8401854d2b54cdb2611ae36",
     "baseCommit": "a9ecb0eaa7de8cb107edde8ae76ed655ae3a4e43",
     "authorityVersion": "ts6.phase-b.current-authority-manifest.v8"
   },
@@ -6969,7 +6969,7 @@
       ]
     },
     {
-      "boundaryId": "safe:adapters/postgres/src/index.ts:1013",
+      "boundaryId": "safe:adapters/postgres/src/index.ts:1015",
       "file": "adapters/postgres/src/index.ts",
       "symbol": "PostgresProjectAdministrationRepository",
       "method": "updateProject",
@@ -7014,7 +7014,7 @@
       ]
     },
     {
-      "boundaryId": "safe:adapters/postgres/src/index.ts:1148",
+      "boundaryId": "safe:adapters/postgres/src/index.ts:1150",
       "file": "adapters/postgres/src/index.ts",
       "symbol": "PostgresProjectAdministrationRepository",
       "method": "updateStatus",
@@ -7044,7 +7044,7 @@
             "bindingPort": null,
             "bindingVia": "this in PostgresProjectAdministrationRepository",
             "receiverType": "PostgresProjectAdministrationRepository",
-            "line": 1132,
+            "line": 1134,
             "evidenceGrade": "DIRECT_CALLER"
           },
           {
@@ -7062,7 +7062,7 @@
             "bindingPort": null,
             "bindingVia": "this in PostgresProjectAdministrationRepository",
             "receiverType": "PostgresProjectAdministrationRepository",
-            "line": 1136,
+            "line": 1138,
             "evidenceGrade": "DIRECT_CALLER"
           },
           {
@@ -7080,7 +7080,7 @@
             "bindingPort": null,
             "bindingVia": "this in PostgresProjectAdministrationRepository",
             "receiverType": "PostgresProjectAdministrationRepository",
-            "line": 1140,
+            "line": 1142,
             "evidenceGrade": "DIRECT_CALLER"
           }
         ]
@@ -7095,7 +7095,7 @@
       ]
     },
     {
-      "boundaryId": "safe:adapters/postgres/src/index.ts:1271",
+      "boundaryId": "safe:adapters/postgres/src/index.ts:1273",
       "file": "adapters/postgres/src/index.ts",
       "symbol": "PostgresProjectBootstrapUnitOfWork",
       "method": "bootstrap",
@@ -7140,7 +7140,7 @@
       ]
     },
     {
-      "boundaryId": "safe:adapters/postgres/src/index.ts:1542",
+      "boundaryId": "safe:adapters/postgres/src/index.ts:1544",
       "file": "adapters/postgres/src/index.ts",
       "symbol": "PostgresSettingsRepository",
       "method": "updatePrincipalPreferences",
@@ -7185,7 +7185,7 @@
       ]
     },
     {
-      "boundaryId": "safe:adapters/postgres/src/index.ts:1855",
+      "boundaryId": "safe:adapters/postgres/src/index.ts:1857",
       "file": "adapters/postgres/src/index.ts",
       "symbol": "PostgresSettingsRepository",
       "method": "applySettingsCommand",
@@ -7275,7 +7275,7 @@
       ]
     },
     {
-      "boundaryId": "safe:adapters/postgres/src/index.ts:860",
+      "boundaryId": "safe:adapters/postgres/src/index.ts:862",
       "file": "adapters/postgres/src/index.ts",
       "symbol": "PostgresProjectAdministrationRepository",
       "method": "createProject",
@@ -12022,7 +12022,7 @@
       "canonicalBoundaryId": "safe:adapters/postgres-stage9/src/typed-proposition-conflict.ts:221"
     },
     {
-      "candidateId": "safe:adapters/postgres/src/index.ts:1013",
+      "candidateId": "safe:adapters/postgres/src/index.ts:1015",
       "c2r1Classification": "SAFE_HELPER",
       "c2r2Classification": "PORT_INFERRED",
       "file": "adapters/postgres/src/index.ts",
@@ -12032,10 +12032,10 @@
       "productionReachable": false,
       "transactionOwner": true,
       "transactionParticipant": false,
-      "canonicalBoundaryId": "safe:adapters/postgres/src/index.ts:1013"
+      "canonicalBoundaryId": "safe:adapters/postgres/src/index.ts:1015"
     },
     {
-      "candidateId": "safe:adapters/postgres/src/index.ts:1148",
+      "candidateId": "safe:adapters/postgres/src/index.ts:1150",
       "c2r1Classification": "SAFE_HELPER",
       "c2r2Classification": "TX_BOUNDARY",
       "file": "adapters/postgres/src/index.ts",
@@ -12045,10 +12045,10 @@
       "productionReachable": true,
       "transactionOwner": true,
       "transactionParticipant": false,
-      "canonicalBoundaryId": "safe:adapters/postgres/src/index.ts:1148"
+      "canonicalBoundaryId": "safe:adapters/postgres/src/index.ts:1150"
     },
     {
-      "candidateId": "safe:adapters/postgres/src/index.ts:1271",
+      "candidateId": "safe:adapters/postgres/src/index.ts:1273",
       "c2r1Classification": "SAFE_HELPER",
       "c2r2Classification": "PORT_INFERRED",
       "file": "adapters/postgres/src/index.ts",
@@ -12058,10 +12058,10 @@
       "productionReachable": false,
       "transactionOwner": true,
       "transactionParticipant": false,
-      "canonicalBoundaryId": "safe:adapters/postgres/src/index.ts:1271"
+      "canonicalBoundaryId": "safe:adapters/postgres/src/index.ts:1273"
     },
     {
-      "candidateId": "safe:adapters/postgres/src/index.ts:1542",
+      "candidateId": "safe:adapters/postgres/src/index.ts:1544",
       "c2r1Classification": "SAFE_HELPER",
       "c2r2Classification": "PORT_INFERRED",
       "file": "adapters/postgres/src/index.ts",
@@ -12071,10 +12071,10 @@
       "productionReachable": false,
       "transactionOwner": true,
       "transactionParticipant": false,
-      "canonicalBoundaryId": "safe:adapters/postgres/src/index.ts:1542"
+      "canonicalBoundaryId": "safe:adapters/postgres/src/index.ts:1544"
     },
     {
-      "candidateId": "safe:adapters/postgres/src/index.ts:1855",
+      "candidateId": "safe:adapters/postgres/src/index.ts:1857",
       "c2r1Classification": "SAFE_HELPER",
       "c2r2Classification": "PORT_INFERRED",
       "file": "adapters/postgres/src/index.ts",
@@ -12084,7 +12084,7 @@
       "productionReachable": false,
       "transactionOwner": true,
       "transactionParticipant": false,
-      "canonicalBoundaryId": "safe:adapters/postgres/src/index.ts:1855"
+      "canonicalBoundaryId": "safe:adapters/postgres/src/index.ts:1857"
     },
     {
       "candidateId": "safe:adapters/postgres/src/index.ts:311",
@@ -12100,7 +12100,7 @@
       "canonicalBoundaryId": "safe:adapters/postgres/src/index.ts:311"
     },
     {
-      "candidateId": "safe:adapters/postgres/src/index.ts:860",
+      "candidateId": "safe:adapters/postgres/src/index.ts:862",
       "c2r1Classification": "SAFE_HELPER",
       "c2r2Classification": "PORT_INFERRED",
       "file": "adapters/postgres/src/index.ts",
@@ -12110,7 +12110,7 @@
       "productionReachable": false,
       "transactionOwner": true,
       "transactionParticipant": false,
-      "canonicalBoundaryId": "safe:adapters/postgres/src/index.ts:860"
+      "canonicalBoundaryId": "safe:adapters/postgres/src/index.ts:862"
     },
     {
       "candidateId": "safe:adapters/project-standing-ai-policy-postgres/src/index.ts:75",
@@ -14261,7 +14261,7 @@
       "file": "tests/database/frontend-section3-bootstrap-postgres.test.ts",
       "testName": "persists Project, one Owner, active Session, operation binding, and recoverable outcome",
       "covers": [
-        "safe:adapters/postgres/src/index.ts:1271"
+        "safe:adapters/postgres/src/index.ts:1273"
       ],
       "coverageKind": "DIRECT_BOUNDARY",
       "entrySymbol": "PostgresProjectBootstrapUnitOfWork.bootstrap",
@@ -14274,7 +14274,7 @@
       "file": "tests/database/frontend-ask-uploaded-source-resolution.database.test.ts",
       "testName": "resolves bounded Evidence for the Browser source-only selection without calling the original reader",
       "covers": [
-        "safe:adapters/postgres/src/index.ts:860"
+        "safe:adapters/postgres/src/index.ts:862"
       ],
       "coverageKind": "DIRECT_BOUNDARY",
       "entrySymbol": "PostgresProjectAdministrationRepository.createProject",
@@ -14476,7 +14476,7 @@
       "file": "tests/database/section2-postgres.test.ts",
       "testName": "updates PostgreSQL project metadata through the transaction owner",
       "covers": [
-        "safe:adapters/postgres/src/index.ts:1013"
+        "safe:adapters/postgres/src/index.ts:1015"
       ],
       "coverageKind": "DIRECT_BOUNDARY",
       "entrySymbol": "projectAdminRepo.updateProject",
@@ -14490,7 +14490,7 @@
       "file": "tests/database/section2-postgres.test.ts",
       "testName": "updates PostgreSQL principal preferences through the transaction owner",
       "covers": [
-        "safe:adapters/postgres/src/index.ts:1542"
+        "safe:adapters/postgres/src/index.ts:1544"
       ],
       "coverageKind": "DIRECT_BOUNDARY",
       "entrySymbol": "settingsRepo.updatePrincipalPreferences",
@@ -14830,7 +14830,7 @@
       "file": "tests/database/section2-postgres.test.ts",
       "testName": "keeps PostgreSQL Project lifecycle status and active state in parity",
       "covers": [
-        "safe:adapters/postgres/src/index.ts:1148"
+        "safe:adapters/postgres/src/index.ts:1150"
       ],
       "coverageKind": "PUBLIC_PATH",
       "entrySymbol": "PostgresProjectAdministrationRepository.archiveProject",
@@ -14844,7 +14844,7 @@
       "file": "tests/database/section2-postgres.test.ts",
       "testName": "rolls back cleanly on transaction errors without leaving corrupted revisions",
       "covers": [
-        "safe:adapters/postgres/src/index.ts:1855"
+        "safe:adapters/postgres/src/index.ts:1857"
       ],
       "coverageKind": "DIRECT_BOUNDARY",
       "entrySymbol": "PostgresSettingsRepository.applySettingsCommand",

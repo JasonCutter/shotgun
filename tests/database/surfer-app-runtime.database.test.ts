@@ -6002,6 +6002,10 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
         const { complete } = repository;
         const memory = PostgresSurferAskMemory.prototype;
         const { prepare, validate, assertPublication } = memory;
+        const privateMemory = memory as unknown as {
+          assertPins(client: PoolClient, actor: { ask: { answerRunId: string } }, ...rest: unknown[]): Promise<void>;
+        };
+        const { assertPins } = privateMemory;
         restorers.push(
           vi.spyOn(privateProjection, 'resolveContext').mockImplementation(function (this: typeof privateProjection, scope, snapshot, executor) {
             return timed(snapshot.answerRunId, 'sourceProjection', () => resolveContext.call(this, scope, snapshot, executor));
@@ -6014,6 +6018,9 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
           }),
           vi.spyOn(memory, 'assertPublication').mockImplementation(function (this: PostgresSurferAskMemory, client, input) {
             return timed(input.answerRunId, 'memoryPublishGuard', () => assertPublication.call(this, client, input));
+          }),
+          vi.spyOn(privateMemory, 'assertPins').mockImplementation(function (this: typeof privateMemory, client, actor, ...rest) {
+            return timed(actor.ask.answerRunId, 'memoryPinChecks', () => assertPins.call(this, client, actor, ...rest));
           }),
           vi.spyOn(repository, 'complete').mockImplementation(function (this: PostgresAskAnswerExecutionRepository, input) {
             return timed(input.answerRunId, 'answerWrite', () => complete.call(this, input));
@@ -9725,16 +9732,39 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
     ]);
   });
 
-  it.skipIf(!process.env.SHOTGUN_SURFER_CHICAGO_FULL_EVIDENCE)(
+  it('reads structured Chicago repeat lists and keeps correction events independent', () => {
+    const first = [1, 2, 53, 54, 55].map((code) => code + '. Finding - Comments: Observed.').join(' | ');
+    const later = [
+      '1. Finding - Comments: Corrected on site before the visit ended.',
+      '2. Finding - Comments: Was corrected.',
+      '60. Previous finding - Comments: Report #1234567 not corrected #53- 5-501.17: Observed. #55- 6-501.11: Observed.',
+      '59. Previous finding - Comments: Report #7654321 not corrected #54.',
+      '10. Finding - Comments: Observed no available sink. (Priority 7-38-030)',
+    ].join(' | ');
+    const result = readSurferChicagoCorrections(first, later, '1234567');
+    expect(result.findings).toEqual([
+      { code: 1, state: 'CORRECTED' }, { code: 2, state: 'CORRECTED' },
+      { code: 53, state: 'OPEN' }, { code: 54, state: 'UNSPECIFIED' }, { code: 55, state: 'OPEN' },
+    ]);
+    expect([...result.repeats]).toEqual([60]);
+    expect(result.unresolvedPriority).toBe(true);
+  });
+
+  it.skipIf(!process.env.SHOTGUN_SURFER_CHICAGO_FULL_EVIDENCE && !process.env.SHOTGUN_SURFER_CHICAGO_ITEM_EVIDENCE)(
     'links full Chicago visits, evaluates frozen dispositions and cites original notes',
     async () => {
-      const directory = '.data/u3-field-ten';
+      const itemEvidence = process.env.SHOTGUN_SURFER_CHICAGO_ITEM_EVIDENCE;
+      const directory = itemEvidence ? '.data/u3-field-next' : '.data/u3-field-ten';
       const hash = (bytes: string | Uint8Array) => createHash('sha256').update(bytes).digest('hex');
       const manifestBytes = await readFile(directory + '/manifest.json');
-      expect(hash(manifestBytes)).toBe('998fc2b4d34b638c79ac7869b4f2f249f63135961aa0d060e2ac32bf6e144e0b');
-      const manifest = JSON.parse(manifestBytes.toString('utf8')) as Record<'development' | 'locked', {
+      expect(hash(manifestBytes)).toBe(itemEvidence
+        ? '718004d6a24c3017f27c5942b710c871d7602b46434e0eeebc58282f4630ce31'
+        : '998fc2b4d34b638c79ac7869b4f2f249f63135961aa0d060e2ac32bf6e144e0b');
+      type Parts = Record<'development' | 'locked', {
         file: string; sha256: string; pairs: [string, string, string][];
       }>;
+      const sourceManifest = JSON.parse(manifestBytes.toString('utf8')) as Parts & { partitions: Parts };
+      const manifest = itemEvidence ? sourceManifest.partitions : sourceManifest;
       const all = [...manifest.development.pairs, ...manifest.locked.pairs];
       expect(new Set(all.map(([license]) => license)).size).toBe(48);
       expect(new Set(all.flatMap(([, prior, followup]) => [prior, followup])).size).toBe(96);
@@ -9747,14 +9777,15 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
       const locked = await read('locked');
       const app = await setup(false);
       app.control.askCitationCount = 2;
-      const f = await boundedSourceFixture(pool, principalId, path.resolve(root, 'chicago-full'),
-        undefined, undefined, undefined, app.actual);
       const runtime = createSurferApplicationRuntime(pool);
       const postgres = new PostgresSurferSourceSession(pool);
+      type Fixture = Awaited<ReturnType<typeof boundedSourceFixture>>;
+      let fixture: Fixture | undefined;
+      const challengeIds = itemEvidence ? ['2575781', '2580536'] : ['2560531'];
       const captured: {
-        proposal?: Awaited<ReturnType<typeof f.proposer.propose>>['proposal'];
+        proposal?: Awaited<ReturnType<Fixture['proposer']['propose']>>['proposal'];
         receipt?: SurferExperimentReceipt;
-        challenge?: Parameters<typeof f.proposer.propose>[0]['development']['cases'][number];
+        challenges?: Parameters<Fixture['proposer']['propose']>[0]['development']['cases'];
       } = {};
       try {
         await app.start('default', true);
@@ -9781,6 +9812,9 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
         };
         const train = await upload('chicago-full-development', development);
         const evaluation = await upload('chicago-full-locked', locked);
+        const f = await boundedSourceFixture(pool, principalId, path.resolve(root, 'chicago-full'),
+          undefined, undefined, undefined, app.actual);
+        fixture = f;
         const activation = runtime.createInspectionActivation({
           context: f.context, expectedActiveSnapshotId: null, runId: f.task.runId,
           resolveApprovedSources: async () => ({
@@ -9793,7 +9827,8 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
               expect(request.development.cases).toHaveLength(32);
               expect(request.development.cases.every(({ features }) =>
                 !Object.keys(features).some((name) => /outcome|result|disposition/iu.test(name)))).toBe(true);
-              captured.challenge = request.development.cases.find(({ caseId }) => caseId.endsWith('CHI-2560531'));
+              captured.challenges = request.development.cases.filter(({ caseId }) =>
+                challengeIds.some((id) => caseId.endsWith('CHI-' + id)));
               const result = await f.proposer.propose(request, signal);
               captured.proposal = result.proposal;
               return result;
@@ -9811,7 +9846,7 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
         });
         expect(await activation.cycle(app.actual.request)).toEqual({ status: 'EMPTY' });
         expect(captured.proposal).toBeDefined();
-        expect(captured.challenge).toBeDefined();
+        expect(captured.challenges).toHaveLength(challengeIds.length);
         expect(await runtime.sessions.withReadSession(app.actual.request,
           (s) => s.findCommit('bounded-activation:' + f.task.runId + ':publish'))).toBeNull();
         const held = locked.split('\n').slice(1).map((line) => JSON.parse(line) as
@@ -9847,9 +9882,14 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
         const stale = await ask([prior, later], 'FAILED');
         expect(stale.failure?.code).toBe('STALE_VERSION');
         expect(stale.statements).toEqual([]);
-        const challenge = captured.challenge!;
         const expression = captured.proposal?.expression;
-        const corrections = held.flatMap((r) => readSurferChicagoCorrections(r[3], r[6]).findings);
+        const challenges = captured.challenges!.map((row) => ({
+          id: row.caseId.split('CHI-').at(-1), features: row.features, expected: row.observedOutcome,
+          predicted: expression && evaluateSurferRule(expression, row.features).outcome,
+        }));
+        if (itemEvidence) expect(challenges.map(({ predicted }) => predicted)).toEqual(['TRUE', 'TRUE']);
+        const corrections = held.flatMap((r) =>
+          readSurferChicagoCorrections(r[3], r[6], itemEvidence ? r[1] : undefined).findings);
         const priorRuleComparison = held.flatMap(([license, first, started, firstNotes, next, ended, nextNotes, official]) => {
           const priorQuote = firstNotes.split(' | ').find((p) => p.length >= 15 && p.length <= 280);
           const nextQuote = nextNotes.split(' | ').find((p) => p.includes(first) && p.length <= 480);
@@ -9865,10 +9905,8 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
             return [];
           }
         });
-        await writeFile(process.env.SHOTGUN_SURFER_CHICAGO_FULL_EVIDENCE!, JSON.stringify({
-          proposal: captured.proposal, receipt: captured.receipt,
-          challenge: { features: challenge.features, expected: challenge.observedOutcome,
-            predicted: expression && evaluateSurferRule(expression, challenge.features).outcome },
+        await writeFile(itemEvidence ?? process.env.SHOTGUN_SURFER_CHICAGO_FULL_EVIDENCE!, JSON.stringify({
+          proposal: captured.proposal, receipt: captured.receipt, challenge: challenges[0], challenges,
           questionPair: [initialId, followupId], citations: citations.length, stale: stale.failure?.code,
           corrections: Object.fromEntries(['OPEN', 'CORRECTED', 'UNSPECIFIED'].map((state) =>
             [state, corrections.filter((finding) => finding.state === state).length])),
@@ -9876,7 +9914,7 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
           published: false,
         }, null, 2) + '\n', { flag: 'wx' });
       } finally {
-        f.proposer.close();
+        fixture?.proposer.close();
         await app.stop();
       }
     }, 160_000,

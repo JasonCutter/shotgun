@@ -4,6 +4,10 @@
 
 ## 0. 현재 개발 전략 — ADR-173
 
+[2026-12-06 Surfer 현장 관측과 2026년 최초 독립 평가](docs/implementation/surfer-2026-10-27/execution/u3-u4-witnessed-followup-ten-turns-2026-12-06.md) · [검증](docs/implementation/surfer-2026-10-27/execution/u3-u4-witnessed-followup-ten-turns-2026-12-06-verification.json)
+
+2026년 봉인 원문은 첫 독립 평가 6/16, 보류 10건, 확정 오판 0건이었다. 현재 관측값의 분류 상한은 15/16이다. 2.900초 기준은 단독 3/3회, 병행 1/3회가 충족했다. 직전 후보의 32 MiB PostgreSQL 프로필은 Windows 2시간 시험을 통과했다. 이번 후보는 같은 프로필로 약 8분 동안 Ask 44건과 등록 3건을 처리했다. 격리 전환·복귀 12/12를 확인했고 U3 전체 인수와 U4 운영 전환을 보류했다.
+
 [2026-12-06 Surfer 점검 근거·Ask·노트북 보완 10턴](docs/implementation/surfer-2026-10-27/execution/u3-u4-inspection-recovery-ten-turns-2026-12-06.md) · [검증](docs/implementation/surfer-2026-10-27/execution/u3-u4-inspection-recovery-ten-turns-2026-12-06-verification.json)
 
 실제 점검의 이전 실패 2건을 개발에서 바로잡았다. 새 2025년 독립 평가 6/16과 관측값 상한 14/16을 확인했으며 2026년 예비 평가는 봉인했다. 병행 Ask 합산 p95는 2.946초로 2/3회 통과했다. 선택형 32 MiB PostgreSQL 프로필에서 Windows 2시간과 Ask 608건·등록 31건을 완료했다. 격리 전환·복귀 12/12를 확인했고 U3 전체 인수와 U4 운영 전환은 보류했다.

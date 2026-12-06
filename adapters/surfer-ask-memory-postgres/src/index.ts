@@ -980,9 +980,10 @@ export class PostgresSurferAskMemory implements AskMemoryContextPort {
           input.provider.adapterVersion !== SURFER_PUMP_REVIEW_PROVIDER.adapterVersion))
     )
       throw stale();
-    await this.assertPins(
+    const a = actor(input.scope.projectId, input.attemptId, input.answerRunId, input.workerId);
+    const question = await this.assertPins(
       client,
-      actor(input.scope.projectId, input.attemptId, input.answerRunId, input.workerId),
+      a,
       context,
       input.scope.accessScope ?? [],
     );
@@ -1006,14 +1007,18 @@ export class PostgresSurferAskMemory implements AskMemoryContextPort {
         if (locked.rowCount !== jobIds.length) throw stale();
       }
     }
-    for (const rule of context.packet?.rules ?? [])
-      for (const review of rule.grounding?.reviews ?? []) {
-        const prior = (
-          await client.query(
-            'SELECT receipt,digest FROM frontend_ask.surfer_meaning_proposals WHERE attempt_id=$1 AND project_id=$2 FOR SHARE',
-            [review.proposal.attemptId, input.scope.projectId],
-          )
-        ).rows[0];
+    const reviews = context.packet?.rules?.flatMap((rule) => rule.grounding?.reviews ?? []) ?? [];
+    if (reviews.length) {
+      const attemptIds = [...new Set(reviews.map(({ proposal }) => proposal.attemptId))];
+      const retained = await client.query<{ attempt_id: string; receipt: unknown; digest: string }>(
+        'SELECT attempt_id,receipt,digest FROM frontend_ask.surfer_meaning_proposals ' +
+          'WHERE project_id=$1 AND attempt_id=ANY($2::text[]) ORDER BY attempt_id FOR SHARE',
+        [input.scope.projectId, attemptIds],
+      );
+      if (retained.rowCount !== attemptIds.length) throw stale();
+      const byAttempt = new Map(retained.rows.map((row) => [row.attempt_id, row]));
+      for (const review of reviews) {
+        const prior = byAttempt.get(review.proposal.attemptId);
         if (!prior || prior.digest !== review.proposal.receiptDigest) throw stale();
         const receipt = decodeSurferAskMeaningProposalReceipt(prior.receipt);
         if (
@@ -1026,6 +1031,7 @@ export class PostgresSurferAskMemory implements AskMemoryContextPort {
         )
           throw stale();
       }
+    }
     // Reuse the full Source/Core closure validator while the publication transaction holds
     // the mutable knowledge roots. A changed input/head/footprint need not change activeSnapshotId.
     if (context.packet || context.environmentalReports || context.pumpReview) {
@@ -1034,13 +1040,7 @@ export class PostgresSurferAskMemory implements AskMemoryContextPort {
          FROM frontend_ask.answer_attempt_evidence WHERE attempt_id=$1 ORDER BY evidence_ordinal`,
         [input.attemptId],
       );
-      const a = actor(input.scope.projectId, input.attemptId, input.answerRunId, input.workerId);
       if (context.pumpReview) {
-        const { rows } = await client.query<{ question: string }>(
-          'SELECT question FROM frontend_ask.answer_runs WHERE answer_run_id=$1 AND project_id=$2',
-          [input.answerRunId, input.scope.projectId],
-        );
-        const question = rows[0]?.question;
         if (!question) throw stale();
         const current = await pumpReviewFor(this.pool, a, evidence.rows, question);
         if (!current || surferDigest(current) !== surferDigest(context.pumpReview)) throw stale();
@@ -1054,11 +1054,6 @@ export class PostgresSurferAskMemory implements AskMemoryContextPort {
         if (input.meaningProposal) throw stale();
         return;
       }
-      const question = (
-        await client.query('SELECT question FROM frontend_ask.answer_runs WHERE answer_run_id=$1', [
-          input.answerRunId,
-        ])
-      ).rows[0].question;
       const current = await packetFor(
         this.pool,
         this.sourceSessions,
@@ -1175,7 +1170,7 @@ export class PostgresSurferAskMemory implements AskMemoryContextPort {
     context: SurferAskMemoryContext,
     accessScope: readonly string[],
   ) {
-    await authorizeSurferAskRead(client, a);
+    const { question } = await authorizeSurferAskRead(client, a);
     const packet = context.packet;
     const sourceIds = [
       ...new Set([
@@ -1205,7 +1200,7 @@ export class PostgresSurferAskMemory implements AskMemoryContextPort {
     }
     await this.assertFarPdfArchive(client, a.projectId, accessScope, context);
     if (!packet && !context.environmentalReports && !context.sectionPolicies &&
-        !context.pumpReview?.evidence.length) return;
+        !context.pumpReview?.evidence.length) return question;
     if (packet) {
       const route = (
         await client.query('SELECT mode FROM surfer_rows.route WHERE space_id=$1', [a.projectId])
@@ -1316,6 +1311,7 @@ export class PostgresSurferAskMemory implements AskMemoryContextPort {
     if (!(await repository.validateActiveEvidenceRevisions(a.projectId, [
       ...archived, ...farPolicies.map(({ source }) => source), ...current,
     ]))) throw stale();
+    return question;
   }
 }
 

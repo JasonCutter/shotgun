@@ -54,6 +54,7 @@ import { dotBaggageCorpus } from '../helpers/surfer-dot-baggage-fixture.js';
 import { gwrDelayCorpus, type GwrPolicyEdition } from '../helpers/surfer-gwr-policy-fixture.js';
 import { readSurferChicagoDiagnosticCase } from '../../modules/surfer-learning/src/chicago-reinspection.js';
 import { readSurferChicagoCorrections } from '../../modules/surfer-learning/src/chicago-full-inspection.js';
+import { readChicagoFollowupEvidence } from '../../modules/surfer-learning/src/chicago-followup-evidence.js';
 import { ShotgunError } from '../../packages/contracts/src/errors.js';
 import { boundedSourceFixture } from '../helpers/surfer-bounded-source-fixture.js';
 
@@ -9750,21 +9751,44 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
     expect(result.unresolvedPriority).toBe(true);
   });
 
-  it.skipIf(!process.env.SHOTGUN_SURFER_CHICAGO_FULL_EVIDENCE && !process.env.SHOTGUN_SURFER_CHICAGO_ITEM_EVIDENCE)(
+  it('reads witnessed Chicago events from the original visit passage', () => {
+    const notes = [
+      '38. Finding - Comments: 📝 Corrected on site previously. Upon reinspection on 12/05/2025 live mice in food prep area.',
+      '49. Finding - Comments: Was not corrected. Instructed to comply by 01/05/2026.',
+      '55. Finding - Comments: Upon reinspection on 12/05/2025 CORRECETED ON SITE.',
+      '58. Finding - Comments: Inspection report #7654321. Extension granted.',
+      '60. Finding - Comments: Inspection report #1234567. Extension granted.',
+      '1. Finding - Comments: Results: Pass. Was corrected.',
+    ].join(' | ');
+    const observations = readChicagoFollowupEvidence(notes, '1234567');
+    expect(observations.map(({ kind, code }) => [kind, code])).toEqual([
+      ['RODENT_IN_PREPARATION', 38], ['FOLLOWUP_DEADLINE', 49],
+      ['ON_SITE_CORRECTION', 55], ['FOLLOWUP_DEADLINE', 60],
+    ]);
+    for (const { start, end, quote } of observations)
+      expect(Array.from(notes).slice(start, end).join('')).toBe(quote);
+  });
+
+  it.skipIf(!process.env.SHOTGUN_SURFER_CHICAGO_FULL_EVIDENCE && !process.env.SHOTGUN_SURFER_CHICAGO_ITEM_EVIDENCE &&
+    !process.env.SHOTGUN_SURFER_CHICAGO_WITNESS_EVIDENCE)(
     'links full Chicago visits, evaluates frozen dispositions and cites original notes',
     async () => {
       const itemEvidence = process.env.SHOTGUN_SURFER_CHICAGO_ITEM_EVIDENCE;
-      const directory = itemEvidence ? '.data/u3-field-next' : '.data/u3-field-ten';
+      const witnessedEvidence = process.env.SHOTGUN_SURFER_CHICAGO_WITNESS_EVIDENCE;
+      const itemProfile = Boolean(itemEvidence || witnessedEvidence);
+      const directory = witnessedEvidence ? '.data/u3-field-witness' : itemEvidence ? '.data/u3-field-next' : '.data/u3-field-ten';
       const hash = (bytes: string | Uint8Array) => createHash('sha256').update(bytes).digest('hex');
       const manifestBytes = await readFile(directory + '/manifest.json');
-      expect(hash(manifestBytes)).toBe(itemEvidence
+      expect(hash(manifestBytes)).toBe(witnessedEvidence
+        ? 'b7071bea969b0def408d51cba4e356606deba9ca0b3f1fe595680b86355361b3'
+        : itemEvidence
         ? '718004d6a24c3017f27c5942b710c871d7602b46434e0eeebc58282f4630ce31'
         : '998fc2b4d34b638c79ac7869b4f2f249f63135961aa0d060e2ac32bf6e144e0b');
       type Parts = Record<'development' | 'locked', {
         file: string; sha256: string; pairs: [string, string, string][];
       }>;
       const sourceManifest = JSON.parse(manifestBytes.toString('utf8')) as Parts & { partitions: Parts };
-      const manifest = itemEvidence ? sourceManifest.partitions : sourceManifest;
+      const manifest = itemProfile ? sourceManifest.partitions : sourceManifest;
       const all = [...manifest.development.pairs, ...manifest.locked.pairs];
       expect(new Set(all.map(([license]) => license)).size).toBe(48);
       expect(new Set(all.flatMap(([, prior, followup]) => [prior, followup])).size).toBe(96);
@@ -9781,7 +9805,7 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
       const postgres = new PostgresSurferSourceSession(pool);
       type Fixture = Awaited<ReturnType<typeof boundedSourceFixture>>;
       let fixture: Fixture | undefined;
-      const challengeIds = itemEvidence ? ['2575781', '2580536'] : ['2560531'];
+      const challengeIds = itemProfile ? ['2575781', '2580536'] : ['2560531'];
       const captured: {
         proposal?: Awaited<ReturnType<Fixture['proposer']['propose']>>['proposal'];
         receipt?: SurferExperimentReceipt;
@@ -9889,7 +9913,7 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
         }));
         if (itemEvidence) expect(challenges.map(({ predicted }) => predicted)).toEqual(['TRUE', 'TRUE']);
         const corrections = held.flatMap((r) =>
-          readSurferChicagoCorrections(r[3], r[6], itemEvidence ? r[1] : undefined).findings);
+          readSurferChicagoCorrections(r[3], r[6], itemProfile ? r[1] : undefined, Boolean(witnessedEvidence)).findings);
         const priorRuleComparison = held.flatMap(([license, first, started, firstNotes, next, ended, nextNotes, official]) => {
           const priorQuote = firstNotes.split(' | ').find((p) => p.length >= 15 && p.length <= 280);
           const nextQuote = nextNotes.split(' | ').find((p) => p.includes(first) && p.length <= 480);
@@ -9905,7 +9929,7 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
             return [];
           }
         });
-        await writeFile(itemEvidence ?? process.env.SHOTGUN_SURFER_CHICAGO_FULL_EVIDENCE!, JSON.stringify({
+        await writeFile(witnessedEvidence ?? itemEvidence ?? process.env.SHOTGUN_SURFER_CHICAGO_FULL_EVIDENCE!, JSON.stringify({
           proposal: captured.proposal, receipt: captured.receipt, challenge: challenges[0], challenges,
           questionPair: [initialId, followupId], citations: citations.length, stale: stale.failure?.code,
           corrections: Object.fromEntries(['OPEN', 'CORRECTED', 'UNSPECIFIED'].map((state) =>

@@ -1,10 +1,12 @@
 import type { SurferCognitiveView } from '../../../packages/contracts/src/surfer-cognition.js';
 import { sha256Text } from '../../../packages/contracts/src/document-evidence.js';
 import { decodeSurferLearningCase, surferDigest, surferFailure } from '../../../packages/contracts/src/surfer-learning.js';
+import { readChicagoFollowupEvidence } from './chicago-followup-evidence.js';
 
 export const SURFER_CHICAGO_FULL_DOMAIN = 'chicago.canvass.reinspection.full-observations';
 const header = 'Chicago follow-up full inspection records';
 const itemHeader = header + ' with item-level follow-up';
+const observationHeader = header + ' with witnessed follow-up';
 const previousReport = /\b(?:INSPECTION\s+(?:REPORT\s*)?(?:NO\.?\s*|NUMBER\s*)?|REPORT\s*(?:NO\.?\s*|NUMBER\s*)?)#?\s*([0-9]{7})\b/giu;
 const findingParagraph = /^(?<code>[1-9][0-9]?)\.\s+(?<text>.+)$/su;
 const openFinding = /\b(?:NOT(?: YET)? CORRECTED|REMAINS UNCORRECTED|STILL (?:OBSERVED|PRESENT|UNRESOLVED))\b/giu;
@@ -12,13 +14,14 @@ const fixedFinding = /\b(?:WAS CORRECTED|CORRECTED (?:ON[ -]SITE|AT (?:THE )?TIM
 const findingReference = /(?:\bVIOLATIONS?\s*#?\s*|#\s*)([1-9][0-9]?)\b/giu;
 const markedItem = /#\s*([1-9][0-9]?)\b(?!-\d)/gu;
 const itemListEntry = /#\s*([1-9][0-9]?)\s*[-–]\s*(?=[1-9]-[0-9])/gu;
+const observedItemListEntry = /(?:#\s*([1-9][0-9]?)\s*(?:[-–]{1,3}\s*(?=(?:[1-9]-[0-9]|OBSERVED|NOTED|MUST|FOUND))|(?=(?:OBSERVED|NOTED|MUST|FOUND)\b))|(?:^|[:;])\s*([1-9][0-9]?)\s*[-–]{1,3}\s*(?=(?:OBSERVED|NOTED|MUST|FOUND)\b))/giu;
 const priorityFinding = /\bPRIORITY\s+(?!FOUNDATION\b)(?:VIOLATION\s+)?7-38-[0-9]{3}\b/iu;
 const presentFinding = /\b(?:OBSERVED|FOUND|NOTED)\b/iu;
 const dispositionText = /\b(?:FAILED INSPECTION|PASSED INSPECTION|PASS(?:ED)? WITH CONDITIONS|FAILED TO PASS|FAILURE OF INSPECTION|RESULTS?:\s*(?:FAIL|PASS))\b/iu;
 
 const firstLine = (quote?: string) => quote?.split(/\r?\n/u, 1)[0];
 export const isSurferChicagoFullInspection = (quote?: string) =>
-  [header, itemHeader].includes(firstLine(quote) ?? '');
+  [header, itemHeader, observationHeader].includes(firstLine(quote) ?? '');
 
 function inspectionParagraphs(notes: string) {
   return notes.split(' | ').map((raw) => {
@@ -31,7 +34,7 @@ function inspectionParagraphs(notes: string) {
 }
 
 /** Correlate inspection items by code and require written, unambiguous correction evidence. */
-export function readSurferChicagoCorrections(initialNotes: string, followupNotes: string, itemLevelReportId?: string) {
+export function readSurferChicagoCorrections(initialNotes: string, followupNotes: string, itemLevelReportId?: string, witnessed = false) {
   const baseline = new Set(inspectionParagraphs(initialNotes)
     .filter(({ code }) => code < 58 || code > 60).map(({ code }) => code));
   const statuses = new Map<number, Set<'OPEN' | 'CORRECTED'>>();
@@ -50,14 +53,14 @@ export function readSurferChicagoCorrections(initialNotes: string, followupNotes
     if (repeat && itemLevelReportId) {
       const reports = [...new Set([...comments.matchAll(previousReport)].map((entry) => entry[1]))];
       if (reports.length && (reports.length !== 1 || reports[0] !== itemLevelReportId)) continue;
-      const items = [...comments.matchAll(itemListEntry)];
-      if (items.length > 1 && reports[0] === itemLevelReportId) {
+      const items = [...comments.matchAll(witnessed ? observedItemListEntry : itemListEntry)];
+      if (items.length >= (witnessed ? 1 : 2) && reports[0] === itemLevelReportId) {
         repeats.add(code);
         const parent = comments.slice(0, items[0]!.index);
         const parentOpen = [...parent.matchAll(openFinding)].length > 0;
         for (const [index, item] of items.entries()) {
           const text = comments.slice(item.index, items[index + 1]?.index);
-          record(Number(item[1]), parentOpen || [...text.matchAll(openFinding)].length > 0,
+          record(Number(item[1] ?? item[2]), parentOpen || [...text.matchAll(openFinding)].length > 0,
             fixedFinding.test(text.replace(openFinding, '')));
         }
         continue;
@@ -86,7 +89,7 @@ function isoDate(date: string) {
     Number.isFinite(Date.parse(date)) && new Date(date).toISOString().slice(0, 10) === date;
 }
 
-function readRecord(line: string, itemLevel: boolean) {
+function readRecord(line: string, profile: 'legacy' | 'items' | 'witnessed') {
   const invalid = () => surferFailure('Invalid full Chicago inspection pair.');
   let data: unknown;
   try {
@@ -107,14 +110,25 @@ function readRecord(line: string, itemLevel: boolean) {
     (result !== 'Fail' && result !== 'Pass w/ Conditions')
   ) throw invalid();
   const { findings, repeats, unresolvedPriority } = readSurferChicagoCorrections(
-    initialNotes, followupNotes, itemLevel ? initialId : undefined,
+    initialNotes, followupNotes, profile === 'legacy' ? undefined : initialId, profile === 'witnessed',
   );
   const count = (state: typeof findings[number]['state']) =>
     Math.min(4, findings.filter((finding) => finding.state === state).length);
   const elapsed = (Date.parse(followupDate) - Date.parse(initialDate)) / 86_400_000;
+  const evidence = profile === 'witnessed' ? readChicagoFollowupEvidence(followupNotes, initialId) : [];
+  const has = (kind: typeof evidence[number]['kind']) => evidence.some((entry) => entry.kind === kind);
   return {
     license, initialId, followupId, observedOutcome: result === 'Fail',
-    features: itemLevel ? {
+    features: profile === 'witnessed' ? {
+      repeatPriority: { value: repeats.has(58) },
+      repeatFoundation: { value: repeats.has(59) },
+      repeatCore: { value: repeats.has(60) },
+      unresolvedPriority: { value: unresolvedPriority },
+      priorHasMultipleOpenItems: { value: count('OPEN') >= 2 },
+      onsiteCorrection: { value: has('ON_SITE_CORRECTION') },
+      followupDeadline: { value: has('FOLLOWUP_DEADLINE') },
+      rodentInPreparation: { value: has('RODENT_IN_PREPARATION') },
+    } : profile === 'items' ? {
       repeatPriority: { value: repeats.has(58) },
       repeatFoundation: { value: repeats.has(59) },
       repeatCore: { value: repeats.has(60) },
@@ -157,8 +171,9 @@ export function readSurferChicagoFullCases(
   }
   const text = view.anchors.map(({ rawLiteral }) => rawLiteral).join('');
   if (sha256Text(text) !== sourceContentHash) throw invalid();
-  const itemLevel = firstLine(first.rawLiteral) === itemHeader;
-  const records = text.split(/\r?\n/u).slice(1).map((line) => readRecord(line, itemLevel));
+  const heading = firstLine(first.rawLiteral);
+  const profile = heading === observationHeader ? 'witnessed' : heading === itemHeader ? 'items' : 'legacy';
+  const records = text.split(/\r?\n/u).slice(1).map((line) => readRecord(line, profile));
   const count = partition === 'development' ? 32 : 16;
   if (records.length !== count || new Set(records.map(({ license }) => license)).size !== count ||
       new Set(records.flatMap(({ initialId, followupId }) => [initialId, followupId])).size !== count * 2 ||

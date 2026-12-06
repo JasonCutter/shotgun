@@ -47,6 +47,7 @@ export async function authorizeSurferAskRead(
   ).rows[0];
   if (
     !row ||
+    typeof row.question !== 'string' ||
     !Array.isArray(row.scopes) ||
     row.scopes.length === 0 ||
     surferDigest([...row.scopes].sort()) !== surferDigest([...(row.access_scope ?? [])].sort()) ||
@@ -56,6 +57,7 @@ export async function authorizeSurferAskRead(
     return denySurferAskRead();
   return {
     principalId: row.principal_id as string,
+    question: row.question,
     membership: {
       scopes: row.scopes as string[],
       sensitivityClearance: row.current_clearance as

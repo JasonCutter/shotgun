@@ -1,0 +1,1479 @@
+{
+  "dateLocal": "2026-12-06",
+  "candidate": "39d74d08506af8ff446d6cc657ef01aa833f0f89",
+  "learning": {
+    "manifest": {
+      "source": "https://data.cityofchicago.org/Health-Human-Services/Food-Inspections/4ijn-s7e5",
+      "snapshots": [
+        {
+          "file": "chicago-2023.json",
+          "sha256": "268735e3d94278e0dba5b2393e6796a2991907c60b206b62209d9af579213530"
+        },
+        {
+          "file": "chicago-2026.json",
+          "sha256": "0b0aa2f56e2ee39eb206fad54143c4d3657e9850d86ee0e179d75bf3ed817b23"
+        },
+        {
+          "file": "chicago-2021.json",
+          "sha256": "f232e531bc09d9a57555d6cb71c1d78afd224d9d4d6414b29e3142f999655aae"
+        },
+        {
+          "file": "chicago-2022.json",
+          "sha256": "1a7db1c367ef7e8c3d6dd6f8d8c8aa2857ed122355dd9d3cbaa31f8dda69eea1"
+        },
+        {
+          "file": "chicago-2024.json",
+          "sha256": "66ab5cd0f83e08a88fe9b168380dfd20706e16493ce4a299ddfc871238a12d76"
+        },
+        {
+          "file": "chicago-2025.json",
+          "sha256": "2ac35ed1a0980f65f514f6b8f6988e7bef19351aeee501fd59102d20b57d0b5e"
+        }
+      ],
+      "lockedYear": "2023",
+      "lockedOutcomeCounts": {
+        "Fail": 8,
+        "Pass w/ Conditions": 8
+      },
+      "selection": "SHA-256 rank within labels, eight each; only unique earlier Canvass explicitly cited by same-license Canvass Re-Inspection; prior study groups and IDs excluded. Actual entire violations fields as downloaded. Cohort fixed before the full-note parser or proposal.",
+      "development": {
+        "file": "development-full.txt",
+        "sha256": "a1cf9535b654d1f7751083ffeea29978c676dad44b712c96a935385b3f2c9d14",
+        "bytes": 110455,
+        "pairs": [
+          [
+            "30031",
+            "2553052",
+            "2553399"
+          ],
+          [
+            "2703590",
+            "2554327",
+            "2554694"
+          ],
+          [
+            "2202779",
+            "2555129",
+            "2555266"
+          ],
+          [
+            "1597223",
+            "2555303",
+            "2555698"
+          ],
+          [
+            "1947809",
+            "2555566",
+            "2556028"
+          ],
+          [
+            "2397526",
+            "2555712",
+            "2556064"
+          ],
+          [
+            "1333944",
+            "2556263",
+            "2556543"
+          ],
+          [
+            "24761",
+            "2547156",
+            "2560531"
+          ],
+          [
+            "2215528",
+            "2559864",
+            "2560640"
+          ],
+          [
+            "1768216",
+            "2561090",
+            "2561209"
+          ],
+          [
+            "2657826",
+            "2561125",
+            "2561445"
+          ],
+          [
+            "2671463",
+            "2562194",
+            "2562440"
+          ],
+          [
+            "2569420",
+            "2562077",
+            "2562500"
+          ],
+          [
+            "66392",
+            "2562506",
+            "2562809"
+          ],
+          [
+            "2196436",
+            "2563136",
+            "2563336"
+          ],
+          [
+            "2796771",
+            "2563248",
+            "2563602"
+          ],
+          [
+            "21539",
+            "2563393",
+            "2563852"
+          ],
+          [
+            "1044031",
+            "2563384",
+            "2563998"
+          ],
+          [
+            "2246375",
+            "2563917",
+            "2564005"
+          ],
+          [
+            "2818076",
+            "2564348",
+            "2564726"
+          ],
+          [
+            "2004600",
+            "2564739",
+            "2565238"
+          ],
+          [
+            "2031862",
+            "2565220",
+            "2565599"
+          ],
+          [
+            "1122833",
+            "2565211",
+            "2565620"
+          ],
+          [
+            "2589366",
+            "2566004",
+            "2566502"
+          ],
+          [
+            "23241",
+            "2565661",
+            "2566664"
+          ],
+          [
+            "2089154",
+            "2566541",
+            "2566962"
+          ],
+          [
+            "2293477",
+            "2565883",
+            "2567334"
+          ],
+          [
+            "2698783",
+            "2567125",
+            "2567669"
+          ],
+          [
+            "46391",
+            "2564772",
+            "2568614"
+          ],
+          [
+            "25302",
+            "2563931",
+            "2568622"
+          ],
+          [
+            "25151",
+            "2567586",
+            "2568886"
+          ],
+          [
+            "2627381",
+            "2568782",
+            "2568995"
+          ]
+        ]
+      },
+      "locked": {
+        "file": "locked-full.txt",
+        "sha256": "9740a01e110090a2dfd8f1e1f87ce4d55472f32d3f4bd9e2c4fa4c033745826a",
+        "bytes": 73030,
+        "pairs": [
+          [
+            "2589789",
+            "2570212",
+            "2570546"
+          ],
+          [
+            "1804509",
+            "2570251",
+            "2570623"
+          ],
+          [
+            "2068996",
+            "2573160",
+            "2573296"
+          ],
+          [
+            "1801293",
+            "2573156",
+            "2573335"
+          ],
+          [
+            "2328311",
+            "2572941",
+            "2573337"
+          ],
+          [
+            "1970076",
+            "2573261",
+            "2573590"
+          ],
+          [
+            "25181",
+            "2573331",
+            "2574003"
+          ],
+          [
+            "2097956",
+            "2574126",
+            "2574572"
+          ],
+          [
+            "2708808",
+            "2574156",
+            "2574741"
+          ],
+          [
+            "1380398",
+            "2561066",
+            "2575703"
+          ],
+          [
+            "22621",
+            "2555994",
+            "2575781"
+          ],
+          [
+            "1383262",
+            "2577184",
+            "2577494"
+          ],
+          [
+            "2601001",
+            "2579977",
+            "2580343"
+          ],
+          [
+            "2658933",
+            "2579745",
+            "2580536"
+          ],
+          [
+            "2278549",
+            "2584547",
+            "2585029"
+          ],
+          [
+            "12043",
+            "2585701",
+            "2586371"
+          ]
+        ]
+      }
+    },
+    "manifestSha256": "998fc2b4d34b638c79ac7869b4f2f249f63135961aa0d060e2ac32bf6e144e0b",
+    "firstLocked": {
+      "correct": 14,
+      "total": 16,
+      "unknown": 1,
+      "incorrectDefinite": 1,
+      "status": "INSUFFICIENT",
+      "cases": [
+        {
+          "inspectionId": "2570546",
+          "official": "Fail",
+          "predicted": "TRUE",
+          "correct": true,
+          "reasons": []
+        },
+        {
+          "inspectionId": "2570623",
+          "official": "Fail",
+          "predicted": "TRUE",
+          "correct": true,
+          "reasons": []
+        },
+        {
+          "inspectionId": "2573296",
+          "official": "Pass w/ Conditions",
+          "predicted": "FALSE",
+          "correct": true,
+          "reasons": []
+        },
+        {
+          "inspectionId": "2573335",
+          "official": "Pass w/ Conditions",
+          "predicted": "FALSE",
+          "correct": true,
+          "reasons": []
+        },
+        {
+          "inspectionId": "2573337",
+          "official": "Pass w/ Conditions",
+          "predicted": "FALSE",
+          "correct": true,
+          "reasons": []
+        },
+        {
+          "inspectionId": "2573590",
+          "official": "Pass w/ Conditions",
+          "predicted": "FALSE",
+          "correct": true,
+          "reasons": []
+        },
+        {
+          "inspectionId": "2574003",
+          "official": "Pass w/ Conditions",
+          "predicted": "FALSE",
+          "correct": true,
+          "reasons": []
+        },
+        {
+          "inspectionId": "2574572",
+          "official": "Fail",
+          "predicted": "TRUE",
+          "correct": true,
+          "reasons": []
+        },
+        {
+          "inspectionId": "2574741",
+          "official": "Fail",
+          "predicted": "TRUE",
+          "correct": true,
+          "reasons": []
+        },
+        {
+          "inspectionId": "2575703",
+          "official": "Pass w/ Conditions",
+          "predicted": "FALSE",
+          "correct": true,
+          "reasons": []
+        },
+        {
+          "inspectionId": "2575781",
+          "official": "Fail",
+          "predicted": "FALSE",
+          "correct": false,
+          "reasons": []
+        },
+        {
+          "inspectionId": "2577494",
+          "official": "Fail",
+          "predicted": "TRUE",
+          "correct": true,
+          "reasons": []
+        },
+        {
+          "inspectionId": "2580343",
+          "official": "Pass w/ Conditions",
+          "predicted": "FALSE",
+          "correct": true,
+          "reasons": []
+        },
+        {
+          "inspectionId": "2580536",
+          "official": "Fail",
+          "predicted": "UNKNOWN",
+          "correct": false,
+          "reasons": [
+            "OUT_OF_OBSERVED_RANGE:priorCorrectedCount"
+          ]
+        },
+        {
+          "inspectionId": "2585029",
+          "official": "Pass w/ Conditions",
+          "predicted": "FALSE",
+          "correct": true,
+          "reasons": []
+        },
+        {
+          "inspectionId": "2586371",
+          "official": "Fail",
+          "predicted": "TRUE",
+          "correct": true,
+          "reasons": []
+        }
+      ],
+      "candidateDigest": "sha256:3e0968869a0fa3a96c5c6a10b2cfb65291dc925f3fcdfab49ab1565a512cda21",
+      "datasetDigest": "sha256:9ad750ba2ad7280a1cdc385e1d63cd39f7be007c6fe265ad26bd2dde0aeb2094",
+      "firstProductResultSha256": "7df91ce129bc71c0f0c2c59d06e9a6aac6fe129de41b02d026b34b278b66ff67",
+      "replaySha256": "27a0caa5f9b06fbdbbdc2eb0183dc29bbf55841b37d17b472c2fbf1753b5adbe"
+    },
+    "proposal": {
+      "op": "all",
+      "args": [
+        {
+          "op": "gte",
+          "left": {
+            "op": "field",
+            "name": "priorUnspecifiedCount"
+          },
+          "right": {
+            "op": "literal",
+            "value": 1
+          }
+        },
+        {
+          "op": "eq",
+          "left": {
+            "op": "field",
+            "name": "repeatFoundation"
+          },
+          "right": {
+            "op": "literal",
+            "value": true
+          }
+        }
+      ]
+    },
+    "challenge": {
+      "features": {
+        "repeatPriority": {
+          "value": false
+        },
+        "repeatFoundation": {
+          "value": true
+        },
+        "repeatCore": {
+          "value": false
+        },
+        "priorOpenCount": {
+          "value": 0
+        },
+        "priorCorrectedCount": {
+          "value": 0
+        },
+        "priorUnspecifiedCount": {
+          "value": 0
+        },
+        "openVentilation": {
+          "value": false
+        },
+        "elapsedBand": {
+          "value": 3
+        }
+      },
+      "expected": false,
+      "predicted": "FALSE"
+    },
+    "priorRuleComparison": {
+      "correct": 9,
+      "covered": 10
+    },
+    "corrections": {
+      "OPEN": 1,
+      "CORRECTED": 2,
+      "UNSPECIFIED": 113
+    },
+    "citations": 2,
+    "questionPair": [
+      "2570212",
+      "2570546"
+    ],
+    "stale": "STALE_VERSION",
+    "supportedInActiveAsk": false,
+    "published": false,
+    "askProvider": "STUB"
+  },
+  "mixedAsk": {
+    "targetMs": 2900,
+    "beforeMatchedOnce": {
+      "count": 12,
+      "p95Ms": 2763,
+      "rawP95Ms": 1034,
+      "rounds": [
+        {
+          "tag": "dec6-ten-baseline-load",
+          "p95Ms": 2763,
+          "elapsedMs": [
+            2677,
+            2671,
+            2763,
+            2683,
+            2457,
+            2454,
+            2456,
+            2460,
+            2722,
+            2637,
+            2640,
+            2645
+          ],
+          "rawElapsedMs": [
+            1034,
+            957,
+            943,
+            960,
+            868,
+            875,
+            870,
+            876,
+            905,
+            907,
+            901,
+            913
+          ],
+          "artifactSha256": "d23325918314ad454e05ad56fa44a109fb0fb1bd918d6b015ecb873905002971",
+          "test": {
+            "passed": 1,
+            "failed": 0,
+            "sha256": "6d74e24c8fbd443d17b90769c5290e4c27b130f8ce99d5ee66c3af335f25f306",
+            "startedUnixMs": 1796520421295,
+            "windows": [
+              {
+                "file": "surfer-app-runtime.database.test.ts",
+                "start": 1796520458886,
+                "end": 1796520494981.5916
+              }
+            ]
+          },
+          "phasesP95Ms": {
+            "sourceProjection": 50,
+            "memoryPrepare": 791,
+            "memoryValidate": 669,
+            "memoryPublishGuard": 686,
+            "answerWrite": 1039
+          },
+          "queueP95Ms": 346
+        }
+      ],
+      "passes": 1,
+      "passed": true
+    },
+    "previousCheckpointP95Ms": 3876,
+    "concurrent": {
+      "count": 36,
+      "p95Ms": 3232,
+      "rawP95Ms": 1140,
+      "rounds": [
+        {
+          "tag": "dec6-ten-load-1",
+          "p95Ms": 2814,
+          "elapsedMs": [
+            2793,
+            2718,
+            2678,
+            2772,
+            2814,
+            2775,
+            2755,
+            2736,
+            2653,
+            2743,
+            2644,
+            2650
+          ],
+          "rawElapsedMs": [
+            1103,
+            1113,
+            1098,
+            1093,
+            1146,
+            1124,
+            1117,
+            1140,
+            878,
+            881,
+            885,
+            875
+          ],
+          "artifactSha256": "b300f1cac1f57e412608fccc640fbbf79d24142995006068d8cf99fa04d1e376",
+          "test": {
+            "passed": 1,
+            "failed": 0,
+            "sha256": "775f0ab79b8801fab45e069c3d82fa535e2eb0a9129156f36716e47d809fb39e",
+            "startedUnixMs": 1796521023892,
+            "windows": [
+              {
+                "file": "surfer-app-runtime.database.test.ts",
+                "start": 1796521058788,
+                "end": 1796521094406.455
+              }
+            ]
+          },
+          "phasesP95Ms": {
+            "sourceProjection": 62,
+            "memoryPrepare": 730,
+            "memoryValidate": 706,
+            "memoryPublishGuard": 699,
+            "answerWrite": 1050
+          },
+          "queueP95Ms": 444
+        },
+        {
+          "tag": "dec6-ten-load-2",
+          "p95Ms": 3063,
+          "elapsedMs": [
+            2973,
+            3063,
+            2979,
+            3051,
+            2596,
+            2600,
+            2599,
+            2593,
+            2522,
+            2527,
+            2611,
+            2524
+          ],
+          "rawElapsedMs": [
+            986,
+            972,
+            1011,
+            1006,
+            895,
+            871,
+            895,
+            869,
+            1037,
+            1053,
+            1067,
+            1034
+          ],
+          "artifactSha256": "0c0a7ff8f906e092cad5040abe707372b52661179eb68dc611eaac8fe0180548",
+          "test": {
+            "passed": 1,
+            "failed": 0,
+            "sha256": "35c64ab1d4758781c1565c0c1fc0866aabf3ed777b8ba15405cb6ebaa9e08b01",
+            "startedUnixMs": 1796521101965,
+            "windows": [
+              {
+                "file": "surfer-app-runtime.database.test.ts",
+                "start": 1796521133520,
+                "end": 1796521165694.6848
+              }
+            ]
+          },
+          "phasesP95Ms": {
+            "sourceProjection": 57,
+            "memoryPrepare": 867,
+            "memoryValidate": 688,
+            "memoryPublishGuard": 686,
+            "answerWrite": 1065
+          },
+          "queueP95Ms": 495
+        },
+        {
+          "tag": "dec6-ten-load-3",
+          "p95Ms": 3235,
+          "elapsedMs": [
+            2777,
+            2762,
+            2770,
+            2766,
+            3232,
+            3229,
+            3235,
+            3221,
+            2839,
+            2855,
+            2782,
+            2804
+          ],
+          "rawElapsedMs": [
+            1013,
+            984,
+            996,
+            1002,
+            840,
+            830,
+            834,
+            835,
+            860,
+            869,
+            873,
+            893
+          ],
+          "artifactSha256": "07006e1ad339f65332854bd445c389e55cdb5952f177d6aaaeb997b8129ffe97",
+          "test": {
+            "passed": 1,
+            "failed": 0,
+            "sha256": "b088296bac899701e54976e5397d0945d4193b711a8b29eaed19fef75de6520a",
+            "startedUnixMs": 1796521173070,
+            "windows": [
+              {
+                "file": "surfer-app-runtime.database.test.ts",
+                "start": 1796521208007,
+                "end": 1796521244656.1748
+              }
+            ]
+          },
+          "phasesP95Ms": {
+            "sourceProjection": 73,
+            "memoryPrepare": 819,
+            "memoryValidate": 807,
+            "memoryPublishGuard": 757,
+            "answerWrite": 971
+          },
+          "queueP95Ms": 567
+        }
+      ],
+      "passes": 1,
+      "passed": false
+    },
+    "serial": {
+      "count": 36,
+      "p95Ms": 4185,
+      "rawP95Ms": 843,
+      "rounds": [
+        {
+          "tag": "dec6-ten-serial-1",
+          "p95Ms": 2076,
+          "elapsedMs": [
+            2010,
+            2069,
+            2076,
+            2019,
+            2061,
+            1972,
+            1966,
+            2046,
+            2033,
+            2041,
+            2042,
+            2033
+          ],
+          "rawElapsedMs": [
+            809,
+            778,
+            774,
+            779,
+            746,
+            739,
+            747,
+            749,
+            727,
+            730,
+            725,
+            728
+          ],
+          "artifactSha256": "721b40aabf50c51a3e820ad9d80dee6e3549b94484935f79b7c80c303277cf8d",
+          "test": {
+            "passed": 1,
+            "failed": 0,
+            "sha256": "4e7aaf7ac72a6b38c518654e60784df4c0e153b43805a5b56d0c3478af130306",
+            "startedUnixMs": 1796521519739,
+            "windows": [
+              {
+                "file": "surfer-app-runtime.database.test.ts",
+                "start": 1796521547079,
+                "end": 1796521572854.6982
+              }
+            ]
+          },
+          "phasesP95Ms": {
+            "sourceProjection": 44,
+            "memoryPrepare": 589,
+            "memoryValidate": 483,
+            "memoryPublishGuard": 538,
+            "answerWrite": 631
+          },
+          "queueP95Ms": 242
+        },
+        {
+          "tag": "dec6-ten-serial-2",
+          "p95Ms": 2395,
+          "elapsedMs": [
+            2276,
+            2283,
+            2281,
+            2334,
+            2395,
+            2346,
+            2348,
+            2344,
+            2020,
+            2021,
+            2030,
+            2026
+          ],
+          "rawElapsedMs": [
+            758,
+            771,
+            749,
+            751,
+            655,
+            691,
+            591,
+            691,
+            842,
+            843,
+            846,
+            832
+          ],
+          "artifactSha256": "9a6deea7e1735ac1c55232c1c28d27cf62f7e7d6c6c5b9d173aab8c727656fda",
+          "test": {
+            "passed": 1,
+            "failed": 0,
+            "sha256": "29d195521bc0fda8827a6893d1700a9eedf9cb661cbeb9850bd3adb2eb61f917",
+            "startedUnixMs": 1796521577875,
+            "windows": [
+              {
+                "file": "surfer-app-runtime.database.test.ts",
+                "start": 1796521604641,
+                "end": 1796521630316.9065
+              }
+            ]
+          },
+          "phasesP95Ms": {
+            "sourceProjection": 56,
+            "memoryPrepare": 704,
+            "memoryValidate": 550,
+            "memoryPublishGuard": 633,
+            "answerWrite": 728
+          },
+          "queueP95Ms": 393
+        },
+        {
+          "tag": "dec6-ten-serial-3",
+          "p95Ms": 4201,
+          "elapsedMs": [
+            1893,
+            1894,
+            1891,
+            1889,
+            4179,
+            4201,
+            4185,
+            4172,
+            1743,
+            1744,
+            1740,
+            1738
+          ],
+          "rawElapsedMs": [
+            713,
+            684,
+            709,
+            741,
+            675,
+            685,
+            686,
+            689,
+            729,
+            725,
+            732,
+            726
+          ],
+          "artifactSha256": "d86ef783bdf061f4079980aa82e74d10646773fe4b7cc2b0603a5d965002e825",
+          "test": {
+            "passed": 1,
+            "failed": 0,
+            "sha256": "9fabdc9dfad575d4fdd26fa2c4d446219c479a00a5fc0e0b903faa6a9add93cd",
+            "startedUnixMs": 1796521636502,
+            "windows": [
+              {
+                "file": "surfer-app-runtime.database.test.ts",
+                "start": 1796521663654,
+                "end": 1796521690455.4775
+              }
+            ]
+          },
+          "phasesP95Ms": {
+            "sourceProjection": 141,
+            "memoryPrepare": 500,
+            "memoryValidate": 633,
+            "memoryPublishGuard": 1981,
+            "answerWrite": 2389
+          },
+          "queueP95Ms": 257
+        }
+      ],
+      "passes": 2,
+      "passed": false
+    },
+    "serialRepeat": {
+      "count": 36,
+      "p95Ms": 2317,
+      "rawP95Ms": 791,
+      "rounds": [
+        {
+          "tag": "dec6-ten-serial-repeat-1",
+          "p95Ms": 2239,
+          "elapsedMs": [
+            2237,
+            2156,
+            2239,
+            2151,
+            2025,
+            2024,
+            2026,
+            2020,
+            2093,
+            2170,
+            2100,
+            2096
+          ],
+          "rawElapsedMs": [
+            710,
+            721,
+            683,
+            756,
+            691,
+            763,
+            778,
+            775,
+            713,
+            722,
+            713,
+            718
+          ],
+          "artifactSha256": "b5230b2d49643d1e66eab70e1e3304394529ea34f7e7e6cf2b9ba742ef6fe518",
+          "test": {
+            "passed": 1,
+            "failed": 0,
+            "sha256": "7861dfcc2a12cc31452bd434cf3d2ef41212fcae397e168b9ec54225000b2315",
+            "startedUnixMs": 1796522072265,
+            "windows": [
+              {
+                "file": "surfer-app-runtime.database.test.ts",
+                "start": 1796522099351,
+                "end": 1796522125620.858
+              }
+            ]
+          },
+          "phasesP95Ms": {
+            "sourceProjection": 44,
+            "memoryPrepare": 599,
+            "memoryValidate": 552,
+            "memoryPublishGuard": 556,
+            "answerWrite": 634
+          },
+          "queueP95Ms": 290
+        },
+        {
+          "tag": "dec6-ten-serial-repeat-2",
+          "p95Ms": 2259,
+          "elapsedMs": [
+            2259,
+            2185,
+            2194,
+            2201,
+            1997,
+            1992,
+            2051,
+            1990,
+            2089,
+            2087,
+            2093,
+            2094
+          ],
+          "rawElapsedMs": [
+            777,
+            768,
+            753,
+            809,
+            702,
+            705,
+            707,
+            682,
+            652,
+            648,
+            646,
+            656
+          ],
+          "artifactSha256": "701483efe4e0c896a6463f32427fa76b127edcb719c415f49635a271abe67fe9",
+          "test": {
+            "passed": 1,
+            "failed": 0,
+            "sha256": "39dece7bdaf258450ba463f24ddc31f89f469b3b721d7ba12af0c4d0f332c2f2",
+            "startedUnixMs": 1796522132048,
+            "windows": [
+              {
+                "file": "surfer-app-runtime.database.test.ts",
+                "start": 1796522159314,
+                "end": 1796522185110.7263
+              }
+            ]
+          },
+          "phasesP95Ms": {
+            "sourceProjection": 48,
+            "memoryPrepare": 560,
+            "memoryValidate": 516,
+            "memoryPublishGuard": 571,
+            "answerWrite": 672
+          },
+          "queueP95Ms": 297
+        },
+        {
+          "tag": "dec6-ten-serial-repeat-3",
+          "p95Ms": 2318,
+          "elapsedMs": [
+            2035,
+            1959,
+            2049,
+            1964,
+            2318,
+            2251,
+            2254,
+            2317,
+            2155,
+            2134,
+            2140,
+            2139
+          ],
+          "rawElapsedMs": [
+            777,
+            769,
+            791,
+            777,
+            769,
+            758,
+            773,
+            784,
+            676,
+            698,
+            692,
+            707
+          ],
+          "artifactSha256": "1d20214f8c8d96fea3b4666aae47efb9e4d1754627c36e86c5b65aa3cd3fb372",
+          "test": {
+            "passed": 1,
+            "failed": 0,
+            "sha256": "3932b9cfa8c6a4de9e641fa09de90025f7c0a03fdc347b1eafcbdbd7af4b15da",
+            "startedUnixMs": 1796522191480,
+            "windows": [
+              {
+                "file": "surfer-app-runtime.database.test.ts",
+                "start": 1796522218378,
+                "end": 1796522244279.452
+              }
+            ]
+          },
+          "phasesP95Ms": {
+            "sourceProjection": 42,
+            "memoryPrepare": 604,
+            "memoryValidate": 664,
+            "memoryPublishGuard": 537,
+            "answerWrite": 624
+          },
+          "queueP95Ms": 283
+        }
+      ],
+      "passes": 3,
+      "passed": true
+    },
+    "background": [
+      {
+        "passed": 4,
+        "failed": 0,
+        "sha256": "2f890b2f90b5fa6168710b164e2670caa9858f3a4a38f91137f6b3fd96f00344",
+        "startedUnixMs": 1796521023748,
+        "windows": [
+          {
+            "file": "surfer-app-runtime.database.test.ts",
+            "start": 1796521058671,
+            "end": 1796521232626.942
+          }
+        ]
+      },
+      {
+        "passed": 4,
+        "failed": 0,
+        "sha256": "9810bdef5d877194defcdef89bdd3ce81b4653453e195e33469e2513a82fd984",
+        "startedUnixMs": 1796521241034,
+        "windows": [
+          {
+            "file": "surfer-app-runtime.database.test.ts",
+            "start": 1796521273098,
+            "end": 1796521424422.506
+          }
+        ]
+      },
+      {
+        "passed": 4,
+        "failed": 0,
+        "sha256": "d251a3dfd3464da1e9a3d4878e4bcc39525544fdfb8b3dc27c5e29b9b62aa490",
+        "startedUnixMs": 1796521023976,
+        "windows": [
+          {
+            "file": "vp-candidate-policy-refresh.database.test.ts",
+            "start": 1796521264862,
+            "end": 1796521271823.4575
+          },
+          {
+            "file": "vp-direct-assertion-ledger.database.test.ts",
+            "start": 1796521254732,
+            "end": 1796521263040.4912
+          },
+          {
+            "file": "vp-writer-handoff.database.test.ts",
+            "start": 1796521038385,
+            "end": 1796521244979.0664
+          }
+        ]
+      },
+      {
+        "passed": 4,
+        "failed": 0,
+        "sha256": "e6352b48a36f7f85f135feac4903e3025e16f3740f42c5f01bd06921780668f9",
+        "startedUnixMs": 1796521278010,
+        "windows": [
+          {
+            "file": "vp-candidate-policy-refresh.database.test.ts",
+            "start": 1796521507410,
+            "end": 1796521513463.4065
+          },
+          {
+            "file": "vp-direct-assertion-ledger.database.test.ts",
+            "start": 1796521498481,
+            "end": 1796521505913.5703
+          },
+          {
+            "file": "vp-writer-handoff.database.test.ts",
+            "start": 1796521292676,
+            "end": 1796521491139.6626
+          }
+        ]
+      }
+    ]
+  },
+  "notebook": {
+    "initial": {
+      "continuity": {
+        "end": "2026-12-06T12:00:18.7016702+09:00",
+        "start": "2026-12-06T10:57:27.1457531+09:00",
+        "keepAwakeRequestAccepted": true,
+        "commit": "39d74d08506af8ff446d6cc657ef01aa833f0f89",
+        "bootBefore": "2026-12-02T13:54:36.6891630+09:00",
+        "cleanupExitCode": 0,
+        "systemEvents": [],
+        "runtimeExitCode": 0,
+        "queried": true,
+        "bootAfter": "2026-12-02T13:54:36.6891630+09:00",
+        "continued": true
+      },
+      "workload": {
+        "at": "2026-12-06T03:00:16.784Z",
+        "type": "criterion-failed",
+        "elapsedSeconds": 3711.466,
+        "rounds": 79,
+        "intakes": 16,
+        "asks": 312,
+        "idlePeak": 3116.56640625,
+        "activePeak": 3092.35546875
+      },
+      "eventsSha256": "c87882f5dac81ede13a2fb1ea71e1d1d85a4962349ad8ebc3cf8dfea757325a5",
+      "elapsedSeconds": 3711.466,
+      "passed": false,
+      "firstIdleSample": {
+        "at": "2026-12-06T01:58:38.979Z",
+        "type": "memory",
+        "phase": "idle",
+        "round": 1,
+        "nodeMiB": 152.3515625,
+        "browserMiB": 244.63671875,
+        "vmMiB": 2385.1484375,
+        "totalMiB": 2782.13671875,
+        "nodeMemory": {
+          "rss": 159760384,
+          "heapTotal": 77594624,
+          "heapUsed": 73982640,
+          "external": 10958690,
+          "arrayBuffers": 5495986
+        }
+      },
+      "peakIdleSample": {
+        "at": "2026-12-06T03:00:16.783Z",
+        "type": "memory",
+        "phase": "idle",
+        "round": 79,
+        "nodeMiB": 350.29296875,
+        "browserMiB": 216.8984375,
+        "vmMiB": 2549.375,
+        "totalMiB": 3116.56640625,
+        "nodeMemory": {
+          "rss": 367308800,
+          "heapTotal": 224690176,
+          "heapUsed": 135416168,
+          "external": 18689388,
+          "arrayBuffers": 13229380
+        }
+      },
+      "idleOverCount": 5,
+      "browserErrors": 0
+    },
+    "retry": {
+      "continuity": {
+        "commit": "39d74d08506af8ff446d6cc657ef01aa833f0f89",
+        "bootBefore": "2026-12-02T13:54:36.6891630+09:00",
+        "cleanupExitCode": 0,
+        "runtimeExitCode": 0,
+        "continued": true,
+        "systemEvents": [],
+        "start": "2026-12-06T12:01:31.0881910+09:00",
+        "queried": true,
+        "bootAfter": "2026-12-02T13:54:36.6891630+09:00",
+        "end": "2026-12-06T13:58:08.5018012+09:00",
+        "keepAwakeRequestAccepted": true
+      },
+      "workload": {
+        "at": "2026-12-06T04:58:06.604Z",
+        "type": "criterion-failed",
+        "elapsedSeconds": 6938.802,
+        "rounds": 147,
+        "intakes": 30,
+        "asks": 584,
+        "idlePeak": 3096.18359375,
+        "activePeak": 3098.9453125
+      },
+      "eventsSha256": "39f6274757e6cc961fe71ffd26bc25f6300ff08ebe0482f7139d6765dc6f914d",
+      "elapsedSeconds": 6938.802,
+      "passed": false,
+      "firstIdleSample": {
+        "at": "2026-12-06T03:02:40.622Z",
+        "type": "memory",
+        "phase": "idle",
+        "round": 1,
+        "nodeMiB": 138.3046875,
+        "browserMiB": 243.92578125,
+        "vmMiB": 2332.015625,
+        "totalMiB": 2714.24609375,
+        "nodeMemory": {
+          "rss": 145039360,
+          "heapTotal": 76283904,
+          "heapUsed": 73420656,
+          "external": 10929724,
+          "arrayBuffers": 5467020
+        }
+      },
+      "peakIdleSample": {
+        "at": "2026-12-06T03:57:58.108Z",
+        "type": "memory",
+        "phase": "idle",
+        "round": 71,
+        "nodeMiB": 340.52734375,
+        "browserMiB": 217.19140625,
+        "vmMiB": 2538.46484375,
+        "totalMiB": 3096.18359375,
+        "nodeMemory": {
+          "rss": 357068800,
+          "heapTotal": 222068736,
+          "heapUsed": 111740704,
+          "external": 16787899,
+          "arrayBuffers": 11327411
+        }
+      },
+      "idleOverCount": 5,
+      "browserErrors": 0
+    },
+    "retryHostBefore": {
+      "before": [
+        2355.76953125
+      ],
+      "starts": "2026-12-06T12:01:29.7209763+09:00"
+    },
+    "idleLimitMiB": 3072,
+    "activeLimitMiB": 4096,
+    "minimumSeconds": 7200,
+    "summary": "현 후보 Windows 첫 연속 시험은 3,711.5초에 유휴 메모리 기준 초과로 중단했다. 같은 설정의 재시험은 6,938.8초 동안 Ask 584건과 문서 등록 30건을 처리했고 통과 기준에 미달했다."
+  },
+  "regression": {
+    "app": {
+      "passed": 4,
+      "initial": {
+        "passed": 3,
+        "failed": 1,
+        "sha256": "7b4e77e971e5e855dc1582fd8e005cc0a4d5508c256cc369c265109fe1bb69e5",
+        "startedUnixMs": 1796521703197,
+        "windows": [
+          {
+            "file": "surfer-app-runtime.database.test.ts",
+            "start": 1796521748983,
+            "end": 1796521863972.162
+          }
+        ]
+      },
+      "replay": {
+        "passed": 1,
+        "failed": 0,
+        "sha256": "034372fe58a49d5d34b569763055fc4793c3f7fd21d4fb3faf6c7adb52a72d2c",
+        "startedUnixMs": 1796521988566,
+        "windows": [
+          {
+            "file": "surfer-app-runtime.database.test.ts",
+            "start": 1796522015301,
+            "end": 1796522065977.181
+          }
+        ]
+      },
+      "initialFailure": "FIXTURE_EXECUTION_POLICY_EXPIRED"
+    },
+    "routing": {
+      "passed": 104,
+      "failed": 0,
+      "sha256": "ffd415bc6175d8cb4d1274e5d1bcec5b7bcfd8c5aa68270e81673b6192a00827",
+      "startedUnixMs": 1796521704301,
+      "windows": [
+        {
+          "file": "surfer-routing.database.test.ts",
+          "start": 1796521734290,
+          "end": 1796521982619.2544
+        }
+      ]
+    },
+    "ts6": {
+      "passed": 66,
+      "failed": 0,
+      "sha256": "c7fbae6f0414bf33cb3f7b0aa8b01fe76af8b9485301a7538063867a4583637a",
+      "startedUnixMs": 1796521786520,
+      "windows": [
+        {
+          "file": "audit-source-cache.test.ts",
+          "start": 1796521792588,
+          "end": 1796521793533.7114
+        },
+        {
+          "file": "c2r15-authority-correction.test.ts",
+          "start": 1796521788719,
+          "end": 1796521928244.9873
+        },
+        {
+          "file": "current-authority-v8.test.ts",
+          "start": 1796521788789,
+          "end": 1796521958157.0737
+        },
+        {
+          "file": "generic-receiver-binding.test.ts",
+          "start": 1796521788656,
+          "end": 1796521790895.5974
+        },
+        {
+          "file": "regression-evidence-authority.test.ts",
+          "start": 1796521788720,
+          "end": 1796521965280.1604
+        }
+      ]
+    },
+    "exitCodes": {
+      "app": 1,
+      "cutover": 0,
+      "routing": 0,
+      "typecheckLint": 0,
+      "architectureTs6": 0
+    }
+  },
+  "isolatedCutover": {
+    "tests": {
+      "passed": 12,
+      "failed": 0,
+      "sha256": "b725cafd01b4956cc6c3c37ffc47cdcd6fe9c0acd98226a7968209073f92274c",
+      "startedUnixMs": 1796521704155,
+      "windows": [
+        {
+          "file": "surfer-cutover.database.test.ts",
+          "start": 1796521721148,
+          "end": 1796521813079.8965
+        }
+      ]
+    },
+    "roundTrip": {
+      "allStageRecordsExact": true,
+      "recordKinds": [
+        "INPUT",
+        "ARTIFACT",
+        "EPOCH",
+        "SNAPSHOT",
+        "COMMAND",
+        "BINDING",
+        "CAPTURE",
+        "WATERMARK"
+      ],
+      "records": 12,
+      "originalBothAggregatesUnchanged": true,
+      "archiveSource": true,
+      "v2ActiveSelected": true,
+      "v1PointerRetained": true,
+      "legacyDetachedReplay": true,
+      "legacyReadFenced": true
+    },
+    "suspension": {
+      "postCutoverHistoryRevisions": 1000,
+      "allArtifactDigestsExact": true,
+      "allBindingsExact": true,
+      "allCommandReceiptsExact": true,
+      "hypotheticalLegacyGuardOwner": "KNOWLEDGE_WITH_ALL_ARTIFACTS_AND_COMMANDS",
+      "legacyAggregatesUnchanged": true,
+      "rowCountsUnchanged": true,
+      "readCurrentAfterSuspension": true,
+      "oldReaderWriterFenced": true,
+      "rowWriterStopped": true,
+      "v1AggregateGuardWouldReject": true,
+      "destructiveDownConversion": false,
+      "logical1000ClaimsAccepted": false
+    },
+    "vp": {
+      "grantCount": 29,
+      "writeObjects": [
+        "vp.assertions",
+        "vp.candidate_frontier_members",
+        "vp.candidate_frontiers",
+        "vp.decision_receipts",
+        "vp.history_events",
+        "vp.image_observations",
+        "vp.project_epochs",
+        "vp.relation_call_budget",
+        "vp.relation_jobs",
+        "vp.relation_provider_calls",
+        "vp.relations"
+      ],
+      "readObjects": [
+        "vp.assertions",
+        "vp.candidate_frontier_members",
+        "vp.candidate_frontiers",
+        "vp.current_assertions",
+        "vp.current_relations",
+        "vp.decision_receipts",
+        "vp.history_events",
+        "vp.image_observations",
+        "vp.project_epochs",
+        "vp.relation_call_budget",
+        "vp.relation_jobs",
+        "vp.relation_provider_calls",
+        "vp.relations"
+      ],
+      "oldReadsFenced": true,
+      "surrogateReadsFencedAfterRollback": true,
+      "inFlightAsk": {
+        "state": "SUCCEEDED",
+        "attempts": 1
+      },
+      "historicalCitations": 2,
+      "before": "sha256:0982debc52b7256ab6394521781ea87e2202e9bd5ba7c62a9889713998bb61ba",
+      "beforeRollback": "sha256:a5b72f7744f76f93789f96afddc18c23ae341e47675dccd7f7a3d4823c9ba668",
+      "provenanceBefore": 2,
+      "provenanceAfter": 3,
+      "durableRelationClaimAndAttempt": true,
+      "oldWritesFenced": true,
+      "surrogateWritesFencedAfterRollback": true,
+      "historyPreserved": true,
+      "liveEgress": 0
+    }
+  },
+  "fullU3Acceptance": false,
+  "formalU4Transition": false,
+  "operatingDatabaseWrites": 0,
+  "deployments": 0,
+  "actualModelCalls": 0
+}

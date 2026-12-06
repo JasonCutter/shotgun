@@ -4,6 +4,10 @@
 
 ## 0. 현재 개발 전략 — ADR-173
 
+[2026-12-06 Surfer 실제 점검 전체 원문과 단일 엔진 인수 10턴](docs/implementation/surfer-2026-10-27/execution/u3-u4-full-inspection-ten-turns-2026-12-06.md) · [검증](docs/implementation/surfer-2026-10-27/execution/u3-u4-full-inspection-ten-turns-2026-12-06-verification.json)
+
+시카고 전체 위반 문단으로 학습해 새 독립 평가 14/16과 일반 Ask 원문 인용·개정 시 발행 차단을 확인했다. 병행 Ask p95는 3.232초이며 유휴 메모리 초과로 Windows 재시험은 6,938.8초에 중단했다. 격리 전환·복귀 12/12와 라우팅 104/104를 통과했다. U3 전체 인수와 U4 운영 전환은 보류했다.
+
 [2026-12-06 Surfer 실제 점검 학습과 단일 엔진 전환 판정](docs/implementation/surfer-2026-10-27/execution/u3-u4-chicago-field-acceptance-2026-12-06.md) · [검증](docs/implementation/surfer-2026-10-27/execution/u3-u4-chicago-field-acceptance-2026-12-06-verification.json)
 
 시카고 실제 점검·재점검 81쌍에서 독립 평가 12/16·10/16·8/16을 기록했다. 반례 한 건의 판정을 바로잡았고 일반 Ask의 두 원문 인용과 격리 전환·복귀 12/12를 확인했다. 단독 혼합 Ask p95는 2.263초, 병행은 3.876초였다. 학습과 병행 지연 기준이 미달해 U3 전체 인수와 U4 운영 전환을 보류했다.

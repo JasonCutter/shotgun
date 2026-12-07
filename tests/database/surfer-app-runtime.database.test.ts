@@ -9973,6 +9973,169 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
     }, 160_000,
   );
 
+  it.skipIf(!process.env.SHOTGUN_SURFER_KING_COUNTY_EVIDENCE)(
+    'uploads sealed King County inspection rows and evaluates the bounded rule in ordinary Ask', async () => {
+      const folder = '.data/u3-packet-profile';
+      const output = process.env.SHOTGUN_SURFER_KING_COUNTY_EVIDENCE!;
+      const byCategory = process.env.SHOTGUN_SURFER_KING_COUNTY_FUTURE === '1';
+      const futureFolder = '.data/u3-king-dec7';
+      const manifest = await readFile(folder + '/king-manifest.json');
+      const hash = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
+      expect(hash(manifest)).toBe('3c01a3a7209db57f9c6dd68a9fd11e33c5c391feb2320099586bd15502a8e60d');
+      type Part = { publisherSha256: string; inspections: number; identities: { business: string; inspection: string }[] };
+      const { caseRows } = JSON.parse(manifest.toString('utf8')) as { caseRows: Record<'development' | 'locked', Part> };
+      const identities = [...caseRows.development.identities, ...caseRows.locked.identities];
+      if (byCategory) {
+        const seal = await readFile(futureFolder + '/king-manifest.json');
+        expect(hash(seal)).toBe('34f867cf95fccd2c82619608914ac40133d4e4136898768c8b07915a4292bb6f');
+        caseRows.locked = (JSON.parse(seal.toString('utf8')) as { caseRows: { future: Part } }).caseRows.future;
+        identities.push(...caseRows.locked.identities);
+      }
+      expect(new Set(identities.map(({ business }) => business)).size).toBe(identities.length);
+      expect(new Set(identities.map(({ inspection }) => inspection)).size).toBe(identities.length);
+      const candidatePath = byCategory ? futureFolder + '/category-development.json' : folder + '/king-development-result.json';
+      const declaredCandidate = JSON.parse(await readFile(candidatePath, 'utf8')).proposed.expression;
+      const readPublisher = (part: 'development' | 'locked') => readFile(byCategory && part === 'locked'
+        ? futureFolder + '/king-future-publisher.json' : folder + `/king-${part}-publisher.json`);
+      const document = (bytes: Buffer) => byCategory
+        ? Buffer.concat([Buffer.from('King County routine inspection findings by category\n'), bytes]) : bytes;
+      const app = await setup(false);
+      const postgres = new PostgresSurferSourceSession(pool);
+      let fixture: Awaited<ReturnType<typeof boundedSourceFixture>> | undefined;
+      try {
+        await app.start('default', true);
+        const upload = async (name: string, bytes: Uint8Array, requestedSourceId?: string) => {
+          const { submission } = await app.submit({ fileName: name + '.txt', mediaType: 'text/plain',
+            bytes: new Uint8Array(bytes), requestedClassification: 'public', requestedSourceId });
+          const lookup = async () => (await pool.query<{ sourceId: string; sourceVersionId: string; state: string }>(
+            'SELECT i.produced_source_id AS "sourceId", p.source_version_id AS "sourceVersionId", p.state ' +
+            'FROM source_product.intake_submission_items i JOIN source_product.source_stage3_progress p ' +
+            'ON p.source_version_id=i.produced_source_version_id WHERE i.submission_id=$1', [submission.submissionId],
+          )).rows[0];
+          await expect.poll(async () => (await lookup())?.state, { timeout: 30_000 }).toBe('STAGE3_COMPLETED');
+          const { sourceId, sourceVersionId } = (await lookup())!;
+          const evidenceId = await postgres.withSnapshotV2(app.actual.request, async (s) => {
+            const { material } = await s.readMaterialV2(sourceId);
+            expect(material.evidence.find((e) => e.evidenceId === material.rootEvidenceId)?.quote.exact)
+              .toBe(new TextDecoder().decode(bytes));
+            return material.rootEvidenceId;
+          });
+          return { sourceId, sourceVersionId, evidenceIds: [evidenceId] };
+        };
+        const partitions = {} as Record<'development' | 'locked', Awaited<ReturnType<typeof upload>>>;
+        for (const part of ['development', 'locked'] as const) {
+          const bytes = await readPublisher(part);
+          expect(hash(bytes)).toBe(caseRows[part].publisherSha256);
+          partitions[part] = await upload('king-county-' + part, document(bytes));
+        }
+        const f = await boundedSourceFixture(pool, principalId, path.join(root, 'king-county'),
+          undefined, undefined, undefined, app.actual);
+        fixture = f;
+        const runtime = createSurferApplicationRuntime(pool);
+        const observed: { receipt?: SurferExperimentReceipt } = {};
+        let proposals = 0;
+        const activation = runtime.createInspectionActivation({
+          runId: f.task.runId, ledger: f.ledger, context: f.context, expectedActiveSnapshotId: null,
+          requireGuardedEvaluation: true,
+          resolveApprovedSources: async () => ({ developmentSourceIds: [partitions.development.sourceId],
+            evaluationSourceIds: [partitions.locked.sourceId] }),
+          proposer: { async propose(request, signal) {
+            expect(request.development.cases).toHaveLength(32);
+            const trained = request.development.cases.map(({ caseId, features, witnesses }) => {
+              expect(Object.keys(features).sort()).toEqual(byCategory ? ['redPresent'] : ['blue', 'red']);
+              expect(witnesses[0]?.sourceId).toBe(partitions.development.sourceId);
+              return caseId.split(':').at(-1);
+            }).sort();
+            expect(trained).toEqual(caseRows.development.identities.map(({ inspection }) => inspection).sort());
+            const proposed = await f.proposer.propose(request, signal);
+            expect(proposed.proposal?.expression).toEqual(declaredCandidate);
+            await writeFile(output + '.proposal', JSON.stringify(proposed.proposal, null, 2) + '\n', { flag: 'wx' });
+            proposals++;
+            return proposed;
+          } },
+          experiments: {
+            claim: f.experiments.claim.bind(f.experiments), fail: f.experiments.fail.bind(f.experiments),
+            readCompleted: f.experiments.readCompleted.bind(f.experiments),
+            async complete(request, receipt) {
+              expect(proposals).toBe(1);
+              await f.experiments.complete(request, receipt);
+              await writeFile(output + '.receipt', JSON.stringify(receipt, null, 2) + '\n', { flag: 'wx' });
+              observed.receipt = receipt;
+            },
+          },
+        });
+        const cycle = await activation.cycle(app.actual.request);
+        const receipt = observed.receipt!;
+        expect(receipt).toMatchObject({ total: 16 });
+        const eligible = receipt.correct === 16 && receipt.unknown === 0;
+        expect(cycle.status).toBe(eligible ? 'COMPLETED' : 'EMPTY');
+        const commit = await runtime.sessions.withReadSession(app.actual.request,
+          (s) => s.findCommit(`bounded-activation:${f.task.runId}:publish`));
+        expect(!!commit).toBe(eligible);
+        app.control.askAnswer = 'The selected King County inspection record lists the observation types and points.';
+        type Selection = Awaited<ReturnType<typeof upload>>;
+        const ask = async (red: number, expected: 'TRUE' | 'FALSE' | null, evidence?: Selection) => {
+          const observations = byCategory ? `redPresent=${red > 0}` : `red=${red} points\nblue=0 points`;
+          const sourceSelections = evidence ? [partitions.development, evidence] : [partitions.development];
+          app.control.askCitationCount = sourceSelections.length;
+          const reply = await app.post('/product-api/frontend/ask/questions', {
+            schemaVersion: '1.0.0', clientRequestId: randomUUID(), idempotencyKey: randomUUID(), mode: 'SOURCE_EXPLORATION',
+            question: 'In a King County routine food inspection would the observations be unsatisfactory?\n' + observations,
+            sourceSelections,
+          });
+          expect(reply.code).toBe(200);
+          const id = reply.body.submission.answerRun.answerRunId;
+          const read = async () => (await (await network(app.httpBase() + '/product-api/frontend/ask/answer-runs/' + id,
+            { headers: { cookie: 'shotgun_session=' + app.actual.session.sessionToken } })).json()).answerRun as AskAnswerRunSnapshot;
+          await expect.poll(async () => (await read()).state, { timeout: 30_000 }).toBe('SUCCEEDED');
+          const { context } = (await pool.query('SELECT context FROM frontend_ask.surfer_memory_context WHERE answer_run_id=$1', [id])).rows[0];
+          const citations = (await read()).statements.flatMap((s) => s.citations);
+          for (const selection of sourceSelections)
+            expect(citations).toContainEqual(expect.objectContaining({ sourceId: selection.sourceId,
+              sourceVersionId: selection.sourceVersionId, evidenceId: selection.evidenceIds[0] }));
+          const rules = context.packet?.rules ?? [];
+          if (expected) expect(rules).toEqual([expect.objectContaining({ outcome: expected,
+            citations: expect.arrayContaining([expect.objectContaining({ sourceId: partitions.development.sourceId })]) })]);
+          else expect(rules).toEqual([]);
+          return { rule: rules[0]?.outcome ?? null, citations: citations.length };
+        };
+        const first = await ask(5, eligible ? 'TRUE' : null);
+        let restarted: Awaited<ReturnType<typeof ask>> | null = null;
+        let revised: Awaited<ReturnType<typeof ask>> | null = null;
+        const newAskCases: { inspection: string; result: Awaited<ReturnType<typeof ask>> }[] = [];
+        if (eligible) {
+          await app.stop();
+          await app.start('default', true);
+          restarted = await ask(0, 'FALSE');
+          const bytes = await readPublisher('locked');
+          if (byCategory) {
+            const rows = JSON.parse(bytes.toString('utf8')) as {
+              inspection_serial_num: string; inspection_date: string; inspection_type: string;
+              violation_type?: string; violation_points: string;
+            }[];
+            for (const expected of ['TRUE', 'FALSE'] as const) {
+              const inspection = receipt.caseResults.find((r) => r.prediction === expected)!.caseId.split(':').at(-1)!;
+              const entries = rows.filter((r) => r.inspection_serial_num === inspection);
+              expect(entries.length).toBeGreaterThan(0);
+              const observations = entries.map(({ inspection_serial_num, inspection_date, inspection_type, violation_type, violation_points }) =>
+                ({ inspection_serial_num, inspection_date, inspection_type, violation_type, violation_points }));
+              const evidence = await upload('king-county-observation-' + inspection, Buffer.from(JSON.stringify(observations)));
+              const result = await ask(observations.some(({ violation_type }) => violation_type === 'RED') ? 1 : 0, expected, evidence);
+              newAskCases.push({ inspection, result });
+            }
+          }
+          await upload('king-county-locked-revised', Buffer.concat([document(bytes), Buffer.from('\n')]), partitions.locked.sourceId);
+          revised = await ask(5, null);
+        }
+        await writeFile(output, JSON.stringify({ receipt, proposals, published: !!commit, byCategory, first, restarted, revised, newAskCases,
+          rawByteDigests: [caseRows.development.publisherSha256, caseRows.locked.publisherSha256] }, null, 2) + '\n', { flag: 'wx' });
+      } finally {
+        fixture?.proposer.close();
+        await app.stop();
+      }
+    }, 180_000,
+  );
+
   async function steelDefectRepairReports() {
     const directory = 'tests/fixtures/surfer-steel-defect-repair';
     const sections = ['training', 'initialHoldout', 'counterexample', 'supplement', 'future', 'reissuedEdition'] as const;

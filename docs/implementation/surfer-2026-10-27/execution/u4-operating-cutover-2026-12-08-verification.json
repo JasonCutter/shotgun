@@ -1,0 +1,63 @@
+{
+  "schema": "shotgun-surfer-u4-operating-cutover-v1",
+  "dateLocal": "2026-12-08",
+  "timezone": "Asia/Seoul",
+  "formalU4Transition": true,
+  "activeEngine": "Surfer",
+  "deployedCommit": "48881143a8b7e7948c780b11d2017a4f74abb781",
+  "operation": {
+    "beforeSchemaVersion": 174,
+    "schemaVersion": 176,
+    "migrationsApplied": [
+      175,
+      176
+    ],
+    "unchangedCoreTableFingerprints": 20,
+    "inFlightSessionsBeforeStart": 0,
+    "port": 3000,
+    "engineProcessesListening": 1,
+    "separateLearningProfileAdded": false
+  },
+  "operatingFence": {
+    "product": {
+      "legacyNetworkRejected": true,
+      "surferNonAdmin": true
+    },
+    "authority": {
+      "legacyNetworkRejected": true,
+      "surferNonAdmin": true
+    }
+  },
+  "liveVerification": {
+    "appReady": true,
+    "frontendHttp": 200,
+    "healthyRecoveries": 4,
+    "askWorkspaceHttp": 200,
+    "historicAnswersReadable": 1,
+    "pastIntakesReadable": 1,
+    "preservedHistoricAnswers": 10,
+    "preservedPastIntakes": 3,
+    "budgetAuthorityHealthy": true,
+    "smokeSessionRevoked": true,
+    "liveModelCallsBySmoke": 0
+  },
+  "backups": [
+    {
+      "file": "product.dump",
+      "bytes": 3771678,
+      "sha256": "6658a71e89c981f340352457193b65c4b3977863cd19f60dc28e0871279a6145"
+    },
+    {
+      "file": "budget.dump",
+      "bytes": 2038841,
+      "sha256": "0cfbe94307eb5f7fdfaf8d7440158b2b46f5d2ab657f3164fcdc30e8d86bef7d"
+    },
+    {
+      "file": "roles.sql",
+      "bytes": 1120,
+      "sha256": "0add05f84e7cb393923a9afddbd5092a78a5c36b7ded7b0e05e56ec22969abc0"
+    }
+  ],
+  "standaloneVampireRunning": false,
+  "releaseBranch": "codex/surfer-u4-operating-cutover-20261208"
+}

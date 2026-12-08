@@ -1,0 +1,758 @@
+{
+  "schema": "surfer-u3-stage-two-verification-v1",
+  "dateLocal": "2026-12-08",
+  "runtimeCommit": "a46fe856cdc7f205bac8bf378bf29ba3b6cb5c58",
+  "previousStage": "u3-gate-arrival-stage1-2026-12-08-verification.json",
+  "stageTwoCompleted": true,
+  "fullU3Acceptance": false,
+  "formalU4Transition": false,
+  "manifestSha256": "b8ae496374a444c042103ce482f95e230aa653151f3e89ae94b0007cae93bfed",
+  "replayedOnExactCommit": true,
+  "verifiedRunSha256": "4af68fdb50a398e4d5e6bed806a7bf0756c9958b515140bf85835c6806a29179",
+  "initial": {
+    "correct": 16,
+    "total": 16,
+    "unknown": 0,
+    "askPassed": 2,
+    "asks": [
+      {
+        "caseId": "bts-gate-000065e81cec3dc57c513f33",
+        "outcome": "TRUE",
+        "state": "ACTIVE",
+        "citations": 1,
+        "recordGrounded": true
+      },
+      {
+        "caseId": "bts-gate-000ca6e9b4a74ac2e977af1e",
+        "outcome": "FALSE",
+        "state": "ACTIVE",
+        "citations": 1,
+        "recordGrounded": true
+      }
+    ],
+    "proposal": {
+      "contract": "surfer.bounded-induction-proposal.v1",
+      "revision": "surfer-bounded-comparison-v1",
+      "requestDigest": "sha256:26f47e5707984eafda0565cfe42ed4f3788ec01726a0561ef5ab95120114ef4d",
+      "limitsDigest": "sha256:f30eeeebe62f8639abfcf6ba1052f88293f3c62a0617da38a7c356b3061bd969",
+      "developmentDigest": "sha256:b9de16cd0c84ac51e0f7fd3044cb7961c95064e71dc16a59ce65f19f0afb3bbd",
+      "status": "PROPOSED",
+      "expression": {
+        "op": "gte",
+        "left": {
+          "op": "field",
+          "name": "gateClockOffset"
+        },
+        "right": {
+          "op": "literal",
+          "value": 15,
+          "unit": "min"
+        }
+      },
+      "statistics": {
+        "generatedAtoms": 7,
+        "distinctPredicates": 6,
+        "expressionsChecked": 8,
+        "primitiveEvaluations": 224,
+        "selectedClauses": 1
+      },
+      "reason": "FIRST_DEVELOPMENT_CONSISTENT_EXPRESSION"
+    },
+    "receipt": {
+      "experimentId": "bounded-induction:aec3ae2f97750460bac56bdc469d18a5f8994ad6639bcad5a9953fe426cc4b94",
+      "candidateDigest": "sha256:f80beb5523a505b5aca12a73fddcabfcb5a6980ec95f3441009ba5b527903a4a",
+      "specDigest": "sha256:bb46723ad4859b3776819f751455ef85e0af1487ef4b845a7ac4dbcd47dd3cb7",
+      "datasetDigest": "sha256:54638fa0cb691db18f9bb0e3d38480babd8d67150de2734a3407cfe13c068715",
+      "validatorRevision": "surfer-guarded-rule-validator-v1",
+      "scope": {
+        "spaceId": "surfer-source-a4bbcd14-34d1-4dd4-b44d-3f297cf6d969",
+        "accessScope": [
+          "owner"
+        ],
+        "sensitivity": "public"
+      },
+      "status": "SCOPE_VALIDATED",
+      "total": 16,
+      "correct": 16,
+      "unknown": 0,
+      "accuracy": 1,
+      "coverage": 1,
+      "totalOperations": 48,
+      "evidenceLevel": "CONTROLLED_DATASET_ONLY",
+      "semanticAssessment": "NOT_EVALUATED",
+      "caseResults": [
+        {
+          "caseId": "inspection-upload:b0e32b4e-c25f-4a9b-a31f-bffe96f0bbdf:locked:bts-gate-000ca6e9b4a74ac2e977af1e",
+          "prediction": "FALSE",
+          "correct": true,
+          "reasons": []
+        },
+        {
+          "caseId": "inspection-upload:b0e32b4e-c25f-4a9b-a31f-bffe96f0bbdf:locked:bts-gate-00005918da24df0c964334fc",
+          "prediction": "FALSE",
+          "correct": true,
+          "reasons": []
+        },
+        {
+          "caseId": "inspection-upload:b0e32b4e-c25f-4a9b-a31f-bffe96f0bbdf:locked:bts-gate-000065e81cec3dc57c513f33",
+          "prediction": "TRUE",
+          "correct": true,
+          "reasons": []
+        },
+        {
+          "caseId": "inspection-upload:b0e32b4e-c25f-4a9b-a31f-bffe96f0bbdf:locked:bts-gate-00004a6fc0fd49ea57ff3563",
+          "prediction": "FALSE",
+          "correct": true,
+          "reasons": []
+        },
+        {
+          "caseId": "inspection-upload:b0e32b4e-c25f-4a9b-a31f-bffe96f0bbdf:locked:bts-gate-0001d9c724db3cfd98d68d2c",
+          "prediction": "TRUE",
+          "correct": true,
+          "reasons": []
+        },
+        {
+          "caseId": "inspection-upload:b0e32b4e-c25f-4a9b-a31f-bffe96f0bbdf:locked:bts-gate-0027551a103068e3fb10538d",
+          "prediction": "TRUE",
+          "correct": true,
+          "reasons": []
+        },
+        {
+          "caseId": "inspection-upload:b0e32b4e-c25f-4a9b-a31f-bffe96f0bbdf:locked:bts-gate-00016f79bfc5888dc8091e49",
+          "prediction": "TRUE",
+          "correct": true,
+          "reasons": []
+        },
+        {
+          "caseId": "inspection-upload:b0e32b4e-c25f-4a9b-a31f-bffe96f0bbdf:locked:bts-gate-0002c395df21af2af86c8cc8",
+          "prediction": "TRUE",
+          "correct": true,
+          "reasons": []
+        },
+        {
+          "caseId": "inspection-upload:b0e32b4e-c25f-4a9b-a31f-bffe96f0bbdf:locked:bts-gate-0000d994dc4b6b528a4945f0",
+          "prediction": "TRUE",
+          "correct": true,
+          "reasons": []
+        },
+        {
+          "caseId": "inspection-upload:b0e32b4e-c25f-4a9b-a31f-bffe96f0bbdf:locked:bts-gate-0000508e51aba8f247685e2a",
+          "prediction": "FALSE",
+          "correct": true,
+          "reasons": []
+        },
+        {
+          "caseId": "inspection-upload:b0e32b4e-c25f-4a9b-a31f-bffe96f0bbdf:locked:bts-gate-000055950d64cb13030af277",
+          "prediction": "FALSE",
+          "correct": true,
+          "reasons": []
+        },
+        {
+          "caseId": "inspection-upload:b0e32b4e-c25f-4a9b-a31f-bffe96f0bbdf:locked:bts-gate-00217316fe9e7b71ec2e03bb",
+          "prediction": "FALSE",
+          "correct": true,
+          "reasons": []
+        },
+        {
+          "caseId": "inspection-upload:b0e32b4e-c25f-4a9b-a31f-bffe96f0bbdf:locked:bts-gate-000064fdd5e776a34b2552ab",
+          "prediction": "FALSE",
+          "correct": true,
+          "reasons": []
+        },
+        {
+          "caseId": "inspection-upload:b0e32b4e-c25f-4a9b-a31f-bffe96f0bbdf:locked:bts-gate-00006b10c73b2baa64b5ee24",
+          "prediction": "FALSE",
+          "correct": true,
+          "reasons": []
+        },
+        {
+          "caseId": "inspection-upload:b0e32b4e-c25f-4a9b-a31f-bffe96f0bbdf:locked:bts-gate-0001202920410ea29b90748c",
+          "prediction": "TRUE",
+          "correct": true,
+          "reasons": []
+        },
+        {
+          "caseId": "inspection-upload:b0e32b4e-c25f-4a9b-a31f-bffe96f0bbdf:locked:bts-gate-0021a362f08bd43daa34015d",
+          "prediction": "TRUE",
+          "correct": true,
+          "reasons": []
+        }
+      ]
+    },
+    "actualProvider": "local symbolic induction with a simulated answer backend"
+  },
+  "counterexamples": {
+    "priorAskMisses": [
+      {
+        "caseId": "bts-gate-000258f473f33027372ae7b5",
+        "outcome": "FALSE",
+        "state": "ACTIVE",
+        "citations": 1,
+        "recordGrounded": true,
+        "published": true
+      },
+      {
+        "caseId": "bts-gate-00ebd73613a3ba3a76193534",
+        "outcome": "TRUE",
+        "state": "ACTIVE",
+        "citations": 1,
+        "recordGrounded": true,
+        "published": false
+      }
+    ],
+    "reviews": [
+      {
+        "caseId": "bts-gate-00ebd73613a3ba3a76193534",
+        "target": false,
+        "state": "QUARANTINED",
+        "diagnosis": {
+          "revision": "surfer.empirical-rule-review.v1",
+          "classification": "EMPIRICAL_PREDICTION_MISS",
+          "ruleKind": "SCOPED_EMPIRICAL_PREDICTOR",
+          "comparability": "SUPPORTED_FEATURE_SCENARIO",
+          "guardedPrediction": "TRUE",
+          "rawExpressionPrediction": "TRUE",
+          "reasons": [
+            "DECLARED_OUTCOME_DISAGREES"
+          ],
+          "previousState": "ACTIVE",
+          "nextState": "QUARANTINED",
+          "action": "ASSESS",
+          "impact": "RESTRICT_RULE_USE",
+          "independentEvidence": "DECLARED_EVENT_GROUP_ONLY_NOT_VERIFIED",
+          "observationAssessment": "DECLARED_TYPED_OBSERVATION_NOT_VERIFIED_FACT",
+          "semanticAssessment": "NOT_EVALUATED"
+        }
+      },
+      {
+        "caseId": "bts-gate-0062a4aaef90560489a89eeb",
+        "target": false,
+        "state": "QUARANTINED",
+        "diagnosis": {
+          "revision": "surfer.empirical-rule-review.v1",
+          "classification": "EMPIRICAL_PREDICTION_MISS",
+          "ruleKind": "SCOPED_EMPIRICAL_PREDICTOR",
+          "comparability": "SUPPORTED_FEATURE_SCENARIO",
+          "guardedPrediction": "TRUE",
+          "rawExpressionPrediction": "TRUE",
+          "reasons": [
+            "DECLARED_OUTCOME_DISAGREES"
+          ],
+          "previousState": "QUARANTINED",
+          "nextState": "QUARANTINED",
+          "action": "ASSESS",
+          "impact": "RESTRICT_RULE_USE",
+          "independentEvidence": "DECLARED_EVENT_GROUP_ONLY_NOT_VERIFIED",
+          "observationAssessment": "DECLARED_TYPED_OBSERVATION_NOT_VERIFIED_FACT",
+          "semanticAssessment": "NOT_EVALUATED"
+        }
+      },
+      {
+        "caseId": "bts-gate-000258f473f33027372ae7b5",
+        "target": true,
+        "state": "QUARANTINED",
+        "diagnosis": {
+          "revision": "surfer.empirical-rule-review.v1",
+          "classification": "EMPIRICAL_PREDICTION_MISS",
+          "ruleKind": "SCOPED_EMPIRICAL_PREDICTOR",
+          "comparability": "SUPPORTED_FEATURE_SCENARIO",
+          "guardedPrediction": "FALSE",
+          "rawExpressionPrediction": "FALSE",
+          "reasons": [
+            "DECLARED_OUTCOME_DISAGREES"
+          ],
+          "previousState": "QUARANTINED",
+          "nextState": "QUARANTINED",
+          "action": "ASSESS",
+          "impact": "RESTRICT_RULE_USE",
+          "independentEvidence": "DECLARED_EVENT_GROUP_ONLY_NOT_VERIFIED",
+          "observationAssessment": "DECLARED_TYPED_OBSERVATION_NOT_VERIFIED_FACT",
+          "semanticAssessment": "NOT_EVALUATED"
+        }
+      },
+      {
+        "caseId": "bts-gate-000e181e000e1ae7ef9f6bc9",
+        "target": false,
+        "state": "QUARANTINED",
+        "diagnosis": {
+          "revision": "surfer.empirical-rule-review.v1",
+          "classification": "EMPIRICAL_PREDICTION_MISS",
+          "ruleKind": "SCOPED_EMPIRICAL_PREDICTOR",
+          "comparability": "SUPPORTED_FEATURE_SCENARIO",
+          "guardedPrediction": "TRUE",
+          "rawExpressionPrediction": "TRUE",
+          "reasons": [
+            "DECLARED_OUTCOME_DISAGREES"
+          ],
+          "previousState": "QUARANTINED",
+          "nextState": "QUARANTINED",
+          "action": "ASSESS",
+          "impact": "RESTRICT_RULE_USE",
+          "independentEvidence": "DECLARED_EVENT_GROUP_ONLY_NOT_VERIFIED",
+          "observationAssessment": "DECLARED_TYPED_OBSERVATION_NOT_VERIFIED_FACT",
+          "semanticAssessment": "NOT_EVALUATED"
+        }
+      },
+      {
+        "caseId": "bts-gate-001cf36e85fbabbe63631ff3",
+        "target": false,
+        "state": "QUARANTINED",
+        "diagnosis": {
+          "revision": "surfer.empirical-rule-review.v1",
+          "classification": "EMPIRICAL_PREDICTION_MISS",
+          "ruleKind": "SCOPED_EMPIRICAL_PREDICTOR",
+          "comparability": "SUPPORTED_FEATURE_SCENARIO",
+          "guardedPrediction": "TRUE",
+          "rawExpressionPrediction": "TRUE",
+          "reasons": [
+            "DECLARED_OUTCOME_DISAGREES"
+          ],
+          "previousState": "QUARANTINED",
+          "nextState": "QUARANTINED",
+          "action": "ASSESS",
+          "impact": "RESTRICT_RULE_USE",
+          "independentEvidence": "DECLARED_EVENT_GROUP_ONLY_NOT_VERIFIED",
+          "observationAssessment": "DECLARED_TYPED_OBSERVATION_NOT_VERIFIED_FACT",
+          "semanticAssessment": "NOT_EVALUATED"
+        }
+      },
+      {
+        "caseId": "bts-gate-0000029d26953e2cb2bd4b7f",
+        "target": true,
+        "state": "QUARANTINED",
+        "diagnosis": {
+          "revision": "surfer.empirical-rule-review.v1",
+          "classification": "EMPIRICAL_PREDICTION_MISS",
+          "ruleKind": "SCOPED_EMPIRICAL_PREDICTOR",
+          "comparability": "SUPPORTED_FEATURE_SCENARIO",
+          "guardedPrediction": "FALSE",
+          "rawExpressionPrediction": "FALSE",
+          "reasons": [
+            "DECLARED_OUTCOME_DISAGREES"
+          ],
+          "previousState": "QUARANTINED",
+          "nextState": "QUARANTINED",
+          "action": "ASSESS",
+          "impact": "RESTRICT_RULE_USE",
+          "independentEvidence": "DECLARED_EVENT_GROUP_ONLY_NOT_VERIFIED",
+          "observationAssessment": "DECLARED_TYPED_OBSERVATION_NOT_VERIFIED_FACT",
+          "semanticAssessment": "NOT_EVALUATED"
+        }
+      },
+      {
+        "caseId": "bts-gate-00037e70cb0078aaebcef6c8",
+        "target": true,
+        "state": "QUARANTINED",
+        "diagnosis": {
+          "revision": "surfer.empirical-rule-review.v1",
+          "classification": "EMPIRICAL_PREDICTION_MISS",
+          "ruleKind": "SCOPED_EMPIRICAL_PREDICTOR",
+          "comparability": "SUPPORTED_FEATURE_SCENARIO",
+          "guardedPrediction": "FALSE",
+          "rawExpressionPrediction": "FALSE",
+          "reasons": [
+            "DECLARED_OUTCOME_DISAGREES"
+          ],
+          "previousState": "QUARANTINED",
+          "nextState": "QUARANTINED",
+          "action": "ASSESS",
+          "impact": "RESTRICT_RULE_USE",
+          "independentEvidence": "DECLARED_EVENT_GROUP_ONLY_NOT_VERIFIED",
+          "observationAssessment": "DECLARED_TYPED_OBSERVATION_NOT_VERIFIED_FACT",
+          "semanticAssessment": "NOT_EVALUATED"
+        }
+      },
+      {
+        "caseId": "bts-gate-0005d18d025ffa01f422080e",
+        "target": true,
+        "state": "QUARANTINED",
+        "diagnosis": {
+          "revision": "surfer.empirical-rule-review.v1",
+          "classification": "EMPIRICAL_PREDICTION_MISS",
+          "ruleKind": "SCOPED_EMPIRICAL_PREDICTOR",
+          "comparability": "SUPPORTED_FEATURE_SCENARIO",
+          "guardedPrediction": "FALSE",
+          "rawExpressionPrediction": "FALSE",
+          "reasons": [
+            "DECLARED_OUTCOME_DISAGREES"
+          ],
+          "previousState": "QUARANTINED",
+          "nextState": "QUARANTINED",
+          "action": "ASSESS",
+          "impact": "RESTRICT_RULE_USE",
+          "independentEvidence": "DECLARED_EVENT_GROUP_ONLY_NOT_VERIFIED",
+          "observationAssessment": "DECLARED_TYPED_OBSERVATION_NOT_VERIFIED_FACT",
+          "semanticAssessment": "NOT_EVALUATED"
+        }
+      }
+    ],
+    "currentState": "QUARANTINED",
+    "afterRestart": {
+      "caseId": "bts-gate-000258f473f33027372ae7b5",
+      "outcome": null,
+      "state": null,
+      "citations": 2,
+      "recordGrounded": false
+    }
+  },
+  "replacement": {
+    "proposal": {
+      "contract": "surfer.replacement-proposal.v1",
+      "revision": "surfer-replacement-comparison-v1",
+      "requestDigest": "sha256:76c9ebed6d75363562390d68f1c4b9c7050a7ee228376f0587357866cb159449",
+      "limitsDigest": "sha256:f30eeeebe62f8639abfcf6ba1052f88293f3c62a0617da38a7c356b3061bd969",
+      "developmentDigest": "sha256:8c51732495fe0f750a22956fd200c57f3d03f0c43f50c47a18a4a26657e637f9",
+      "status": "PROPOSED",
+      "expression": {
+        "op": "gte",
+        "left": {
+          "op": "field",
+          "name": "elapsedGateOffset"
+        },
+        "right": {
+          "op": "literal",
+          "value": 15,
+          "unit": "min"
+        }
+      },
+      "statistics": {
+        "generatedAtoms": 7,
+        "distinctPredicates": 6,
+        "expressionsChecked": 8,
+        "primitiveEvaluations": 280,
+        "selectedClauses": 1
+      },
+      "reason": "FIRST_DEVELOPMENT_CONSISTENT_EXPRESSION"
+    },
+    "operationOutcome": "SUCCEEDED",
+    "preparedDigest": "sha256:827de2996351f12943d22b956074c7d990dfdb94a31ec3a6c75d36a58a23d883",
+    "normalizedDevelopmentDigest": "sha256:4c1ca19cfe469717b674b3796f1c608036661ce5fdc9e1f19560dc1d2c09417d",
+    "expressionDigest": "sha256:9bac789d420f40740b6a8ce774f82a1226393f4c741d3c636c5ff2e2ab126b35",
+    "sourceDigest": "sha256:31d5887573af1a8b14cbfa8574ff4876e3a74430e3bc32a1dbae15411135eb01",
+    "regression": [
+      {
+        "group": "bts-gate:route:DCA-PWM",
+        "outcome": "TRUE",
+        "correct": true
+      },
+      {
+        "group": "bts-gate:route:DFW-PHL",
+        "outcome": "FALSE",
+        "correct": true
+      },
+      {
+        "group": "bts-gate:route:CLE-PHX",
+        "outcome": "TRUE",
+        "correct": true
+      },
+      {
+        "group": "bts-gate:route:ORD-PHX",
+        "outcome": "TRUE",
+        "correct": true
+      },
+      {
+        "group": "bts-gate:route:MEM-MIA",
+        "outcome": "TRUE",
+        "correct": true
+      },
+      {
+        "group": "bts-gate:route:DFW-TYS",
+        "outcome": "TRUE",
+        "correct": true
+      },
+      {
+        "group": "bts-gate:route:CLT-ORF",
+        "outcome": "TRUE",
+        "correct": true
+      },
+      {
+        "group": "bts-gate:route:PDX-SNA",
+        "outcome": "FALSE",
+        "correct": true
+      },
+      {
+        "group": "bts-gate:route:BOS-RIC",
+        "outcome": "TRUE",
+        "correct": true
+      },
+      {
+        "group": "bts-gate:route:HPN-RSW",
+        "outcome": "FALSE",
+        "correct": true
+      },
+      {
+        "group": "bts-gate:route:ATL-MCI",
+        "outcome": "FALSE",
+        "correct": true
+      },
+      {
+        "group": "bts-gate:route:JFK-SLC",
+        "outcome": "FALSE",
+        "correct": true
+      },
+      {
+        "group": "bts-gate:route:ATL-MCO",
+        "outcome": "FALSE",
+        "correct": true
+      },
+      {
+        "group": "bts-gate:route:LAS-LAX",
+        "outcome": "FALSE",
+        "correct": true
+      },
+      {
+        "group": "bts-gate:route:DEN-SLC",
+        "outcome": "TRUE",
+        "correct": true
+      },
+      {
+        "group": "bts-gate:route:BWI-ORD",
+        "outcome": "FALSE",
+        "correct": true
+      },
+      {
+        "group": "bts-gate:route:DFW-LIT",
+        "outcome": "TRUE",
+        "correct": true
+      },
+      {
+        "group": "bts-gate:route:FLL-MCO",
+        "outcome": "FALSE",
+        "correct": true
+      },
+      {
+        "group": "bts-gate:route:MCO-PIT",
+        "outcome": "TRUE",
+        "correct": true
+      },
+      {
+        "group": "bts-gate:route:FLL-SJU",
+        "outcome": "TRUE",
+        "correct": true
+      },
+      {
+        "group": "bts-gate:route:DAL-PHX",
+        "outcome": "FALSE",
+        "correct": true
+      },
+      {
+        "group": "bts-gate:route:DCA-FLL",
+        "outcome": "TRUE",
+        "correct": true
+      },
+      {
+        "group": "bts-gate:route:AUS-BNA",
+        "outcome": "FALSE",
+        "correct": true
+      },
+      {
+        "group": "bts-gate:route:BOS-MDW",
+        "outcome": "FALSE",
+        "correct": true
+      },
+      {
+        "group": "bts-gate:route:FLL-STL",
+        "outcome": "TRUE",
+        "correct": true
+      },
+      {
+        "group": "bts-gate:route:LAS-SAN",
+        "outcome": "FALSE",
+        "correct": true
+      },
+      {
+        "group": "bts-gate:route:CLT-STL",
+        "outcome": "FALSE",
+        "correct": true
+      },
+      {
+        "group": "bts-gate:route:COS-DEN",
+        "outcome": "FALSE",
+        "correct": true
+      },
+      {
+        "group": "bts-gate:route:DFW-GUC",
+        "outcome": "TRUE",
+        "correct": true
+      },
+      {
+        "group": "bts-gate:route:LAX-SJC",
+        "outcome": "FALSE",
+        "correct": true
+      },
+      {
+        "group": "bts-gate:route:LNK-ORD",
+        "outcome": "TRUE",
+        "correct": true
+      },
+      {
+        "group": "bts-gate:route:DTW-SFO",
+        "outcome": "TRUE",
+        "correct": true
+      },
+      {
+        "group": "bts-gate:route:MSY-PHL",
+        "outcome": "FALSE",
+        "correct": true
+      },
+      {
+        "group": "bts-gate:route:ATL-TYS",
+        "outcome": "FALSE",
+        "correct": true
+      },
+      {
+        "group": "bts-gate:route:FNT-PGD",
+        "outcome": "TRUE",
+        "correct": true
+      },
+      {
+        "group": "bts-gate:route:BHM-ORD",
+        "outcome": "FALSE",
+        "correct": true
+      },
+      {
+        "group": "bts-gate:route:CLT-MLB",
+        "outcome": "FALSE",
+        "correct": true
+      },
+      {
+        "group": "bts-gate:route:BDL-MCO",
+        "outcome": "TRUE",
+        "correct": true
+      },
+      {
+        "group": "bts-gate:route:BWI-SDF",
+        "outcome": "TRUE",
+        "correct": true
+      },
+      {
+        "group": "bts-gate:route:BOS-DCA",
+        "outcome": "TRUE",
+        "correct": true
+      }
+    ],
+    "marchRegression": [
+      {
+        "caseId": "bts-gate-000ca6e9b4a74ac2e977af1e",
+        "outcome": "FALSE",
+        "correct": true
+      },
+      {
+        "caseId": "bts-gate-00005918da24df0c964334fc",
+        "outcome": "FALSE",
+        "correct": true
+      },
+      {
+        "caseId": "bts-gate-000065e81cec3dc57c513f33",
+        "outcome": "TRUE",
+        "correct": true
+      },
+      {
+        "caseId": "bts-gate-00004a6fc0fd49ea57ff3563",
+        "outcome": "FALSE",
+        "correct": true
+      },
+      {
+        "caseId": "bts-gate-0001d9c724db3cfd98d68d2c",
+        "outcome": "TRUE",
+        "correct": true
+      },
+      {
+        "caseId": "bts-gate-0027551a103068e3fb10538d",
+        "outcome": "TRUE",
+        "correct": true
+      },
+      {
+        "caseId": "bts-gate-00016f79bfc5888dc8091e49",
+        "outcome": "TRUE",
+        "correct": true
+      },
+      {
+        "caseId": "bts-gate-0002c395df21af2af86c8cc8",
+        "outcome": "TRUE",
+        "correct": true
+      },
+      {
+        "caseId": "bts-gate-0000d994dc4b6b528a4945f0",
+        "outcome": "TRUE",
+        "correct": true
+      },
+      {
+        "caseId": "bts-gate-0000508e51aba8f247685e2a",
+        "outcome": "FALSE",
+        "correct": true
+      },
+      {
+        "caseId": "bts-gate-000055950d64cb13030af277",
+        "outcome": "FALSE",
+        "correct": true
+      },
+      {
+        "caseId": "bts-gate-00217316fe9e7b71ec2e03bb",
+        "outcome": "FALSE",
+        "correct": true
+      },
+      {
+        "caseId": "bts-gate-000064fdd5e776a34b2552ab",
+        "outcome": "FALSE",
+        "correct": true
+      },
+      {
+        "caseId": "bts-gate-00006b10c73b2baa64b5ee24",
+        "outcome": "FALSE",
+        "correct": true
+      },
+      {
+        "caseId": "bts-gate-0001202920410ea29b90748c",
+        "outcome": "TRUE",
+        "correct": true
+      },
+      {
+        "caseId": "bts-gate-0021a362f08bd43daa34015d",
+        "outcome": "TRUE",
+        "correct": true
+      }
+    ],
+    "published": false,
+    "futureOpened": false,
+    "providerCalls": 0,
+    "developmentCorrect": 32,
+    "developmentTotal": 32,
+    "counterCorrect": 8,
+    "counterTotal": 8,
+    "marchRegressionCorrect": 16,
+    "marchRegressionTotal": 16,
+    "changedSourceLocatorRejected": true,
+    "marchScoringScope": "Local interpreter regression using the existing March labels. Not future qualification."
+  },
+  "candidateSeal": {
+    "expressionDigest": "sha256:9bac789d420f40740b6a8ce774f82a1226393f4c741d3c636c5ff2e2ab126b35",
+    "normalizedDevelopmentDigest": "sha256:4c1ca19cfe469717b674b3796f1c608036661ce5fdc9e1f19560dc1d2c09417d",
+    "sourceCaseManifestSha256": "b8ae496374a444c042103ce482f95e230aa653151f3e89ae94b0007cae93bfed",
+    "futureObservationsAndTargetsOpened": 0,
+    "replayCondition": "Recreate against the same pinned January and May publications and verify the normalized development and proposed expression digests before qualification."
+  },
+  "checks": {
+    "app": {
+      "passed": 1,
+      "failed": 0,
+      "sha256": "f32f239a6848d44a5ee15ad9bd07f140a793cf0a8eb93094554abdd5c912b447"
+    },
+    "existingMeasuredApp": {
+      "passed": 4,
+      "failed": 0,
+      "sha256": "0f715f4e0b7a717129d5a73b324d0d6b004221860e8fb46f5e948e3767d95b4e"
+    },
+    "contracts": {
+      "passed": 84,
+      "failed": 0,
+      "sha256": "3430eb52354c4d1d2f369b4c67a7329c5e215eba84c2e7086a6f3db56ee430b0"
+    },
+    "typecheck": true,
+    "lintChangedFiles": true,
+    "architecture": true
+  },
+  "actualModelCalls": 0,
+  "operatingWrites": 0,
+  "deployments": 0
+}

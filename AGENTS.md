@@ -4,6 +4,10 @@
 
 ## 0. 현재 개발 전략 — ADR-173
 
+[2026-12-08 Surfer U3 2단계 실제 도착 기록 학습과 반례 수정](docs/implementation/surfer-2026-10-27/execution/u3-gate-arrival-stage2-2026-12-08.md) · [검증](docs/implementation/surfer-2026-10-27/execution/u3-gate-arrival-stage2-2026-12-08-verification.json)
+
+미국 교통통계국의 1월 기록 32건에서 초기 규칙을 유도해 3월 독립 평가 16/16과 일반 Ask 원문 판정 2건을 확인했다. 5월 실제 반례 8건으로 기존 규칙을 격리하고 수정 후보의 개발 32/32·반례 8/8·3월 회귀 16/16을 검증했다. U3 2단계는 완료했고 8월 독립 자료는 봉인 상태다.
+
 [2026-12-08 Surfer U3 1단계 원문 근거와 평가 봉인](docs/implementation/surfer-2026-10-27/execution/u3-gate-arrival-stage1-2026-12-08.md) · [검증](docs/implementation/surfer-2026-10-27/execution/u3-gate-arrival-stage1-2026-12-08-verification.json)
 
 King County 정기 점검 8,000건에 위험 등급·좌석 범위·직전 1년 이력을 더해도 동일 입력에서 처분이 다른 그룹 36개를 확인했다. 기존 규칙은 격리 상태다. 미국 교통통계국의 실제 도착 게이트 기록을 개발 32건·최초 독립 16건·반례 8건·최종 독립 16건으로 분리해 봉인했다. U3 1단계를 완료했고 최종 채점은 0건이다.

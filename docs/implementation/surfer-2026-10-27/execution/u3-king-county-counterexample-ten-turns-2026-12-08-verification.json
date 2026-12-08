@@ -1,0 +1,1271 @@
+{
+  "dateLocal": "2026-12-08",
+  "candidate": "94534daaffa9f9d0902f53f52516022a375767ee",
+  "previous": "u3-king-county-ten-turns-2026-12-07-verification.json",
+  "turns": [
+    {
+      "turn": 1,
+      "title": "기준 고정",
+      "result": "직전 후보 947f32e3와 2.900초 기준을 고정했다. 동일한 병행 부하를 한 번 재현해 p95 2.392초를 기록했다."
+    },
+    {
+      "turn": 2,
+      "title": "공식 원장 반례 확인",
+      "result": "정기 점검 8,000건에서 불일치 61건을 확인했다. 대표 반례는 동일한 RED 5점·코드 2120으로 처분이 갈렸다."
+    },
+    {
+      "turn": 3,
+      "title": "일반 Ask 오판 재현",
+      "result": "기존 규칙이 발표 처분 Satisfactory인 기록을 Unsatisfactory로 판정했고 실제 입력 원문을 인용했다."
+    },
+    {
+      "turn": 4,
+      "title": "검토·격리와 재시작",
+      "result": "기존 검토 서비스가 반례로 규칙을 격리했다. 즉시 보류했고 재시작과 같은 검토 재요청 뒤에도 상태를 보존했다."
+    },
+    {
+      "turn": 5,
+      "title": "수정 규칙 시도",
+      "result": "원문 근거가 있는 개발 32건과 반례 1건으로 로컬 유도기를 실행했다. 입력이 같은 상반된 결과에서 후보 생성을 중단했다. 위반 설명·배점까지 대조해도 상반된 25개 그룹이 남았다."
+    },
+    {
+      "turn": 6,
+      "title": "별도 시점 독립 자료",
+      "result": "11월 20일~12월 7일 신규 시설 16곳을 봉인했다. 기존 규칙의 오프라인 진단 16/16과 일반 Ask 2건의 적용 중지를 확인했다. 등록 가능한 수정 후보의 독립 평가는 0건이다."
+    },
+    {
+      "turn": 7,
+      "title": "Ask 지연 계측과 보완",
+      "result": "한 번의 인용 구성에서 이미 검증된 루트 근거를 재사용했다. 단독 p95 2.074초, 병행 2.817초였다."
+    },
+    {
+      "turn": 8,
+      "title": "Windows 단기 회귀",
+      "result": "이번 후보의 Windows 단기 시험은 493.1초 동안 Ask 44건·등록 3건을 처리했고, 유휴 최고 2,949.91 MiB·부하 최고 2,952.11 MiB였다."
+    },
+    {
+      "turn": 9,
+      "title": "격리 단일 엔진 리허설",
+      "result": "격리 전환·복귀 12/12와 라우팅 104/104를 확인했다. Vampire의 읽기 13개·쓰기 11개 객체와 진행 중 Ask 보존도 확인했다."
+    },
+    {
+      "turn": 10,
+      "title": "인수 판정과 기록",
+      "result": "U3 전체 인수와 U4 운영 전환 보류를 유지한다. 이번 후보와 직전 후보의 Windows 증거를 구분했다."
+    }
+  ],
+  "discovery": {
+    "source": "https://data.kingcounty.gov/Health-Wellness/Food-Establishment-Inspection-Data/r878-4sxa",
+    "windows": [
+      {
+        "start": "2026-01-01",
+        "end": "2026-04-01",
+        "rows": 4536,
+        "counts": {
+          "eligible": 2939,
+          "redButSatisfactory": 17,
+          "noRedButUnsatisfactory": 2
+        },
+        "sha256": "4bffd998399242ae88cb2ee71e63be0132006bbcb34350c501f90655826786f4"
+      },
+      {
+        "start": "2026-04-01",
+        "end": "2026-07-01",
+        "rows": 4090,
+        "counts": {
+          "eligible": 2701,
+          "redButSatisfactory": 19,
+          "noRedButUnsatisfactory": 6
+        },
+        "sha256": "1f4ae7c97b30262b1a536f8cb76b4ba863f223ab86d15739a9de53cc4e0e5cfc"
+      },
+      {
+        "start": "2026-07-01",
+        "end": "2026-10-01",
+        "rows": 4258,
+        "counts": {
+          "eligible": 2360,
+          "redButSatisfactory": 13,
+          "noRedButUnsatisfactory": 4
+        },
+        "sha256": "f6fd6744ea09bbe9322fe2c3b6f1838a6727dada46d1c840672ca7a75af6b0b0"
+      }
+    ],
+    "events": 8000,
+    "redButSatisfactory": 49,
+    "noRedButUnsatisfactory": 12,
+    "groups": 1474,
+    "mixedGroups": 25,
+    "minimumDeterministicErrors": 50,
+    "richerPublisherSha256": {
+      "2026-01-01": "6ccf5826a4e90e60e8443bd74ad192067503f48ab72bbc2c74d261eae7f9bafe",
+      "2026-04-01": "74dc43e04d2e14e35c911311ca88b91c56b6ebfffc2e68d3375b6b00e8a0562b",
+      "2026-07-01": "e41fc4e086fd69004f84a1d07d1a133bb652851b8940df164f31aa01eacb4652"
+    },
+    "richerInput": [
+      "violation_type",
+      "violation_points",
+      "violation_description"
+    ],
+    "sameRecordedViolation": [
+      {
+        "inspection": "PFE-RT-107963-2026",
+        "date": "2026-01-09",
+        "disposition": "Satisfactory",
+        "violationType": "RED",
+        "points": 5
+      },
+      {
+        "inspection": "PFE-RT-0457946-2026",
+        "date": "2026-03-10",
+        "disposition": "Unsatisfactory",
+        "violationType": "RED",
+        "points": 5
+      }
+    ],
+    "violationDescription": "2120 - Proper cold holding temperatures; between 42 to 45 degrees Fahrenheit (F) (6 to 7 degrees Celsius (C))",
+    "sameRecordedViolationGroup": {
+      "satisfactory": 9,
+      "unsatisfactory": 160
+    },
+    "counterPublisherSha256": "bc518103a77fc5e062443c2f150b0f95fb55146841b62b3dcbd275e935ea5f3a",
+    "disagreements": 61
+  },
+  "review": {
+    "priorReceipt": {
+      "correct": 16,
+      "total": 16,
+      "candidateDigest": "sha256:1482c9e2201b1fdacb0b323fab53ef8790c30a1a2ac51f0b508a773e6093a806"
+    },
+    "before": {
+      "rule": "TRUE",
+      "citations": 2
+    },
+    "after": {
+      "rule": "UNKNOWN",
+      "citations": 2
+    },
+    "state": "QUARANTINED",
+    "diagnosis": {
+      "revision": "surfer.empirical-rule-review.v1",
+      "classification": "EMPIRICAL_PREDICTION_MISS",
+      "ruleKind": "SCOPED_EMPIRICAL_PREDICTOR",
+      "comparability": "SUPPORTED_FEATURE_SCENARIO",
+      "guardedPrediction": "TRUE",
+      "rawExpressionPrediction": "TRUE",
+      "reasons": [
+        "DECLARED_OUTCOME_DISAGREES"
+      ],
+      "previousState": "ACTIVE",
+      "nextState": "QUARANTINED",
+      "action": "ASSESS",
+      "impact": "RESTRICT_RULE_USE",
+      "independentEvidence": "DECLARED_EVENT_GROUP_ONLY_NOT_VERIFIED",
+      "observationAssessment": "DECLARED_TYPED_OBSERVATION_NOT_VERIFIED_FACT",
+      "semanticAssessment": "NOT_EVALUATED"
+    },
+    "artifact": {
+      "artifactId": "bounded-rule:30ef9e9b-9f10-46f2-a7e2-6423a323860d",
+      "revision": 2,
+      "digest": "sha256:2397f9b7ab1fa48556509be09fa9c74d855ff5e3cf65c868689e2c562c1dff5b"
+    },
+    "restartReplay": true,
+    "replacement": {
+      "proposal": {
+        "contract": "surfer.replacement-proposal.v1",
+        "revision": "surfer-replacement-comparison-v1",
+        "requestDigest": "sha256:d580a0669906e8aff8659bf85eef71387d4a0d9b3e794ae364f167830f3362d7",
+        "limitsDigest": "sha256:f30eeeebe62f8639abfcf6ba1052f88293f3c62a0617da38a7c356b3061bd969",
+        "developmentDigest": "sha256:cc275e60f622499217b5e921360320bb19f860493ae731ed06aa5e137dd2f493",
+        "status": "CONTRADICTORY_DATA",
+        "expression": null,
+        "statistics": {
+          "generatedAtoms": 0,
+          "distinctPredicates": 0,
+          "expressionsChecked": 0,
+          "primitiveEvaluations": 0,
+          "selectedClauses": 0
+        },
+        "reason": "OPPOSITE_LABELS_FOR_IDENTICAL_FEATURES"
+      },
+      "executionOutcome": "SUCCEEDED",
+      "developmentCount": 33,
+      "providerCalls": 0,
+      "published": false
+    },
+    "fresh": {
+      "count": 16,
+      "sourceSha256": "ba2c34b4bf4ea6d7ec621f52b85f9de668a02bd67e818064d101c17f28a6f6bd",
+      "manifestSha256": "69aa746ac15531f9b979cb34198d67cbe0f6da9b84f168c1c789b7da0088fc09",
+      "window": [
+        "2026-11-20",
+        "2026-12-08"
+      ],
+      "violationRows": 23,
+      "replacementScored": 0,
+      "retiredRuleDiagnostic": {
+        "correct": 16,
+        "total": 16
+      },
+      "asks": [
+        {
+          "caseId": "PFE-RT-0459345-2025",
+          "rule": "UNKNOWN",
+          "citations": 3
+        },
+        {
+          "caseId": "PFE-RT-0461759-2025",
+          "rule": "UNKNOWN",
+          "citations": 3
+        }
+      ],
+      "askUnknown": 2,
+      "askCases": 2
+    },
+    "product": {
+      "passed": 1,
+      "sha256": "3173619e612372519e81ba44da63448d29aebe2d14f0b20853dd5cc67ae31cfd",
+      "startedAt": "2026-12-08T03:49:17.160Z"
+    },
+    "rawProductSha256": "4585bfc79c8bdc4ada5b1cb1a928ac95579ca7294bdf15e1d3aefd46553412d4",
+    "replayMatchesBeforeCommit": true
+  },
+  "mixedAsk": {
+    "targetMs": 2900,
+    "baseline": {
+      "tag": "dec8-baseline-load",
+      "start": "2026-12-08T03:14:55.929Z",
+      "end": "2026-12-08T03:16:04.989Z",
+      "sampleWindow": {
+        "start": "2026-12-08T03:15:32.349Z",
+        "end": "2026-12-08T03:16:04.989Z"
+      },
+      "p95Ms": 2392,
+      "phaseP95Ms": {
+        "sourceProjection": 60,
+        "memoryPinChecks": 106,
+        "memoryPrepare": 579,
+        "memoryValidate": 446,
+        "memoryPublishGuard": 573,
+        "answerWrite": 863
+      },
+      "combinedElapsedMs": [
+        2117,
+        2096,
+        2114,
+        2108,
+        2294,
+        2392,
+        2313,
+        2327,
+        2019,
+        2013,
+        2010,
+        2019
+      ],
+      "rawOnlyElapsedMs": [
+        1148,
+        1160,
+        1187,
+        1184,
+        1056,
+        1073,
+        1066,
+        1043,
+        1307,
+        1384,
+        1363,
+        1377
+      ],
+      "slowest": {
+        "blocked": false,
+        "elapsedMs": 2392,
+        "citations": 2,
+        "attempts": 1,
+        "storedRule": true,
+        "enqueueToClaimMs": 152,
+        "phases": {
+          "sourceProjection": [
+            9,
+            15,
+            13,
+            16,
+            6
+          ],
+          "memoryPinChecks": [
+            53,
+            46
+          ],
+          "memoryPrepare": [
+            576
+          ],
+          "memoryValidate": [
+            432
+          ],
+          "memoryPublishGuard": [
+            570
+          ],
+          "answerWrite": [
+            695
+          ]
+        }
+      },
+      "rawSha256": "e70d1e16bceabe24f1ea98ceab9a1673ba2fd51c06bda8ccbe10f3a6a1fbb7b7"
+    },
+    "prior": {
+      "serialP95Ms": 1930,
+      "concurrentP95Ms": 3234,
+      "serialPasses": 3,
+      "concurrentPasses": 2,
+      "runtime": "947f32e324a4f1a4a90ee91cd53aaf5a25c8882d"
+    },
+    "serial": {
+      "p95Ms": 2074,
+      "passes": 3,
+      "passed": true,
+      "runs": [
+        {
+          "tag": "dec8-king-final-serial-1",
+          "start": "2026-12-08T03:35:58.175Z",
+          "end": "2026-12-08T03:36:51.500Z",
+          "sampleWindow": {
+            "start": "2026-12-08T03:36:26.645Z",
+            "end": "2026-12-08T03:36:51.500Z"
+          },
+          "p95Ms": 2028,
+          "phaseP95Ms": {
+            "sourceProjection": 51,
+            "memoryPinChecks": 105,
+            "memoryPrepare": 507,
+            "memoryValidate": 430,
+            "memoryPublishGuard": 464,
+            "answerWrite": 690
+          },
+          "combinedElapsedMs": [
+            1893,
+            1973,
+            1997,
+            1915,
+            1951,
+            2028,
+            1944,
+            1948,
+            1675,
+            1614,
+            1672,
+            1607
+          ],
+          "rawOnlyElapsedMs": [
+            737,
+            718,
+            725,
+            687,
+            708,
+            716,
+            730,
+            649,
+            655,
+            657,
+            659,
+            656
+          ],
+          "slowest": {
+            "blocked": false,
+            "elapsedMs": 2028,
+            "citations": 2,
+            "attempts": 1,
+            "storedRule": true,
+            "enqueueToClaimMs": 288,
+            "phases": {
+              "sourceProjection": [
+                6,
+                8,
+                8,
+                10,
+                5
+              ],
+              "memoryPinChecks": [
+                50,
+                46
+              ],
+              "memoryPrepare": [
+                505
+              ],
+              "memoryValidate": [
+                430
+              ],
+              "memoryPublishGuard": [
+                437
+              ],
+              "answerWrite": [
+                530
+              ]
+            }
+          },
+          "rawSha256": "e0a7eb202b411768045d82fa51c3770f159d7945d297f4feef3db1abf34d9fef"
+        },
+        {
+          "tag": "dec8-king-final-serial-2",
+          "start": "2026-12-08T03:36:57.852Z",
+          "end": "2026-12-08T03:37:52.350Z",
+          "sampleWindow": {
+            "start": "2026-12-08T03:37:25.871Z",
+            "end": "2026-12-08T03:37:52.350Z"
+          },
+          "p95Ms": 2078,
+          "phaseP95Ms": {
+            "sourceProjection": 53,
+            "memoryPinChecks": 118,
+            "memoryPrepare": 547,
+            "memoryValidate": 465,
+            "memoryPublishGuard": 459,
+            "answerWrite": 744
+          },
+          "combinedElapsedMs": [
+            1816,
+            1824,
+            1811,
+            1819,
+            2074,
+            2078,
+            1968,
+            2070,
+            1950,
+            1881,
+            1876,
+            1957
+          ],
+          "rawOnlyElapsedMs": [
+            922,
+            918,
+            927,
+            968,
+            854,
+            805,
+            840,
+            813,
+            1074,
+            1081,
+            1088,
+            1082
+          ],
+          "slowest": {
+            "blocked": false,
+            "elapsedMs": 2078,
+            "citations": 2,
+            "attempts": 1,
+            "storedRule": true,
+            "enqueueToClaimMs": 198,
+            "phases": {
+              "sourceProjection": [
+                10,
+                10,
+                8,
+                7,
+                5
+              ],
+              "memoryPinChecks": [
+                57,
+                61
+              ],
+              "memoryPrepare": [
+                488
+              ],
+              "memoryValidate": [
+                301
+              ],
+              "memoryPublishGuard": [
+                459
+              ],
+              "answerWrite": [
+                544
+              ]
+            }
+          },
+          "rawSha256": "8c0731f4a4c5b5a7e1659d87a5bc966175050be9dc1970e8ed77028cb0e0b237"
+        },
+        {
+          "tag": "dec8-king-final-serial-3",
+          "start": "2026-12-08T03:37:58.450Z",
+          "end": "2026-12-08T03:38:51.664Z",
+          "sampleWindow": {
+            "start": "2026-12-08T03:38:26.389Z",
+            "end": "2026-12-08T03:38:51.664Z"
+          },
+          "p95Ms": 1729,
+          "phaseP95Ms": {
+            "sourceProjection": 41,
+            "memoryPinChecks": 107,
+            "memoryPrepare": 427,
+            "memoryValidate": 369,
+            "memoryPublishGuard": 427,
+            "answerWrite": 609
+          },
+          "combinedElapsedMs": [
+            1652,
+            1653,
+            1647,
+            1651,
+            1675,
+            1678,
+            1680,
+            1729,
+            1640,
+            1635,
+            1667,
+            1634
+          ],
+          "rawOnlyElapsedMs": [
+            810,
+            781,
+            786,
+            814,
+            780,
+            773,
+            782,
+            774,
+            678,
+            673,
+            676,
+            670
+          ],
+          "slowest": {
+            "blocked": false,
+            "elapsedMs": 1729,
+            "citations": 2,
+            "attempts": 1,
+            "storedRule": true,
+            "enqueueToClaimMs": 120,
+            "phases": {
+              "sourceProjection": [
+                8,
+                9,
+                10,
+                7,
+                4
+              ],
+              "memoryPinChecks": [
+                42,
+                44
+              ],
+              "memoryPrepare": [
+                411
+              ],
+              "memoryValidate": [
+                238
+              ],
+              "memoryPublishGuard": [
+                290
+              ],
+              "answerWrite": [
+                609
+              ]
+            }
+          },
+          "rawSha256": "4bef57673373c1516b174686b2c91aede33f91f6ab5a8a9ef573519c10b6122d"
+        }
+      ]
+    },
+    "concurrent": {
+      "p95Ms": 2817,
+      "passes": 3,
+      "passed": true,
+      "runs": [
+        {
+          "tag": "dec8-king-final-load-1",
+          "start": "2026-12-08T03:27:41.307Z",
+          "end": "2026-12-08T03:28:48.934Z",
+          "sampleWindow": {
+            "start": "2026-12-08T03:28:16.820Z",
+            "end": "2026-12-08T03:28:48.934Z"
+          },
+          "p95Ms": 2560,
+          "phaseP95Ms": {
+            "sourceProjection": 66,
+            "memoryPinChecks": 133,
+            "memoryPrepare": 700,
+            "memoryValidate": 524,
+            "memoryPublishGuard": 580,
+            "answerWrite": 805
+          },
+          "combinedElapsedMs": [
+            2485,
+            2477,
+            2387,
+            2404,
+            2549,
+            2556,
+            2560,
+            2547,
+            2149,
+            2138,
+            2127,
+            2146
+          ],
+          "rawOnlyElapsedMs": [
+            982,
+            984,
+            988,
+            995,
+            912,
+            889,
+            908,
+            915,
+            1010,
+            1008,
+            971,
+            998
+          ],
+          "slowest": {
+            "blocked": false,
+            "elapsedMs": 2560,
+            "citations": 2,
+            "attempts": 1,
+            "storedRule": true,
+            "enqueueToClaimMs": 212,
+            "phases": {
+              "sourceProjection": [
+                10,
+                12,
+                18,
+                12,
+                10
+              ],
+              "memoryPinChecks": [
+                57,
+                46
+              ],
+              "memoryPrepare": [
+                700
+              ],
+              "memoryValidate": [
+                446
+              ],
+              "memoryPublishGuard": [
+                575
+              ],
+              "answerWrite": [
+                716
+              ]
+            }
+          },
+          "rawSha256": "f4910e26e4bbee920100e641843b2db832630bbb7ce33031a96456a3c719c21a"
+        },
+        {
+          "tag": "dec8-king-final-load-2",
+          "start": "2026-12-08T03:28:56.383Z",
+          "end": "2026-12-08T03:30:02.462Z",
+          "sampleWindow": {
+            "start": "2026-12-08T03:29:29.015Z",
+            "end": "2026-12-08T03:30:02.462Z"
+          },
+          "p95Ms": 2611,
+          "phaseP95Ms": {
+            "sourceProjection": 59,
+            "memoryPinChecks": 134,
+            "memoryPrepare": 674,
+            "memoryValidate": 774,
+            "memoryPublishGuard": 722,
+            "answerWrite": 1027
+          },
+          "combinedElapsedMs": [
+            2611,
+            2534,
+            2546,
+            2608,
+            2449,
+            2532,
+            2461,
+            2471,
+            2582,
+            2586,
+            2590,
+            2588
+          ],
+          "rawOnlyElapsedMs": [
+            1702,
+            1677,
+            1740,
+            1692,
+            1432,
+            1430,
+            1344,
+            1444,
+            1096,
+            1124,
+            1136,
+            1127
+          ],
+          "slowest": {
+            "blocked": false,
+            "elapsedMs": 2611,
+            "citations": 2,
+            "attempts": 1,
+            "storedRule": true,
+            "enqueueToClaimMs": 396,
+            "phases": {
+              "sourceProjection": [
+                12,
+                8,
+                7,
+                9,
+                7
+              ],
+              "memoryPinChecks": [
+                74,
+                55
+              ],
+              "memoryPrepare": [
+                619
+              ],
+              "memoryValidate": [
+                553
+              ],
+              "memoryPublishGuard": [
+                601
+              ],
+              "answerWrite": [
+                718
+              ]
+            }
+          },
+          "rawSha256": "cdda305afae793f936338ef57f8ec59af2e7fa1f1554fd5167e8e990d4dbd0d3"
+        },
+        {
+          "tag": "dec8-king-final-load-3",
+          "start": "2026-12-08T03:30:09.823Z",
+          "end": "2026-12-08T03:31:18.398Z",
+          "sampleWindow": {
+            "start": "2026-12-08T03:30:44.921Z",
+            "end": "2026-12-08T03:31:18.398Z"
+          },
+          "p95Ms": 2829,
+          "phaseP95Ms": {
+            "sourceProjection": 62,
+            "memoryPinChecks": 141,
+            "memoryPrepare": 691,
+            "memoryValidate": 693,
+            "memoryPublishGuard": 664,
+            "answerWrite": 779
+          },
+          "combinedElapsedMs": [
+            2817,
+            2745,
+            2829,
+            2762,
+            2525,
+            2532,
+            2546,
+            2428,
+            2192,
+            2184,
+            2197,
+            2188
+          ],
+          "rawOnlyElapsedMs": [
+            1036,
+            1050,
+            1046,
+            1037,
+            947,
+            971,
+            939,
+            944,
+            1100,
+            1095,
+            1114,
+            1098
+          ],
+          "slowest": {
+            "blocked": false,
+            "elapsedMs": 2829,
+            "citations": 2,
+            "attempts": 1,
+            "storedRule": true,
+            "enqueueToClaimMs": 343,
+            "phases": {
+              "sourceProjection": [
+                7,
+                13,
+                11,
+                14,
+                7
+              ],
+              "memoryPinChecks": [
+                63,
+                57
+              ],
+              "memoryPrepare": [
+                691
+              ],
+              "memoryValidate": [
+                659
+              ],
+              "memoryPublishGuard": [
+                664
+              ],
+              "answerWrite": [
+                773
+              ]
+            }
+          },
+          "rawSha256": "02d59168017d261b524dad357248a217b1a07a170b5d0bb73108e1eac3122fc5"
+        }
+      ]
+    },
+    "lanes": {
+      "product": [
+        {
+          "tag": "dec8-baseline-product",
+          "tests": 4,
+          "start": "2026-12-08T03:14:55.929Z",
+          "end": "2026-12-08T03:18:03.296Z",
+          "suiteWindows": [
+            {
+              "name": "surfer-app-runtime.database.test.ts",
+              "start": "2026-12-08T03:15:32.333Z",
+              "end": "2026-12-08T03:18:03.296Z"
+            }
+          ]
+        },
+        {
+          "tag": "dec8-king-final-product-1",
+          "tests": 4,
+          "start": "2026-12-08T03:27:42.647Z",
+          "end": "2026-12-08T03:31:15.631Z",
+          "suiteWindows": [
+            {
+              "name": "surfer-app-runtime.database.test.ts",
+              "start": "2026-12-08T03:28:18.139Z",
+              "end": "2026-12-08T03:31:15.631Z"
+            }
+          ]
+        },
+        {
+          "tag": "dec8-king-final-product-2",
+          "tests": 4,
+          "start": "2026-12-08T03:31:23.687Z",
+          "end": "2026-12-08T03:34:22.566Z",
+          "suiteWindows": [
+            {
+              "name": "surfer-app-runtime.database.test.ts",
+              "start": "2026-12-08T03:31:54.833Z",
+              "end": "2026-12-08T03:34:22.566Z"
+            }
+          ]
+        }
+      ],
+      "vp": [
+        {
+          "tag": "dec8-baseline-vp",
+          "tests": 4,
+          "start": "2026-12-08T03:14:55.926Z",
+          "end": "2026-12-08T03:18:59.409Z",
+          "suiteWindows": [
+            {
+              "name": "vp-candidate-policy-refresh.database.test.ts",
+              "start": "2026-12-08T03:18:52.820Z",
+              "end": "2026-12-08T03:18:59.409Z"
+            },
+            {
+              "name": "vp-direct-assertion-ledger.database.test.ts",
+              "start": "2026-12-08T03:18:43.367Z",
+              "end": "2026-12-08T03:18:51.251Z"
+            },
+            {
+              "name": "vp-writer-handoff.database.test.ts",
+              "start": "2026-12-08T03:15:12.958Z",
+              "end": "2026-12-08T03:18:35.572Z"
+            }
+          ]
+        },
+        {
+          "tag": "dec8-king-final-vp-1",
+          "tests": 4,
+          "start": "2026-12-08T03:27:42.779Z",
+          "end": "2026-12-08T03:31:48.237Z",
+          "suiteWindows": [
+            {
+              "name": "vp-candidate-policy-refresh.database.test.ts",
+              "start": "2026-12-08T03:31:40.857Z",
+              "end": "2026-12-08T03:31:48.237Z"
+            },
+            {
+              "name": "vp-direct-assertion-ledger.database.test.ts",
+              "start": "2026-12-08T03:31:30.384Z",
+              "end": "2026-12-08T03:31:38.795Z"
+            },
+            {
+              "name": "vp-writer-handoff.database.test.ts",
+              "start": "2026-12-08T03:27:58.134Z",
+              "end": "2026-12-08T03:31:22.086Z"
+            }
+          ]
+        },
+        {
+          "tag": "dec8-king-final-vp-2",
+          "tests": 4,
+          "start": "2026-12-08T03:31:54.468Z",
+          "end": "2026-12-08T03:35:52.578Z",
+          "suiteWindows": [
+            {
+              "name": "vp-candidate-policy-refresh.database.test.ts",
+              "start": "2026-12-08T03:35:46.123Z",
+              "end": "2026-12-08T03:35:52.578Z"
+            },
+            {
+              "name": "vp-direct-assertion-ledger.database.test.ts",
+              "start": "2026-12-08T03:35:37.060Z",
+              "end": "2026-12-08T03:35:44.596Z"
+            },
+            {
+              "name": "vp-writer-handoff.database.test.ts",
+              "start": "2026-12-08T03:32:09.787Z",
+              "end": "2026-12-08T03:35:29.018Z"
+            }
+          ]
+        }
+      ]
+    },
+    "observationAnchorMicrobenchmark": {
+      "source": ".data/u3-packet-profile/king-development-publisher.json",
+      "method": "Alternating fixture anchor timing outside the end-to-end tests",
+      "samples": [
+        {
+          "astral": false,
+          "sourceBytes": 18353,
+          "rounds": 8,
+          "batchesPerRound": 16,
+          "selectionsPerBatch": 16,
+          "equalityChecks": 16,
+          "millisecondsPerRound": {
+            "prior": [
+              676.7729999999997,
+              697.6596,
+              680.0927999999994,
+              675.7830999999996,
+              679.2498000000005,
+              680.3317999999999,
+              698.590900000001,
+              606.1481999999996
+            ],
+            "current": [
+              221.31489999999985,
+              208.72389999999996,
+              207.48490000000038,
+              190.04839999999967,
+              187.30059999999958,
+              195.90160000000014,
+              154.47969999999987,
+              160.51660000000084
+            ]
+          },
+          "medianMs": {
+            "prior": 679.6713,
+            "current": 192.9749999999999
+          }
+        },
+        {
+          "astral": true,
+          "sourceBytes": 18358,
+          "rounds": 8,
+          "batchesPerRound": 16,
+          "selectionsPerBatch": 16,
+          "equalityChecks": 16,
+          "millisecondsPerRound": {
+            "prior": [
+              698.6054000000004,
+              861.8587000000007,
+              717.3102999999992,
+              738.2107000000015,
+              730.9999000000007,
+              758.7174000000014,
+              724.7098000000005,
+              704.6745999999985
+            ],
+            "current": [
+              202.10639999999876,
+              174.02160000000003,
+              211.97299999999996,
+              195.9934000000012,
+              205.8882999999987,
+              196.0025999999998,
+              226.0535000000018,
+              240.93480000000272
+            ]
+          },
+          "medianMs": {
+            "prior": 727.8548500000006,
+            "current": 203.99734999999873
+          }
+        }
+      ]
+    }
+  },
+  "notebook": {
+    "summary": "이번 후보의 Windows 단기 시험은 493.1초 동안 Ask 44건·등록 3건을 처리했고, 유휴 최고 2,949.91 MiB·부하 최고 2,952.11 MiB였다.",
+    "sampledDurationSeconds": 480,
+    "shortCheckPassed": true,
+    "twoHourOnCurrentCandidate": false,
+    "latest": {
+      "at": "2026-12-08T03:48:39.780Z",
+      "type": "complete",
+      "seconds": 493.066,
+      "rounds": 11,
+      "intakes": 3,
+      "asks": 44,
+      "browserErrors": 0,
+      "idlePeak": 2949.9140625,
+      "activePeak": 2952.10546875,
+      "askP95Ms": 3523.725699999999,
+      "idlePass": true,
+      "activePass": true,
+      "durationRequirementMet": false
+    },
+    "continuity": {
+      "commit": "94534daaffa9f9d0902f53f52516022a375767ee",
+      "end": "2026-12-08T12:48:42.4140099+09:00",
+      "start": "2026-12-08T12:39:15.5106480+09:00",
+      "cleanupExitCode": 0,
+      "runtimeExitCode": 0,
+      "queried": true,
+      "bootAfter": "2026-12-07T08:57:12.5001520+09:00",
+      "bootBefore": "2026-12-07T08:57:12.5001520+09:00",
+      "keepAwakeRequestAccepted": true,
+      "systemEvents": [],
+      "continued": true
+    },
+    "postgres": {
+      "hostWslWorkingSetMiB": [
+        2100.18359375
+      ],
+      "sharedBuffers": "32MB",
+      "profile": true
+    },
+    "sha256": "21559488b241e4e8edee4cd066c7bcd81cafcb9d5560def7126faf20102ade17",
+    "limits": {
+      "profileId": "surfer-u3-windows-docker-wsl-v2",
+      "effectiveDateLocal": "2026-12-02",
+      "idleMaxMiB": 3072,
+      "activeMaxMiB": 4096,
+      "minimumSoakSeconds": 7200
+    },
+    "coldStart": {
+      "at": "2026-12-08T12:39:07.7909737+09:00",
+      "before": [
+        2909.58203125
+      ],
+      "after": [
+        1126.828125
+      ]
+    },
+    "previousTwoHour": {
+      "candidate": "947f32e324a4f1a4a90ee91cd53aaf5a25c8882d",
+      "passed": true,
+      "assessment": {
+        "at": "2026-12-07T13:51:10.216Z",
+        "type": "complete",
+        "seconds": 7200.006,
+        "rounds": 151,
+        "intakes": 31,
+        "asks": 604,
+        "browserErrors": 0,
+        "idlePeak": 2929.59375,
+        "activePeak": 2929.0625,
+        "askP95Ms": 2939.024999999907,
+        "idlePass": true,
+        "activePass": true,
+        "durationRequirementMet": true
+      }
+    }
+  },
+  "cutover": {
+    "passed": 12,
+    "sha256": "e80bfaef9abec0b0aae3ba820d11cc68785a2a8ac5635269ea7314276c08cdb3",
+    "startedAt": "2026-12-08T03:48:52.067Z",
+    "execution": {
+      "schema": "surfer-isolated-postgres-run-v1",
+      "startedAt": "2026-12-08T03:48:45.033Z",
+      "image": "pgvector/pgvector@sha256:ccc6e83d6e35e931dc7c5def2022729d5a6c370318d099181995567ff1fb4d6b",
+      "resourceLimits": {
+        "cpus": 1,
+        "memoryMiB": 512,
+        "pids": 128
+      },
+      "postgresMaxConnections": 20,
+      "productionDatabaseRead": false,
+      "productionChanged": false,
+      "containerId": "6b502fe31811c51fbc86a95301dd6a99026c209609172aad372778aa5c7da642",
+      "testExitCode": 0,
+      "cleanupExitCode": 0,
+      "finishedAt": "2026-12-08T03:51:00.511Z"
+    },
+    "roundtrip": {
+      "allStageRecordsExact": true,
+      "recordKinds": [
+        "INPUT",
+        "ARTIFACT",
+        "EPOCH",
+        "SNAPSHOT",
+        "COMMAND",
+        "BINDING",
+        "CAPTURE",
+        "WATERMARK"
+      ],
+      "records": 12,
+      "originalBothAggregatesUnchanged": true,
+      "archiveSource": true,
+      "v2ActiveSelected": true,
+      "v1PointerRetained": true,
+      "legacyDetachedReplay": true,
+      "legacyReadFenced": true
+    },
+    "suspension": {
+      "postCutoverHistoryRevisions": 1000,
+      "allArtifactDigestsExact": true,
+      "allBindingsExact": true,
+      "allCommandReceiptsExact": true,
+      "hypotheticalLegacyGuardOwner": "KNOWLEDGE_WITH_ALL_ARTIFACTS_AND_COMMANDS",
+      "legacyAggregatesUnchanged": true,
+      "rowCountsUnchanged": true,
+      "readCurrentAfterSuspension": true,
+      "oldReaderWriterFenced": true,
+      "rowWriterStopped": true,
+      "v1AggregateGuardWouldReject": true,
+      "destructiveDownConversion": false,
+      "logical1000ClaimsAccepted": false
+    },
+    "handoff": [
+      {
+        "grantCount": 29,
+        "writeObjects": [
+          "vp.assertions",
+          "vp.candidate_frontier_members",
+          "vp.candidate_frontiers",
+          "vp.decision_receipts",
+          "vp.history_events",
+          "vp.image_observations",
+          "vp.project_epochs",
+          "vp.relation_call_budget",
+          "vp.relation_jobs",
+          "vp.relation_provider_calls",
+          "vp.relations"
+        ],
+        "readObjects": [
+          "vp.assertions",
+          "vp.candidate_frontier_members",
+          "vp.candidate_frontiers",
+          "vp.current_assertions",
+          "vp.current_relations",
+          "vp.decision_receipts",
+          "vp.history_events",
+          "vp.image_observations",
+          "vp.project_epochs",
+          "vp.relation_call_budget",
+          "vp.relation_jobs",
+          "vp.relation_provider_calls",
+          "vp.relations"
+        ],
+        "oldReadsFenced": true,
+        "surrogateReadsFencedAfterRollback": true,
+        "inFlightAsk": {
+          "state": "SUCCEEDED",
+          "attempts": 1
+        },
+        "historicalCitations": 2,
+        "before": "sha256:3e57e2b078fb85a982d3658e55eef7410653c0beb2349926929551e50fa59b14",
+        "beforeRollback": "sha256:3629a0aa9c5bff3b3a2f3b64b5fccccb21f340fc5982679954161ddca6eb36fa",
+        "provenanceBefore": 2,
+        "provenanceAfter": 3,
+        "durableRelationClaimAndAttempt": true,
+        "oldWritesFenced": true,
+        "surrogateWritesFencedAfterRollback": true,
+        "historyPreserved": true,
+        "liveEgress": 0
+      },
+      {
+        "grantCount": 29,
+        "writeObjects": [
+          "vp.assertions",
+          "vp.candidate_frontier_members",
+          "vp.candidate_frontiers",
+          "vp.decision_receipts",
+          "vp.history_events",
+          "vp.image_observations",
+          "vp.project_epochs",
+          "vp.relation_call_budget",
+          "vp.relation_jobs",
+          "vp.relation_provider_calls",
+          "vp.relations"
+        ],
+        "readObjects": [
+          "vp.assertions",
+          "vp.candidate_frontier_members",
+          "vp.candidate_frontiers",
+          "vp.current_assertions",
+          "vp.current_relations",
+          "vp.decision_receipts",
+          "vp.history_events",
+          "vp.image_observations",
+          "vp.project_epochs",
+          "vp.relation_call_budget",
+          "vp.relation_jobs",
+          "vp.relation_provider_calls",
+          "vp.relations"
+        ],
+        "oldReadsFenced": true,
+        "surrogateReadsFencedAfterRollback": true,
+        "inFlightAsk": {
+          "state": "SUCCEEDED",
+          "attempts": 1
+        },
+        "historicalCitations": 2,
+        "before": "sha256:ef412aa68c990ff5dc92e79f8bd41dd6892716a24c640ad434114108a44698fd",
+        "beforeRollback": "sha256:3fa4f7af6d01ce934e5ad0c4c75d15490548dad09722fbbbbbdb52c0511ddae2",
+        "provenanceBefore": 2,
+        "provenanceAfter": 3,
+        "durableRelationClaimAndAttempt": true,
+        "oldWritesFenced": true,
+        "surrogateWritesFencedAfterRollback": true,
+        "historyPreserved": true,
+        "liveEgress": 0
+      }
+    ]
+  },
+  "regression": {
+    "exitCodes": {
+      "contracts": 0,
+      "routing": 0,
+      "notebook": 0,
+      "timing": 0,
+      "cutover": 0,
+      "audit": 0
+    },
+    "strictAudit": true,
+    "typecheck": true,
+    "lint": true,
+    "routing": {
+      "passed": 104,
+      "sha256": "b3503a2bec754ccc1a30c76de1587c8b9107ae9348bca5bb7810bc6c28da6c5d",
+      "startedAt": "2026-12-08T03:48:52.110Z"
+    },
+    "ts6": {
+      "passed": 66,
+      "sha256": "fbc5d31fd6f21c90b5433edcdca4fdd82d5d68e2fa8f2fb9519d3f93379109e5",
+      "startedAt": "2026-12-08T03:48:51.710Z"
+    },
+    "contracts": {
+      "passed": 84,
+      "sha256": "02032be91c62e77647709de885d7f92a588a0ec3eb25d70f3e173ab8f5357818",
+      "startedAt": "2026-12-08T03:48:45.945Z"
+    }
+  },
+  "scopedCounterexampleHandlingPassed": true,
+  "scopedReplacementPassed": false,
+  "performanceGate": true,
+  "fullU3Acceptance": false,
+  "formalU4Transition": false,
+  "actualModelCalls": 0,
+  "operatingWrites": 0,
+  "deployments": 0
+}

@@ -47,11 +47,16 @@ import {
   evaluateSurferReplacement,
   evaluateSurferReplacementFuture,
   evaluateSurferSourceReplacement,
+  type SurferSplitFutureExaminer,
 } from './replacement-evaluator.js';
 import {
   isSurferSourceReplacementProfile,
   readSurferSourceReplacementEvaluation,
 } from '../../../modules/surfer-learning/src/replacement-evaluation-source.js';
+import {
+  readSurferGateArrivalFuture,
+  SURFER_GATE_ARRIVAL_DOMAIN,
+} from '../../../modules/surfer-learning/src/gate-arrival-records.js';
 const stale = () =>
   new ShotgunError({
     code: 'STALE_VERSION',
@@ -64,7 +69,11 @@ type ReplacementEvaluatorOptions =
   | {
       dataset?: never;
       temporal?: never;
-      futureSource: { datasetId: string; pin: SurferRuleEvaluationSource };
+      futureSource: {
+        datasetId: string;
+        pin: SurferRuleEvaluationSource;
+        examiner?: SurferSplitFutureExaminer;
+      };
     }
   | {
       dataset?: never;
@@ -96,7 +105,11 @@ export class SurferRuleReplacementTrial {
   private readonly futureSource;
   constructor(private readonly o: SurferRuleReplacementOptions) {
     this.context = decodeSurferAccessContext(o.context);
-    this.futureSource = o.futureSource && structuredClone(o.futureSource);
+    this.futureSource = o.futureSource && {
+      datasetId: o.futureSource.datasetId,
+      pin: structuredClone(o.futureSource.pin),
+      examiner: o.futureSource.examiner,
+    };
   }
   private async replay(
     s: SurferScopedRuleMemorySession,
@@ -117,6 +130,8 @@ export class SurferRuleReplacementTrial {
         surferDigest(this.o.temporal?.timeline ?? null) ||
       surferDigest(m.prepared.futureSource ?? null) !== surferDigest(this.futureSource?.pin ?? null) ||
       (this.futureSource && this.futureSource.datasetId !== m.prepared.development.datasetId) ||
+      (this.futureSource?.examiner &&
+        this.futureSource.examiner.partitionDigest !== m.prepared.descriptor.partitions.future.digest) ||
       (this.o.temporal && this.o.temporal.datasetId !== m.prepared.development.datasetId) ||
       surferDigest(stored.basis) !== surferDigest(replacementKnowledgeBasis(m).coreBasis)
     )
@@ -183,8 +198,14 @@ export class SurferRuleReplacementTrial {
       );
       if (isSurferSourceReplacementProfile(training.anchors[0]?.rawLiteral) !== !!future)
         throw surferFailure('Measured report replacement requires a Source-bound independent evaluation.');
+      const domain = payload.proof.candidate.domain;
+      const separateTargets = domain === SURFER_GATE_ARRIVAL_DOMAIN;
+      if (separateTargets !== !!future?.examiner ||
+          (future?.examiner && !/^sha256:[a-f0-9]{64}$/u.test(future.examiner.partitionDigest)))
+        throw surferFailure('Replacement future examiner differs from its Source profile.');
       const futureCases = future && await s.source.withCurrent(actor, future.pin.basis, future.pin.selections,
-        (view) => readSurferSourceReplacementEvaluation(datasetId, payload.proof.candidate.domain, view, 'future'));
+        (view) => separateTargets ? readSurferGateArrivalFuture(datasetId, view)
+          : readSurferSourceReplacementEvaluation(datasetId, domain, view, 'future'));
       const descriptor = temporal
         ? surferReplacementWindowDescriptor(
             {
@@ -211,7 +232,7 @@ export class SurferRuleReplacementTrial {
               developmentEventGroups: development.cases.map(({ eventGroup }) => eventGroup),
               partitions: {
                 locked: { count: 0, digest: surferDigest([]) },
-                future: { count: futureCases.length, digest: surferDigest(futureCases) },
+                future: { count: futureCases.length, digest: future?.examiner?.partitionDigest ?? surferDigest(futureCases) },
               },
             }
           : structuredClone(raw!);
@@ -309,7 +330,7 @@ export class SurferRuleReplacementTrial {
       } as const;
     const receipt = evaluation?.receipt ??
       (future
-        ? await evaluateSurferSourceReplacement(o.sessions, actor, p, candidate, o.experiments)
+        ? await evaluateSurferSourceReplacement(o.sessions, actor, p, candidate, o.experiments, future.examiner)
         : await evaluateSurferReplacementFuture(p, candidate, o.dataset!, o.experiments));
     if (receipt.status !== 'SCOPE_VALIDATED')
       return { status: 'FUTURE_REJECTED', regression, receipt, modelCalls: 0 } as const;

@@ -2,6 +2,7 @@ import type {
   SurferExperimentDatasetPort,
   SurferExperimentStorePort,
   SurferExperimentReceipt,
+  SurferEvaluationData,
 } from '../../../packages/contracts/src/surfer-experiment.js';
 import {
   assertSurferJson,
@@ -18,7 +19,7 @@ import {
   surferReplacementWindowDescriptor,
   type surferReplacementCandidate,
 } from '../../../modules/surfer-learning/src/replacement-proof.js';
-import { applySurferObservedRule } from '../../../modules/surfer-learning/src/scoped-rule-application.js';
+import { applySurferGateArrivalReplacement } from '../../../modules/surfer-learning/src/gate-arrival-records.js';
 import { SurferExperimentService } from '../../../modules/surfer-learning/src/experiment-service.js';
 import {
   readSurferRuleMemorySession,
@@ -75,7 +76,7 @@ export async function evaluateSurferReplacementFuture(
           data.inputs.length !== 16 ||
           data.inputs.some(
             (row) =>
-              applySurferObservedRule(candidate, p.development.cases, { ...row.features })
+              applySurferGateArrivalReplacement(candidate, p.development.cases, { ...row.features })
                 .outcome === 'UNKNOWN',
           )
         )
@@ -135,12 +136,18 @@ export async function evaluateSurferReplacement(
     : { status: 'REJECTED' as const, receipt: final, stability };
 }
 
+export type SurferSplitFutureExaminer = {
+  partitionDigest: string;
+  readExpected(inputs: SurferEvaluationData['inputs']): Promise<SurferEvaluationData['expected']>;
+};
+
 export function evaluateSurferSourceReplacement(
   sessions: SurferScopedRuleMemorySessionPort,
   actor: unknown,
   p: SurferReplacementPreparation,
   candidate: ReturnType<typeof surferReplacementCandidate>,
   store: SurferExperimentStorePort & SurferCompletedExperimentPort,
+  examiner?: SurferSplitFutureExaminer,
 ) {
   return evaluateSurferReplacementFuture(p, candidate, {
     describe: async () => p.descriptor,
@@ -148,10 +155,21 @@ export function evaluateSurferSourceReplacement(
       if (partition !== 'future') throw surferFailure('Expected the independent future Source partition.');
       const rows = await readSurferRuleMemorySession(sessions, actor, (s) =>
         readSurferReplacementEvaluation(s.source, actor, p));
-      return {
-        inputs: rows.map(({ observedOutcome: _outcome, ...input }) => input),
-        expected: rows.map(({ caseId, observedOutcome }) => ({ caseId, outcome: observedOutcome })),
-      };
+      if (examiner) {
+        if (rows.some((row) => 'observedOutcome' in row) ||
+            examiner.partitionDigest !== p.descriptor.partitions.future.digest)
+          throw surferFailure('Separate examiner requires an observation-only future Source.');
+        return { inputs: rows, expected: await examiner.readExpected(rows) };
+      }
+      const expected: { caseId: string; outcome: boolean }[] = [];
+      const inputs = rows.map((row) => {
+        if (!('observedOutcome' in row) || typeof row.observedOutcome !== 'boolean')
+          throw surferFailure('Replacement evaluation Source requires a separate examiner.');
+        const { observedOutcome, ...input } = row;
+        expected.push({ caseId: row.caseId, outcome: observedOutcome });
+        return input;
+      });
+      return { inputs, expected };
     },
   }, store);
 }

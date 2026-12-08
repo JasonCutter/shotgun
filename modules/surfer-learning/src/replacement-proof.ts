@@ -6,7 +6,11 @@ import {
   surferFailure,
   type SurferScope,
 } from '../../../packages/contracts/src/surfer-learning.js';
-import { isSurferGateArrivalSource } from './gate-arrival-records.js';
+import {
+  applySurferGateArrivalReplacement,
+  readSurferGateArrivalFuture,
+  SURFER_GATE_ARRIVAL_DOMAIN,
+} from './gate-arrival-records.js';
 import { isSurferKingCountyInspection } from './king-county-inspection.js';
 import {
   decodeSurferArtifactRef,
@@ -49,7 +53,6 @@ import {
 } from './rule-memory-state.js';
 import { validateSurferScopedRuleProof } from './scoped-rule-proof.js';
 import { readSurferRulePolicyView } from './rule-policy-source.js';
-import { applySurferObservedRule } from './scoped-rule-application.js';
 import { enrichSurferRuleDevelopment } from './rule-measurement-source.js';
 import { surferTemporalPosition } from './empirical-temporal-evaluation.js';
 import { qualifiesSurferEmpiricalHoldout } from './empirical-policy.js';
@@ -193,7 +196,7 @@ export function buildSurferRepairDevelopment(
   }
   const firstPassage = training.anchors[0]?.rawLiteral;
   const sourceProfile = isSurferSourceReplacementProfile(firstPassage) ||
-    isSurferKingCountyInspection(firstPassage) || isSurferGateArrivalSource(firstPassage);
+    isSurferKingCountyInspection(firstPassage);
   const first = parent.proof.development.cases[0]!,
     witness = (a: SurferCognitiveView['anchors'][number]) => ({
       sourceId: a.source.sourceId,
@@ -260,7 +263,9 @@ export function surferReplacementCandidate(
     developmentCaseIds: p.development.cases.map((c) => c.caseId),
     assumptions: [
       'Observed support digest:' + surferDigest(p.development.cases),
-      'New combinations of observed marginal values only;unseen values and categories remain UNKNOWN.',
+      p.descriptor.domain === SURFER_GATE_ARRIVAL_DOMAIN
+        ? 'Verified gate clocks and bounded elapsed intervals;one unobserved interior interval requires same-outcome brackets.'
+        : 'New combinations of observed marginal values only;unseen values and categories remain UNKNOWN.',
     ],
     proposer: { provider: 'local-symbolic', model: proposal.revision, executionId: reservationId },
   });
@@ -306,7 +311,7 @@ export function assessSurferReplacement(
   candidate: ReturnType<typeof surferReplacementCandidate>,
 ) {
   const rows = p.development.cases.map((c) => {
-    const r = applySurferObservedRule(candidate, p.development.cases, { ...c.features });
+    const r = applySurferGateArrivalReplacement(candidate, p.development.cases, { ...c.features });
     return {
       caseId: c.caseId,
       outcome: r.outcome,
@@ -589,8 +594,10 @@ export async function readSurferReplacementEvaluation(
   const used = new Set([...p.descriptor.developmentEventGroups, ...previousGroups]);
   const usedCases = new Set(p.requalification?.usedCaseIds);
   return source.withCurrent(actor, pin.basis, pin.selections, (view) => {
-    const rows = readSurferSourceReplacementEvaluation(p.descriptor.datasetId, p.descriptor.domain, view, 'future');
-    if (view.viewDigest !== pin.viewDigest || surferDigest(rows) !== p.descriptor.partitions.future.digest ||
+    const separateTargets = p.descriptor.domain === SURFER_GATE_ARRIVAL_DOMAIN;
+    const rows = separateTargets ? readSurferGateArrivalFuture(p.descriptor.datasetId, view)
+      : readSurferSourceReplacementEvaluation(p.descriptor.datasetId, p.descriptor.domain, view, 'future');
+    if (view.viewDigest !== pin.viewDigest || (!separateTargets && surferDigest(rows) !== p.descriptor.partitions.future.digest) ||
       rows.some(({ caseId, eventGroup, scope }) =>
         usedCases.has(caseId) || used.has(eventGroup) || surferDigest(scope) !== surferDigest(p.scope)))
       throw surferFailure('Replacement evaluation Source differs from the independent sealed cohort.');

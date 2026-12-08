@@ -67,6 +67,7 @@ import { inspectionSourceSelections } from '../../assemblies/shotgun-app/src/sur
 import { readSurferInspectionLocked } from '../../modules/surfer-learning/src/inspection-development.js';
 import { buildSurferRepairDevelopment, readSurferReplacementInputs } from '../../modules/surfer-learning/src/replacement-proof.js';
 import {
+  readSurferGateArrivalFuture,
   readSurferGateArrivalInquiry,
   readSurferGateArrivalReview,
   SURFER_GATE_ELAPSED_FEATURE,
@@ -207,7 +208,10 @@ const farPdfEvidencePath = process.env.SHOTGUN_SURFER_FAR_PDF_EVIDENCE;
 const uspsHoldSectionOnly = process.env.SHOTGUN_SURFER_USPS_HOLD_SECTION === 'address';
 const uspsHoldCandidateFollowup =
   process.env.SHOTGUN_SURFER_USPS_HOLD_SECTION === 'candidate-followup';
+import type { SurferCaseInput } from '../../packages/contracts/src/surfer-experiment.js';
+
 type LiveAsk = {
+  gateArrival?: Map<string, 'TRUE' | 'FALSE' | 'UNKNOWN'>;
   cases: Map<string, string[]>;
   attempts: { question: string; status: number | null }[];
   policyAtDispatch?: { digest: string; addressBranches: number; scopedBranches: number }[];
@@ -571,8 +575,9 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
           }
         })
         .find((m: { task?: string } | null) => m?.task?.startsWith('shotgun-ask-answer'));
-      if (liveAsk) {
+      if (liveAsk && (!liveAsk.gateArrival || liveAsk.cases.has(askPrompt?.question))) {
         const question = askPrompt?.question;
+        const gateOutcome = liveAsk.gateArrival?.get(question);
         const allowed = liveAsk.cases.get(question);
         const inspection = liveAsk.inspectionEvidencePath !== undefined;
         const reviewedPdf = liveAsk.reviewedPdf;
@@ -582,7 +587,11 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
           !allowed ||
           askPrompt.task !== 'shotgun-ask-answer-v1' ||
           (inspection || bounded
-            ? Boolean(askPrompt.interpretationMemory) ||
+            ? (gateOutcome
+              ? !askPrompt.interpretationMemory?.learnedRules?.some(
+                  (rule: { outcome: string; state: string }) => rule.outcome === gateOutcome && rule.state === 'ACTIVE',
+                ) || /"(?:publisher|ArrDel15|observedOutcome)"/u.test(JSON.stringify(askPrompt))
+              : Boolean(askPrompt.interpretationMemory)) ||
               liveAsk.attempts.length >=
                 (bounded ? liveAsk.cases.size - Number(Boolean(replay)) : 3)
             : !Array.isArray(askPrompt.thermalCyclingObservations)) ||
@@ -10234,6 +10243,11 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
     'learns from sealed destination gate rows and freezes a grounded correction before future evaluation',
     async () => {
       const output = process.env.SHOTGUN_SURFER_GATE_ARRIVAL_STAGE2!;
+      const stageThree = process.env.SHOTGUN_SURFER_GATE_ARRIVAL_STAGE3;
+      const liveGate: LiveAsk | undefined = stageThree && process.env.SHOTGUN_SURFER_GATE_ARRIVAL_LIVE === '1'
+        ? { cases: new Map(), attempts: [], gateArrival: new Map(),
+            fullPolicy: { resultPath: stageThree, maximumOutputTokens: 512, maximumRequestBytes: 16_384 } }
+        : undefined;
       const sealed = '.data/u3-stage1/frozen';
       const hash = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
       const manifest = await readFile(sealed + '/manifest.json');
@@ -10265,15 +10279,15 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
         'BTS destination gate records v1/' + role + '\n' + rows.map((row) => JSON.stringify(row)).join('\n');
       const withoutLabel = ({ publisher: _target, ...row }: Row) => row;
       const group = (row: Row) => 'bts-gate:route:' + [row.flight.Origin, row.flight.Dest].sort().join('-');
-      const app = await setup(false);
+      const app = await setup(false, false, false, false, liveGate);
       const postgres = new PostgresSurferSourceSession(pool);
       let fixture: Awaited<ReturnType<typeof boundedSourceFixture>> | undefined;
       let repairWorker: SurferReplacementLocalProposer | undefined;
       try {
         await app.start('default', true);
-        const upload = async (name: string, text: string) => {
+        const upload = async (name: string, text: string, requestedSourceId?: string) => {
           const { submission } = await app.submit({ fileName: name + '.txt', mediaType: 'text/plain',
-            bytes: new TextEncoder().encode(text), requestedClassification: 'public' });
+            bytes: new TextEncoder().encode(text), requestedClassification: 'public', requestedSourceId });
           const lookup = async () => (await pool.query<{ sourceId: string; sourceVersionId: string; state: string }>(
             'SELECT i.produced_source_id AS "sourceId", p.source_version_id AS "sourceVersionId", p.state ' +
             'FROM source_product.intake_submission_items i JOIN source_product.source_stage3_progress p ' +
@@ -10488,6 +10502,174 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
             sourceDigest: grounded.sourceDigest, regression, marchRegression,
             published: false, futureOpened: false, providerCalls: 0 },
         }, null, 2) + '\n', { flag: 'wx' });
+        if (stageThree) {
+          const { expressionDigest, normalizedDevelopmentDigest, sourceCaseManifestSha256 } = JSON.parse(await readFile(
+            'docs/implementation/surfer-2026-10-27/execution/u3-gate-arrival-stage2-2026-12-08-verification.json',
+            'utf8',
+          )).candidateSeal as { expressionDigest: string; normalizedDevelopmentDigest: string; sourceCaseManifestSha256: string };
+          const sealedProof = { expressionDigest, normalizedDevelopmentDigest, sourceCaseManifestSha256 };
+          expect({ expressionDigest: surferDigest(proposal.expression), normalizedDevelopmentDigest: surferDigest(normalized),
+            sourceCaseManifestSha256: hash(manifest) }).toEqual(sealedProof);
+          await writeFile(stageThree + '.candidate-pin', JSON.stringify({
+            ...sealedProof, frozenProposal: proposal.expression,
+            preopenSupport: 'validated clock; exact or same-outcome elapsed bracket from the frozen measurements',
+          }, null, 2) + '\n', { flag: 'wx' });
+          const freeze = (JSON.parse(manifest.toString('utf8')).partitions as Record<string, {
+            observations: Ref; examinerTargets: Ref; count: number;
+          }>).final!;
+          const finalBytes = async (ref: Ref, name: string) => {
+            expect(ref.path).toBe('stage3-sealed/' + name + '.json');
+            const bytes = await readFile(sealed + '/' + ref.path);
+            expect(hash(bytes)).toBe(ref.sha256);
+            return bytes;
+          };
+          const august = JSON.parse((await finalBytes(freeze.observations, 'final-observations')).toString('utf8')) as Row[];
+          expect(august).toHaveLength(16);
+          expect(august.every((row) => !row.publisher && row.flight.FlightDate!.startsWith('2026-08-'))).toBe(true);
+          expect(new Set([...january, ...march, ...may, ...august].map(group)).size).toBe(72);
+          const futureText = document('future', august);
+          const future = await upload('gate-august-observations-only', futureText);
+          const futureView = await observe(future);
+          const cases = readSurferGateArrivalFuture(datasetId, futureView.view);
+          const createExaminer = async () => {
+            // This is the only reader of the evaluator-owned file; no target is uploaded.
+            const frozen = await finalBytes(freeze.examinerTargets, 'final-targets');
+            const privateTargets = JSON.parse(frozen.toString('utf8')) as { caseId: string; publisher: Label }[];
+            const byId = new Map(privateTargets.map(({ caseId, publisher }) => {
+              expect(publisher.ArrDel15).toBe(publisher.delayed ? '1.00' : '0.00');
+              return [caseId, publisher.delayed];
+            }));
+            expect(byId.size).toBe(16);
+            const expected = cases.map(({ caseId }) => {
+              const label = byId.get(caseId.split(':').at(-1)!);
+              if (label === undefined) throw Error('Examiner target missing for a sealed observation.');
+              return { caseId, outcome: label };
+            });
+            const partitionDigest = surferDigest(cases.map((row, i) => ({
+              ...row, observedOutcome: expected[i]!.outcome,
+            })));
+            let reads = 0;
+            return {
+              partitionDigest,
+              async readExpected(inputs: readonly SurferCaseInput[]) {
+                expect(++reads).toBe(1);
+                expect(surferDigest(inputs)).toBe(surferDigest(cases));
+                return expected;
+              },
+              reads: () => reads,
+            };
+          };
+          const examiner = await createExaminer();
+          const replacementTrial = runtime.createRuleReplacementWorker({
+            context: f.context, execution: f.ledger, experiments: f.experiments,
+            proposer: {
+              async propose(request, signal) {
+                expect(request.development).toEqual(grounded.development);
+                expect(request.sourceDigest).toBe(grounded.sourceDigest);
+                const accepted = await repairWorker!.propose(request, signal);
+                expect(accepted.proposal).toEqual(proposal);
+                expect(accepted.execution.reservationId).toBe(execution.reservationId);
+                return accepted;
+              },
+            },
+            futureSource: { datasetId, pin: { basis: futureView.view.basis, selections: futureView.selections,
+              viewDigest: futureView.view.viewDigest }, examiner },
+          });
+          const revised = await replacementTrial.run(app.actual.request, command);
+          await writeFile(stageThree + '.future-receipt', JSON.stringify(revised, null, 2) + '\n', { flag: 'wx' });
+          expect(revised).toMatchObject({ status: 'PUBLISHED', regression: { correct: 40, total: 40 },
+            receipt: { correct: 16, total: 16, unknown: 0 } });
+          if (revised.status !== 'PUBLISHED') throw Error('Sealed replacement did not qualify.');
+          const sealedRows = new Map(cases.map((row, i) => [row.caseId, { input: row, source: august[i]! }]));
+          const calendarShift = revised.receipt.caseResults.filter(({ caseId }) => {
+            const input = sealedRows.get(caseId)!.input;
+            return input.features.gateClockOffset!.value !== input.features[SURFER_GATE_ELAPSED_FEATURE]!.value;
+          });
+          expect(calendarShift).toHaveLength(8);
+          expect(calendarShift.every(({ correct }) => correct)).toBe(true);
+          const replay = await replacementTrial.run(app.actual.request, command);
+          expect(replay).toMatchObject({ status: 'PUBLISHED', replayed: true, artifact: revised.artifact });
+          expect(examiner.reads()).toBe(1);
+
+          await app.stop();
+          await app.start('default', true);
+          const activeAfterRestart = await runtime.sessions.withReadSession(app.actual.request, (s) => s.read(null));
+          expect(activeAfterRestart).toMatchObject({ status: 'CURRENT', result: { snapshot: { snapshotId: revised.snapshotId } } });
+          const liveAnswers = [];
+          for (const expected of ['TRUE', 'FALSE', 'UNKNOWN'] as const) {
+            const chosen = calendarShift.find(({ prediction }) => prediction === (expected === 'UNKNOWN' ? 'TRUE' : expected))!;
+            const original = sealedRows.get(chosen.caseId)!.source;
+            const row = expected === 'UNKNOWN'
+              ? { ...original, caseId: 'bts-gate-' + 'a'.repeat(24), observation: { ...original.observation, ActualElapsedTime: '' } }
+              : original;
+            const text = document('inquiry', [row]);
+            const pin = await upload('gate-final-ask-' + expected.toLowerCase(), text);
+            const question = 'Classify whether record ' + row.caseId + ' was a delayed gate arrival.';
+            liveGate?.cases.set(question, [text]);
+            liveGate?.gateArrival?.set(question, expected);
+            app.control.askCitationCount = 1;
+            const response = await app.post('/product-api/frontend/ask/questions', {
+              schemaVersion: '1.0.0', clientRequestId: randomUUID(), idempotencyKey: randomUUID(), mode: 'SOURCE_EXPLORATION',
+              question, sourceSelections: [pin],
+            });
+            expect(response.code).toBe(200);
+            const run = response.body.submission.answerRun.answerRunId as string;
+            const fetched = async () => (await (await network(app.httpBase() + '/product-api/frontend/ask/answer-runs/' + run,
+              { headers: { cookie: 'shotgun_session=' + app.actual.session.sessionToken } })).json()).answerRun as AskAnswerRunSnapshot;
+            await expect.poll(async () => (await fetched()).state, { timeout: 40_000 }).toBe('SUCCEEDED');
+            const { context } = (await pool.query('SELECT context FROM frontend_ask.surfer_memory_context WHERE answer_run_id=$1', [run])).rows[0];
+            const answer = await fetched();
+            const [rule] = context.packet?.rules ?? [];
+            expect(rule).toMatchObject({ state: 'ACTIVE', outcome: expected,
+              memory: { artifactId: revised.artifact.artifactId, revision: revised.artifact.revision },
+              sourceObservation: { records: [expect.objectContaining({ recordId: row.caseId, evidenceId: pin.evidenceIds[0] })] },
+            });
+            const body = answer.statements.map((statement) => statement.text).join(' ');
+            expect(body).toContain({ TRUE: '게이트 도착 지연에 해당합니다', FALSE: '게이트 도착 지연 기준 미만입니다',
+              UNKNOWN: '게이트 도착 지연 판정을 보류합니다' }[expected]);
+            const citations = answer.statements.flatMap((statement) => statement.citations);
+            expect(citations).toContainEqual(expect.objectContaining({ sourceId: pin.sourceId,
+              sourceVersionId: pin.sourceVersionId, evidenceId: pin.evidenceIds[0] }));
+            const dispatch = (await pool.query<{ provider_response_id: string }>(
+              'SELECT provider_response_id FROM frontend_ask.answer_run_attempts WHERE answer_run_id=$1', [run])).rows;
+            expect(dispatch).toHaveLength(1);
+            if (liveGate) expect(dispatch[0]!.provider_response_id).toEqual(expect.stringMatching(/^(?!fake-app-response$).+/u));
+            liveAnswers.push({ outcome: expected, caseId: row.caseId, supportedOriginal: expected !== 'UNKNOWN', body,
+              citations: citations.length, providerResponseId: dispatch[0]!.provider_response_id,
+              scopedToCitedOriginal: rule.sourceObservation.records[0].evidenceId === pin.evidenceIds[0] });
+          }
+          if (liveGate) expect(liveGate.attempts.map(({ status }) => status)).toEqual([200, 200, 200]);
+
+          const staleRow = sealedRows.get(calendarShift[0]!.caseId)!.source;
+          const staleText = document('inquiry', [staleRow]);
+          const stalePin = await upload('gate-stale-candidate', staleText);
+          app.control.onAsk = async () => {
+            app.control.onAsk = async () => {};
+            await upload('gate-stale-revision', staleText + '\n', stalePin.sourceId);
+          };
+          const staleReply = await app.post('/product-api/frontend/ask/questions', {
+            schemaVersion: '1.0.0', clientRequestId: randomUUID(), idempotencyKey: randomUUID(), mode: 'SOURCE_EXPLORATION',
+            question: 'Classify record ' + staleRow.caseId + ' for destination gate delay.',
+            sourceSelections: [stalePin],
+          });
+          expect(staleReply.code).toBe(200);
+          const staleId = staleReply.body.submission.answerRun.answerRunId as string;
+          const staleAnswer = async () => (await (await network(app.httpBase() + '/product-api/frontend/ask/answer-runs/' + staleId,
+            { headers: { cookie: 'shotgun_session=' + app.actual.session.sessionToken } })).json()).answerRun as AskAnswerRunSnapshot;
+          await expect.poll(async () => (await staleAnswer()).state, { timeout: 40_000 }).toBe('FAILED');
+          const staleResult = await staleAnswer();
+          expect(staleResult.failure?.code).toBe('STALE_VERSION');
+          expect(staleResult.statements).toEqual([]);
+          await writeFile(stageThree, JSON.stringify({
+            candidatePin: sealedProof, beforeAugust: true, finalObservationSha256: freeze.observations.sha256,
+            examinerTargetSha256: freeze.examinerTargets.sha256, finalTargetOpens: 1,
+            targetReadsByEvaluator: examiner.reads(), finalTargetUploaded: false,
+            qualification: revised, calendarShift: { correct: 8, total: 8 }, activeAfterRestart: true,
+            replayedReceipt: 'replayed' in replay && replay.replayed, live: !!liveGate, liveAnswers, liveAttempts: liveGate?.attempts ?? [],
+            stalePublication: { outcome: staleResult.state, code: staleResult.failure?.code, statements: staleResult.statements.length },
+          }, null, 2) + '\n', { flag: 'wx' });
+        }
+
       } finally {
         repairWorker?.close();
         fixture?.proposer.close();

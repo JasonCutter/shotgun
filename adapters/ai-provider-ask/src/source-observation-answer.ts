@@ -1,3 +1,4 @@
+import { SURFER_GATE_ARRIVAL_DOMAIN } from '../../../modules/surfer-learning/src/gate-arrival-records.js';
 import type { SurferAskRule } from '../../../packages/contracts/src/surfer-ask-memory.js';
 import { SURFER_ELEVATOR_MAINTENANCE_DOMAIN } from '../../../modules/surfer-learning/src/elevator-maintenance-records.js';
 import { SURFER_ENVIRONMENT_EXPOSURE_DOMAIN } from '../../../packages/contracts/src/surfer-ask-observation.js';
@@ -46,6 +47,8 @@ function describeReason(reason: string) {
       return '선택 범위에 서로 구분해야 할 관측 기록이 여러 건 있습니다.';
     case 'REQUESTED_SOURCE_OBSERVATION_MISSING':
       return '선택한 원문에서 질문에 지정한 기록을 찾지 못했습니다.';
+    case 'INSUFFICIENT_GATE_ARRIVAL_OBSERVATIONS':
+      return '완료된 목적지 도착과 운항 소요시간을 원문에서 함께 확인해야 합니다.';
     case 'ENVIRONMENTAL_SCOPE_NOT_SPECIFIED':
       return '가동 상태와 시험 종류를 각각 하나씩 지정해야 합니다.';
     case 'ENVIRONMENTAL_QUESTION_CONDITIONS_UNRESOLVED':
@@ -103,6 +106,7 @@ export function sourceObservationAnswerFor(
         .map(citationRefFor),
     );
     const elevator = rule.domain === SURFER_ELEVATOR_MAINTENANCE_DOMAIN;
+    const gateArrival = rule.domain === SURFER_GATE_ARRIVAL_DOMAIN;
     if (elevator) for (const { evidenceId } of rule.citations) refs.add(citationRefFor(evidenceId));
     refs.forEach((ref) => citationRefs.add(ref));
     const recordIds = [...new Set(records.map(({ recordId }) => recordId))].join(', ');
@@ -113,10 +117,17 @@ export function sourceObservationAnswerFor(
       FALSE: '건축국 재검사 대상에 해당하지 않습니다',
       UNKNOWN: '건축국 재검사 대상인지 판단을 보류합니다',
     };
+    const gateOutcome = {
+      TRUE: '게이트 도착 지연에 해당합니다',
+      FALSE: '게이트 도착 지연 기준 미만입니다',
+      UNKNOWN: '게이트 도착 지연 판정을 보류합니다',
+    };
     return [
       elevator
         ? `작업 기록 ${recordIds}의 경우, 이 규칙에 따라 ${elevatorOutcome[rule.outcome]}. (${[...refs].join(', ')})`
-        : `관측 기록 ${recordIds}의 규칙 판정은 ${outcomes[rule.outcome]}입니다. (${[...refs].join(', ')})`,
+        : gateArrival
+          ? `운항 기록 ${recordIds}의 경우, ${gateOutcome[rule.outcome]}. (${[...refs].join(', ')})`
+          : `관측 기록 ${recordIds}의 규칙 판정은 ${outcomes[rule.outcome]}입니다. (${[...refs].join(', ')})`,
       ...(!elevator ? [`적용한 규칙의 영역은 ${rule.domain}입니다.`] : []),
       ...reasons,
       ...(facts.length ? [`원문에서 확인한 조건과 값은 ${facts.join(', ')}입니다.`] : []),

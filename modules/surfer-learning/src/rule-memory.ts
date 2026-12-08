@@ -1,3 +1,4 @@
+import { applySurferGateArrivalReplacement } from './gate-arrival-records.js';
 import { readSurferRuleMemorySession } from '../../../packages/contracts/src/surfer-rule-memory.js';
 import { readSurferChainState } from './rule-chain-state.js';
 import { ShotgunError } from '../../../packages/contracts/src/errors.js';
@@ -502,7 +503,7 @@ export class SurferScopedRuleMemoryService {
               },
               ...(q.kind === 'RECALL'
                 ? { outcome: 'RECALLED', reasons: [] }
-                : applySurferRuleForQuestion(
+                : applySurferGateArrivalReplacement(
                     m.candidate,
                     m.prepared.development.cases,
                     q.features,

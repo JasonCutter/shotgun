@@ -1,7 +1,10 @@
 import { sha256Text, unicodeLength } from '../../../packages/contracts/src/document-evidence.js';
 import type { SurferCognitiveView } from '../../../packages/contracts/src/surfer-cognition.js';
-import type { SurferObservation } from '../../../packages/contracts/src/surfer-learning.js';
+import type { SurferCaseInput } from '../../../packages/contracts/src/surfer-experiment.js';
+import type { SurferLearningCase, SurferObservation, SurferRuleCandidate } from '../../../packages/contracts/src/surfer-learning.js';
 import { decodeSurferLearningCase, surferDigest, surferFailure } from '../../../packages/contracts/src/surfer-learning.js';
+import { applySurferIntegerBracket } from './bracketed-rule-application.js';
+import { applySurferObservedRule } from './scoped-rule-application.js';
 import { decodeSurferRuleObservation } from '../../../packages/contracts/src/surfer-rule-review.js';
 
 export const SURFER_GATE_ARRIVAL_DOMAIN = 'bts.domestic.gate-arrival';
@@ -9,7 +12,7 @@ export const SURFER_GATE_ELAPSED_FEATURE = 'elapsedGateOffset';
 const clockFeature = 'gateClockOffset';
 const featureUnit = 'min';
 const header = 'BTS destination gate records v1/';
-type Role = 'development' | 'locked' | 'review' | 'measurement' | 'inquiry';
+type Role = 'development' | 'locked' | 'future' | 'review' | 'measurement' | 'inquiry';
 const fields = 'ActualElapsedTime,ArrTime,CRSArrTime,CRSDepTime,CRSElapsedTime,Cancelled,DepDelay,DepTime,Diverted';
 const flightKeys = 'CRSDepTime,Dest,FlightDate,Flight_Number_Reporting_Airline,Origin,Reporting_Airline';
 const invalid = () => surferFailure('BTS gate evidence must contain complete, consistent destination observations.');
@@ -95,9 +98,9 @@ function readRow(line: string, withOutcome: boolean) {
 function readDocument(text: string, role: Role) {
   const prefix = header + role + '\n';
   if (!text.startsWith(prefix) || text.length > 24_000) throw invalid();
-  const labeled = role !== 'measurement' && role !== 'inquiry';
+  const labeled = role === 'development' || role === 'locked' || role === 'review';
   const rows = text.slice(prefix.length).trimEnd().split('\n').map((line) => readRow(line, labeled));
-  const expected = role === 'development' ? 32 : role === 'locked' ? 16 : role === 'measurement' ? 40 : 1;
+  const expected = role === 'development' ? 32 : role === 'locked' || role === 'future' ? 16 : role === 'measurement' ? 40 : 1;
   if (rows.length !== expected || new Set(rows.map(({ token }) => token)).size !== expected ||
       new Set(rows.map(({ eventGroup }) => eventGroup)).size !== expected) throw invalid();
   return rows;
@@ -129,6 +132,46 @@ export function readSurferGateArrivalCases(datasetId: string, view: SurferCognit
     eventGroup: row.eventGroup, domain: SURFER_GATE_ARRIVAL_DOMAIN,
     scope: first.scope, features: row.initial, observedOutcome: row.outcome, witnesses: [witness],
   }));
+}
+
+export function readSurferGateArrivalFuture(datasetId: string, view: SurferCognitiveView): SurferCaseInput[] {
+  const { first, rows, witness } = readView(view, 'future');
+  return rows.map((row) => ({
+    schemaVersion: '1.0.0', caseId: datasetId + ':future:' + row.token,
+    eventGroup: row.eventGroup, domain: SURFER_GATE_ARRIVAL_DOMAIN, scope: first.scope,
+    features: { ...row.initial, ...row.additional }, witnesses: [witness],
+  }));
+}
+
+export function applySurferGateArrivalReplacement(
+  candidate: SurferRuleCandidate,
+  development: readonly SurferLearningCase[],
+  features: Record<string, SurferObservation>,
+) {
+  const { expression } = candidate;
+  if (candidate.domain !== SURFER_GATE_ARRIVAL_DOMAIN || expression.op !== 'gte' ||
+      expression.left.op !== 'field' || expression.left.name !== SURFER_GATE_ELAPSED_FEATURE ||
+      expression.right.op !== 'literal' || expression.right.unit !== featureUnit ||
+      typeof expression.right.value !== 'number' || !Number.isSafeInteger(expression.right.value))
+    return applySurferObservedRule(candidate, development, features);
+
+  const valid = (v?: SurferObservation) => v?.unit === featureUnit && typeof v.value === 'number' &&
+    Number.isInteger(v.value) && v.value >= -20 && v.value <= 20 && v.value % 5 === 0;
+  const offset = features[SURFER_GATE_ELAPSED_FEATURE];
+  if (Object.keys(features).length !== 2 || !valid(features[clockFeature]) || !valid(offset))
+    return { outcome: 'UNKNOWN' as const, reasons: ['INVALID_GATE_ARRIVAL_OBSERVATION'], usedFeatures: [], operations: 0 };
+
+  // The original clock stays required as a verified observation. Only the replacement's
+  // elapsed coordinate determines its applicable numeric range.
+  const rows = development.map((row) => ({
+    ...row,
+    features: { [SURFER_GATE_ELAPSED_FEATURE]: row.features[SURFER_GATE_ELAPSED_FEATURE]! },
+    // Preparation appends the common elapsed Source witness after the original observation.
+    witnesses: [...row.witnesses].reverse(),
+  }));
+  const { bracket: _bracket, ...result } = applySurferIntegerBracket(candidate, rows,
+    { [SURFER_GATE_ELAPSED_FEATURE]: offset! });
+  return result;
 }
 
 export function readSurferGateArrivalReview(view: SurferCognitiveView, datasetId: string) {
@@ -165,7 +208,13 @@ export function readSurferGateArrivalInquiry(quote: string) {
     ));
     return { recordId: row!.token, domain: SURFER_GATE_ARRIVAL_DOMAIN, entries, reasons: [] as string[] };
   } catch {
-    // Do not fall through to unrelated observation readers for a malformed flight Source.
-    return undefined;
+    // Preserve the identified Source and abstain even if a clock or eligibility observation is missing.
+    let row: unknown;
+    try { row = JSON.parse(quote.slice((header + 'inquiry\n').length)); } catch { return undefined; }
+    return record(row) && keys(row) === 'caseId,flight,observation,sourceLine' &&
+      typeof row.caseId === 'string' && caseIdPattern.test(row.caseId)
+      ? { recordId: row.caseId, domain: SURFER_GATE_ARRIVAL_DOMAIN, entries: new Map<string, string[]>(),
+          reasons: ['INSUFFICIENT_GATE_ARRIVAL_OBSERVATIONS'] }
+      : undefined;
   }
 }

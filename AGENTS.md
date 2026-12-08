@@ -6,7 +6,7 @@
 
 [2026-12-08 Surfer U4 운영 단일 엔진 전환 착수](docs/implementation/surfer-2026-10-27/execution/u4-operating-readiness-2026-12-08.md) · [검증](docs/implementation/surfer-2026-10-27/execution/u4-operating-readiness-2026-12-08-verification.json)
 
-운영 DB 174를 읽기 전용으로 점검했다. 격리 복사본에서 175·176 적용과 복귀를 확인했고 핵심 테이블 20개, 원문 2개, 모델 사용 청구 2,087건을 보존했다. 격리 전환·복귀 12/12와 Vampire 이관·호환 회귀 4/4를 통과했다. 운영 앱이 사용하는 관리자 연결의 분리와 배포 후보 확정이 남아 있으며 U4 운영 전환 준비 중이다.
+운영 DB 174를 읽기 전용으로 점검했다. 격리 복사본에서 175·176 적용과 복귀를 확인했고 핵심 테이블 20개, 원문 2개, 모델 사용 청구 2,087건을 보존했다. 격리 전환·복귀 12/12와 Vampire 이관·호환 회귀 4/4를 통과했다. 후속 격리 시험에서 기존 소유자와 전용 DB 로그인으로 운영 모드 READY와 별도 사용 원장 연결을 확인했다. 운영 앱의 관리자 연결 분리와 배포 후보 확정이 남아 있다.
 
 [2026-12-08 Surfer U3 학습 인수와 실제 모델 Ask](docs/implementation/surfer-2026-10-27/execution/u3-gate-arrival-stage3-2026-12-08.md) · [검증](docs/implementation/surfer-2026-10-27/execution/u3-gate-arrival-stage3-2026-12-08-verification.json)
 

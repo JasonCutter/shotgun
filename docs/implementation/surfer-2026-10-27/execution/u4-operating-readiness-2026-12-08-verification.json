@@ -203,5 +203,20 @@
   "operatingSchemaChanges": 0,
   "operatingRoleChanges": 0,
   "deployments": 0,
-  "actualModelCalls": 0
+  "actualModelCalls": 0,
+  "runtimeLaunchFollowup": {
+    "runtimeProfile": "runtime-production",
+    "http": 200,
+    "readiness": "READY",
+    "healthyRecoveries": 4,
+    "providerAuthorityReadable": true,
+    "providerClaims": 2087,
+    "existingApplicationOwnerBound": true,
+    "eligibleExistingOwnerCount": 1,
+    "activeLocalPasswordOwnerCredentials": 0,
+    "localApplicationOwnerCreated": false,
+    "externalHttpBlocked": 0,
+    "operatingRoleApplied": false,
+    "logSha256": "6580d639372ff0549ebbe224c683d4af8abeb3e5c582ce53e1759217b9c6592b"
+  }
 }

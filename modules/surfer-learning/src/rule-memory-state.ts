@@ -23,6 +23,7 @@ import type { SurferCognitiveSourcePort, SurferCognitiveView } from '../../../pa
 import { isSurferElevatorCasebook, readSurferElevatorReview } from './elevator-maintenance-records.js';
 import { isSurferSteelStainsSource, readSurferSteelReview } from './steel-fault-records.js';
 import { isSurferDryBeanReport, readSurferDryBeanReview } from './dry-bean-report.js';
+import { isSurferKingCountyInspection, readSurferKingCountyReview } from './king-county-inspection.js';
 import { assertSurferRulePolicySource } from './rule-policy-source.js';
 export const SURFER_RULE_MEMORY_DOMAIN = 'surfer.scoped-rule-memory.v1';
 export type SurferTemporalRuleLineage = {
@@ -222,6 +223,7 @@ export function surferRuleReviewDiagnoses(p: SurferAnyRuleMemoryPayload) {
 export function readSurferRuleReviewObservation(view: SurferCognitiveView, datasetId: string) {
   if (view.anchors.length !== 1) throw surferFailure('Review observation anchor differs.');
   const raw = view.anchors[0]!.rawLiteral;
+  if (isSurferKingCountyInspection(raw)) return readSurferKingCountyReview(view, datasetId);
   if (isSurferElevatorCasebook(raw)) return readSurferElevatorReview(view, datasetId);
   if (isSurferSteelStainsSource(raw)) return readSurferSteelReview(view, datasetId);
   return isSurferDryBeanReport(raw)

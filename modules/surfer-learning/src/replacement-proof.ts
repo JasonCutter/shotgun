@@ -6,6 +6,7 @@ import {
   surferFailure,
   type SurferScope,
 } from '../../../packages/contracts/src/surfer-learning.js';
+import { isSurferKingCountyInspection } from './king-county-inspection.js';
 import {
   decodeSurferArtifactRef,
   type SurferArtifactRef,
@@ -189,7 +190,8 @@ export function buildSurferRepairDevelopment(
         'Temporal replacement needs grounded reviews after the parent final holdout.',
       );
   }
-  const sourceProfile = isSurferSourceReplacementProfile(training.anchors[0]?.rawLiteral);
+  const firstPassage = training.anchors[0]?.rawLiteral;
+  const sourceProfile = isSurferSourceReplacementProfile(firstPassage) || isSurferKingCountyInspection(firstPassage);
   const first = parent.proof.development.cases[0]!,
     witness = (a: SurferCognitiveView['anchors'][number]) => ({
       sourceId: a.source.sourceId,

@@ -7,7 +7,7 @@ import {
 } from '../../packages/contracts/src/surfer-cognition.js';
 import { cognitiveFixture } from '../helpers/surfer-cognitive-fixture.js';
 import { surferDigest } from '../../packages/contracts/src/surfer-learning.js';
-import { validateSurferFrameGrounding } from '../../modules/surfer-core/src/cognition.js';
+import { prepareSurferObservationAnchor, validateSurferFrameGrounding } from '../../modules/surfer-core/src/cognition.js';
 
 describe('Surfer observation/frame/routing codecs', () => {
   it('round-trips versioned observations and keeps semantic assessment unverified', () => {
@@ -52,6 +52,15 @@ describe('Surfer observation/frame/routing codecs', () => {
         },
       }),
     ).toThrow('accessors');
+  });
+  it('reuses verified root evidence across selections without changing Unicode offsets or accepting another evidence ID', () => {
+    const f = cognitiveFixture('😀 α 3000 g 𐐷 β', '3000 g');
+    const anchor = prepareSurferObservationAnchor(f.material, f.basis);
+    expect(anchor(f.selection)).toEqual(f.anchor);
+    const literal = anchor({ ...f.selection, start: 11, end: 12, targetUnit: null });
+    expect(literal.rawLiteral).toBe('𐐷');
+    expect(literal.source.evidenceDigest).toBe(f.anchor.source.evidenceDigest);
+    expect(() => anchor({ ...f.selection, evidenceId: 'unavailable' })).toThrow('lineage mismatch');
   });
   it('binds every semantic field to the actual anchors and current source view', () => {
     const f = cognitiveFixture();

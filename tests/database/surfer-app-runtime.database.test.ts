@@ -65,6 +65,9 @@ import {
 } from '../../modules/surfer-learning/src/elevator-maintenance-records.js';
 import { inspectionSourceSelections } from '../../assemblies/shotgun-app/src/surfer-inspection-activation.js';
 import { readSurferInspectionLocked } from '../../modules/surfer-learning/src/inspection-development.js';
+import { buildSurferRepairDevelopment } from '../../modules/surfer-learning/src/replacement-proof.js';
+import { readSurferKingCountyReview } from '../../modules/surfer-learning/src/king-county-inspection.js';
+import { validateSurferRuleMemoryBinding, type SurferAnyRuleMemoryPayload } from '../../modules/surfer-learning/src/rule-memory-state.js';
 import {
   readSurferSteelFaultRows, readSurferSteelFuture, readSurferSteelReview,
   SURFER_STEEL_DOMAIN, SURFER_STEEL_LUMINOSITY,
@@ -9978,6 +9981,7 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
       const folder = '.data/u3-packet-profile';
       const output = process.env.SHOTGUN_SURFER_KING_COUNTY_EVIDENCE!;
       const byCategory = process.env.SHOTGUN_SURFER_KING_COUNTY_FUTURE === '1';
+      const reviewOfficial = process.env.SHOTGUN_SURFER_KING_COUNTY_REVIEW === '1';
       const futureFolder = '.data/u3-king-dec7';
       const manifest = await readFile(folder + '/king-manifest.json');
       const hash = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
@@ -10074,9 +10078,9 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
         expect(!!commit).toBe(eligible);
         app.control.askAnswer = 'The selected King County inspection record lists the observation types and points.';
         type Selection = Awaited<ReturnType<typeof upload>>;
-        const ask = async (red: number, expected: 'TRUE' | 'FALSE' | null, evidence?: Selection) => {
+        const ask = async (red: number, expected: 'TRUE' | 'FALSE' | 'UNKNOWN' | null, ...evidence: Selection[]) => {
           const observations = byCategory ? `redPresent=${red > 0}` : `red=${red} points\nblue=0 points`;
-          const sourceSelections = evidence ? [partitions.development, evidence] : [partitions.development];
+          const sourceSelections = [partitions.development, ...evidence];
           app.control.askCitationCount = sourceSelections.length;
           const reply = await app.post('/product-api/frontend/ask/questions', {
             schemaVersion: '1.0.0', clientRequestId: randomUUID(), idempotencyKey: randomUUID(), mode: 'SOURCE_EXPLORATION',
@@ -10100,6 +10104,91 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
           return { rule: rules[0]?.outcome ?? null, citations: citations.length };
         };
         const first = await ask(5, eligible ? 'TRUE' : null);
+        if (reviewOfficial) {
+          expect(byCategory && eligible).toBe(true);
+          const records = '.data/u3-king-dec8';
+          const counter = await readFile(records + '/counter-publisher.json');
+          expect(hash(counter)).toBe('bc518103a77fc5e062443c2f150b0f95fb55146841b62b3dcbd275e935ea5f3a');
+          const accepted = await runtime.sessions.withReadSession(app.actual.request, (s) => s.read(null));
+          if (accepted.status !== 'CURRENT') throw Error('The registered King County rule is unavailable.');
+          const active = accepted.result.artifacts.find(({ kind }) => kind === 'RULE')!;
+          const evidence = await upload('king-county-contradictory-inspection', document(counter));
+          const observe = async (pin: Selection, single?: Buffer) => {
+            const { material } = await postgres.withSnapshotV2(app.actual.request, (s) => s.readMaterialV2(pin.sourceId));
+            const selections = single ? [{ sourceId: pin.sourceId, evidenceId: pin.evidenceIds[0]!, start: 0,
+              end: unicodeLength(single.toString('utf8')), targetUnit: null }]
+              : inspectionSourceSelections(material);
+            const view = await runtime.sessions.withSession(app.actual.request, (s) => s.source.observe(app.actual.request,
+              { schemaVersion: '1.0.0', selections }));
+            return { view, selections };
+          };
+          const actual = await observe(evidence, document(counter));
+          const observation = readSurferKingCountyReview(actual.view, 'inspection-upload:' + f.task.runId);
+          expect(observation).toMatchObject({ features: { redPresent: { value: true } }, observedOutcome: false });
+          const before = await ask(5, 'TRUE', evidence);
+          const command = { schemaVersion: '1.0.0', contract: 'surfer.rule-review.v1', operationId: 'review:' + randomUUID(),
+            expectedArtifact: { artifactId: active.artifactId, revision: active.revision, digest: active.digest },
+            expectedActiveSnapshotId: accepted.result.snapshot.snapshotId, action: 'ASSESS', basis: actual.view.basis, selections: actual.selections };
+          const service = new SurferScopedRuleReviewService(runtime.sessions);
+          const review = await service.review(app.actual.request, command);
+          expect(review).toMatchObject({ state: 'QUARANTINED', diagnosis: { classification: 'EMPIRICAL_PREDICTION_MISS' } });
+          const after = await ask(5, 'UNKNOWN', evidence);
+          await app.stop();
+          await app.start('default', true);
+          expect(await ask(5, 'UNKNOWN', evidence)).toEqual(after);
+          expect(await service.review(app.actual.request, command)).toMatchObject({ state: 'QUARANTINED', artifact: review.artifact });
+          const parent = await runtime.sessions.withReadSession(app.actual.request, (s) => s.readArtifact(review.artifact));
+          const payload = validateSurferRuleMemoryBinding(parent.payload as unknown as SurferAnyRuleMemoryPayload);
+          if (payload.contract !== 'surfer.scoped-rule-memory.v2') throw Error('Review lineage was not retained.');
+          const training = await observe(partitions.development);
+          const datasetId = 'king-county-repair:' + randomUUID();
+          const development = buildSurferRepairDevelopment(payload, training.view, [actual.view], datasetId);
+          expect(development.cases).toHaveLength(33);
+          const proposer = new SurferReplacementLocalProposer(f.ledger, new SurferWorkerThreads(replacementWorkerUrl()));
+          let replacement;
+          try {
+            const runId = randomUUID();
+            replacement = await proposer.propose({ contract: 'surfer.replacement-request.v1', runId,
+              operationId: `semantic:${runId}:replacement:propose`, spaceId: f.context.spaceId,
+              sourceDigest: surferDigest([training.view.viewDigest, actual.view.viewDigest]), development });
+          } finally { proposer.close(); }
+          expect(replacement.proposal?.status).not.toBe('PROPOSED');
+          expect(replacement.proposal?.expression).toBeNull();
+
+          const futureSeal = await readFile(records + '/king-manifest.json');
+          expect(hash(futureSeal)).toBe('69aa746ac15531f9b979cb34198d67cbe0f6da9b84f168c1c789b7da0088fc09');
+          const futureManifest = JSON.parse(futureSeal.toString('utf8')).caseRows.future as Part;
+          const future = await readFile(records + '/king-future-publisher.json');
+          expect(hash(future)).toBe(futureManifest.publisherSha256);
+          const freshPin = await upload('king-county-new-future', document(future));
+          const fresh = readSurferInspectionLocked(datasetId, (await observe(freshPin)).view);
+          expect(fresh).toHaveLength(16);
+          const used = new Set(development.cases.map((row) => row.eventGroup));
+          expect(fresh.every(({ eventGroup }) => !used.has(eventGroup))).toBe(true);
+          const priorDiagnostics = fresh.map(({ caseId, features, observedOutcome }) => {
+            const prediction = evaluateSurferRule(payload.proof.candidate.expression, features).outcome;
+            return { caseId, prediction, correct: prediction === (observedOutcome ? 'TRUE' : 'FALSE') };
+          });
+          const futureAsk = [];
+          for (const premise of [true, false]) {
+            const row = fresh.find(({ features }) => features.redPresent?.value === premise)!;
+            const id = row.caseId.split(':').at(-1)!;
+            const projected = (JSON.parse(future.toString('utf8')) as Record<string, string>[])
+              .filter(({ inspection_serial_num }) => inspection_serial_num === id)
+              .map(({ inspection_serial_num, inspection_date, violation_type, violation_points }) =>
+                ({ inspection_serial_num, inspection_date, violation_type, violation_points }));
+            const pin = await upload('king-county-future-' + id, Buffer.from(JSON.stringify(projected)));
+            futureAsk.push({ caseId: id, ...await ask(premise ? 5 : 0, 'UNKNOWN', evidence, pin) });
+          }
+          const current = await runtime.sessions.withReadSession(app.actual.request, (s) => s.read(null));
+          expect(current).toMatchObject({ status: 'CURRENT', result: { snapshot: { snapshotId: review.snapshotId } } });
+          await writeFile(output, JSON.stringify({ receipt, first, before, observation, review, after, restartReplay: true,
+            replacement: { proposal: replacement.proposal, executionOutcome: replacement.execution.outcome,
+              developmentCount: development.cases.length, providerCalls: replacement.execution.usage?.calls, published: false },
+            fresh: { count: fresh.length, supersededRuleDiagnostic: priorDiagnostics,
+              replacementScored: 0, futureAsk, sourceSha256: futureManifest.publisherSha256 } }, null, 2) + '\n', { flag: 'wx' });
+          return;
+        }
         let restarted: Awaited<ReturnType<typeof ask>> | null = null;
         let revised: Awaited<ReturnType<typeof ask>> | null = null;
         const newAskCases: { inspection: string; result: Awaited<ReturnType<typeof ask>> }[] = [];

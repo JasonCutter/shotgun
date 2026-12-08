@@ -1,6 +1,7 @@
 import { sha256Text, unicodeLength } from '../../../packages/contracts/src/document-evidence.js';
 import type { SurferCognitiveView } from '../../../packages/contracts/src/surfer-cognition.js';
 import { decodeSurferLearningCase, surferDigest, surferFailure } from '../../../packages/contracts/src/surfer-learning.js';
+import { decodeSurferRuleObservation } from '../../../packages/contracts/src/surfer-rule-review.js';
 
 export const SURFER_KING_COUNTY_INSPECTION_DOMAIN = 'king.county.routine.food-inspection';
 
@@ -30,7 +31,7 @@ type Inspection = {
 export function readSurferKingCountyInspectionCases(
   datasetId: string,
   view: SurferCognitiveView,
-  partition: 'development' | 'locked',
+  partition: 'development' | 'locked' | 'review',
 ) {
   const invalid = () => surferFailure('King County inspection requires complete, consistent routine inspection rows.');
   const first = view.anchors[0];
@@ -84,10 +85,12 @@ export function readSurferKingCountyInspectionCases(
     inspections.set(id, record);
   }
   const values = [...inspections.values()];
-  if (values.length !== (partition === 'development' ? 32 : 16) ||
+  const expected = partition === 'development' ? 32 : partition === 'locked' ? 16 : 1;
+  if (values.length !== expected ||
       new Set(values.map(({ business }) => business)).size !== values.length ||
       values.some(({ red, blue, total }) => red + blue !== total) ||
-      !values.some(({ outcome }) => outcome) || !values.some(({ outcome }) => !outcome)) throw invalid();
+      (partition === 'review' ? !byCategory : !values.some(({ outcome }) => outcome) ||
+        !values.some(({ outcome }) => !outcome))) throw invalid();
   return [...inspections].map(([id, record]) => decodeSurferLearningCase({
     schemaVersion: '1.0.0',
     caseId: `${datasetId}:${partition}:${id}`,
@@ -99,4 +102,13 @@ export function readSurferKingCountyInspectionCases(
     observedOutcome: record.outcome,
     witnesses: [{ sourceId, sourceVersionId, evidenceId, materialDigest: sourceContentHash }],
   }));
+}
+
+export function readSurferKingCountyReview(view: SurferCognitiveView, datasetId: string) {
+  const [record] = readSurferKingCountyInspectionCases(datasetId, view, 'review');
+  return decodeSurferRuleObservation({
+    schemaVersion: '1.0.0', contract: 'surfer.rule-observation.v1', datasetId,
+    eventId: record!.caseId, eventGroup: record!.eventGroup, domain: record!.domain,
+    features: record!.features, observedOutcome: record!.observedOutcome,
+  });
 }

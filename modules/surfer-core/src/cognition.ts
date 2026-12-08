@@ -203,6 +203,13 @@ export function prepareSurferObservationAnchor(
     sha256Text(stableJson(material.sourceMap)) !== material.sourceMapHash
   )
     throw cognitiveFailure('Observation Evidence/SourceMap/hash mismatch.');
+  // Most text uses one UTF-16 code unit per code point. Index the root once when it has astral characters.
+  const rootText = root.quote.exact;
+  const rootPoints = /[\u{10000}-\u{10ffff}]/u.test(rootText) ? Array.from(rootText) : undefined;
+  const rootLength = rootPoints?.length ?? rootText.length;
+  const rootSlice = (start: number, end: number) => rootPoints
+    ? rootPoints.slice(start, end).join('') : rootText.slice(start, end);
+  let verifiedRootDigest: string | undefined;
 
   return (selection: SurferObservationSelection): SurferObservationAnchor => {
     assertSurferJson(selection);
@@ -218,28 +225,35 @@ export function prepareSurferObservationAnchor(
       e.projectId !== material.scope.spaceId
     )
       throw cognitiveFailure('Observation source/Evidence lineage mismatch.');
+    const usesRootText = e.quote.exact === rootText;
     if (
       !Number.isSafeInteger(selection.start) ||
       !Number.isSafeInteger(selection.end) ||
       selection.start < 0 ||
       selection.end <= selection.start ||
-      selection.end > unicodeLength(e.quote.exact) ||
+      selection.end > (usesRootText ? rootLength : unicodeLength(e.quote.exact)) ||
       selection.end - selection.start > 2048
     )
       throw cognitiveFailure('Observation selection exceeds the actual Unicode Evidence.');
-    const entry = material.sourceMap.entries.find((x) => x.pointer === e.pointer);
-    if (
-      !entry ||
-      entry.exactHash !== e.exactHash ||
-      e.exactHash !== sha256Text(e.quote.exact) ||
-      surferDigest(entry.position) !== surferDigest(e.position) ||
-      surferDigest(entry.selectors ?? []) !== surferDigest(e.selectors ?? [])
-    )
-      throw cognitiveFailure('Observation Evidence/SourceMap/hash mismatch.');
-    const rawLiteral = unicodeSlice(e.quote.exact, selection.start, selection.end),
+    const isRoot = e.evidenceId === material.rootEvidenceId && e.pointer === '';
+    let evidenceDigest = isRoot ? verifiedRootDigest : undefined;
+    if (evidenceDigest === undefined) {
+      const entry = material.sourceMap.entries.find((x) => x.pointer === e.pointer);
+      if (
+        !entry ||
+        entry.exactHash !== e.exactHash ||
+        e.exactHash !== sha256Text(e.quote.exact) ||
+        surferDigest(entry.position) !== surferDigest(e.position) ||
+        surferDigest(entry.selectors ?? []) !== surferDigest(e.selectors ?? [])
+      ) throw cognitiveFailure('Observation Evidence/SourceMap/hash mismatch.');
+      evidenceDigest = surferDigest(e);
+      if (isRoot) verifiedRootDigest = evidenceDigest;
+    }
+    const rawLiteral = (usesRootText ? rootSlice(selection.start, selection.end)
+      : unicodeSlice(e.quote.exact, selection.start, selection.end)),
       start = e.position.start + selection.start,
       end = e.position.start + selection.end;
-    if (unicodeSlice(root.quote.exact, start, end) !== rawLiteral)
+    if (rootSlice(start, end) !== rawLiteral)
       throw cognitiveFailure('Observation does not round-trip to the source root.');
     const observed = parseSurferLiteral(rawLiteral),
       normalization = decodeSurferLiteralNormalization(
@@ -277,7 +291,7 @@ export function prepareSurferObservationAnchor(
         sourceMapHash: material.sourceMapHash,
         materialProof: dep.materialProof,
         evidenceId: e.evidenceId,
-        evidenceDigest: surferDigest(e),
+        evidenceDigest,
         ...(material.documentIR.mediaType === 'text/csv' && e.pointer === ''
           ? { evidenceTextHash: e.exactHash }
           : {}),

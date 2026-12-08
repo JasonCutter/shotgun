@@ -4,6 +4,10 @@
 
 ## 0. 현재 개발 전략 — ADR-173
 
+[2026-12-08 Surfer U3 학습 인수와 실제 모델 Ask](docs/implementation/surfer-2026-10-27/execution/u3-gate-arrival-stage3-2026-12-08.md) · [검증](docs/implementation/surfer-2026-10-27/execution/u3-gate-arrival-stage3-2026-12-08-verification.json)
+
+U3 학습 인수를 완료했다. 봉인된 8월 독립 16/16과 자정 경계 8/8, 격리 등록과 재시작 후 일반 Ask의 실제 DeepSeek 3건을 확인했다. 모델 원응답은 세 건 모두 보류였고 제품은 검증된 규칙 판정과 원문 인용을 제공했다. 원문 개정 중 발행 차단을 확인했고 U4 운영 전환은 대기 중이다.
+
 [2026-12-08 Surfer U3 2단계 실제 도착 기록 학습과 반례 수정](docs/implementation/surfer-2026-10-27/execution/u3-gate-arrival-stage2-2026-12-08.md) · [검증](docs/implementation/surfer-2026-10-27/execution/u3-gate-arrival-stage2-2026-12-08-verification.json)
 
 미국 교통통계국의 1월 기록 32건에서 초기 규칙을 유도해 3월 독립 평가 16/16과 일반 Ask 원문 판정 2건을 확인했다. 5월 실제 반례 8건으로 기존 규칙을 격리하고 수정 후보의 개발 32/32·반례 8/8·3월 회귀 16/16을 검증했다. U3 2단계는 완료했고 8월 독립 자료는 봉인 상태다.

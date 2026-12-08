@@ -1,0 +1,356 @@
+{
+  "schema": "surfer-u3-stage-three-verification-v1",
+  "dateLocal": "2026-12-08",
+  "runtimeCommit": "47cae16efb0418cd5dc846877ffb0f07d2aa910e",
+  "replayTestCommit": "29296f8c1c8b4edc212f634f74f284252e7c8954",
+  "stageThreeCompleted": true,
+  "fullU3Acceptance": true,
+  "formalU4Transition": false,
+  "acceptedScope": "Revision 0.3 three-stage learning acceptance in the verified public BTS post-arrival profile. King County remains quarantined.",
+  "candidate": {
+    "expressionDigest": "sha256:9bac789d420f40740b6a8ce774f82a1226393f4c741d3c636c5ff2e2ab126b35",
+    "normalizedDevelopmentDigest": "sha256:4c1ca19cfe469717b674b3796f1c608036661ce5fdc9e1f19560dc1d2c09417d",
+    "sourceCaseManifestSha256": "b8ae496374a444c042103ce482f95e230aa653151f3e89ae94b0007cae93bfed",
+    "frozenProposal": {
+      "op": "gte",
+      "left": {
+        "op": "field",
+        "name": "elapsedGateOffset"
+      },
+      "right": {
+        "op": "literal",
+        "value": 15,
+        "unit": "min"
+      }
+    },
+    "preopenSupport": "validated clock; exact or same-outcome elapsed bracket from the frozen measurements"
+  },
+  "future": {
+    "correct": 16,
+    "total": 16,
+    "unknown": 0,
+    "calendarShift": {
+      "correct": 8,
+      "total": 8
+    },
+    "examinerReads": 1,
+    "targetsUploaded": false,
+    "sealedObservationsSha256": "0639d34e197ef763ee8fe241102012f7ab520b0f52f9f44e3520587dc08c753e",
+    "sealedExaminerTargetsSha256": "9ec69284778be01d00618a4e7969c3564a75d617047cbd1d66bf3051e90cfd2a",
+    "originalReceiptSha256": "2c536b0d572035268915d7e053124a933d1b228f07ff2cab7f078c3abdcde0e3",
+    "isolatedActivation": true,
+    "sourceChangeReplayReadsOriginalTargets": false,
+    "publishedArtifact": {
+      "artifactId": "gate-repair:70e97bf9-5f2a-4d91-b62e-2b6d4827927d",
+      "revision": 1,
+      "digest": "sha256:0b9b36f0c250b13744d72f79f0b9108c879ed841836eee0c9da4c0ade869f4d1"
+    },
+    "receipt": {
+      "experimentId": "replacement:ca42ecb3be2a611fc5bba3551c130ddf5ca20576baf889aed1d88a504caba487",
+      "candidateDigest": "sha256:15dd67eaf17b24e6665625e16a828ea0091e41ccd0d0b645f77347b8e2e77d94",
+      "specDigest": "sha256:24cde8fd500864866696c2fdfeb2cb7cd8b07d726fb776e6c66317b21bef6ee6",
+      "datasetDigest": "sha256:ba94b87b0c26bc7ff766e6f17d3aae492ca88bfa497f05f957a3437ac3c393bb",
+      "validatorRevision": "surfer-typed-rule-validator-v1",
+      "scope": {
+        "spaceId": "surfer-source-e218eaef-84e0-438b-a60f-9fb992212aa7",
+        "accessScope": [
+          "owner"
+        ],
+        "sensitivity": "public"
+      },
+      "status": "SCOPE_VALIDATED",
+      "total": 16,
+      "correct": 16,
+      "unknown": 0,
+      "accuracy": 1,
+      "coverage": 1,
+      "totalOperations": 48,
+      "evidenceLevel": "CONTROLLED_DATASET_ONLY",
+      "semanticAssessment": "NOT_EVALUATED",
+      "caseResults": [
+        {
+          "caseId": "bts-gate-repair-2026-12-08:future:bts-gate-000aef3cf78b0910a2848caf",
+          "prediction": "TRUE",
+          "correct": true,
+          "reasons": []
+        },
+        {
+          "caseId": "bts-gate-repair-2026-12-08:future:bts-gate-0295d5318760891756bc092b",
+          "prediction": "FALSE",
+          "correct": true,
+          "reasons": []
+        },
+        {
+          "caseId": "bts-gate-repair-2026-12-08:future:bts-gate-000013400200eb4fb778dcc3",
+          "prediction": "FALSE",
+          "correct": true,
+          "reasons": []
+        },
+        {
+          "caseId": "bts-gate-repair-2026-12-08:future:bts-gate-0006d1b92542b72b432a1a17",
+          "prediction": "TRUE",
+          "correct": true,
+          "reasons": []
+        },
+        {
+          "caseId": "bts-gate-repair-2026-12-08:future:bts-gate-0000c76faca6d2bfcd5ec45f",
+          "prediction": "TRUE",
+          "correct": true,
+          "reasons": []
+        },
+        {
+          "caseId": "bts-gate-repair-2026-12-08:future:bts-gate-00163ab2828c05462233d48b",
+          "prediction": "FALSE",
+          "correct": true,
+          "reasons": []
+        },
+        {
+          "caseId": "bts-gate-repair-2026-12-08:future:bts-gate-01d3239f5c86e7b7c771365b",
+          "prediction": "FALSE",
+          "correct": true,
+          "reasons": []
+        },
+        {
+          "caseId": "bts-gate-repair-2026-12-08:future:bts-gate-0000db500c98c09ecf5005bc",
+          "prediction": "TRUE",
+          "correct": true,
+          "reasons": []
+        },
+        {
+          "caseId": "bts-gate-repair-2026-12-08:future:bts-gate-000109181f6043307c64216d",
+          "prediction": "TRUE",
+          "correct": true,
+          "reasons": []
+        },
+        {
+          "caseId": "bts-gate-repair-2026-12-08:future:bts-gate-00003728836070c19f8c5d21",
+          "prediction": "FALSE",
+          "correct": true,
+          "reasons": []
+        },
+        {
+          "caseId": "bts-gate-repair-2026-12-08:future:bts-gate-00113d6615911a5968264f08",
+          "prediction": "FALSE",
+          "correct": true,
+          "reasons": []
+        },
+        {
+          "caseId": "bts-gate-repair-2026-12-08:future:bts-gate-0001cc56cd7828ce1e870392",
+          "prediction": "TRUE",
+          "correct": true,
+          "reasons": []
+        },
+        {
+          "caseId": "bts-gate-repair-2026-12-08:future:bts-gate-0034a9c5e37af7b9e854b82d",
+          "prediction": "TRUE",
+          "correct": true,
+          "reasons": []
+        },
+        {
+          "caseId": "bts-gate-repair-2026-12-08:future:bts-gate-00642ec8b7a79ca9f356f6a8",
+          "prediction": "FALSE",
+          "correct": true,
+          "reasons": []
+        },
+        {
+          "caseId": "bts-gate-repair-2026-12-08:future:bts-gate-000682c1c3fe3b94be1de3a5",
+          "prediction": "TRUE",
+          "correct": true,
+          "reasons": []
+        },
+        {
+          "caseId": "bts-gate-repair-2026-12-08:future:bts-gate-03195c4a3a807dd6fe339846",
+          "prediction": "FALSE",
+          "correct": true,
+          "reasons": []
+        }
+      ],
+      "applicationSupport": {
+        "contract": "surfer.observed-support-gate.v1",
+        "supportDigest": "sha256:a81816632c3d7a9f0ebef392b47f1d14a5ec56eb11cff17127727a4ea02ef5e1",
+        "candidateDigest": "sha256:15dd67eaf17b24e6665625e16a828ea0091e41ccd0d0b645f77347b8e2e77d94",
+        "futureDigest": "sha256:ba94b87b0c26bc7ff766e6f17d3aae492ca88bfa497f05f957a3437ac3c393bb",
+        "inputs": [
+          {
+            "caseId": "bts-gate-repair-2026-12-08:future:bts-gate-000aef3cf78b0910a2848caf",
+            "featuresDigest": "sha256:ffd0ef87271c9e58bbc083ac7703c1d051f03cfd1ad52e9882817f821e2e2f6d"
+          },
+          {
+            "caseId": "bts-gate-repair-2026-12-08:future:bts-gate-0295d5318760891756bc092b",
+            "featuresDigest": "sha256:d9ef08dc39e83340c4b57fb4cb20a3ca8aeac6be6dfabe2542124e323039fbb5"
+          },
+          {
+            "caseId": "bts-gate-repair-2026-12-08:future:bts-gate-000013400200eb4fb778dcc3",
+            "featuresDigest": "sha256:81214407f0c6e2ba90a61e4276baba477197cee349689a23ddb37c6288ff63c4"
+          },
+          {
+            "caseId": "bts-gate-repair-2026-12-08:future:bts-gate-0006d1b92542b72b432a1a17",
+            "featuresDigest": "sha256:cb6225a35833e081b00eabccffe8de3a822432ce57c0471eb2c6c0deca1a3d29"
+          },
+          {
+            "caseId": "bts-gate-repair-2026-12-08:future:bts-gate-0000c76faca6d2bfcd5ec45f",
+            "featuresDigest": "sha256:cb6225a35833e081b00eabccffe8de3a822432ce57c0471eb2c6c0deca1a3d29"
+          },
+          {
+            "caseId": "bts-gate-repair-2026-12-08:future:bts-gate-00163ab2828c05462233d48b",
+            "featuresDigest": "sha256:3013112d8f15bf261b8d4035ead12ec110e263c6079169183d41970259f4246f"
+          },
+          {
+            "caseId": "bts-gate-repair-2026-12-08:future:bts-gate-01d3239f5c86e7b7c771365b",
+            "featuresDigest": "sha256:d9ef08dc39e83340c4b57fb4cb20a3ca8aeac6be6dfabe2542124e323039fbb5"
+          },
+          {
+            "caseId": "bts-gate-repair-2026-12-08:future:bts-gate-0000db500c98c09ecf5005bc",
+            "featuresDigest": "sha256:cb6225a35833e081b00eabccffe8de3a822432ce57c0471eb2c6c0deca1a3d29"
+          },
+          {
+            "caseId": "bts-gate-repair-2026-12-08:future:bts-gate-000109181f6043307c64216d",
+            "featuresDigest": "sha256:5ac8f3e39ddcf6b8f364455a72df3b32fcf4ee0d9fd47429db545d59d36d0529"
+          },
+          {
+            "caseId": "bts-gate-repair-2026-12-08:future:bts-gate-00003728836070c19f8c5d21",
+            "featuresDigest": "sha256:0adebef76038878fe7b8ec1f3fa990829843cf9f2ddadc59bf827c8987779cd4"
+          },
+          {
+            "caseId": "bts-gate-repair-2026-12-08:future:bts-gate-00113d6615911a5968264f08",
+            "featuresDigest": "sha256:3013112d8f15bf261b8d4035ead12ec110e263c6079169183d41970259f4246f"
+          },
+          {
+            "caseId": "bts-gate-repair-2026-12-08:future:bts-gate-0001cc56cd7828ce1e870392",
+            "featuresDigest": "sha256:5ac8f3e39ddcf6b8f364455a72df3b32fcf4ee0d9fd47429db545d59d36d0529"
+          },
+          {
+            "caseId": "bts-gate-repair-2026-12-08:future:bts-gate-0034a9c5e37af7b9e854b82d",
+            "featuresDigest": "sha256:ffd0ef87271c9e58bbc083ac7703c1d051f03cfd1ad52e9882817f821e2e2f6d"
+          },
+          {
+            "caseId": "bts-gate-repair-2026-12-08:future:bts-gate-00642ec8b7a79ca9f356f6a8",
+            "featuresDigest": "sha256:d9ef08dc39e83340c4b57fb4cb20a3ca8aeac6be6dfabe2542124e323039fbb5"
+          },
+          {
+            "caseId": "bts-gate-repair-2026-12-08:future:bts-gate-000682c1c3fe3b94be1de3a5",
+            "featuresDigest": "sha256:cb6225a35833e081b00eabccffe8de3a822432ce57c0471eb2c6c0deca1a3d29"
+          },
+          {
+            "caseId": "bts-gate-repair-2026-12-08:future:bts-gate-03195c4a3a807dd6fe339846",
+            "featuresDigest": "sha256:d9ef08dc39e83340c4b57fb4cb20a3ca8aeac6be6dfabe2542124e323039fbb5"
+          }
+        ],
+        "supported": 16
+      }
+    },
+    "sameSnapshotReplay": true,
+    "retainedAfterApplicationRestart": true
+  },
+  "actualAsk": {
+    "provider": "deepseek",
+    "model": "deepseek-flash",
+    "passed": 3,
+    "total": 3,
+    "rawAbstentions": 3,
+    "rawDisagreementsWithServerOutcome": 2,
+    "calls": [
+      {
+        "question": "Classify whether record bts-gate-0006d1b92542b72b432a1a17 was a delayed gate arrival.",
+        "httpStatus": 200,
+        "responseId": "a40b0e93-5a25-48cd-8a38-5dc99c9ac929",
+        "model": "deepseek-flash",
+        "rawOutcome": "UNKNOWN",
+        "rawCitations": [
+          "E1"
+        ],
+        "rawResponseSha256": "e2588ee7b7a6d12054f15fb72b44d2b8654b8b02517eaba385586aa0d5123d19",
+        "promptTokens": 1501,
+        "completionTokens": 172,
+        "selectedObservationSha256": "sha256:b1e0be225d8e07f3a0d6af8d08efa0bc3072ac2fa11667985053a398032703fb",
+        "final": {
+          "outcome": "TRUE",
+          "citationCount": 1,
+          "body": "운항 기록 bts-gate-0006d1b92542b72b432a1a17의 경우, 게이트 도착 지연에 해당합니다. (E1) 적용한 규칙의 영역은 bts.domestic.gate-arrival입니다. 원문에서 확인한 조건과 값은 elapsedGateOffset=20 min, gateClockOffset=-20 min입니다.",
+          "caseId": "bts-gate-0006d1b92542b72b432a1a17",
+          "supportedOriginal": true
+        }
+      },
+      {
+        "question": "Classify whether record bts-gate-0295d5318760891756bc092b was a delayed gate arrival.",
+        "httpStatus": 200,
+        "responseId": "55d01aab-3bd7-42e4-a995-b70260d2f00f",
+        "model": "deepseek-flash",
+        "rawOutcome": "UNKNOWN",
+        "rawCitations": [
+          "E1"
+        ],
+        "rawResponseSha256": "9e16b69862d6f1d6d2efd4533ee1709452ad693525f259084a0db05fa02c14fd",
+        "promptTokens": 1480,
+        "completionTokens": 113,
+        "selectedObservationSha256": "sha256:7b55f8829bfec03fc68fab07b28567c72b1a059c55c0174ff7a1cdb57ca9145b",
+        "final": {
+          "outcome": "FALSE",
+          "citationCount": 1,
+          "body": "운항 기록 bts-gate-0295d5318760891756bc092b의 경우, 게이트 도착 지연 기준 미만입니다. (E1) 적용한 규칙의 영역은 bts.domestic.gate-arrival입니다. 원문에서 확인한 조건과 값은 elapsedGateOffset=-20 min, gateClockOffset=20 min입니다.",
+          "caseId": "bts-gate-0295d5318760891756bc092b",
+          "supportedOriginal": true
+        }
+      },
+      {
+        "question": "Classify whether record bts-gate-aaaaaaaaaaaaaaaaaaaaaaaa was a delayed gate arrival.",
+        "httpStatus": 200,
+        "responseId": "9dbaf44e-cca0-44fc-9eba-d043ab52a6d1",
+        "model": "deepseek-flash",
+        "rawOutcome": "UNKNOWN",
+        "rawCitations": [
+          "E1"
+        ],
+        "rawResponseSha256": "a88601b3541c679ad99a4b9b9e2fb4ebd6962cd6d8b101251ff163333097729a",
+        "promptTokens": 1461,
+        "completionTokens": 271,
+        "selectedObservationSha256": "sha256:a9124ddb19cb9787b017118a5b11d603db52bc47a2b14cd685eb1f4749933046",
+        "final": {
+          "outcome": "UNKNOWN",
+          "citationCount": 1,
+          "body": "운항 기록 bts-gate-aaaaaaaaaaaaaaaaaaaaaaaa의 경우, 게이트 도착 지연 판정을 보류합니다. (E1) 적용한 규칙의 영역은 bts.domestic.gate-arrival입니다. 완료된 목적지 도착과 운항 소요시간을 원문에서 함께 확인해야 합니다. 필요한 elapsedGateOffset 값이 확인되지 않았습니다. 필요한 gateClockOffset 값이 확인되지 않았습니다. 등록된 규칙의 적용 조건을 확인하지 못했습니다.",
+          "caseId": "bts-gate-aaaaaaaaaaaaaaaaaaaaaaaa",
+          "supportedOriginal": false
+        }
+      }
+    ],
+    "addedPaidReplayCalls": 0,
+    "citedOnlySelectedObservations": true,
+    "inputTokens": 4442,
+    "outputTokens": 556,
+    "unsupportedCase": "The existing proof-backed application abstains for an inquiry with missing actual elapsed time."
+  },
+  "stalePublication": {
+    "outcome": "FAILED",
+    "code": "STALE_VERSION",
+    "statements": 0
+  },
+  "executionRecovery": {
+    "officialSuiteHadFixtureFailureAfterLiveCases": true,
+    "initialFixtureFailure": "A byte-identical inquiry was already uploaded before the stale-source rehearsal.",
+    "officialVitestReportSha256": "356f1a14c5cc85e0901f478e4c002c29d34d9b6b5b70989c49e69e79880aa793",
+    "replayedExistingCaptureOnly": true,
+    "retainedSingleOfficialScore": true,
+    "recoveryProofSha256": "17d90e05b3de0d2fdab479a1dfaadd12d207ad1b1e83b537a9b4fb19b052f256"
+  },
+  "checks": {
+    "existingMeasuredApplication": {
+      "passed": 4,
+      "sha256": "0ec04078d80103f793f8b15dbeff7ee7d6d1ba76eee5dc65de82afb2c88dcc84"
+    },
+    "stageThreeArchivedResultAndStaleSourceReplay": {
+      "passed": 1,
+      "sha256": "8ab1a1379fd6e82effc7ca56481ac0ecf57e08c7856af18d6cb2b3cdc9f6428e"
+    },
+    "focusedContracts": {
+      "passed": 86,
+      "sha256": "2cfd79f67ad8affb8dabbeeb3872a9d60f467355ec1f20813aef44f6ee99083f"
+    },
+    "typecheck": true,
+    "lintChangedFiles": true,
+    "architecture": true
+  },
+  "actualModelCalls": 3,
+  "operatingWrites": 0,
+  "deployments": 0
+}

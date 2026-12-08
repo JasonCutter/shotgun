@@ -212,6 +212,7 @@ import type { SurferCaseInput } from '../../packages/contracts/src/surfer-experi
 
 type LiveAsk = {
   gateArrival?: Map<string, 'TRUE' | 'FALSE' | 'UNKNOWN'>;
+  archivedGateRepliesOnly?: boolean;
   cases: Map<string, string[]>;
   attempts: { question: string; status: number | null }[];
   policyAtDispatch?: { digest: string; addressBranches: number; scopedBranches: number }[];
@@ -592,8 +593,9 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
                   (rule: { outcome: string; state: string }) => rule.outcome === gateOutcome && rule.state === 'ACTIVE',
                 ) || /"(?:publisher|ArrDel15|observedOutcome)"/u.test(JSON.stringify(askPrompt))
               : Boolean(askPrompt.interpretationMemory)) ||
-              liveAsk.attempts.length >=
-                (bounded ? liveAsk.cases.size - Number(Boolean(replay)) : 3)
+              (liveAsk.attempts.length >=
+                (bounded ? liveAsk.cases.size - Number(Boolean(replay)) : 3) &&
+                !(gateOutcome && replay?.question === question))
             : !Array.isArray(askPrompt.thermalCyclingObservations)) ||
           body.model !== 'deepseek-flash' ||
           liveAsk.attempts.some((attempt) => attempt.question === question) ||
@@ -707,6 +709,7 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
             { status: 200, headers: { 'content-type': 'application/json' } },
           );
         }
+        if (liveAsk.archivedGateRepliesOnly) throw Error('Gate arrival replay prohibits new paid requests.');
         const attempt = { question, status: null as number | null };
         const attemptPath =
           (bounded?.resultPath ?? liveAsk.inspectionEvidencePath ?? liveThermalEvidencePath!) +
@@ -10244,8 +10247,9 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
     async () => {
       const output = process.env.SHOTGUN_SURFER_GATE_ARRIVAL_STAGE2!;
       const stageThree = process.env.SHOTGUN_SURFER_GATE_ARRIVAL_STAGE3;
-      const liveGate: LiveAsk | undefined = stageThree && process.env.SHOTGUN_SURFER_GATE_ARRIVAL_LIVE === '1'
-        ? { cases: new Map(), attempts: [], gateArrival: new Map(),
+      const archive = process.env.SHOTGUN_SURFER_GATE_ARRIVAL_ARCHIVE;
+      const liveGate: LiveAsk | undefined = stageThree && (archive || process.env.SHOTGUN_SURFER_GATE_ARRIVAL_LIVE === '1')
+        ? { cases: new Map(), attempts: [], gateArrival: new Map(), archivedGateRepliesOnly: !!archive,
             fullPolicy: { resultPath: stageThree, maximumOutputTokens: 512, maximumRequestBytes: 16_384 } }
         : undefined;
       const sealed = '.data/u3-stage1/frozen';
@@ -10532,13 +10536,25 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
           const futureView = await observe(future);
           const cases = readSurferGateArrivalFuture(datasetId, futureView.view);
           const createExaminer = async () => {
-            // This is the only reader of the evaluator-owned file; no target is uploaded.
-            const frozen = await finalBytes(freeze.examinerTargets, 'final-targets');
-            const privateTargets = JSON.parse(frozen.toString('utf8')) as { caseId: string; publisher: Label }[];
-            const byId = new Map(privateTargets.map(({ caseId, publisher }) => {
-              expect(publisher.ArrDel15).toBe(publisher.delayed ? '1.00' : '0.00');
-              return [caseId, publisher.delayed];
-            }));
+            // The independent run opens sealed targets once. A diagnostic replay reads only its successful receipt.
+            const byId = new Map<string, boolean>();
+            if (archive) {
+              const prior = JSON.parse(await readFile(archive + '.future-receipt', 'utf8')) as {
+                status: string; receipt: SurferExperimentReceipt;
+              };
+              expect(prior).toMatchObject({ status: 'PUBLISHED', receipt: { correct: 16, total: 16, unknown: 0 } });
+              for (const item of prior.receipt.caseResults) {
+                expect(item.correct && item.prediction !== 'UNKNOWN').toBe(true);
+                byId.set(item.caseId.split(':').at(-1)!, item.prediction === 'TRUE');
+              }
+            } else {
+              const frozen = await finalBytes(freeze.examinerTargets, 'final-targets');
+              const privateTargets = JSON.parse(frozen.toString('utf8')) as { caseId: string; publisher: Label }[];
+              for (const { caseId, publisher } of privateTargets) {
+                expect(publisher.ArrDel15).toBe(publisher.delayed ? '1.00' : '0.00');
+                byId.set(caseId, publisher.delayed);
+              }
+            }
             expect(byId.size).toBe(16);
             const expected = cases.map(({ caseId }) => {
               const label = byId.get(caseId.split(':').at(-1)!);
@@ -10607,6 +10623,13 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
             const question = 'Classify whether record ' + row.caseId + ' was a delayed gate arrival.';
             liveGate?.cases.set(question, [text]);
             liveGate?.gateArrival?.set(question, expected);
+            if (archive) {
+              const original = archive + '.request-' + (liveAnswers.length + 1);
+              expect(JSON.parse(await readFile(original, 'utf8'))).toEqual({ question, status: 200 });
+              const capture = JSON.parse(await readFile(original + '.response.json', 'utf8'));
+              expect(capture.exactQuoteHashes).toEqual([hashEnvironmentalSource(text)]);
+              liveGate!.fullPolicy!.replay = { question, capture, consumed: false };
+            }
             app.control.askCitationCount = 1;
             const response = await app.post('/product-api/frontend/ask/questions', {
               schemaVersion: '1.0.0', clientRequestId: randomUUID(), idempotencyKey: randomUUID(), mode: 'SOURCE_EXPLORATION',
@@ -10634,13 +10657,20 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
               'SELECT provider_response_id FROM frontend_ask.answer_run_attempts WHERE answer_run_id=$1', [run])).rows;
             expect(dispatch).toHaveLength(1);
             if (liveGate) expect(dispatch[0]!.provider_response_id).toEqual(expect.stringMatching(/^(?!fake-app-response$).+/u));
+            if (archive) {
+              expect(liveGate!.fullPolicy!.replay).toMatchObject({ consumed: true,
+                capture: { responseId: dispatch[0]!.provider_response_id } });
+            }
             liveAnswers.push({ outcome: expected, caseId: row.caseId, supportedOriginal: expected !== 'UNKNOWN', body,
               citations: citations.length, providerResponseId: dispatch[0]!.provider_response_id,
               scopedToCitedOriginal: rule.sourceObservation.records[0].evidenceId === pin.evidenceIds[0] });
           }
-          if (liveGate) expect(liveGate.attempts.map(({ status }) => status)).toEqual([200, 200, 200]);
+          if (liveGate) expect(liveGate.attempts.map(({ status }) => status)).toEqual(archive ? [] : [200, 200, 200]);
+          await writeFile(stageThree + '.ask-checkpoint', JSON.stringify(liveAnswers, null, 2) + '\n', { flag: 'wx' });
 
-          const staleRow = sealedRows.get(calendarShift[0]!.caseId)!.source;
+          const usedAskIds = new Set(liveAnswers.map(({ caseId }) => caseId));
+          const staleCase = calendarShift.find(({ caseId }) => !usedAskIds.has(sealedRows.get(caseId)!.source.caseId))!;
+          const staleRow = sealedRows.get(staleCase.caseId)!.source;
           const staleText = document('inquiry', [staleRow]);
           const stalePin = await upload('gate-stale-candidate', staleText);
           app.control.onAsk = async () => {
@@ -10662,10 +10692,11 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
           expect(staleResult.statements).toEqual([]);
           await writeFile(stageThree, JSON.stringify({
             candidatePin: sealedProof, beforeAugust: true, finalObservationSha256: freeze.observations.sha256,
-            examinerTargetSha256: freeze.examinerTargets.sha256, finalTargetOpens: 1,
+            examinerTargetSha256: freeze.examinerTargets.sha256, finalTargetOpens: archive ? 0 : 1,
             targetReadsByEvaluator: examiner.reads(), finalTargetUploaded: false,
             qualification: revised, calendarShift: { correct: 8, total: 8 }, activeAfterRestart: true,
-            replayedReceipt: 'replayed' in replay && replay.replayed, live: !!liveGate, liveAnswers, liveAttempts: liveGate?.attempts ?? [],
+            replayedReceipt: 'replayed' in replay && replay.replayed,
+            live: !!liveGate && !archive, archivedProviderReplay: !!archive, liveAnswers, liveAttempts: liveGate?.attempts ?? [],
             stalePublication: { outcome: staleResult.state, code: staleResult.failure?.code, statements: staleResult.statements.length },
           }, null, 2) + '\n', { flag: 'wx' });
         }

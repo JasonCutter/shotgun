@@ -6,6 +6,7 @@ import {
   surferFailure,
   type SurferScope,
 } from '../../../packages/contracts/src/surfer-learning.js';
+import { isSurferGateArrivalSource } from './gate-arrival-records.js';
 import { isSurferKingCountyInspection } from './king-county-inspection.js';
 import {
   decodeSurferArtifactRef,
@@ -191,7 +192,8 @@ export function buildSurferRepairDevelopment(
       );
   }
   const firstPassage = training.anchors[0]?.rawLiteral;
-  const sourceProfile = isSurferSourceReplacementProfile(firstPassage) || isSurferKingCountyInspection(firstPassage);
+  const sourceProfile = isSurferSourceReplacementProfile(firstPassage) ||
+    isSurferKingCountyInspection(firstPassage) || isSurferGateArrivalSource(firstPassage);
   const first = parent.proof.development.cases[0]!,
     witness = (a: SurferCognitiveView['anchors'][number]) => ({
       sourceId: a.source.sourceId,
@@ -527,7 +529,7 @@ export async function readSurferReplacementInputs(
     domain: parent.proof.candidate.domain,
     scope: parent.proof.candidate.scope,
     featureVersion,
-  });
+  }, { training, reviews });
   const prepared = sealSurferRuleFeaturePreparation(
     {
       contract: 'surfer.rule-feature-preparation.v1',

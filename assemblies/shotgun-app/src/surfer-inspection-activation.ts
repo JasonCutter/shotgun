@@ -34,6 +34,7 @@ import { isSurferElevatorCasebook } from '../../../modules/surfer-learning/src/e
 
 import { isSurferChicagoReinspection, SURFER_CHICAGO_REINSPECTION_DOMAIN } from '../../../modules/surfer-learning/src/chicago-reinspection.js';
 import { isSurferChicagoFullInspection, SURFER_CHICAGO_FULL_DOMAIN } from '../../../modules/surfer-learning/src/chicago-full-inspection.js';
+import { isSurferGateArrivalSource } from '../../../modules/surfer-learning/src/gate-arrival-records.js';
 import { isSurferKingCountyInspection } from '../../../modules/surfer-learning/src/king-county-inspection.js';
 
 type DocumentPin = { sourceId: string; sourceVersionId: string };
@@ -118,7 +119,8 @@ export function inspectionSourceSelections(material: SurferSourceMaterial) {
       targetUnit: null,
     }));
   }
-  if (fullAdvisories || fullInspection || isSurferKingCountyInspection(root.quote.exact)) {
+  if (fullAdvisories || fullInspection || isSurferKingCountyInspection(root.quote.exact) ||
+      isSurferGateArrivalSource(root.quote.exact)) {
     const count = unicodeLength(root.quote.exact);
     return Array.from({ length: Math.ceil(count / 2048) }, (_, index) => ({
       sourceId: material.sourceId,

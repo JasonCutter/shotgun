@@ -65,7 +65,12 @@ import {
 } from '../../modules/surfer-learning/src/elevator-maintenance-records.js';
 import { inspectionSourceSelections } from '../../assemblies/shotgun-app/src/surfer-inspection-activation.js';
 import { readSurferInspectionLocked } from '../../modules/surfer-learning/src/inspection-development.js';
-import { buildSurferRepairDevelopment } from '../../modules/surfer-learning/src/replacement-proof.js';
+import { buildSurferRepairDevelopment, readSurferReplacementInputs } from '../../modules/surfer-learning/src/replacement-proof.js';
+import {
+  readSurferGateArrivalInquiry,
+  readSurferGateArrivalReview,
+  SURFER_GATE_ELAPSED_FEATURE,
+} from '../../modules/surfer-learning/src/gate-arrival-records.js';
 import { readSurferKingCountyReview } from '../../modules/surfer-learning/src/king-county-inspection.js';
 import { validateSurferRuleMemoryBinding, type SurferAnyRuleMemoryPayload } from '../../modules/surfer-learning/src/rule-memory-state.js';
 import {
@@ -10224,6 +10229,274 @@ describe.skipIf(!target)('Real Shotgun startup with native Surfer and fake HTTP 
       }
     }, 180_000,
   );
+
+  it.skipIf(!process.env.SHOTGUN_SURFER_GATE_ARRIVAL_STAGE2)(
+    'learns from sealed destination gate rows and freezes a grounded correction before future evaluation',
+    async () => {
+      const output = process.env.SHOTGUN_SURFER_GATE_ARRIVAL_STAGE2!;
+      const sealed = '.data/u3-stage1/frozen';
+      const hash = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
+      const manifest = await readFile(sealed + '/manifest.json');
+      expect(hash(manifest)).toBe('b8ae496374a444c042103ce482f95e230aa653151f3e89ae94b0007cae93bfed');
+      type Role = 'development' | 'initial-independent' | 'counterexamples';
+      type Ref = { path: string; sha256: string };
+      type Label = { ArrDel15: string; delayed: boolean };
+      type Row = { caseId: string; flight: Record<string, string>; observation: Record<string, string>;
+        sourceLine: number; publisher?: Label };
+      const { partitions } = JSON.parse(manifest.toString('utf8')) as {
+        partitions: Record<Role, { observations: Ref; examinerTargets: Ref | null; count: number }>;
+      };
+      const readSealed = async <T,>(ref: Ref, folder: 'stage2-input' | 'stage2-examiner', file: string) => {
+        expect(ref.path).toBe(folder + '/' + file + '.json');
+        const bytes = await readFile(sealed + '/' + ref.path);
+        expect(hash(bytes)).toBe(ref.sha256);
+        return JSON.parse(bytes.toString('utf8')) as T;
+      };
+      const obs = (role: Role) => readSealed<Row[]>(partitions[role].observations, 'stage2-input', role + '-observations');
+      const withLabels = async (role: Exclude<Role, 'development'>, rows: Row[]) => {
+        const targets = await readSealed<{ caseId: string; publisher: Label }[]>(
+          partitions[role].examinerTargets!, 'stage2-examiner', role + '-targets');
+        const byId = new Map(targets.map((item) => [item.caseId, item.publisher]));
+        expect(targets.length).toBe(rows.length);
+        expect(rows.every((row) => !row.publisher && byId.has(row.caseId))).toBe(true);
+        return rows.map((row) => ({ ...row, publisher: byId.get(row.caseId)! }));
+      };
+      const document = (role: string, rows: Row[]) =>
+        'BTS destination gate records v1/' + role + '\n' + rows.map((row) => JSON.stringify(row)).join('\n');
+      const withoutLabel = ({ publisher: _target, ...row }: Row) => row;
+      const group = (row: Row) => 'bts-gate:route:' + [row.flight.Origin, row.flight.Dest].sort().join('-');
+      const app = await setup(false);
+      const postgres = new PostgresSurferSourceSession(pool);
+      let fixture: Awaited<ReturnType<typeof boundedSourceFixture>> | undefined;
+      let repairWorker: SurferReplacementLocalProposer | undefined;
+      try {
+        await app.start('default', true);
+        const upload = async (name: string, text: string) => {
+          const { submission } = await app.submit({ fileName: name + '.txt', mediaType: 'text/plain',
+            bytes: new TextEncoder().encode(text), requestedClassification: 'public' });
+          const lookup = async () => (await pool.query<{ sourceId: string; sourceVersionId: string; state: string }>(
+            'SELECT i.produced_source_id AS "sourceId", p.source_version_id AS "sourceVersionId", p.state ' +
+            'FROM source_product.intake_submission_items i JOIN source_product.source_stage3_progress p ' +
+            'ON p.source_version_id=i.produced_source_version_id WHERE i.submission_id=$1', [submission.submissionId],
+          )).rows[0];
+          await expect.poll(async () => (await lookup())?.state, { timeout: 30_000 }).toBe('STAGE3_COMPLETED');
+          const { sourceId, sourceVersionId } = (await lookup())!;
+          return postgres.withSnapshotV2(app.actual.request, async (s) => {
+            const { material } = await s.readMaterialV2(sourceId);
+            expect(material.evidence.find((e) => e.evidenceId === material.rootEvidenceId)?.quote.exact).toBe(text);
+            return { sourceId, sourceVersionId, evidenceIds: [material.rootEvidenceId] };
+          });
+        };
+        const january = await obs('development');
+        const march = await obs('initial-independent');
+        const firstExpected = await withLabels('initial-independent', march);
+        const training = await upload('gate-development-january', document('development', january));
+        const locked = await upload('gate-examiner-march', document('locked', firstExpected));
+        const f = await boundedSourceFixture(pool, principalId, path.join(root, 'bts-gate-stage-two'),
+          undefined, undefined, undefined, app.actual);
+        fixture = f;
+        const runtime = createSurferApplicationRuntime(pool);
+        const runId = f.task.runId;
+            const observed: { receipt?: SurferExperimentReceipt; proposal?: unknown; proposerCalls: number } = { proposerCalls: 0 };
+        const originalGroups = january.map(group).sort();
+        const activation = runtime.createInspectionActivation({
+          runId, ledger: f.ledger, context: f.context, expectedActiveSnapshotId: null,
+          requireGuardedEvaluation: true,
+          resolveApprovedSources: async () => ({ developmentSourceIds: [training.sourceId], evaluationSourceIds: [locked.sourceId] }),
+          proposer: { async propose(request, signal) {
+            expect(request.development.cases.map(({ eventGroup }) => eventGroup).sort()).toEqual(originalGroups);
+            expect(request.development.cases.every((row) =>
+              Object.keys(row.features).join(',') === 'gateClockOffset' &&
+              row.witnesses.every(({ sourceId }) => sourceId === training.sourceId))).toBe(true);
+            const result = await f.proposer.propose(request, signal);
+            observed.proposal = result.proposal;
+            observed.proposerCalls++;
+            return result;
+          } },
+          experiments: {
+            claim: f.experiments.claim.bind(f.experiments), fail: f.experiments.fail.bind(f.experiments),
+            readCompleted: f.experiments.readCompleted.bind(f.experiments),
+            async complete(request, receipt) {
+              expect(observed.proposerCalls).toBe(1);
+              await f.experiments.complete(request, receipt);
+              observed.receipt = receipt;
+            },
+          },
+        });
+        expect(await activation.cycle(app.actual.request)).toMatchObject({ status: 'COMPLETED' });
+        expect(observed.receipt).toMatchObject({ correct: 16, total: 16, unknown: 0 });
+        const snapshot = await runtime.sessions.withReadSession(app.actual.request, (s) => s.read(null));
+        if (snapshot.status !== 'CURRENT') throw Error('Activated gate rule snapshot missing.');
+        const active = snapshot.result.artifacts.find(({ kind }) => kind === 'RULE')!;
+        const initial = validateSurferRuleMemoryBinding(active.payload as unknown as SurferAnyRuleMemoryPayload);
+        expect(initial.proof.candidate.expression).toEqual({
+          op: 'gte', left: { op: 'field', name: 'gateClockOffset' }, right: { op: 'literal', value: 15, unit: 'min' },
+        });
+        app.control.askAnswer = 'The cited gate report provides the scheduled and observed flight times.';
+        const ask = async (row: Row, pin: Awaited<ReturnType<typeof upload>>, expected: 'TRUE' | 'FALSE' | 'UNKNOWN') => {
+          app.control.askCitationCount = expected === 'UNKNOWN' ? 2 : 1;
+          const response = await app.post('/product-api/frontend/ask/questions', {
+            schemaVersion: '1.0.0', clientRequestId: randomUUID(), idempotencyKey: randomUUID(), mode: 'SOURCE_EXPLORATION',
+            question: 'Classify whether record ' + row.caseId + ' was a delayed gate arrival.',
+            sourceSelections: [training, pin],
+          });
+          expect(response.code).toBe(200);
+          const answerRunId = response.body.submission.answerRun.answerRunId;
+          const read = async () => (await (await network(app.httpBase() + '/product-api/frontend/ask/answer-runs/' + answerRunId,
+            { headers: { cookie: 'shotgun_session=' + app.actual.session.sessionToken } })).json()).answerRun as AskAnswerRunSnapshot;
+          await expect.poll(async () => (await read()).state, { timeout: 30_000 }).toBe('SUCCEEDED');
+          const { context } = (await pool.query('SELECT context FROM frontend_ask.surfer_memory_context WHERE answer_run_id=$1', [answerRunId])).rows[0];
+          const [rule] = context.packet?.rules ?? [];
+          const citations = (await read()).statements.flatMap((x) => x.citations);
+          expect(citations).toContainEqual(expect.objectContaining({ sourceId: pin.sourceId,
+            sourceVersionId: pin.sourceVersionId, evidenceId: pin.evidenceIds[0] }));
+          expect(rule?.outcome ?? 'UNKNOWN', JSON.stringify({ state: rule?.state, reasons: rule?.reasons })).toBe(expected);
+          if (expected !== 'UNKNOWN') {
+            expect(rule.sourceObservation.records).toEqual([
+              expect.objectContaining({ recordId: row.caseId, evidenceId: pin.evidenceIds[0] }),
+            ]);
+            expect(rule.citations).toContainEqual(expect.objectContaining({
+              sourceId: training.sourceId, sourceVersionId: training.sourceVersionId, evidenceId: training.evidenceIds[0],
+            }));
+          }
+          expect(JSON.stringify(context)).not.toContain(locked.sourceId);
+          return { caseId: row.caseId, outcome: rule?.outcome ?? null, state: rule?.state ?? null, citations: citations.length,
+            recordGrounded: rule?.sourceObservation?.records?.[0]?.recordId === row.caseId };
+        };
+        const firstAsk = [];
+        for (const label of [true, false]) {
+          const row = firstExpected.find(({ publisher }) => publisher.delayed === label)!;
+          const pin = await upload('initial-observation-' + row.caseId, document('inquiry', [withoutLabel(row)]));
+          firstAsk.push(await ask(row, pin, label ? 'TRUE' : 'FALSE'));
+        }
+        await writeFile(output + '.initial', JSON.stringify({ proposal: observed.proposal, receipt: observed.receipt, firstAsk }, null, 2) + '\n', { flag: 'wx' });
+
+        // Open the May examiner files only after the March score and normal Ask are recorded.
+        const may = await withLabels('counterexamples', await obs('counterexamples'));
+        expect(new Set([...january, ...march, ...may].map(group)).size).toBe(56);
+        const priorMisses = [];
+        for (const outcome of [true, false]) {
+          const row = may.find(({ publisher }) => publisher.delayed === outcome)!;
+          const pin = await upload('may-caller-observation-' + row.caseId, document('inquiry', [withoutLabel(row)]));
+          priorMisses.push({ pin, row, answer: await ask(row, pin, outcome ? 'FALSE' : 'TRUE') });
+        }
+        const service = new SurferScopedRuleReviewService(runtime.sessions);
+        let artifact = { artifactId: active.artifactId, revision: active.revision, digest: active.digest };
+        let snapshotId = snapshot.result.snapshot.snapshotId;
+        const reviews = [];
+        const observe = async (pin: Awaited<ReturnType<typeof upload>>, single?: string) => {
+          const { material } = await postgres.withSnapshotV2(app.actual.request, (s) => s.readMaterialV2(pin.sourceId));
+          const selections = single ? [{ sourceId: pin.sourceId, evidenceId: pin.evidenceIds[0]!,
+            start: 0, end: unicodeLength(single), targetUnit: null }] : inspectionSourceSelections(material);
+          const view = await runtime.sessions.withSession(app.actual.request, (s) =>
+            s.source.observe(app.actual.request, { schemaVersion: '1.0.0', selections }));
+          return { selections, view };
+        };
+        for (const row of may) {
+          const text = document('review', [row]);
+          const pin = await upload('may-examiner-review-' + row.caseId, text);
+          const { view, selections } = await observe(pin, text);
+          const observation = readSurferGateArrivalReview(view, initial.proof.development.datasetId);
+          const review = await service.review(app.actual.request, {
+            schemaVersion: '1.0.0', contract: 'surfer.rule-review.v1', operationId: 'review:' + randomUUID(),
+            expectedArtifact: artifact, expectedActiveSnapshotId: snapshotId, action: 'ASSESS', basis: view.basis, selections,
+          });
+          expect(review).toMatchObject({ state: 'QUARANTINED', diagnosis: { classification: 'EMPIRICAL_PREDICTION_MISS' } });
+          expect(observation.observedOutcome).toBe(row.publisher.delayed);
+          if (!('diagnosis' in review)) throw Error('Grounded review did not return its diagnosis.');
+          reviews.push({ caseId: row.caseId, target: row.publisher.delayed, state: review.state, diagnosis: review.diagnosis });
+          artifact = review.artifact;
+          snapshotId = review.snapshotId;
+        }
+        await app.stop();
+        await app.start('default', true);
+        const suppressed = await ask(priorMisses[0]!.row, priorMisses[0]!.pin, 'UNKNOWN');
+        expect(suppressed.outcome).toBeNull();
+        const stored = await runtime.sessions.withReadSession(app.actual.request, (s) => s.readArtifact(artifact));
+        const parent = validateSurferRuleMemoryBinding(stored.payload as unknown as SurferAnyRuleMemoryPayload);
+        if (parent.contract !== 'surfer.scoped-rule-memory.v2') throw Error('The review ledger is missing.');
+        expect(parent.state).toBe('QUARANTINED');
+        expect(parent.reviews).toHaveLength(8);
+
+        const supplement = await upload('gate-elapsed-source', document('measurement', [...january, ...may].map(withoutLabel)));
+        const { view, selections } = await observe(supplement);
+        const repairRun = randomUUID();
+        const datasetId = 'bts-gate-repair-2026-12-08';
+        const replacement = {
+          schemaVersion: '1.0.0' as const, contract: 'surfer.rule-replacement.v1' as const, runId: repairRun,
+          operationId: 'semantic:' + repairRun + ':replacement', expectedArtifact: artifact,
+          expectedActiveSnapshotId: snapshotId, successorId: 'gate-repair:' + randomUUID(),
+        };
+        const preparation = {
+          contract: 'surfer.rule-feature-preparation.v1', replacement, datasetId,
+          featureVersion: SURFER_GATE_ELAPSED_FEATURE, basis: view.basis, selections,
+        };
+        const alteredRows = [...january, ...may].map(withoutLabel);
+        alteredRows[0] = { ...alteredRows[0]!, sourceLine: alteredRows[0]!.sourceLine + 1 };
+        const alteredPin = await upload('gate-elapsed-wrong-record-location', document('measurement', alteredRows));
+        const altered = await observe(alteredPin);
+        await expect(runtime.prepareRuleFeatures(app.actual.request, {
+          ...preparation, basis: altered.view.basis, selections: altered.selections,
+        })).rejects.toThrow('exact original flight rows');
+        const prepared = await runtime.prepareRuleFeatures(app.actual.request, preparation);
+        const command = { ...replacement, featureSource: {
+          featureVersion: SURFER_GATE_ELAPSED_FEATURE, basis: view.basis, selections, preparationDigest: prepared.digest,
+        } };
+        const grounded = await runtime.sessions.withReadSession(app.actual.request, (s) =>
+          readSurferReplacementInputs(s.source, app.actual.request, parent, command, datasetId));
+        expect(grounded.development).toEqual(prepared.development);
+        expect(grounded.development.cases).toHaveLength(40);
+        expect(grounded.development.cases.map((item) => item.eventGroup).sort()).toEqual([...january, ...may].map(group).sort());
+        expect(grounded.development.cases.every(({ witnesses }) =>
+          witnesses.some(({ sourceId }) => sourceId === supplement.sourceId) &&
+          witnesses.every(({ sourceId }) => sourceId !== locked.sourceId))).toBe(true);
+        repairWorker = new SurferReplacementLocalProposer(f.ledger, new SurferWorkerThreads(replacementWorkerUrl()));
+        const { proposal, execution } = await repairWorker.propose({
+          contract: 'surfer.replacement-request.v1', runId: repairRun, operationId: command.operationId + ':propose',
+          spaceId: f.context.spaceId, sourceDigest: grounded.sourceDigest, development: grounded.development,
+        });
+        expect(execution).toMatchObject({ state: 'SETTLED', outcome: 'SUCCEEDED', usage: { calls: 0 } });
+        expect(proposal).toMatchObject({ status: 'PROPOSED', expression: {
+          op: 'gte', left: { op: 'field', name: SURFER_GATE_ELAPSED_FEATURE }, right: { op: 'literal', value: 15, unit: 'min' },
+        } });
+        if (!proposal?.expression) throw Error('No source-grounded correction was learned.');
+        const score = (cases: typeof grounded.development.cases) => cases.map((row) => {
+          const outcome = evaluateSurferRule(proposal.expression!, row.features).outcome;
+          return { group: row.eventGroup, outcome, correct: outcome === (row.observedOutcome ? 'TRUE' : 'FALSE') };
+        });
+        const regression = score(grounded.development.cases);
+        expect(regression.every(({ correct }) => correct)).toBe(true);
+        const marchRegression = firstExpected.map((row) => {
+          const inquiry = readSurferGateArrivalInquiry(document('inquiry', [withoutLabel(row)]))!;
+          const field = SURFER_GATE_ELAPSED_FEATURE;
+          const offset = Number(inquiry.entries.get(field)![0]!.split(' ')[0]);
+          const outcome = evaluateSurferRule(proposal.expression!, { [field]: { value: offset, unit: 'min' } }).outcome;
+          return { caseId: row.caseId, outcome, correct: outcome === (row.publisher.delayed ? 'TRUE' : 'FALSE') };
+        });
+        expect(marchRegression.every(({ correct }) => correct)).toBe(true);
+        expect(await runtime.sessions.withReadSession(app.actual.request, (s) => s.findCommit(command.operationId + ':publish'))).toBeNull();
+        const stillQuarantined = await runtime.sessions.withReadSession(app.actual.request, (s) => s.read(null));
+        expect(stillQuarantined).toMatchObject({ status: 'CURRENT', result: { snapshot: { snapshotId } } });
+        const normalized = grounded.development.cases.map(({ caseId, eventGroup, features, observedOutcome }) =>
+          ({ caseId: caseId.split(':').at(-1), eventGroup, features, observedOutcome }));
+        await writeFile(output, JSON.stringify({
+          manifestSha256: hash(manifest), initial: { proposal: observed.proposal, receipt: observed.receipt, asks: firstAsk },
+          originalWrongAsk: priorMisses.map(({ answer, row }) => ({ ...answer, published: row.publisher.delayed })),
+          reviews, afterRestart: suppressed,
+          replacement: { proposal, operationOutcome: execution.outcome, preparedDigest: prepared.digest,
+            normalizedDevelopmentDigest: surferDigest(normalized), expressionDigest: surferDigest(proposal.expression),
+            sourceDigest: grounded.sourceDigest, regression, marchRegression,
+            published: false, futureOpened: false, providerCalls: 0 },
+        }, null, 2) + '\n', { flag: 'wx' });
+      } finally {
+        repairWorker?.close();
+        fixture?.proposer.close();
+        await app.stop();
+      }
+    },
+    360_000,
+  );
+
 
   async function steelDefectRepairReports() {
     const directory = 'tests/fixtures/surfer-steel-defect-repair';

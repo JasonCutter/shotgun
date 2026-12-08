@@ -26,6 +26,7 @@ import { SurferGuidedMemoryService } from '../../../modules/surfer-core/src/guid
 import { SurferDirectiveMemoryService } from '../../../modules/surfer-core/src/directive-memory.js';
 import { SurferScopedRuleMemoryService } from '../../../modules/surfer-learning/src/rule-memory.js';
 import { SurferGuidedRuleMemoryService } from '../../../modules/surfer-learning/src/guided-rule-memory.js';
+import { isSurferGateArrivalQuestion, SURFER_GATE_ARRIVAL_DOMAIN } from '../../../modules/surfer-learning/src/gate-arrival-records.js';
 import { readSurferAskRulePremises } from '../../../modules/surfer-learning/src/ask-rule-premises.js';
 import { groundSurferAskRulePremises, compactSurferNhcArchiveCitations } from '../../surfer-memory-query/src/ask-rule-grounding.js';
 import { applyDatedPolicyCalculation, calculateDatedPolicy, datedPolicyEdition, groundSurferDatedPolicy } from '../../surfer-memory-query/src/ask-dated-policy.js';
@@ -446,16 +447,21 @@ async function packetFor(
                 ? groundSurferAskRuleMeanings(question, item.fields, item.domain, definitions)
                 : groundSurferAskRulePremises(question, item.fields)
               : { ...readSurferAskRulePremises(question, item.fields), grounding: undefined });
+          const gateArrival = item.domain === SURFER_GATE_ARRIVAL_DOMAIN;
+          const observationQuestion = isSurferElevatorReinspectionQuestion(question) ||
+            (gateArrival && isSurferGateArrivalQuestion(question));
           const sourced =
             item.state === 'ACTIVE' &&
             parsed.grounding?.revision === 'surfer.ask-declared-field-clauses.v1' &&
             !parsed.grounding.bindings.length &&
             parsed.reasons.length === item.fields.length &&
             parsed.reasons.every((reason) => reason.startsWith('MISSING_PREMISE:') ||
-              (isSurferElevatorReinspectionQuestion(question) && reason.startsWith('UNSUPPORTED_QUESTION_SCOPE:')))
+              (observationQuestion && reason.startsWith('UNSUPPORTED_QUESTION_SCOPE:')))
               ? groundSurferSourceObservation(question, item.domain, item.fields, observationSources)
               : undefined;
-          const premises = sourced ?? parsed;
+          const premises = sourced ?? (gateArrival
+            ? { features: {}, reasons: ['MISSING_GATE_ARRIVAL_SOURCE'], grounding: undefined }
+            : parsed);
           const result = await consumer.ask(a, {
             schemaVersion: '1.0.0',
             contract: 'surfer.scoped-rule-question.v1',

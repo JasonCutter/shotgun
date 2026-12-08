@@ -127,7 +127,7 @@ export async function prepareSurferRuleFeatures(
       domain: parent.proof.candidate.domain,
       featureVersion: request.featureVersion,
       scope: stored.scope,
-    });
+    }, { training, reviews });
     return sealSurferRuleFeaturePreparation(request, development, training, reviews, additional);
   });
 }

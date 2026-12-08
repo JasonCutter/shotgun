@@ -14,6 +14,12 @@ import {
 import { canonicalDecimal } from './ask-rule-grounding.js';
 import { readSurferElevatorAskNote, SURFER_ELEVATOR_MAINTENANCE_DOMAIN } from '../../../modules/surfer-learning/src/elevator-maintenance-records.js';
 import { readSurferEnvironmentalObservation } from './ask-environment-observation.js';
+import {
+  isSurferGateArrivalQuestion,
+  isSurferGateArrivalSource,
+  readSurferGateArrivalInquiry,
+  SURFER_GATE_ARRIVAL_DOMAIN,
+} from '../../../modules/surfer-learning/src/gate-arrival-records.js';
 
 type Citation = SurferAskRule['citations'][number];
 type Observation = NonNullable<SurferAskRule['sourceObservation']>;
@@ -40,6 +46,7 @@ const header = new RegExp(
 
 export function readSurferSourceObservation(quote: string) {
   if (quote.length > 2048) return undefined;
+  if (isSurferGateArrivalSource(quote)) return readSurferGateArrivalInquiry(quote);
   const match = header.exec(quote);
   if (!match) return readSurferElevatorAskNote(quote);
   const entries = new Map<string, string[]>();
@@ -60,6 +67,7 @@ export function groundSurferSourceObservation(
   citations: readonly SurferObservationCitation[],
 ) {
   if (!isSurferObservationQuestion(question) ||
+      (domain === SURFER_GATE_ARRIVAL_DOMAIN && !isSurferGateArrivalQuestion(question)) ||
       ((domain === SURFER_ELEVATOR_MAINTENANCE_DOMAIN) !== isSurferElevatorReinspectionQuestion(question)))
     return undefined;
   const environmental =

@@ -32,6 +32,13 @@ import {
   SURFER_ELEVATOR_MAINTENANCE_DOMAIN, SURFER_ELEVATOR_NOTICE_FEATURE,
 } from './elevator-maintenance-records.js';
 
+import {
+  isSurferGateArrivalSource,
+  readSurferGateArrivalMeasurements,
+  SURFER_GATE_ARRIVAL_DOMAIN,
+  SURFER_GATE_ELAPSED_FEATURE,
+} from './gate-arrival-records.js';
+
 type MeasurementPage = {
   contract: 'surfer.rule-measurement-page.v1';
   datasetId: string;
@@ -48,9 +55,20 @@ const hasKeys = (value: unknown, keys: string): boolean =>
 
 type MeasurementProfile = { datasetId: string; domain: string; featureVersion: string; scope: SurferScope };
 
-function readMeasurements(additional: SurferCognitiveView, profile: MeasurementProfile) {
+type MeasurementOrigins = { training: SurferCognitiveView; reviews: readonly SurferCognitiveView[] };
+
+function readMeasurements(
+  additional: SurferCognitiveView,
+  profile: MeasurementProfile,
+  origins: MeasurementOrigins,
+) {
   if (additional.anchors.some(({ scope }) => surferDigest(scope) !== surferDigest(profile.scope)))
     throw surferFailure('Additional measurement Source differs from the parent scope or feature version.');
+  if (isSurferGateArrivalSource(additional.anchors[0]?.rawLiteral)) {
+    if (profile.domain !== SURFER_GATE_ARRIVAL_DOMAIN || profile.featureVersion !== SURFER_GATE_ELAPSED_FEATURE)
+      throw surferFailure('Additional measurement Source differs from the parent scope or feature version.');
+    return readSurferGateArrivalMeasurements(additional, origins);
+  }
   if (isSurferDryBeanSupplement(additional.anchors[0]?.rawLiteral)) {
     if (profile.domain !== SURFER_DRY_BEAN_DOMAIN || profile.featureVersion !== SURFER_DRY_BEAN_MINOR_AXIS)
       throw surferFailure('Additional measurement Source differs from the parent scope or feature version.');
@@ -95,11 +113,12 @@ export function enrichSurferRuleDevelopment(
   original: SurferRepairDevelopment,
   additional: SurferCognitiveView,
   profile: MeasurementProfile,
+  origins: MeasurementOrigins,
 ) {
   const originals = new Map(original.cases.map((row) => [row.eventGroup, row]));
   const enriched = new Map<string, SurferLearningCase>();
   let featureSchema: string | undefined;
-  for (const { anchor, measurement } of readMeasurements(additional, profile)) {
+  for (const { anchor, measurement } of readMeasurements(additional, profile, origins)) {
     if (!hasKeys(measurement, 'eventGroup,features'))
       throw surferFailure('Invalid additional measurement.');
     const base = originals.get(measurement.eventGroup);

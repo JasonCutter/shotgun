@@ -1,0 +1,496 @@
+{
+  "schema": "surfer-u3-stage-one-verification-v1",
+  "dateLocal": "2026-12-08",
+  "stageOneCompleted": true,
+  "fullU3Acceptance": false,
+  "formalU4Transition": false,
+  "runtimeCommit": "94534daaffa9f9d0902f53f52516022a375767ee",
+  "runtimeFilesChanged": 0,
+  "operatingWrites": 0,
+  "actualModelCalls": 0,
+  "deployments": 0,
+  "kingCounty": {
+    "ruleState": "QUARANTINED",
+    "selectedForNextQualification": false,
+    "publisherCatalog": "https://data.kingcounty.gov/Health-Wellness/Food-Establishment-Inspection-Data/r878-4sxa",
+    "publisherMap": "https://kingcounty.gov/en/dept/dph/health-safety/food-safety/search-restaurant-safety-ratings",
+    "programExplanation": "https://kingcounty.gov/en/dept/dph/health-safety/food-safety/about-the-food-safety-program",
+    "mapPrimaryService": "https://services.arcgis.com/Ej0PsM5Aw677QF1W/arcgis/rest/services/EPL_BusinessPoint/FeatureServer",
+    "publicViewsSharePublisher": true,
+    "representativeRows": [
+      {
+        "inspection_serial_num": "PFE-RT-0457946-2026",
+        "inspection_date": "2026-03-10T00:00:00.000",
+        "inspection_type": "Routine Inspection/Field Review",
+        "classification": "General Food Services",
+        "risk_category": "3",
+        "seating_range": "51-150",
+        "inspection_score": "5.00",
+        "violation_type": "RED",
+        "violation_points": "5",
+        "violation_description": "2120 - Proper cold holding temperatures; between 42 to 45 degrees Fahrenheit (F) (6 to 7 degrees Celsius (C))",
+        "inspection_closed_business": "No",
+        "inspection_result": "Unsatisfactory"
+      },
+      {
+        "inspection_serial_num": "PFE-RT-107963-2026",
+        "inspection_date": "2026-01-09T00:00:00.000",
+        "inspection_type": "Routine Inspection/Field Review",
+        "classification": "General Food Services",
+        "risk_category": "3",
+        "seating_range": "51-150",
+        "inspection_score": "5.00",
+        "violation_type": "RED",
+        "violation_points": "5",
+        "violation_description": "2120 - Proper cold holding temperatures; between 42 to 45 degrees Fahrenheit (F) (6 to 7 degrees Celsius (C))",
+        "inspection_closed_business": "No",
+        "inspection_result": "Satisfactory"
+      }
+    ],
+    "pairSocrataSha256": "2d0a45d6d7e6a32230e1203cda70aad9c8d30260d35dee23ed77584c45357706",
+    "pairArcgisInspectionSha256": "5c4479156e91101fdb0d93a611e6895acd770508d2c520cfa5b5cef507883129",
+    "pairArcgisViolationSha256": "e39bdf5435bc148441de8d2e182e9432f5c116ee9a2d812745688459522fe6d9",
+    "availableMapInspectionFields": [
+      "OBJECTID",
+      "Inspection_Serial_Num",
+      "Business_Record_ID",
+      "Inspection_Business_Name",
+      "Inspection_Type",
+      "Inspection_Date",
+      "Inspection_Score",
+      "Inspection_Result",
+      "Load_DT_TM"
+    ],
+    "availableMapViolationFields": [
+      "OBJECTID",
+      "Inspection_Serial_Num",
+      "Violation_Type",
+      "Violation_Descr",
+      "Violation_Points",
+      "Load_DT_TM"
+    ],
+    "checkedContext": {
+      "contextFeatures": [
+        "risk_category",
+        "seating_range",
+        "violation_type",
+        "violation_points",
+        "violation_description"
+      ],
+      "events": 8000,
+      "signatures": 2084,
+      "mixedSignatures": 31,
+      "minimumDeterministicErrors": 46,
+      "rawWindows": [
+        {
+          "start": "2026-01-01",
+          "rows": 4536,
+          "sha256": "8dbb31716a90f7f172ac090ed1c96729d9c718ed4cf7c6fa274706ed72fedb0e"
+        },
+        {
+          "start": "2026-04-01",
+          "rows": 4090,
+          "sha256": "b0afbc98179b895f15f6cce4e3c2b3dc4adb1167f4f7c6c55cdb68b3d17a750a"
+        },
+        {
+          "start": "2026-07-01",
+          "rows": 4258,
+          "sha256": "b67dd7d4bb98dd3e570d8bd1bffea37e32dbeae21c962ad6d4315475b998d2d6"
+        }
+      ],
+      "pairHistory": {
+        "PFE-RT-0457946-2026": {
+          "start": "2024-03-10",
+          "endExclusive": "2026-03-10",
+          "priorEvents": [
+            {
+              "inspection_date": "2025-10-16T00:00:00.000",
+              "inspection_type": "Routine Inspection/Field Review",
+              "inspection_score": "25.00",
+              "inspection_result": "Unsatisfactory",
+              "inspection_closed_business": "No"
+            },
+            {
+              "inspection_date": "2025-05-15T00:00:00.000",
+              "inspection_type": "Routine Inspection/Field Review",
+              "inspection_score": "5.00",
+              "inspection_result": "Unsatisfactory",
+              "inspection_closed_business": "No"
+            },
+            {
+              "inspection_date": "2024-10-22T00:00:00.000",
+              "inspection_type": "Routine Inspection/Field Review",
+              "inspection_score": "0.00",
+              "inspection_result": "Satisfactory",
+              "inspection_closed_business": "No"
+            },
+            {
+              "inspection_date": "2024-06-11T00:00:00.000",
+              "inspection_type": "Routine Inspection/Field Review",
+              "inspection_score": "30.00",
+              "inspection_result": "Unsatisfactory",
+              "inspection_closed_business": "No"
+            }
+          ],
+          "sha256": "a6526395597a6b55253a082a28a26de9f5702295b9a3bdeec6ff8385c728880a"
+        },
+        "PFE-RT-107963-2026": {
+          "start": "2024-01-10",
+          "endExclusive": "2026-01-09",
+          "priorEvents": [
+            {
+              "inspection_date": "2025-03-21T00:00:00.000",
+              "inspection_type": "Routine Inspection/Field Review",
+              "inspection_score": "5.00",
+              "inspection_result": "Satisfactory",
+              "inspection_closed_business": "No"
+            },
+            {
+              "inspection_date": "2024-10-18T00:00:00.000",
+              "inspection_type": "Routine Inspection/Field Review",
+              "inspection_score": "25.00",
+              "inspection_result": "Unsatisfactory",
+              "inspection_closed_business": "No"
+            },
+            {
+              "inspection_date": "2024-06-07T00:00:00.000",
+              "inspection_type": "Routine Inspection/Field Review",
+              "inspection_score": "5.00",
+              "inspection_result": "Satisfactory",
+              "inspection_closed_business": "No"
+            }
+          ],
+          "sha256": "2eed0fa133ccb1621fa2b7ad8ba02dc9cead2e3e50f912089b0c7fc57f1d3c92"
+        }
+      }
+    },
+    "historyAudit": {
+      "events": 8000,
+      "signatures": 2843,
+      "mixedSignatures": 36,
+      "minimumDeterministicErrors": 38,
+      "inputs": [
+        "risk_category",
+        "seating_range",
+        "violation_type",
+        "violation_points",
+        "violation_description",
+        "prior_365_day_last_routine",
+        "prior_routine_count",
+        "prior_unsatisfactory_count",
+        "prior_closure"
+      ],
+      "orderedByInspectionDateOnly": true,
+      "didConfirmEventTimePublication": false,
+      "historyChunks": [
+        {
+          "start": "2025-01-01",
+          "rows": 3559,
+          "sha256": "64ea5594245cf2df641aedcd7a95d058134dc0c69a0b9405cacec3d62a8d5698"
+        },
+        {
+          "start": "2025-04-01",
+          "rows": 3213,
+          "sha256": "2089b4b729a6393982a36656d9b60de8c19be36b6d4dfebeea4f081c1c419a5e"
+        },
+        {
+          "start": "2025-07-01",
+          "rows": 2464,
+          "sha256": "ce51666d19ae1d1a7d29f36687b9744bf10103dc5416c970535d77ac6a489561"
+        },
+        {
+          "start": "2025-10-01",
+          "rows": 2704,
+          "sha256": "44ecaf5a750606d9d34a808a1cbda49e06c4f8d6cb150b2dc868589d6387abf3"
+        },
+        {
+          "start": "2026-01-01",
+          "rows": 3385,
+          "sha256": "c216f1d2bcb4976271194f538d7380fa1981dfcf491c28bc6f88322329ec34a1"
+        },
+        {
+          "start": "2026-04-01",
+          "rows": 3728,
+          "sha256": "056364d1b4f53ad02d35235babf14399f0cc71335fe91a2a0cab69e23b5d01c4"
+        },
+        {
+          "start": "2026-07-01",
+          "rows": 2874,
+          "sha256": "ebfdb3877cd07cb281e468ed36366baf5b29f703f83519e90c5c6a803a97b4ab"
+        }
+      ],
+      "differentiatingPairHistory": [
+        {
+          "id": "PFE-RT-0457946-2026",
+          "historicFeatures": [
+            "Unsatisfactory",
+            2,
+            2,
+            false
+          ]
+        },
+        {
+          "id": "PFE-RT-107963-2026",
+          "historicFeatures": [
+            "Satisfactory",
+            1,
+            0,
+            false
+          ]
+        }
+      ],
+      "remainingCounterexample": [
+        [
+          "PFE-RT-0457614-2025",
+          "Satisfactory"
+        ],
+        [
+          "PFE-RT-0466536-2025",
+          "Unsatisfactory"
+        ]
+      ]
+    },
+    "remainingConflictRawSha256": "3e0839211592a9d975489b218b0c2127b02942db69a2a828968cab62b0310080"
+  },
+  "bts": {
+    "schema": "surfer-u3-gate-arrival-stage1-manifest-v1",
+    "dateLocal": "2026-12-08",
+    "protocolSha256": "598c6716105dd1f8a5ef8a441e73b05a8878418c360b95c66182a23eba4a366b",
+    "uniqueRoutes": 72,
+    "uniqueCases": 72,
+    "routeAndCaseOverlap": 0,
+    "finalCandidateScored": false,
+    "partitions": {
+      "development": {
+        "source": {
+          "url": "https://www.transtats.bts.gov/PREZIP/On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2026_1.zip",
+          "file": "bts-2026-1.zip",
+          "zipSha256": "9ff58f560519dbc8fbd1b8b9fd2a172ca46d0a9e80f1df4fd48891efca41e89c",
+          "member": "On_Time_Reporting_Carrier_On_Time_Performance_(1987_present)_2026_1.csv",
+          "bytes": 27312195
+        },
+        "count": 32,
+        "dateRange": [
+          "2026-01-01",
+          "2026-01-31"
+        ],
+        "strata": {
+          "normal-boundary": 8,
+          "normal-wide": 24
+        },
+        "classCount": {
+          "False": 16,
+          "True": 16
+        },
+        "routeDigest": "404167052b1d86c7cb8672e116b20cfcf688807a9a88ff3cd542dc0c6a746b66",
+        "sourceLineDigest": "426a21fb88ab63406b9273386ebdf195fcdd0a4f13cc9d6410a170751f8f51bd",
+        "archiveStatistics": {
+          "eligible:calendar-shift": 8437,
+          "eligible:normal-boundary": 6732,
+          "eligible:normal-wide": 501231,
+          "scanned": 544003
+        },
+        "observations": {
+          "path": "stage2-input/development-observations.json",
+          "sha256": "a55299b5be072abb10d20218535dfc85a97bab8b90dbb6f64dd4c2725949b642",
+          "bytes": 20892
+        },
+        "examinerTargets": null
+      },
+      "initial-independent": {
+        "source": {
+          "url": "https://www.transtats.bts.gov/PREZIP/On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2026_3.zip",
+          "file": "bts-2026-3.zip",
+          "zipSha256": "c0864d5dabd522517976e29bb81f0c094d114e3e0e40cd51bc5a238ae4292b9d",
+          "member": "On_Time_Reporting_Carrier_On_Time_Performance_(1987_present)_2026_3.csv",
+          "bytes": 31150791
+        },
+        "count": 16,
+        "dateRange": [
+          "2026-03-05",
+          "2026-03-30"
+        ],
+        "strata": {
+          "normal-boundary": 4,
+          "normal-wide": 12
+        },
+        "classCount": {
+          "False": 8,
+          "True": 8
+        },
+        "routeDigest": "004a4679a3303433ed627d396ba480143c9209d97d8aeb3f577998cb6780416e",
+        "sourceLineDigest": "6829e1a1058024dea0c97b20d6f73e9a239028b9a558e86683441101c3b21543",
+        "archiveStatistics": {
+          "eligible:calendar-shift": 15375,
+          "eligible:normal-boundary": 8078,
+          "eligible:normal-wide": 567291,
+          "scanned": 612102
+        },
+        "observations": {
+          "path": "stage2-input/initial-independent-observations.json",
+          "sha256": "be5b4523af2af3b7d21f89f36f15b70ef3a9fb95543f0f389f0409a2775837ea",
+          "bytes": 9250
+        },
+        "examinerTargets": {
+          "path": "stage2-examiner/initial-independent-targets.json",
+          "sha256": "b24627adbd0993d5bddfc2dd2401140115a4ddc9272214d5e59dd2f71407cc41",
+          "bytes": 2139
+        }
+      },
+      "counterexamples": {
+        "source": {
+          "url": "https://www.transtats.bts.gov/PREZIP/On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2026_5.zip",
+          "file": "bts-2026-5.zip",
+          "zipSha256": "4e7b96999440afec8c92dd23bfbc68a5852e14d9a56c3d0d366f884542ea80b3",
+          "member": "On_Time_Reporting_Carrier_On_Time_Performance_(1987_present)_2026_5.csv",
+          "bytes": 31716693
+        },
+        "count": 8,
+        "dateRange": [
+          "2026-05-02",
+          "2026-05-23"
+        ],
+        "strata": {
+          "calendar-shift": 8
+        },
+        "classCount": {
+          "False": 4,
+          "True": 4
+        },
+        "routeDigest": "daab44c47a2007f37179beba227455d68baa8aedbbb536bbd6ff206ab5dc828d",
+        "sourceLineDigest": "5671021677cfc5a5aa863bfb69fa311cd83721df8b5647627b8e8f6bf60388e0",
+        "archiveStatistics": {
+          "eligible:calendar-shift": 12110,
+          "eligible:normal-boundary": 8560,
+          "eligible:normal-wide": 582317,
+          "scanned": 611735
+        },
+        "observations": {
+          "path": "stage2-input/counterexamples-observations.json",
+          "sha256": "c684fcf2708a9fdc2872aced9483455b9b114c01823f0fd8eacc194f1b56d556",
+          "bytes": 4635
+        },
+        "examinerTargets": {
+          "path": "stage2-examiner/counterexamples-targets.json",
+          "sha256": "3e49945ff51eebe972106d4bb41f3b910aa36bec428123f93d28245d2d4aac68",
+          "bytes": 1071
+        }
+      },
+      "final": {
+        "source": {
+          "url": "https://www.transtats.bts.gov/PREZIP/On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2026_8.zip",
+          "file": "bts-2026-8.zip",
+          "zipSha256": "203509350f574f81728ca51175a17360d0413aa990512f8e0c8f1342f5baf23a",
+          "member": "On_Time_Reporting_Carrier_On_Time_Performance_(1987_present)_2026_8.csv",
+          "bytes": 32030583
+        },
+        "count": 16,
+        "dateRange": [
+          "2026-08-03",
+          "2026-08-31"
+        ],
+        "strata": {
+          "calendar-shift": 8,
+          "normal-boundary": 4,
+          "normal-wide": 4
+        },
+        "classCount": {
+          "False": 8,
+          "True": 8
+        },
+        "routeDigest": "e2f0680588474c1ff0876250da7cd76e2b2ce646da5387b4a544deffc5e9db9e",
+        "sourceLineDigest": "c51a0bdfea6a2e0a2f1bdc9e59c806a284b9a82564c70cbd580e6870a2377cc2",
+        "archiveStatistics": {
+          "eligible:calendar-shift": 15880,
+          "eligible:normal-boundary": 8365,
+          "eligible:normal-wide": 568808,
+          "scanned": 608389
+        },
+        "observations": {
+          "path": "stage3-sealed/final-observations.json",
+          "sha256": "0639d34e197ef763ee8fe241102012f7ab520b0f52f9f44e3520587dc08c753e",
+          "bytes": 9250
+        },
+        "examinerTargets": {
+          "path": "stage3-sealed/final-targets.json",
+          "sha256": "9ec69284778be01d00618a4e7969c3564a75d617047cbd1d66bf3051e90cfd2a",
+          "bytes": 2139
+        }
+      }
+    },
+    "counterWitnesses": [
+      {
+        "caseId": "bts-gate-000258f473f33027372ae7b5",
+        "sourceLine": 397635,
+        "identity": {
+          "FlightDate": "2026-05-02",
+          "Reporting_Airline": "G4",
+          "Flight_Number_Reporting_Airline": "3171",
+          "Origin": "PGD",
+          "Dest": "FNT",
+          "CRSDepTime": "1742"
+        },
+        "observation": {
+          "CRSDepTime": "1742",
+          "DepTime": "2146",
+          "DepDelay": "244.00",
+          "CRSArrTime": "2038",
+          "ArrTime": "0041",
+          "CRSElapsedTime": "176.00",
+          "ActualElapsedTime": "175.00",
+          "Cancelled": "0.00",
+          "Diverted": "0.00"
+        },
+        "target": {
+          "ArrDel15": "1.00",
+          "delayed": true
+        },
+        "counterWitness": {
+          "localClockDifferenceMinutes": -1197,
+          "separateGateDurationOffsetMinutes": 243,
+          "sourceArrDelayMinutes": 243,
+          "localClockComparisonAgreesWithPublisher": false
+        }
+      },
+      {
+        "caseId": "bts-gate-00ebd73613a3ba3a76193534",
+        "sourceLine": 202970,
+        "identity": {
+          "FlightDate": "2026-05-09",
+          "Reporting_Airline": "AA",
+          "Flight_Number_Reporting_Airline": "2252",
+          "Origin": "PHL",
+          "Dest": "MSY",
+          "CRSDepTime": "2159"
+        },
+        "observation": {
+          "CRSDepTime": "2159",
+          "DepTime": "2149",
+          "DepDelay": "-10.00",
+          "CRSArrTime": "0011",
+          "ArrTime": "2345",
+          "CRSElapsedTime": "192.00",
+          "ActualElapsedTime": "176.00",
+          "Cancelled": "0.00",
+          "Diverted": "0.00"
+        },
+        "target": {
+          "ArrDel15": "0.00",
+          "delayed": false
+        },
+        "counterWitness": {
+          "localClockDifferenceMinutes": 1414,
+          "separateGateDurationOffsetMinutes": -26,
+          "sourceArrDelayMinutes": -26,
+          "localClockComparisonAgreesWithPublisher": false
+        }
+      }
+    ],
+    "manifestSha256": "b8ae496374a444c042103ce482f95e230aa653151f3e89ae94b0007cae93bfed",
+    "reproductionEqual": true,
+    "labelPresenceInStageTwoObservationsOnlyInDevelopment": true,
+    "rawArchivesOutsideEngineBundle": true,
+    "candidateInductions": 0,
+    "provisioningScope": "SHA-256 seals and separate fixtures. Runtime access must be linked and tested in stage two."
+  }
+}

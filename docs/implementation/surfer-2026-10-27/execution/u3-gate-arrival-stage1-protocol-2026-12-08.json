@@ -1,0 +1,29 @@
+{
+  "schema": "surfer-u3-gate-arrival-stage1-protocol-v1",
+  "dateLocal": "2026-12-08",
+  "scope": "Post-arrival classification of reported gate delay on noncancelled, nondiverted U.S. domestic nonstop flights with complete gate observations. Passenger decisions and pre-arrival forecasting are outside the evaluation scope.",
+  "publisher": "Bureau of Transportation Statistics Reporting Carrier On-Time Performance",
+  "catalog": "https://transtats.bts.gov/TableInfo.asp?QO_fu146_anzr=b0-gvzr&V0s1_b0yB=D&gnoyr_VQ=FGJ",
+  "sourceDirective": "https://www.bts.gov/explore-topics-and-geography/modes/aviation/number-40-technical-directive-reporting-time",
+  "pointInTime": "At the recorded destination gate arrival, scheduled and actual gate observations are operationally knowable. The public archive is retrospective and does not attest when records became public.",
+  "predictionInputs": ["CRSDepTime", "DepTime", "DepDelay", "CRSArrTime", "ArrTime", "CRSElapsedTime", "ActualElapsedTime", "Cancelled", "Diverted"],
+  "identityOnly": ["FlightDate", "Reporting_Airline", "Flight_Number_Reporting_Airline", "Origin", "Dest", "CRSDepTime"],
+  "examinerOnly": ["ArrDel15", "ArrDelay", "ArrDelayMinutes", "ArrivalDelayGroups", "ArrTimeBlk", "CarrierDelay", "WeatherDelay", "NASDelay", "SecurityDelay", "LateAircraftDelay", "DivArrDelay"],
+  "target": "Publisher ArrDel15. Return UNKNOWN when the inputs do not support the registered scope or its required observations.",
+  "selectionSeed": "surfer-u3-2026-12-08-bts-gate-v1",
+  "groupKey": "Unordered origin/destination airport code pair. One case per route, including the reverse direction, across all partitions.",
+  "selectionOrder": "development, initial-independent, counterexamples, final",
+  "strataSelection": "Compute case strata only in the examiner-side preparation environment. Normal rows have equal ordinary local-clock difference and offset reconstructed from observed departure and elapsed values. A counter stratum has a one-day difference and the naive local-clock comparison disagrees with the observed offset classification. The normal-boundary stratum selects the two adjacent published boundary minutes. Then use fixed seeded case ranking inside each route and fixed allocation, with source row order as no fallback for failed provenance.",
+  "windows": [
+    {"role": "development", "month": 1, "quotaByLabel": {"normal-wide": 12, "normal-boundary": 4}},
+    {"role": "initial-independent", "month": 3, "quotaByLabel": {"normal-wide": 6, "normal-boundary": 2}},
+    {"role": "counterexamples", "month": 5, "quotaByLabel": {"calendar-shift": 4}},
+    {"role": "final", "month": 8, "quotaByLabel": {"normal-wide": 2, "normal-boundary": 2, "calendar-shift": 4}}
+  ],
+  "partitionPolicy": {
+    "stage2": "Allow only development observations and their labels for initial induction. March labels belong to the evaluator only. Reveal May review labels after initial independent evaluation and initial ordinary Ask. Keep August documents unopened by the runtime, proposer and repair flow.",
+    "stage3": "Pin the exact candidate before loading August observations. Open the sealed August targets inside the scoring process only. Preserve hashes and one score receipt. Keep final targets and raw archives out of model requests and product intake.",
+    "acceptance": "Reuse the supported bounded independent-evaluation contract on one exact application candidate. Require both independent 16-case runs to pass their existing zero-unjustified-outcome activation gate, and record calendar-shift correctness separately. Require final ordinary Ask with evidence on new questions, including guarded UNKNOWN outside scope.",
+    "stage1": "Provenance, eligibility, temporal and route independence, hashing and separated artifacts only. No rule induction, model calls, product intake, or scoring against the final labels."
+  }
+}

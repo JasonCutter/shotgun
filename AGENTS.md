@@ -4,6 +4,10 @@
 
 ## 0. 현재 개발 전략 — ADR-173
 
+[2026-12-08 Surfer U3 1단계 원문 근거와 평가 봉인](docs/implementation/surfer-2026-10-27/execution/u3-gate-arrival-stage1-2026-12-08.md) · [검증](docs/implementation/surfer-2026-10-27/execution/u3-gate-arrival-stage1-2026-12-08-verification.json)
+
+King County 정기 점검 8,000건에 위험 등급·좌석 범위·직전 1년 이력을 더해도 동일 입력에서 처분이 다른 그룹 36개를 확인했다. 기존 규칙은 격리 상태다. 미국 교통통계국의 실제 도착 게이트 기록을 개발 32건·최초 독립 16건·반례 8건·최종 독립 16건으로 분리해 봉인했다. U3 1단계를 완료했고 최종 채점은 0건이다.
+
 [2026-12-08 Surfer King County 실제 반례와 인수 후속 10턴](docs/implementation/surfer-2026-10-27/execution/u3-king-county-counterexample-ten-turns-2026-12-08.md) · [검증](docs/implementation/surfer-2026-10-27/execution/u3-king-county-counterexample-ten-turns-2026-12-08-verification.json)
 
 정기 점검 8,000건에서 기존 규칙과 실제 처분이 다른 61건을 확인했다. 공식 원문의 반례로 규칙을 격리했고 새 일반 Ask 2건에서 적용을 보류했다. 독립 자료 16건을 봉인했으며 수정 규칙을 확보하지 못했다. 혼합 Ask 단독·병행 p95는 2.074초와 2.817초였다. 이번 후보의 Windows 단기 시험은 493.1초 동안 Ask 44건·등록 3건을 처리했고, 유휴 최고 2,949.91 MiB·부하 최고 2,952.11 MiB였다. 격리 전환·복귀 12/12를 확인했고 U3 전체 인수와 U4 운영 전환은 보류했다.

@@ -4,6 +4,10 @@
 
 ## 0. 현재 개발 전략 — ADR-173
 
+[2026-12-08 Surfer U4 운영 단일 엔진 전환 착수](docs/implementation/surfer-2026-10-27/execution/u4-operating-readiness-2026-12-08.md) · [검증](docs/implementation/surfer-2026-10-27/execution/u4-operating-readiness-2026-12-08-verification.json)
+
+운영 DB 174를 읽기 전용으로 점검했다. 격리 복사본에서 175·176 적용과 복귀를 확인했고 핵심 테이블 20개, 원문 2개, 모델 사용 청구 2,087건을 보존했다. 격리 전환·복귀 12/12와 Vampire 이관·호환 회귀 4/4를 통과했다. 운영 앱이 사용하는 관리자 연결의 분리와 배포 후보 확정이 남아 있으며 U4 운영 전환 준비 중이다.
+
 [2026-12-08 Surfer U3 학습 인수와 실제 모델 Ask](docs/implementation/surfer-2026-10-27/execution/u3-gate-arrival-stage3-2026-12-08.md) · [검증](docs/implementation/surfer-2026-10-27/execution/u3-gate-arrival-stage3-2026-12-08-verification.json)
 
 U3 학습 인수를 완료했다. 봉인된 8월 독립 16/16과 자정 경계 8/8, 격리 등록과 재시작 후 일반 Ask의 실제 DeepSeek 3건을 확인했다. 모델 원응답은 세 건 모두 보류였고 제품은 검증된 규칙 판정과 원문 인용을 제공했다. 원문 개정 중 발행 차단을 확인했고 U4 운영 전환은 대기 중이다.

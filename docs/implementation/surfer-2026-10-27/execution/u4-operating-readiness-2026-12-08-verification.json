@@ -1,0 +1,207 @@
+{
+  "schema": "shotgun-surfer-u4-operating-readiness-v1",
+  "dateLocal": "2026-12-08",
+  "timezone": "Asia/Seoul",
+  "fullU3Acceptance": true,
+  "u4ReadinessStarted": true,
+  "formalU4Transition": false,
+  "operation": {
+    "capturedAt": "2026-12-08T10:01:29.234Z",
+    "schemaVersion": 174,
+    "pendingForCandidate": [
+      "175_surfer_section_policy_candidates.sql",
+      "176_surfer_inspection_experiments.sql"
+    ],
+    "postgresVersionNumber": "160015",
+    "snapshotReadOnly": true,
+    "configuredLoginSuperuser": true,
+    "configuredLoginBypassesRls": true,
+    "configuredLoginOwnsSchema": true,
+    "otherClientSessionsAtSnapshot": 0,
+    "databaseServiceStateAfterSnapshot": "exited",
+    "counts": {
+      "project_admin.projects": 1,
+      "asset.original_assets": 2,
+      "asset.source_versions": 2,
+      "source_product.intake_submissions": 3,
+      "source_product.intake_submission_items": 3,
+      "evidence.spans": 202,
+      "vp.assertions": 181,
+      "vp.relations": 322,
+      "vp.history_events": 499,
+      "vp.decision_receipts": 322,
+      "vp.relation_jobs": 2034,
+      "vp.relation_provider_calls": 1740,
+      "frontend_ask.answer_runs": 10,
+      "frontend_ask.answer_run_attempts": 10,
+      "frontend_ask.statements": 10,
+      "frontend_ask.citations": 29,
+      "surfer_rows.route": 0,
+      "surfer_knowledge.space_state": 0,
+      "surfer_intake.job": 0,
+      "surfer_meaning.job": 0
+    },
+    "queues": {
+      "frontend_ask.answer_runs": [
+        {
+          "state": "SUCCEEDED",
+          "count": "10"
+        }
+      ],
+      "vp.relation_jobs": [
+        {
+          "state": "COMPLETED",
+          "count": "2034"
+        }
+      ],
+      "surfer_rows.route": [],
+      "surfer_intake.job": [],
+      "surfer_meaning.job": []
+    }
+  },
+  "restore": {
+    "verifiedTables": 20,
+    "verifiedAssets": 2,
+    "assetBytes": 800722,
+    "allFingerprintsMatched": true,
+    "archives": [
+      {
+        "file": "budget.dump",
+        "bytes": 2038841,
+        "sha256": "53da5a75e1772b082d64de924d11b55b0a2e740d6d8e6d1de6c7e6c444356b14"
+      },
+      {
+        "file": "product.dump",
+        "bytes": 3771678,
+        "sha256": "ca2b5aa231d77b47d99912204b37ab8ca8407519830bcb344d845d60e3189808"
+      },
+      {
+        "file": "roles.sql",
+        "bytes": 1120,
+        "sha256": "115ac59246637eeb88549ac14e35654dd361b1710859d45f60fb20577c8ac35d"
+      }
+    ],
+    "restoredSchemaVersion": 174,
+    "migrationsApplied": [
+      175,
+      176
+    ],
+    "upgradedSchemaVersion": 176,
+    "rollbackSchemaVersion": 174,
+    "rollbackScope": "pre-cutover snapshot",
+    "providerAuthority": {
+      "claims": 2087,
+      "readOnly": "on",
+      "policyRecords": 1,
+      "authorityRecords": 1,
+      "claimFingerprint": "4766bb9786aac23d487f9bdb8c3ad2855acb5fe0c9b784b717b30d055455dd85"
+    },
+    "providerClaimsByState": [
+      {
+        "state": "PROVIDER_SUCCEEDED",
+        "count": 2086
+      },
+      {
+        "state": "RELEASED",
+        "count": 1
+      }
+    ],
+    "reviewGrantsByState": [
+      {
+        "state": "AUTHORIZED",
+        "count": 2
+      },
+      {
+        "state": "SETTLED",
+        "count": 190
+      }
+    ],
+    "unsettledWithRetentionReceipt": 2,
+    "isolatedNonOwnerLogin": {
+      "canErase": false,
+      "readOnly": "on",
+      "bypassRls": false,
+      "superuser": false,
+      "schemaOwner": false,
+      "canReadCurrent": true,
+      "canUpdateClaims": false,
+      "canAppendAssertion": true,
+      "loginAuthenticated": true,
+      "canUpdateRelationJobs": true,
+      "originalAdminStillBypassesAcl": true
+    }
+  },
+  "cutover": {
+    "passed": 12,
+    "total": 12,
+    "finishedAt": "2026-12-08T09:59:12.536Z",
+    "allStageRecordsExact": true,
+    "legacyReadFenced": true
+  },
+  "vampireHandoff": {
+    "passed": 4,
+    "total": 4,
+    "grantCount": 29,
+    "writeObjects": [
+      "vp.assertions",
+      "vp.candidate_frontier_members",
+      "vp.candidate_frontiers",
+      "vp.decision_receipts",
+      "vp.history_events",
+      "vp.image_observations",
+      "vp.project_epochs",
+      "vp.relation_call_budget",
+      "vp.relation_jobs",
+      "vp.relation_provider_calls",
+      "vp.relations"
+    ],
+    "readObjects": [
+      "vp.assertions",
+      "vp.candidate_frontier_members",
+      "vp.candidate_frontiers",
+      "vp.current_assertions",
+      "vp.current_relations",
+      "vp.decision_receipts",
+      "vp.history_events",
+      "vp.image_observations",
+      "vp.project_epochs",
+      "vp.relation_call_budget",
+      "vp.relation_jobs",
+      "vp.relation_provider_calls",
+      "vp.relations"
+    ],
+    "oldReadsFenced": true,
+    "surrogateReadsFencedAfterRollback": true,
+    "inFlightAsk": {
+      "state": "SUCCEEDED",
+      "attempts": 1
+    },
+    "historicalCitations": 2,
+    "before": "sha256:7c4439794d60ec39aad292b0a0a56443cd44cbc3f09e8c3bbe71dab79c1ae50d",
+    "beforeRollback": "sha256:3a62bf37f00cb542233c98e0bd3880cd759f39936413120bcdcd05091fe1e241",
+    "provenanceBefore": 2,
+    "provenanceAfter": 3,
+    "durableRelationClaimAndAttempt": true,
+    "oldWritesFenced": true,
+    "surrogateWritesFencedAfterRollback": true,
+    "historyPreserved": true,
+    "liveEgress": 0
+  },
+  "release": {
+    "operatingHead": "a4599baa4d0c63e88a49e30ceff86f58bf449d15",
+    "remoteMainHeadAtCheck": "a4599baa4d0c63e88a49e30ceff86f58bf449d15",
+    "testedCandidateHead": "28b6c4152b32c172e713ccfc7ad8e7cff4c31b08",
+    "candidateCommitsAhead": 57,
+    "candidateCommitsBehind": 0,
+    "publishedOnMain": false
+  },
+  "checks": {
+    "typecheck": true,
+    "readinessScriptLint": true
+  },
+  "operatingWrites": 0,
+  "operatingSchemaChanges": 0,
+  "operatingRoleChanges": 0,
+  "deployments": 0,
+  "actualModelCalls": 0
+}
